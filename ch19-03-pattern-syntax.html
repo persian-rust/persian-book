@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,11 +160,12 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="pattern-syntax"><a class="header" href="#pattern-syntax">Pattern Syntax</a></h2>
-<p>In this section, we gather all the syntax that is valid in patterns and discuss
-why and when you might want to use each one.</p>
-<h3 id="matching-literals"><a class="header" href="#matching-literals">Matching Literals</a></h3>
-<p>همان‌طور که در فصل 6 دیدید، می‌توانید الگوها را مستقیماً با مقادیر ثابت (literals) تطبیق دهید. کد زیر برخی از مثال‌ها را نشان می‌دهد:</p>
+                        <p><a id="pattern-syntax"></a></p>
+<h2 id="نحو-الگوها"><a class="header" href="#نحو-الگوها">نحو الگوها</a></h2>
+<p>در این بخش، صورت‌های مجاز نحو الگوها را کنار هم می‌آوریم و بررسی می‌کنیم هر کدام چه کاربردی دارد.</p>
+<p><a id="matching-literals"></a></p>
+<h3 id="تطبیق-با-مقادیر-لفظی"><a class="header" href="#تطبیق-با-مقادیر-لفظی">تطبیق با مقادیر لفظی</a></h3>
+<p>همان‌طور که در فصل ۶ دیدید، می‌توان یک مقدار لفظی را مستقیماً به‌عنوان الگو نوشت. نمونه‌های زیر را ببینید:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let x = 1;
 
@@ -198,9 +176,10 @@ why and when you might want to use each one.</p>
         _ =&gt; println!("anything"),
     }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد <code>one</code> را چاپ می‌کند زیرا مقدار در <code>x</code> برابر با 1 است. این نحو زمانی مفید است که بخواهید کد شما در صورت دریافت یک مقدار مشخص خاص اقدامی انجام دهد.</p>
-<h3 id="matching-named-variables"><a class="header" href="#matching-named-variables">Matching Named Variables</a></h3>
-<p>متغیرهای نام‌گذاری‌شده الگوهای غیرقابل‌رد هستند که با هر مقداری مطابقت دارند، و ما بارها در این کتاب از آن‌ها استفاده کرده‌ایم. با این حال، زمانی که از متغیرهای نام‌گذاری‌شده در عبارات <code>match</code>، <code>if let</code>، یا <code>while let</code> استفاده می‌کنید، یک پیچیدگی وجود دارد. زیرا هر یک از این نوع عبارات یک دامنه جدید را شروع می‌کنند، متغیرهایی که به‌عنوان بخشی از یک الگو در داخل عبارت تعریف می‌شوند، متغیرهایی با همان نام در خارج را پوشش می‌دهند، همان‌طور که برای همه متغیرها صدق می‌کند. در فهرست 19-11، یک متغیر به نام <code>x</code> با مقدار <code>Some(5)</code> و یک متغیر <code>y</code> با مقدار <code>10</code> تعریف می‌کنیم. سپس یک عبارت <code>match</code> روی مقدار <code>x</code> ایجاد می‌کنیم. به الگوها در بازوهای match و دستور <code>println!</code> در انتها نگاه کنید و سعی کنید قبل از اجرای این کد یا خواندن بیشتر، حدس بزنید که کد چه چیزی را چاپ خواهد کرد.</p>
+<p>چون مقدار <code>x</code> برابر <code>1</code> است، این کد <code>one</code> را چاپ می‌کند. این نحو زمانی مفید است که بخواهید با دریافت مقداری مشخص، کاری معین انجام دهید.</p>
+<p><a id="matching-named-variables"></a></p>
+<h3 id="تطبیق-با-متغیرهای-نامدار"><a class="header" href="#تطبیق-با-متغیرهای-نامدار">تطبیق با متغیرهای نام‌دار</a></h3>
+<p>نام متغیر الگویی ردناپذیر است که با هر مقدار منطبق می‌شود. در این کتاب بارها از آن استفاده کرده‌ایم. هنگام استفاده در <code>match</code>، <code>if let</code> یا <code>while let</code> باید به حوزهٔ نام‌ها توجه کنیم. هر یک از این سازه‌ها حوزه‌ای تازه ایجاد می‌کند و متغیری که در الگو تعریف می‌شود، متغیر هم‌نامِ حوزهٔ بیرونی را می‌پوشاند. در قطعه‌کد ۱۹-۱۱ متغیر <code>x</code> را با مقدار <code>Some(5)</code> و <code>y</code> را با مقدار <code>10</code> تعریف می‌کنیم. سپس روی <code>x</code> تطبیق انجام می‌دهیم. پیش از اجرا یا خواندن ادامه، به الگوهای بازوها و <code>println!</code> پایانی نگاه کنید و خروجی را حدس بزنید.</p>
 <figure class="listing" id="listing-19-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
@@ -215,15 +194,17 @@ why and when you might want to use each one.</p>
 
     println!("at the end: x = {x:?}, y = {y}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-11">Listing 19-11</a>: یک عبارت <code>match</code> با بازویی که یک متغیر جدید معرفی می‌کند که متغیر موجود <code>y</code> را پوشش می‌دهد</figcaption>
+<figcaption><a href="#listing-19-11">Listing 19-11</a>: بازویی از match که y تازه‌ای تعریف می‌کند و y بیرونی را می‌پوشاند</figcaption>
 </figure>
-<p>بیایید بررسی کنیم که وقتی عبارت <code>match</code> اجرا می‌شود چه اتفاقی می‌افتد. الگوی موجود در بازوی اول match با مقدار تعریف‌شده <code>x</code> مطابقت ندارد، بنابراین کد ادامه می‌یابد.</p>
-<p>الگوی موجود در بازوی دوم match یک متغیر جدید به نام <code>y</code> معرفی می‌کند که با هر مقداری درون یک <code>Some</code> مطابقت خواهد داشت. از آنجا که ما در یک دامنه جدید داخل عبارت <code>match</code> هستیم، این یک متغیر جدید <code>y</code> است، نه متغیری که در ابتدا با مقدار 10 تعریف کردیم. این binding جدید <code>y</code> با هر مقداری درون یک <code>Some</code> مطابقت دارد، که همان چیزی است که ما در <code>x</code> داریم. بنابراین، این <code>y</code> جدید به مقدار داخلی <code>Some</code> در <code>x</code> متصل می‌شود. آن مقدار <code>5</code> است، بنابراین عبارت برای آن بازو اجرا می‌شود و <code>Matched, y = 5</code> را چاپ می‌کند.</p>
-<p>اگر <code>x</code> به جای <code>Some(5)</code> یک مقدار <code>None</code> بود، الگوهای موجود در دو بازوی اول مطابقت نداشتند، بنابراین مقدار به علامت زیرخط (<code>_</code>) مطابقت داده می‌شد. ما متغیر <code>x</code> را در الگوی بازوی زیرخط معرفی نکردیم، بنابراین <code>x</code> در عبارت همچنان همان <code>x</code> خارجی است که پوشش داده نشده است. در این حالت فرضی، عبارت <code>match</code> پیام <code>Default case, x = None</code> را چاپ می‌کرد.</p>
-<p>وقتی عبارت <code>match</code> تمام می‌شود، دامنه آن نیز پایان می‌یابد، و همین‌طور دامنه <code>y</code> داخلی. دستور <code>println!</code> آخر پیام <code>at the end: x = Some(5), y = 10</code> را تولید می‌کند.</p>
-<p>برای ایجاد یک عبارت <code>match</code> که مقادیر <code>x</code> و <code>y</code> بیرونی را مقایسه کند، به‌جای معرفی یک متغیر جدید که متغیر <code>y</code> موجود را سایه‌بان (shadow) کند، باید از یک شرط نگهبان <code>match</code> (match guard) استفاده کنیم. درباره‌ی نگهبان‌های <code>match</code> بعداً در بخش <a href="#extra-conditionals-with-match-guards">«شرط‌های اضافی با Match Guards»</a><!-- ignore --> صحبت خواهیم کرد.</p>
-<h3 id="چند-الگو-multiple-patterns"><a class="header" href="#چند-الگو-multiple-patterns">چند الگو (Multiple Patterns)</a></h3>
-<p>در عبارات <code>match</code> می‌توانید چندین الگو را با استفاده از سینتکس <code>|</code> که عملگر <em>یا</em> (or) برای الگوها است، با هم مقایسه کنید. برای مثال، در کد زیر مقدار <code>x</code> را با شاخه‌های <code>match</code> مقایسه می‌کنیم که اولین شاخه شامل گزینه‌ی <em>یا</em> است، یعنی اگر مقدار <code>x</code> با هر یک از مقادیر موجود در آن شاخه مطابقت داشته باشد، کد آن شاخه اجرا خواهد شد:</p>
+<p>هنگام اجرای <code>match</code>، الگوی بازوی اول با مقدار <code>x</code> منطبق نمی‌شود و برنامه سراغ بازوی بعدی می‌رود.</p>
+<p>الگوی بازوی دوم متغیر تازه‌ای به نام <code>y</code> تعریف می‌کند که با هر مقدار درون <code>Some</code> منطبق می‌شود. این <code>y</code> در حوزهٔ بازو تعریف شده است و با <code>y</code> بیرونی که مقدارش <code>10</code> است فرق دارد. چون <code>x</code> مقدار <code>Some(5)</code> دارد، مقدار درونی <code>5</code> به <code>y</code> تازه مقید می‌شود و کد بازو <code>Matched, y = 5</code> را چاپ می‌کند.</p>
+<p>اگر <code>x</code> به‌جای <code>Some(5)</code> مقدار <code>None</code> داشت، دو بازوی اول منطبق نمی‌شدند و الگوی <code>_</code> آن را می‌پذیرفت. آن بازو در الگوی خود <code>x</code> تازه‌ای تعریف نکرده است، پس <code>x</code> در عبارت بازو همان متغیر بیرونی است. در این حالت فرضی، خروجی <code>Default case, x = None</code> بود.</p>
+<p>با پایان <code>match</code>، حوزهٔ <code>y</code> درونی هم پایان می‌یابد. آخرین <code>println!</code> عبارت <code>at the end: x = Some(5), y = 10</code> را چاپ می‌کند.</p>
+<p>برای مقایسهٔ مقدار درون <code>x</code> با <code>y</code> بیرونی، باید شرطی بنویسیم که <code>y</code> تازه‌ای تعریف نکند. در بخش <a href="#adding-conditionals-with-match-guards">«افزودن شرط با نگهبان تطبیق»</a><!-- ignore --> می‌بینیم چگونه از نگهبان تطبیق برای این کار استفاده کنیم.</p>
+<p><a id="multiple-patterns"></a>
+<a id="matching-multiple-patterns"></a></p>
+<h3 id="تطبیق-با-چند-الگو"><a class="header" href="#تطبیق-با-چند-الگو">تطبیق با چند الگو</a></h3>
+<p>در <code>match</code> می‌توان چند الگو را با عملگر «یا» یعنی <code>|</code> در یک بازو ترکیب کرد. در نمونهٔ زیر، <code>x</code> را با الگوهای بازوها می‌سنجیم. اگر مقدار با یکی از دو الگوی بازوی اول منطبق باشد، کد همان بازو اجرا می‌شود:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let x = 1;
 
@@ -234,8 +215,9 @@ why and when you might want to use each one.</p>
     }
 <span class="boring">}</span></code></pre></pre>
 <p>این کد <code>one or two</code> را چاپ می‌کند.</p>
-<h3 id="matching-ranges-of-values-with-"><a class="header" href="#matching-ranges-of-values-with-">Matching Ranges of Values with <code>..=</code></a></h3>
-<p>نحو <code>..=</code> به ما اجازه می‌دهد یک بازه شامل مقادیر را مطابقت دهیم. در کد زیر، وقتی یک الگو با هر کدام از مقادیر در بازه داده‌شده مطابقت داشته باشد، آن بازو اجرا خواهد شد:</p>
+<p><a id="matching-ranges-of-values-with-"></a></p>
+<h3 id="تطبیق-با-بازهٔ-شامل-دو-کران-با-"><a class="header" href="#تطبیق-با-بازهٔ-شامل-دو-کران-با-">تطبیق با بازهٔ شامل دو کران با <code>..=</code></a></h3>
+<p>با نحو <code>..=</code> می‌توان الگویی نوشت که همهٔ مقدارهای بازه، از جمله دو کران، را بپذیرد. اگر مقدار در بازه باشد، کد بازوی مربوط اجرا می‌شود:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let x = 5;
 
@@ -244,9 +226,9 @@ why and when you might want to use each one.</p>
         _ =&gt; println!("something else"),
     }
 <span class="boring">}</span></code></pre></pre>
-<p>اگر مقدار <code>x</code> برابر با <code>1</code>، <code>2</code>، <code>3</code>، <code>4</code> یا <code>5</code> باشد، شاخه‌ی اول در <code>match</code> تطابق خواهد داشت. این نحو برای مقادیر متعدد در <code>match</code> بسیار راحت‌تر از استفاده‌ی مکرر از عملگر <code>|</code> است؛ زیرا اگر از <code>|</code> استفاده کنیم، باید به صورت <code>1 | 2 | 3 | 4 | 5</code> آن‌ها را مشخص کنیم. استفاده از بازه (range) بسیار کوتاه‌تر است، به‌ویژه اگر بخواهیم مثلاً هر عددی بین ۱ تا ۱۰۰۰ را تطبیق دهیم!</p>
-<p>کامپایلر بررسی می‌کند که بازه در زمان کامپایل خالی نیست، و چون تنها نوع‌هایی که راست می‌تواند تشخیص دهد که آیا یک بازه خالی است یا نه <code>char</code> و مقادیر عددی هستند، بازه‌ها فقط برای مقادیر عددی یا <code>char</code> مجاز هستند.</p>
-<p>در اینجا یک مثال با استفاده از بازه‌هایی از مقادیر <code>char</code> آمده است:</p>
+<p>اگر <code>x</code> برابر <code>1</code>، <code>2</code>، <code>3</code>، <code>4</code> یا <code>5</code> باشد، بازوی اول منطبق می‌شود. برای بیان همین مجموعه با عملگر <code>|</code> باید <code>1 | 2 | 3 | 4 | 5</code> را بنویسیم. بازه بسیار کوتاه‌تر است، به‌ویژه اگر مثلاً بخواهیم همهٔ اعداد ۱ تا ۱۰۰۰ را بپذیریم.</p>
+<p>کامپایلر هنگام کامپایل بررسی می‌کند که بازه خالی نباشد. الگوهای بازه‌ای برای مقادیر عددی و <code>char</code> مجازند، چون راست می‌تواند خالی بودن چنین بازه‌هایی را تشخیص دهد.</p>
+<p>نمونهٔ زیر از بازه‌هایی با مقادیر <code>char</code> استفاده می‌کند:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let x = 'c';
 
@@ -256,11 +238,14 @@ why and when you might want to use each one.</p>
         _ =&gt; println!("something else"),
     }
 <span class="boring">}</span></code></pre></pre>
-<p>راست می‌تواند تشخیص دهد که <code>'c'</code> در بازه الگوی اول است و پیام <code>early ASCII letter</code> را چاپ می‌کند.</p>
-<h3 id="destructuring-to-break-apart-values"><a class="header" href="#destructuring-to-break-apart-values">Destructuring to Break Apart Values</a></h3>
-<p>ما همچنین می‌توانیم از الگوها برای تخریب (destructure) ساختارها (structs)، enums، و tuple‌ها استفاده کنیم تا از بخش‌های مختلف این مقادیر استفاده کنیم. بیایید به هر نوع مقدار نگاهی بیندازیم.</p>
-<h4 id="destructuring-structs"><a class="header" href="#destructuring-structs">Destructuring Structs</a></h4>
-<p>فهرست 19-12 یک struct به نام <code>Point</code> را با دو فیلد، <code>x</code> و <code>y</code> نشان می‌دهد که می‌توانیم با استفاده از یک الگو در یک عبارت <code>let</code> آن را تخریب کنیم.</p>
+<p>راست تشخیص می‌دهد که <code>'c'</code> در بازهٔ الگوی اول است و <code>early ASCII letter</code> را چاپ می‌کند.</p>
+<p><a id="destructuring-to-break-apart-values"></a></p>
+<h3 id="تجزیهٔ-مقدارها-به-اجزایشان"><a class="header" href="#تجزیهٔ-مقدارها-به-اجزایشان">تجزیهٔ مقدارها به اجزایشان</a></h3>
+<p>با الگو می‌توان ساختارها، انواع شمارشی و تاپل‌ها را تجزیه کرد و اجزایشان را جداگانه به کار برد. نمونه‌های هر کدام را بررسی می‌کنیم.</p>
+<p><a id="destructuring-structs"></a>
+<a id="structs"></a></p>
+<h4 id="ساختارها"><a class="header" href="#ساختارها">ساختارها</a></h4>
+<p>قطعه‌کد ۱۹-۱۲ ساختار <code>Point</code> را با فیلدهای <code>x</code> و <code>y</code> نشان می‌دهد. با الگویی در دستور <code>let</code> می‌توان مقدار این فیلدها را جدا کرد.</p>
 <figure class="listing" id="listing-19-12">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point {
@@ -275,9 +260,9 @@ fn main() {
     assert_eq!(0, a);
     assert_eq!(7, b);
 }</code></pre></pre>
-<figcaption><a href="#listing-19-12">Listing 19-12</a>: تخریب فیلدهای یک struct به متغیرهای جداگانه</figcaption>
+<figcaption><a href="#listing-19-12">Listing 19-12</a>: تجزیهٔ فیلدهای ساختار به متغیرهای جداگانه</figcaption>
 </figure>
-<p>این کد متغیرهای <code>a</code> و <code>b</code> را ایجاد می‌کند که با مقادیر فیلدهای <code>x</code> و <code>y</code> از struct <code>p</code> مطابقت دارند. این مثال نشان می‌دهد که نام متغیرها در الگو نیازی به مطابقت با نام فیلدهای struct ندارند. با این حال، معمولاً نام متغیرها با نام فیلدها مطابقت داده می‌شوند تا یادآوری اینکه کدام متغیرها از کدام فیلدها آمده‌اند آسان‌تر شود. به‌دلیل این استفاده معمول و به‌دلیل اینکه نوشتن <code>let Point { x: x, y: y } = p;</code> تکرار زیادی دارد، راست یک نحو کوتاه برای الگوهایی که فیلدهای struct را مطابقت می‌دهند فراهم می‌کند: فقط کافی است نام فیلد struct را لیست کنید و متغیرهایی که از الگو ایجاد می‌شوند همان نام‌ها را خواهند داشت. فهرست 19-13 به همان روشی که کد در فهرست 19-12 عمل می‌کند، اما متغیرهای ایجادشده در الگوی <code>let</code> به‌جای <code>a</code> و <code>b</code>، <code>x</code> و <code>y</code> هستند.</p>
+<p>این کد متغیرهای <code>a</code> و <code>b</code> را به مقدار فیلدهای <code>x</code> و <code>y</code> در <code>p</code> مقید می‌کند. لازم نیست نام متغیرهای الگو با نام فیلدها یکی باشد. بااین‌حال، نام یکسان به ما کمک می‌کند منشأ هر متغیر را به‌خاطر بسپاریم. چون این کاربرد رایج است و نوشتن <code>let Point { x: x, y: y } = p;</code> نام‌ها را تکرار می‌کند، راست شکل کوتاهی برای آن دارد. کافی است نام فیلد را بنویسید تا متغیری به همان نام ساخته شود. قطعه‌کد ۱۹-۱۳ مانند قطعه‌کد ۱۹-۱۲ عمل می‌کند، با این تفاوت که متغیرهای الگوی <code>let</code> این بار <code>x</code> و <code>y</code> هستند.</p>
 <figure class="listing" id="listing-19-13">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point {
@@ -292,11 +277,11 @@ fn main() {
     assert_eq!(0, x);
     assert_eq!(7, y);
 }</code></pre></pre>
-<figcaption><a href="#listing-19-13">Listing 19-13</a>: تخریب فیلدهای struct با استفاده از نحو کوتاه فیلد struct</figcaption>
+<figcaption><a href="#listing-19-13">Listing 19-13</a>: تجزیهٔ ساختار با شکل کوتاه نام فیلدها</figcaption>
 </figure>
-<p>این کد متغیرهای <code>x</code> و <code>y</code> را ایجاد می‌کند که با فیلدهای <code>x</code> و <code>y</code> از متغیر <code>p</code> مطابقت دارند. نتیجه این است که متغیرهای <code>x</code> و <code>y</code> مقادیر از ساختار <code>p</code> را شامل می‌شوند.</p>
-<p>ما همچنین می‌توانیم با مقادیر ثابت (literals) به‌عنوان بخشی از الگوی struct تخریب کنیم، به‌جای ایجاد متغیرهایی برای همه فیلدها. انجام این کار به ما اجازه می‌دهد برخی از فیلدها را برای مقادیر خاصی تست کنیم، در حالی که متغیرهایی برای تخریب فیلدهای دیگر ایجاد می‌کنیم.</p>
-<p>در فهرست 19-14، یک عبارت <code>match</code> داریم که مقادیر <code>Point</code> را به سه حالت تقسیم می‌کند: نقاطی که مستقیماً روی محور <code>x</code> قرار دارند (که در صورتی درست است که <code>y = 0</code>)، روی محور <code>y</code> (<code>x = 0</code>)، یا هیچ‌کدام.</p>
+<p>این کد متغیرهای <code>x</code> و <code>y</code> را می‌سازد و مقدار فیلدهای هم‌نام در ساختار <code>p</code> را در آن‌ها قرار می‌دهد.</p>
+<p>لازم نیست برای همهٔ فیلدها متغیر تعریف کنیم. می‌توانیم در بخشی از الگوی ساختار مقدار لفظی بنویسیم تا مقدار برخی فیلدها را بسنجیم و هم‌زمان فیلدهای دیگر را به متغیر مقید کنیم.</p>
+<p>در قطعه‌کد ۱۹-۱۴، عبارت <code>match</code> مقدارهای <code>Point</code> را به سه حالت تقسیم می‌کند: نقاط روی محور <code>x</code> که <code>y = 0</code> دارند، نقاط روی محور <code>y</code> که <code>x = 0</code> دارند، و نقاطی که روی هیچ‌یک از دو محور نیستند.</p>
 <figure class="listing" id="listing-19-14">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct Point {
@@ -315,14 +300,16 @@ fn main() {
         }
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-19-14">Listing 19-14</a>: تخریب و تطبیق مقادیر ثابت در یک الگو</figcaption>
+<figcaption><a href="#listing-19-14">Listing 19-14</a>: تجزیهٔ ساختار و تطبیق با مقدار لفظی در یک الگو</figcaption>
 </figure>
-<p>بازوی اول هر نقطه‌ای که روی محور <code>x</code> قرار دارد را با مشخص کردن اینکه فیلد <code>y</code> در صورتی مطابقت دارد که مقدار آن با مقدار ثابت <code>0</code> مطابقت داشته باشد، تطبیق می‌دهد. الگو همچنان یک متغیر <code>x</code> ایجاد می‌کند که می‌توانیم در کد این بازو از آن استفاده کنیم.</p>
-<p>به‌طور مشابه، بازوی دوم هر نقطه روی محور <code>y</code> را با مشخص کردن اینکه فیلد <code>x</code> در صورتی که مقدار آن <code>0</code> باشد مطابقت دارد و یک متغیر <code>y</code> برای مقدار فیلد <code>y</code> ایجاد می‌کند. بازوی سوم هیچ مقدار ثابتی را مشخص نمی‌کند، بنابراین هر <code>Point</code> دیگری را مطابقت می‌دهد و متغیرهایی برای هر دو فیلد <code>x</code> و <code>y</code> ایجاد می‌کند.</p>
-<p>در این مثال، مقدار <code>p</code> به لطف <code>x</code> که مقدار <code>0</code> دارد، با بازوی دوم مطابقت دارد، بنابراین این کد پیام <code>On the y axis at 7</code> را چاپ می‌کند.</p>
-<p>به یاد داشته باشید که یک عبارت <code>match</code> پس از یافتن اولین الگوی مطابقت متوقف می‌شود، بنابراین حتی اگر <code>Point { x: 0, y: 0 }</code> روی محور <code>x</code> و محور <code>y</code> باشد، این کد فقط پیام <code>On the x axis at 0</code> را چاپ خواهد کرد.</p>
-<h4 id="destructuring-enums"><a class="header" href="#destructuring-enums">Destructuring Enums</a></h4>
-<p>ما در این کتاب enums را تخریب کرده‌ایم (برای مثال، فهرست 6-5 در فصل 6)، اما هنوز به‌طور خاص بحث نکرده‌ایم که الگوی تخریب یک enum مطابق با نحوه تعریف داده‌های ذخیره‌شده درون enum است. به‌عنوان مثال، در فهرست 19-15 از enum <code>Message</code> از فهرست 6-2 استفاده می‌کنیم و یک <code>match</code> با الگوهایی می‌نویسیم که هر مقدار داخلی را تخریب می‌کنند.</p>
+<p>بازوی اول هر نقطه‌ای را که روی محور <code>x</code> است می‌پذیرد، چون مقدار فیلد <code>y</code> باید با مقدار لفظی <code>0</code> منطبق شود. همان الگو متغیر <code>x</code> را هم تعریف می‌کند تا در کد بازو بتوانیم از آن استفاده کنیم.</p>
+<p>بازوی دوم به همین شیوه نقاط روی محور <code>y</code> را می‌پذیرد. فیلد <code>x</code> باید <code>0</code> باشد و مقدار فیلد <code>y</code> به متغیر <code>y</code> مقید می‌شود. بازوی سوم مقدار لفظی ندارد، پس هر <code>Point</code> باقی‌مانده را می‌پذیرد و برای هر دو فیلد متغیر می‌سازد.</p>
+<p>اینجا <code>p</code> با بازوی دوم منطبق می‌شود، چون <code>x</code> برابر <code>0</code> است. در نتیجه <code>On the y axis at 7</code> چاپ می‌شود.</p>
+<p><code>match</code> پس از یافتن نخستین الگوی منطبق، بازوهای بعدی را بررسی نمی‌کند. بنابراین هرچند <code>Point { x: 0, y: 0 }</code> روی هر دو محور قرار دارد، فقط <code>On the x axis at 0</code> چاپ می‌شود.</p>
+<p><a id="destructuring-enums"></a>
+<a id="enums"></a></p>
+<h4 id="انواع-شمارشی"><a class="header" href="#انواع-شمارشی">انواع شمارشی</a></h4>
+<p>پیش‌تر، از جمله در قطعه‌کد ۶-۵، انواع شمارشی را تجزیه کردیم. الگوی تجزیه از شکل تعریف دادهٔ درون هر گونه پیروی می‌کند. در قطعه‌کد ۱۹-۱۵ از نوع شمارشی <code>Message</code> در قطعه‌کد ۶-۲ استفاده می‌کنیم و برای جدا کردن مقادیر درونی هر گونه، الگوی متناسب را در <code>match</code> می‌نویسیم.</p>
 <figure class="listing" id="listing-19-15">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">enum Message {
@@ -350,14 +337,16 @@ fn main() {
         }
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-19-15">Listing 19-15</a>: تخریب متغیرهای enum که مقادیر مختلفی دارند</figcaption>
+<figcaption><a href="#listing-19-15">Listing 19-15</a>: تجزیهٔ گونه‌های نوع شمارشی با شکل‌های متفاوت داده</figcaption>
 </figure>
-<p>این کد پیام <code>Change the color to red 0, green 160, and blue 255</code> را چاپ می‌کند. مقدار <code>msg</code> را تغییر دهید تا کد از بازوهای دیگر اجرا شود.</p>
-<p>برای متغیرهای enum بدون هیچ داده‌ای، مانند <code>Message::Quit</code>، نمی‌توان مقدار را بیشتر تخریب کرد. فقط می‌توان روی مقدار ثابت <code>Message::Quit</code> مطابقت داد، و هیچ متغیری در آن الگو وجود ندارد.</p>
-<p>برای متغیرهای enum شبیه به struct، مانند <code>Message::Move</code>، می‌توانیم از الگویی مشابه الگوی مشخص‌شده برای تطبیق structs استفاده کنیم. پس از نام متغیر، آکولاد باز می‌کنیم و سپس فیلدها را با متغیرها لیست می‌کنیم تا بخش‌ها را برای استفاده در کد این بازو تجزیه کنیم. در اینجا از فرم کوتاه همان‌طور که در فهرست 19-13 استفاده کردیم استفاده می‌کنیم.</p>
-<p>برای متغیرهای enum شبیه به tuple، مانند <code>Message::Write</code> که یک tuple با یک عنصر دارد و <code>Message::ChangeColor</code> که یک tuple با سه عنصر دارد، الگو مشابه الگویی است که برای تطبیق tuple‌ها مشخص می‌کنیم. تعداد متغیرها در الگو باید با تعداد عناصر در متغیر که تطبیق می‌دهیم مطابقت داشته باشد.</p>
-<h4 id="destructuring-nested-structs-and-enums"><a class="header" href="#destructuring-nested-structs-and-enums">Destructuring Nested Structs and Enums</a></h4>
-<p>تاکنون، مثال‌های ما همه تطبیق ساختارها یا enums در یک سطح عمیق بوده‌اند، اما تطبیق می‌تواند روی آیتم‌های تو در تو نیز کار کند! برای مثال، می‌توانیم کد در فهرست 19-15 را بازسازی کنیم تا از رنگ‌های RGB و HSV در پیام <code>ChangeColor</code> پشتیبانی کند، همان‌طور که در فهرست 19-16 نشان داده شده است.</p>
+<p>این برنامه <code>Change color to red 0, green 160, and blue 255</code> را چاپ می‌کند. مقدار <code>msg</code> را تغییر دهید تا اجرای بازوهای دیگر را ببینید.</p>
+<p>گونه‌ای مانند <code>Message::Quit</code> داده‌ای درون خود ندارد. آن را با نام گونه تطبیق می‌دهیم و در الگو متغیری تعریف نمی‌کنیم.</p>
+<p>برای گونه‌های ساختارمانند، مانند <code>Message::Move</code>، الگویی شبیه الگوی ساختار می‌نویسیم. پس از نام گونه، فیلدها را درون آکولاد می‌آوریم و به متغیرها مقید می‌کنیم تا بتوان در کد بازو از اجزای آن‌ها استفاده کرد. اینجا شکل کوتاه قطعه‌کد ۱۹-۱۳ را به کار می‌بریم.</p>
+<p>برای گونه‌های تاپل‌مانند، مانند <code>Message::Write</code> با یک فیلد و <code>Message::ChangeColor</code> با سه فیلد، الگو شبیه الگوی تاپل است. اگر برای هر فیلد یک متغیر می‌نویسیم، تعداد متغیرها باید با تعداد فیلدهای گونه برابر باشد.</p>
+<p><a id="destructuring-nested-structs-and-enums"></a>
+<a id="nested-structs-and-enums"></a></p>
+<h4 id="ساختارها-و-انواع-شمارشی-تودرتو"><a class="header" href="#ساختارها-و-انواع-شمارشی-تودرتو">ساختارها و انواع شمارشی تودرتو</a></h4>
+<p>تا اینجا ساختارها و انواع شمارشی را در یک سطح تطبیق داده‌ایم. الگو می‌تواند اجزای تودرتو را هم بررسی کند. برای نمونه، قطعه‌کد ۱۹-۱۶ نسخهٔ بازآرایی‌شدهٔ قطعه‌کد ۱۹-۱۵ است که از رنگ‌های RGB و HSV در پیام <code>ChangeColor</code> پشتیبانی می‌کند.</p>
 <figure class="listing" id="listing-19-16">
 <pre><pre class="playground"><code class="language-rust edition2024">enum Color {
     Rgb(i32, i32, i32),
@@ -384,11 +373,13 @@ fn main() {
         _ =&gt; (),
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-19-16">Listing 19-16</a>: تطبیق روی enums تو در تو</figcaption>
+<figcaption><a href="#listing-19-16">Listing 19-16</a>: تطبیق انواع شمارشی تودرتو</figcaption>
 </figure>
-<p>الگوی بازوی اول در عبارت <code>match</code> یک متغیر enum به نام <code>Message::ChangeColor</code> را تطبیق می‌دهد که شامل یک متغیر <code>Color::Rgb</code> است؛ سپس الگو به سه مقدار داخلی <code>i32</code> متصل می‌شود. الگوی بازوی دوم نیز یک متغیر enum به نام <code>Message::ChangeColor</code> را تطبیق می‌دهد، اما enum داخلی به جای آن <code>Color::Hsv</code> را مطابقت می‌دهد. ما می‌توانیم این شرایط پیچیده را در یک عبارت <code>match</code> مشخص کنیم، حتی اگر دو enum درگیر باشند.</p>
-<h4 id="destructuring-structs-and-tuples"><a class="header" href="#destructuring-structs-and-tuples">Destructuring Structs and Tuples</a></h4>
-<p>ما می‌توانیم الگوهای تخریب را به روش‌های پیچیده‌تر ترکیب، تطبیق و تو در تو کنیم. مثال زیر یک تخریب پیچیده را نشان می‌دهد که در آن ساختارها و tuple‌ها را داخل یک tuple تو در تو می‌کنیم و تمام مقادیر اولیه را تخریب می‌کنیم:</p>
+<p>الگوی بازوی اول با گونهٔ <code>Message::ChangeColor</code> حاوی <code>Color::Rgb</code> منطبق می‌شود و سه مقدار درونیِ <code>i32</code> را به متغیرها مقید می‌کند. بازوی دوم هم <code>Message::ChangeColor</code> را می‌پذیرد، اما گونهٔ درونی آن <code>Color::Hsv</code> است. می‌توان این شرط‌های تودرتو را در یک <code>match</code> بیان کرد، هرچند دو نوع شمارشی در آن دخیل‌اند.</p>
+<p><a id="destructuring-structs-and-tuples"></a>
+<a id="structs-and-tuples"></a></p>
+<h4 id="ساختارها-و-تاپلها"><a class="header" href="#ساختارها-و-تاپلها">ساختارها و تاپل‌ها</a></h4>
+<p>می‌توان الگوهای تجزیه را با هم ترکیب کرد و درون هم قرار داد. در نمونهٔ زیر، ساختار و تاپل را درون یک تاپل دیگر می‌گذاریم و همهٔ مقادیر نوع‌های پایه را از آن بیرون می‌آوریم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    struct Point {
 </span><span class="boring">        x: i32,
@@ -397,14 +388,15 @@ fn main() {
 </span><span class="boring">
 </span>    let ((feet, inches), Point { x, y }) = ((3, 10), Point { x: 3, y: -10 });
 <span class="boring">}</span></code></pre></pre>
-<p>این کد به ما اجازه می‌دهد انواع پیچیده را به اجزای سازنده آن‌ها بشکنیم تا بتوانیم مقادیری که به آن‌ها علاقه داریم را جداگانه استفاده کنیم.</p>
-<p>تخریب با الگوها یک روش راحت برای استفاده از بخش‌هایی از مقادیر، مانند مقدار هر فیلد در یک ساختار، به‌صورت جداگانه است.</p>
-<h3 id="ignoring-values-in-a-pattern"><a class="header" href="#ignoring-values-in-a-pattern">Ignoring Values in a Pattern</a></h3>
-<p>گاهی اوقات مفید است که مقادیر را در یک الگو نادیده بگیرید، مانند بازوی آخر یک <code>match</code>، برای دریافت یک catchall که هیچ کاری انجام نمی‌دهد اما تمام مقادیر باقی‌مانده ممکن را در نظر می‌گیرد. چندین روش برای نادیده گرفتن مقادیر کامل یا بخش‌هایی از مقادیر در یک الگو وجود دارد: استفاده از الگوی <code>_</code> (که دیده‌اید)، استفاده از الگوی <code>_</code> درون یک الگوی دیگر، استفاده از نامی که با یک زیرخط شروع می‌شود، یا استفاده از <code>..</code> برای نادیده گرفتن بخش‌های باقی‌مانده یک مقدار. بیایید بررسی کنیم چگونه و چرا از هر یک از این الگوها استفاده کنیم.</p>
-<!-- Old link, do not remove -->
-<p><a id="ignoring-an-entire-value-with-_"></a></p>
-<h4 id="an-entire-value-with-_"><a class="header" href="#an-entire-value-with-_">An Entire Value with <code>_</code></a></h4>
-<p>ما از زیرخط به‌عنوان یک الگوی wildcard استفاده کرده‌ایم که با هر مقداری مطابقت دارد اما به مقدار متصل نمی‌شود. این به‌ویژه به‌عنوان بازوی آخر در یک عبارت <code>match</code> مفید است، اما ما همچنین می‌توانیم آن را در هر الگویی استفاده کنیم، از جمله پارامترهای تابع، همان‌طور که در فهرست 19-17 نشان داده شده است.</p>
+<p>با این کد می‌توانیم مقدارهای پیچیده را به اجزایشان تقسیم کنیم و مقدارهای مورد نیاز را جداگانه به کار ببریم.</p>
+<p>تجزیه با الگو روشی ساده برای کار جداگانه با بخش‌های یک مقدار است، مثلاً وقتی به مقدار هر فیلد ساختار به‌طور مستقل نیاز داریم.</p>
+<p><a id="ignoring-values-in-a-pattern"></a></p>
+<h3 id="نادیده-گرفتن-مقدارها-در-الگو"><a class="header" href="#نادیده-گرفتن-مقدارها-در-الگو">نادیده گرفتن مقدارها در الگو</a></h3>
+<p>گاهی لازم است مقداری را در الگو نادیده بگیریم. مثلاً می‌توانیم بازوی پایانی <code>match</code> را به الگویی همه‌پذیر اختصاص دهیم که همهٔ حالت‌های باقی‌مانده را پوشش دهد و کاری انجام ندهد. برای نادیده گرفتن تمام یا بخشی از یک مقدار، می‌توانیم از <code>_</code> به‌تنهایی یا درون الگویی دیگر، از نامی که با زیرخط آغاز می‌شود، یا از <code>..</code> برای کنار گذاشتن اجزای باقی‌مانده استفاده کنیم. کاربرد هر شکل را بررسی می‌کنیم.</p>
+<p><a id="ignoring-an-entire-value-with-_"></a>
+<a id="an-entire-value-with-_"></a></p>
+<h4 id="نادیده-گرفتن-کل-مقدار-با-_"><a class="header" href="#نادیده-گرفتن-کل-مقدار-با-_">نادیده گرفتن کل مقدار با <code>_</code></a></h4>
+<p>زیرخط الگویی همه‌پذیر است که با هر مقدار منطبق می‌شود و آن را به متغیری مقید نمی‌کند. این الگو در آخرین بازوی <code>match</code> بسیار مفید است، اما در جایگاه‌های دیگر، از جمله پارامترهای تابع، هم می‌توان آن را نوشت. قطعه‌کد ۱۹-۱۷ نمونه‌ای از این کاربرد است.</p>
 <figure class="listing" id="listing-19-17">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn foo(_: i32, y: i32) {
@@ -414,13 +406,14 @@ fn main() {
 fn main() {
     foo(3, 4);
 }</code></pre></pre>
-<figcaption><a href="#listing-19-17">Listing 19-17</a>: استفاده از <code>_</code> در یک امضای تابع</figcaption>
+<figcaption><a href="#listing-19-17">Listing 19-17</a>: استفاده از زیرخط در امضای تابع</figcaption>
 </figure>
-<p>این کد مقدار <code>3</code> را که به‌عنوان آرگومان اول ارسال شده است، کاملاً نادیده می‌گیرد و پیام <code>This code only uses the y parameter: 4</code> را چاپ می‌کند.</p>
-<p>در بیشتر موارد، زمانی که دیگر نیازی به یک پارامتر تابع خاص ندارید، امضای تابع را تغییر می‌دهید تا آن پارامتر استفاده‌نشده را شامل نشود. نادیده گرفتن یک پارامتر تابع می‌تواند به‌ویژه در مواردی مفید باشد که، برای مثال، شما در حال پیاده‌سازی یک trait هستید و به یک امضای خاص نیاز دارید، اما بدنه تابع در پیاده‌سازی شما نیازی به یکی از پارامترها ندارد. در این صورت، از دریافت هشدار کامپایلر درباره پارامترهای استفاده‌نشده جلوگیری می‌کنید، همان‌طور که اگر به جای آن از یک نام استفاده می‌کردید، هشدار دریافت می‌کردید.</p>
-<p><a id="ignoring-parts-of-a-value-with-a-nested-_"></a></p>
-<h4 id="parts-of-a-value-with-a-nested-_"><a class="header" href="#parts-of-a-value-with-a-nested-_">Parts of a Value with a Nested <code>_</code></a></h4>
-<p>ما همچنین می‌توانیم از <code>_</code> در داخل یک الگوی دیگر استفاده کنیم تا فقط بخشی از یک مقدار را نادیده بگیریم. برای مثال، وقتی می‌خواهیم فقط بخشی از یک مقدار را تست کنیم اما نیازی به استفاده از بخش‌های دیگر در کدی که می‌خواهیم اجرا کنیم نداریم. فهرست 19-18 کدی را نشان می‌دهد که مسئول مدیریت مقدار یک تنظیم است. نیازمندی‌های تجاری این است که کاربر نباید اجازه داشته باشد یک سفارشی‌سازی موجود برای یک تنظیم را بازنویسی کند، اما می‌تواند تنظیم را لغو کند و به آن یک مقدار بدهد اگر در حال حاضر لغو شده باشد.</p>
+<p>کد مقدار <code>3</code> را که آرگومان اول است نادیده می‌گیرد و <code>This code only uses the y parameter: 4</code> را چاپ می‌کند.</p>
+<p>معمولاً اگر دیگر به پارامتری نیاز نداشته باشید، آن را از امضای تابع حذف می‌کنید. نادیده گرفتن پارامتر زمانی مفید است که مثلاً باید متد صفتی را با امضای تعیین‌شده پیاده کنید، اما بدنهٔ پیاده‌سازی شما به یکی از پارامترها نیاز ندارد. با <code>_</code> هشدار پارامتر استفاده‌نشده را هم که با نوشتن نام می‌گرفتید دریافت نمی‌کنید.</p>
+<p><a id="ignoring-parts-of-a-value-with-a-nested-_"></a>
+<a id="parts-of-a-value-with-a-nested-_"></a></p>
+<h4 id="نادیده-گرفتن-بخشی-از-مقدار-با-_-تودرتو"><a class="header" href="#نادیده-گرفتن-بخشی-از-مقدار-با-_-تودرتو">نادیده گرفتن بخشی از مقدار با <code>_</code> تودرتو</a></h4>
+<p>می‌توان <code>_</code> را درون الگویی دیگر نوشت تا فقط بخشی از مقدار را نادیده بگیریم. این کار زمانی مفید است که می‌خواهیم بخشی از مقدار را بررسی کنیم و کد بازو به بقیهٔ اجزا نیازی ندارد. قطعه‌کد ۱۹-۱۸ مقدار یک تنظیم را مدیریت می‌کند. طبق نیازمندی برنامه، کاربر نمی‌تواند روی تنظیمی که از پیش سفارشی شده مقدار تازه‌ای بنویسد، اما می‌تواند آن را پاک کند یا اگر خالی است به آن مقدار بدهد.</p>
 <figure class="listing" id="listing-19-18">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut setting_value = Some(5);
@@ -437,11 +430,11 @@ fn main() {
 
     println!("setting is {setting_value:?}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-18">Listing 19-18</a>: استفاده از یک زیرخط در داخل الگوهایی که با متغیرهای <code>Some</code> مطابقت دارند وقتی نیازی به استفاده از مقدار داخل <code>Some</code> نداریم</figcaption>
+<figcaption><a href="#listing-19-18">Listing 19-18</a>: نادیده گرفتن مقدار درون گونه‌های Some با زیرخط</figcaption>
 </figure>
-<p>این کد پیام <code>Can't overwrite an existing customized value</code> را چاپ می‌کند و سپس <code>setting is Some(5)</code> را چاپ می‌کند. در بازوی اول match، نیازی به مطابقت یا استفاده از مقادیر داخل هر یک از متغیرهای <code>Some</code> نداریم، اما باید حالت‌هایی را که در آن‌ها <code>setting_value</code> و <code>new_setting_value</code> در حالت <code>Some</code> هستند، تست کنیم. در این صورت، دلیل تغییر ندادن <code>setting_value</code> را چاپ می‌کنیم و این مقدار تغییر نمی‌کند.</p>
-<p>در تمام موارد دیگر (اگر <code>setting_value</code> یا <code>new_setting_value</code> مقدار <code>None</code> داشته باشند) که توسط الگوی <code>_</code> در بازوی دوم بیان شده است، می‌خواهیم اجازه دهیم <code>new_setting_value</code> به <code>setting_value</code> تبدیل شود.</p>
-<p>ما همچنین می‌توانیم از زیرخط‌ها در مکان‌های مختلف در یک الگو برای نادیده گرفتن مقادیر خاص استفاده کنیم. فهرست 19-19 مثالی از نادیده گرفتن مقادیر دوم و چهارم در یک tuple پنج آیتمی را نشان می‌دهد.</p>
+<p>برنامه ابتدا <code>Can't overwrite an existing customized value</code> و سپس <code>setting is Some(5)</code> را چاپ می‌کند. در بازوی اول فقط لازم است بدانیم <code>setting_value</code> و <code>new_setting_value</code> هر دو از گونهٔ <code>Some</code> هستند. لازم نیست مقدار درونی هیچ‌یک را بررسی یا استفاده کنیم. در این حالت دلیل تغییر نکردن <code>setting_value</code> را چاپ می‌کنیم و مقدارش ثابت می‌ماند.</p>
+<p>بازوی دوم با الگوی <code>_</code> همهٔ حالت‌های دیگر را می‌پذیرد. اگر دست‌کم یکی از <code>setting_value</code> و <code>new_setting_value</code> برابر <code>None</code> باشد، می‌گذاریم <code>new_setting_value</code> جای <code>setting_value</code> را بگیرد.</p>
+<p>برای نادیده گرفتن چند مقدار مشخص می‌توانیم در یک الگو چند زیرخط بنویسیم. در قطعه‌کد ۱۹-۱۹، مقدار دوم و چهارم یک تاپل پنج‌عضوی را نادیده می‌گیریم.</p>
 <figure class="listing" id="listing-19-19">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let numbers = (2, 4, 8, 16, 32);
@@ -452,23 +445,23 @@ fn main() {
         }
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-19">Listing 19-19</a>: نادیده گرفتن بخش‌های مختلف یک tuple</figcaption>
+<figcaption><a href="#listing-19-19">Listing 19-19</a>: نادیده گرفتن چند جزء تاپل</figcaption>
 </figure>
-<p>این کد پیام <code>Some numbers: 2, 8, 32</code> را چاپ می‌کند و مقادیر 4 و 16 نادیده گرفته می‌شوند.</p>
-<!-- Old link, do not remove -->
-<p><a id="ignoring-an-unused-variable-by-starting-its-name-with-_"></a></p>
-<h4 id="an-unused-variable-by-starting-its-name-with-_"><a class="header" href="#an-unused-variable-by-starting-its-name-with-_">An Unused Variable by Starting Its Name with <code>_</code></a></h4>
-<p>اگر یک متغیر ایجاد کنید اما از آن در هیچ جایی استفاده نکنید، راست معمولاً یک هشدار صادر می‌کند زیرا یک متغیر استفاده‌نشده ممکن است یک باگ باشد. با این حال، گاهی اوقات مفید است که بتوانید متغیری ایجاد کنید که هنوز از آن استفاده نمی‌کنید، مانند زمانی که در حال نمونه‌سازی یا تازه شروع یک پروژه هستید. در این وضعیت، می‌توانید به راست بگویید که درباره متغیر استفاده‌نشده هشدار ندهد، با شروع نام متغیر با یک زیرخط. در فهرست 19-20، دو متغیر استفاده‌نشده ایجاد می‌کنیم، اما وقتی این کد را کامپایل می‌کنیم، باید فقط یک هشدار درباره یکی از آن‌ها دریافت کنیم.</p>
+<p>کد <code>Some numbers: 2, 8, 32</code> را چاپ می‌کند و دو مقدار <code>4</code> و <code>16</code> کنار گذاشته می‌شوند.</p>
+<p><a id="ignoring-an-unused-variable-by-starting-its-name-with-_"></a>
+<a id="an-unused-variable-by-starting-its-name-with-_"></a></p>
+<h4 id="آغاز-نام-متغیر-استفادهنشده-با-_"><a class="header" href="#آغاز-نام-متغیر-استفادهنشده-با-_">آغاز نام متغیر استفاده‌نشده با <code>_</code></a></h4>
+<p>اگر متغیری تعریف کنید و هیچ‌جا از آن استفاده نکنید، راست معمولاً هشدار می‌دهد، چون ممکن است نشانهٔ اشکال باشد. اما هنگام ساخت نمونهٔ اولیه یا آغاز پروژه، گاهی عمداً متغیری تعریف می‌کنیم که هنوز استفاده‌ای ندارد. می‌توانیم نامش را با زیرخط آغاز کنیم تا راست هشدار ندهد. در قطعه‌کد ۱۹-۲۰ دو متغیر استفاده‌نشده تعریف می‌کنیم، اما کامپایلر فقط برای یکی هشدار می‌دهد.</p>
 <figure class="listing" id="listing-19-20">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let _x = 5;
     let y = 10;
 }</code></pre></pre>
-<figcaption><a href="#listing-19-20">Listing 19-20</a>: شروع نام متغیر با یک زیرخط برای جلوگیری از هشدارهای متغیر استفاده‌نشده</figcaption>
+<figcaption><a href="#listing-19-20">Listing 19-20</a>: جلوگیری از هشدار متغیر استفاده‌نشده با زیرخط در آغاز نام</figcaption>
 </figure>
-<p>اینجا درباره استفاده نکردن از متغیر <code>y</code> یک هشدار دریافت می‌کنیم، اما درباره استفاده نکردن از <code>_x</code> هشدار نمی‌گیریم.</p>
-<p>توجه داشته باشید که تفاوت ظریفی بین استفاده از فقط <code>_</code> و استفاده از نامی که با یک زیرخط شروع می‌شود وجود دارد. نحو <code>_x</code> همچنان مقدار را به متغیر متصل می‌کند، در حالی که <code>_</code> اصلاً متصل نمی‌شود. برای نشان دادن موردی که این تفاوت اهمیت دارد، فهرست 19-21 به ما یک خطا ارائه می‌دهد.</p>
+<p>برای <code>y</code> هشدار می‌گیریم، اما برای <code>_x</code> هشداری صادر نمی‌شود.</p>
+<p>تفاوت ظریفی بین <code>_</code> و نامی مثل <code>_x</code> وجود دارد. <code>_x</code> همچنان مقدار را به متغیر مقید می‌کند، اما <code>_</code> هیچ پیوندی ایجاد نمی‌کند. قطعه‌کد ۱۹-۲۱ خطایی را نشان می‌دهد که از همین تفاوت ناشی می‌شود.</p>
 <figure class="listing" id="listing-19-21">
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let s = Some(String::from("Hello!"));
@@ -479,9 +472,9 @@ fn main() {
 
     println!("{s:?}");
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-19-21">Listing 19-21</a>: یک متغیر استفاده‌نشده که با یک زیرخط شروع می‌شود همچنان مقدار را متصل می‌کند، که ممکن است مالکیت مقدار را بگیرد</figcaption>
+<figcaption><a href="#listing-19-21">Listing 19-21</a>: نامی که با زیرخط آغاز می‌شود همچنان مقدار را مقید می‌کند و ممکن است مالکیت آن را بگیرد</figcaption>
 </figure>
-<p>ما یک خطا دریافت خواهیم کرد زیرا مقدار <code>s</code> همچنان به <code>_s</code> منتقل می‌شود، که مانع از استفاده دوباره از <code>s</code> می‌شود. با این حال، استفاده از زیرخط به‌تنهایی هرگز به مقدار متصل نمی‌شود. فهرست 19-22 بدون هیچ خطایی کامپایل خواهد شد زیرا <code>s</code> به <code>_</code> منتقل نمی‌شود.</p>
+<p>مقدار درون <code>s</code> به <code>_s</code> منتقل می‌شود، پس استفادهٔ دوباره از <code>s</code> خطاست. در قطعه‌کد ۱۹-۲۲، زیرخطِ تنها مقداری را مقید نمی‌کند و کد بدون خطا کامپایل می‌شود.</p>
 <figure class="listing" id="listing-19-22">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s = Some(String::from("Hello!"));
@@ -492,12 +485,13 @@ fn main() {
 
     println!("{s:?}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-22">Listing 19-22</a>: استفاده از یک زیرخط مقدار را متصل نمی‌کند</figcaption>
+<figcaption><a href="#listing-19-22">Listing 19-22</a>: زیرخط به‌تنهایی مقدار را به متغیری مقید نمی‌کند</figcaption>
 </figure>
-<p>این کد به‌خوبی کار می‌کند زیرا ما هرگز <code>s</code> را به چیزی متصل نمی‌کنیم؛ بنابراین انتقال داده نمی‌شود.</p>
-<p><a id="ignoring-remaining-parts-of-a-value-with-"></a></p>
-<h4 id="remaining-parts-of-a-value-with-"><a class="header" href="#remaining-parts-of-a-value-with-">Remaining Parts of a Value with <code>..</code></a></h4>
-<p>برای مقادیری که بخش‌های زیادی دارند، می‌توانیم از نحو <code>..</code> برای استفاده از بخش‌های خاص و نادیده گرفتن باقی بخش‌ها استفاده کنیم، و نیازی به لیست کردن زیرخط‌ها برای هر مقدار نادیده گرفته‌شده نخواهیم داشت. الگوی <code>..</code> هر بخشی از یک مقدار را که به‌طور صریح در بقیه الگو مطابقت داده نشده نادیده می‌گیرد. در فهرست 19-23، یک struct به نام <code>Point</code> داریم که یک مختصات در فضای سه‌بعدی نگه می‌دارد. در عبارت <code>match</code>، می‌خواهیم فقط روی مختصات <code>x</code> عمل کنیم و مقادیر موجود در فیلدهای <code>y</code> و <code>z</code> را نادیده بگیریم.</p>
+<p>اینجا مقدار درون <code>s</code> به متغیر دیگری مقید نمی‌شود و مالکیتش منتقل نمی‌شود.</p>
+<p><a id="ignoring-remaining-parts-of-a-value-with-"></a>
+<a id="remaining-parts-of-a-value-with-"></a></p>
+<h4 id="نادیده-گرفتن-اجزای-باقیمانده-با-"><a class="header" href="#نادیده-گرفتن-اجزای-باقیمانده-با-">نادیده گرفتن اجزای باقی‌مانده با <code>..</code></a></h4>
+<p>اگر مقدار اجزای زیادی داشته باشد، می‌توانیم اجزای مورد نیاز را مشخص کنیم و با <code>..</code> بقیه را نادیده بگیریم. به این ترتیب، لازم نیست برای تک‌تک اجزای اضافی زیرخط بنویسیم. <code>..</code> هر جزئی را که در بقیهٔ الگو به‌صراحت مشخص نکرده‌ایم می‌پذیرد. در قطعه‌کد ۱۹-۲۳ ساختار <code>Point</code> مختصات نقطه‌ای در فضای سه‌بعدی را نگه می‌دارد. در <code>match</code> فقط به مختصات <code>x</code> نیاز داریم و <code>y</code> و <code>z</code> را نادیده می‌گیریم.</p>
 <figure class="listing" id="listing-19-23">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    struct Point {
@@ -512,10 +506,10 @@ fn main() {
         Point { x, .. } =&gt; println!("x is {x}"),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-23">Listing 19-23</a>: نادیده گرفتن تمام فیلدهای یک <code>Point</code> به‌جز <code>x</code> با استفاده از <code>..</code></figcaption>
+<figcaption><a href="#listing-19-23">Listing 19-23</a>: نادیده گرفتن همهٔ فیلدهای Point جز x با دو نقطه</figcaption>
 </figure>
-<p>ما مقدار <code>x</code> را فهرست می‌کنیم و سپس فقط الگوی <code>..</code> را اضافه می‌کنیم. این سریع‌تر از این است که <code>y: _</code> و <code>z: _</code> را فهرست کنیم، به‌ویژه زمانی که با ساختارهایی کار می‌کنیم که فیلدهای زیادی دارند و فقط یکی یا دو فیلد مهم هستند.</p>
-<p>نحو <code>..</code> به هر تعداد مقداری که نیاز باشد گسترش می‌یابد. فهرست 19-24 نشان می‌دهد که چگونه از <code>..</code> با یک tuple استفاده کنیم.</p>
+<p>در الگو فقط <code>x</code> و <code>..</code> را می‌نویسیم. این شکل از نوشتن <code>y: _</code> و <code>z: _</code> کوتاه‌تر است، به‌ویژه در ساختارهایی با فیلدهای زیاد که فقط به یکی دو فیلد نیاز داریم.</p>
+<p><code>..</code> به تعداد لازم از مقدارها عبور می‌کند. قطعه‌کد ۱۹-۲۴ کاربرد آن را برای تاپل نشان می‌دهد.</p>
 <figure class="listing" id="listing-19-24">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -527,10 +521,10 @@ fn main() {
         }
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-19-24">Listing 19-24</a>: تطبیق فقط اولین و آخرین مقادیر در یک tuple و نادیده گرفتن تمام مقادیر دیگر</figcaption>
+<figcaption><a href="#listing-19-24">Listing 19-24</a>: تطبیق فقط با مقدار اول و آخر تاپل و نادیده گرفتن بقیه</figcaption>
 </figure>
-<p>در این کد، مقدار اول و آخر با <code>first</code> و <code>last</code> مطابقت داده می‌شوند. الگوی <code>..</code> تمام مقادیر میانی را مطابقت داده و نادیده می‌گیرد.</p>
-<p>با این حال، استفاده از <code>..</code> باید بدون ابهام باشد. اگر مشخص نباشد کدام مقادیر برای تطبیق و کدام برای نادیده گرفتن در نظر گرفته شده‌اند، راست به ما خطا می‌دهد. فهرست 19-25 مثالی از استفاده از <code>..</code> به شکلی مبهم را نشان می‌دهد، بنابراین کامپایل نخواهد شد.</p>
+<p>مقدار اول و آخر به <code>first</code> و <code>last</code> مقید می‌شوند و <code>..</code> همهٔ مقدارهای میان آن‌ها را نادیده می‌گیرد.</p>
+<p>کاربرد <code>..</code> باید بدون ابهام باشد. اگر معلوم نباشد کدام اجزا باید مقید و کدام باید نادیده گرفته شوند، راست خطا می‌دهد. قطعه‌کد ۱۹-۲۵ نمونهٔ مبهمی را نشان می‌دهد که کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-19-25">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
@@ -542,9 +536,9 @@ fn main() {
         },
     }
 }</code></pre>
-<figcaption><a href="#listing-19-25">Listing 19-25</a>: تلاشی برای استفاده از <code>..</code> به شکلی مبهم</figcaption>
+<figcaption><a href="#listing-19-25">Listing 19-25</a>: تلاش برای استفادهٔ مبهم از دو نقطه</figcaption>
 </figure>
-<p>وقتی این مثال را کامپایل می‌کنیم، این خطا را دریافت می‌کنیم:</p>
+<p>پیام کامپایلر چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling patterns v0.1.0 (file:///projects/patterns)
 error: `..` can only be used once per tuple pattern
@@ -557,10 +551,12 @@ error: `..` can only be used once per tuple pattern
 
 error: could not compile `patterns` (bin "patterns") due to 1 previous error
 </code></pre>
-<p>برای راست امکان‌پذیر نیست که تعیین کند چند مقدار در tuple باید نادیده گرفته شود قبل از اینکه یک مقدار را با <code>second</code> تطبیق دهد و سپس چند مقدار دیگر را بعد از آن نادیده بگیرد. این کد می‌تواند به این معنا باشد که می‌خواهیم <code>2</code> را نادیده بگیریم، <code>second</code> را به <code>4</code> متصل کنیم، و سپس <code>8</code>، <code>16</code> و <code>32</code> را نادیده بگیریم؛ یا اینکه می‌خواهیم <code>2</code> و <code>4</code> را نادیده بگیریم، <code>second</code> را به <code>8</code> متصل کنیم، و سپس <code>16</code> و <code>32</code> را نادیده بگیریم؛ و غیره. نام متغیر <code>second</code> برای راست معنی خاصی ندارد، بنابراین به دلیل استفاده از <code>..</code> در دو مکان به این شکل مبهم، خطای کامپایل دریافت می‌کنیم.</p>
-<h3 id="extra-conditionals-with-match-guards"><a class="header" href="#extra-conditionals-with-match-guards">Extra Conditionals with Match Guards</a></h3>
-<p>یک <em>match guard</em> یک شرط اضافی <code>if</code> است که پس از الگو در یک بازوی <code>match</code> مشخص می‌شود و باید برای انتخاب آن بازو نیز مطابقت داشته باشد. Match guardها برای بیان ایده‌های پیچیده‌تر از آنچه که یک الگو به‌تنهایی اجازه می‌دهد، مفید هستند. این قابلیت فقط در عبارات <code>match</code> در دسترس است، نه در عبارات <code>if let</code> یا <code>while let</code>.</p>
-<p>شرط می‌تواند از متغیرهایی که در الگو ایجاد شده‌اند استفاده کند. فهرست 19-26 یک <code>match</code> را نشان می‌دهد که بازوی اول آن دارای الگوی <code>Some(x)</code> است و همچنین دارای یک match guard <code>if x % 2 == 0</code> است (که در صورتی که عدد زوج باشد، true خواهد بود).</p>
+<p>راست نمی‌تواند تعیین کند پیش از مقید کردن <code>second</code> چند مقدار و پس از آن چند مقدار باید نادیده گرفته شوند. مثلاً می‌توان <code>2</code> را کنار گذاشت، <code>4</code> را به <code>second</code> مقید کرد و از <code>8</code>، <code>16</code> و <code>32</code> گذشت. یا می‌توان از <code>2</code> و <code>4</code> گذشت، <code>8</code> را به <code>second</code> مقید کرد و <code>16</code> و <code>32</code> را نادیده گرفت. نام <code>second</code> برای راست معنای ویژه‌ای ندارد، پس به دلیل ابهام ناشی از دو <code>..</code> در یک الگوی تاپل، کامپایلر خطا می‌دهد.</p>
+<p><a id="extra-conditionals-with-match-guards"></a>
+<a id="adding-conditionals-with-match-guards"></a></p>
+<h3 id="افزودن-شرط-با-نگهبان-تطبیق"><a class="header" href="#افزودن-شرط-با-نگهبان-تطبیق">افزودن شرط با نگهبان تطبیق</a></h3>
+<p><em>نگهبان تطبیق</em> (match guard) شرطی با <code>if</code> است که پس از الگوی بازوی <code>match</code> می‌آید. برای انتخاب بازو، هم الگو باید منطبق شود و هم شرط برقرار باشد. با نگهبان می‌توان شرط‌هایی را بیان کرد که در خود الگو نمی‌گنجند. این سازوکار ویژهٔ بازوهای <code>match</code> است. در <code>if let</code> و <code>while let</code> نگهبانی با این نحو نداریم.</p>
+<p>شرط می‌تواند از متغیرهای تعریف‌شده در الگو استفاده کند. در قطعه‌کد ۱۹-۲۶ نخستین بازو الگوی <code>Some(x)</code> و نگهبان <code>if x % 2 == 0</code> را دارد که برای عدد زوج درست است.</p>
 <figure class="listing" id="listing-19-26">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let num = Some(4);
@@ -571,12 +567,12 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
         None =&gt; (),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-26">Listing 19-26</a>: افزودن یک match guard به یک الگو</figcaption>
+<figcaption><a href="#listing-19-26">Listing 19-26</a>: افزودن نگهبان تطبیق به الگو</figcaption>
 </figure>
-<p>این مثال پیام <code>The number 4 is even</code> را چاپ می‌کند. وقتی <code>num</code> با الگوی بازوی اول مقایسه می‌شود، مطابقت دارد، زیرا <code>Some(4)</code> با <code>Some(x)</code> مطابقت دارد. سپس match guard بررسی می‌کند که آیا باقی‌مانده تقسیم <code>x</code> بر 2 برابر با 0 است یا نه، و چون این شرط برقرار است، بازوی اول انتخاب می‌شود.</p>
-<p>اگر مقدار <code>num</code> برابر با <code>Some(5)</code> بود، match guard در بازوی اول false می‌شد زیرا باقی‌مانده تقسیم 5 بر 2 برابر با 1 است که برابر با 0 نیست. راست سپس به بازوی دوم می‌رود که مطابقت دارد زیرا بازوی دوم match guard ندارد و بنابراین با هر متغیر <code>Some</code> مطابقت دارد.</p>
-<p>هیچ راهی برای بیان شرط <code>if x % 2 == 0</code> در داخل یک الگو وجود ندارد، بنابراین match guard به ما امکان بیان این منطق را می‌دهد. نقطه ضعف این قابلیت اضافی این است که کامپایلر سعی نمی‌کند بررسی کند که آیا تمام موارد پوشش داده شده‌اند یا نه وقتی که match guardها درگیر هستند.</p>
-<p>در فهرست 19-11 اشاره کردیم که می‌توانیم از match guardها برای حل مشکل shadowing الگو استفاده کنیم. به یاد بیاورید که ما یک متغیر جدید در داخل الگو در عبارت <code>match</code> ایجاد کردیم به جای استفاده از متغیر بیرون از <code>match</code>. آن متغیر جدید به این معنا بود که نمی‌توانستیم مقدار متغیر بیرونی را تست کنیم. فهرست 19-27 نشان می‌دهد که چگونه می‌توانیم از یک match guard برای رفع این مشکل استفاده کنیم.</p>
+<p>این نمونه <code>The number 4 is even</code> را چاپ می‌کند. مقدار <code>num</code> با الگوی اول منطبق است، چون <code>Some(4)</code> با <code>Some(x)</code> تطبیق دارد. سپس نگهبان بررسی می‌کند که باقی‌ماندهٔ تقسیم <code>x</code> بر ۲ برابر صفر باشد. چون شرط برقرار است، بازوی اول انتخاب می‌شود.</p>
+<p>اگر <code>num</code> برابر <code>Some(5)</code> بود، نگهبان بازوی اول مقدار <code>false</code> می‌داد، چون باقی‌ماندهٔ تقسیم ۵ بر ۲ برابر ۱ است. راست سراغ بازوی دوم می‌رفت که نگهبان ندارد و هر گونهٔ <code>Some</code> را می‌پذیرد.</p>
+<p>خود الگو نمی‌تواند شرط <code>if x % 2 == 0</code> را بیان کند. نگهبان این امکان را فراهم می‌کند، اما کامپایلر برای اثبات پوشش کاملِ <code>match</code> به شرط بازوی نگهبان‌دار تکیه نمی‌کند.</p>
+<p>در قطعه‌کد ۱۹-۱۱ دیدیم که نام تازه‌ای در الگوی <code>match</code> می‌تواند نامی بیرونی را بپوشاند. این نام تازه مانع مقایسه با مقدار متغیر بیرونی می‌شد. قطعه‌کد ۱۹-۲۷ با نگهبان تطبیق این مشکل را برطرف می‌کند.</p>
 <figure class="listing" id="listing-19-27">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -591,11 +587,11 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
 
     println!("at the end: x = {x:?}, y = {y}");
 }</code></pre></pre>
-<figcaption><a href="#listing-19-27">Listing 19-27</a>: استفاده از یک match guard برای آزمایش برابری با یک متغیر بیرونی</figcaption>
+<figcaption><a href="#listing-19-27">Listing 19-27</a>: بررسی برابری با متغیر بیرونی از راه نگهبان تطبیق</figcaption>
 </figure>
-<p>این کد اکنون پیام <code>Default case, x = Some(5)</code> را چاپ می‌کند. الگوی بازوی دوم match یک متغیر جدید <code>y</code> که متغیر بیرونی <code>y</code> را shadow کند معرفی نمی‌کند، به این معنا که می‌توانیم از متغیر بیرونی <code>y</code> در match guard استفاده کنیم. به جای مشخص کردن الگو به‌عنوان <code>Some(y)</code> که متغیر بیرونی <code>y</code> را shadow می‌کرد، ما <code>Some(n)</code> را مشخص می‌کنیم. این یک متغیر جدید <code>n</code> ایجاد می‌کند که هیچ چیزی را shadow نمی‌کند زیرا هیچ متغیر <code>n</code> در خارج از <code>match</code> وجود ندارد.</p>
-<p>Match guard <code>if n == y</code> یک الگو نیست و بنابراین متغیرهای جدیدی را معرفی نمی‌کند. این <code>y</code> <em>همان</em> متغیر بیرونی <code>y</code> است و یک متغیر جدید که آن را shadow کند نیست، و می‌توانیم با مقایسه <code>n</code> با <code>y</code> به دنبال مقداری باشیم که با مقدار بیرونی <code>y</code> یکسان باشد.</p>
-<p>همچنین می‌توانید از عملگر <em>یا</em> <code>|</code> در یک match guard استفاده کنید تا چندین الگو مشخص کنید؛ شرط match guard برای تمام الگوها اعمال خواهد شد. فهرست 19-28 تقدم هنگام ترکیب یک الگو که از <code>|</code> استفاده می‌کند با یک match guard را نشان می‌دهد. بخش مهم این مثال این است که match guard <code>if y</code> برای <code>4</code>، <code>5</code>، <em>و</em> <code>6</code> اعمال می‌شود، حتی اگر ممکن است به نظر برسد که <code>if y</code> فقط برای <code>6</code> اعمال می‌شود.</p>
+<p>کد ابتدا <code>Default case, x = Some(5)</code> و سپس <code>at the end: x = Some(5), y = 10</code> را چاپ می‌کند. بازوی دوم متغیر <code>y</code> تازه‌ای تعریف نمی‌کند، پس در نگهبان به <code>y</code> بیرونی دسترسی داریم. به‌جای <code>Some(y)</code> که <code>y</code> بیرونی را می‌پوشاند، <code>Some(n)</code> می‌نویسیم. چون بیرون از <code>match</code> متغیر <code>n</code> نداریم، این نام چیزی را نمی‌پوشاند.</p>
+<p>نگهبان <code>if n == y</code> شرط است و نام تازه‌ای تعریف نمی‌کند. بنابراین <code>y</code> همان متغیر بیرونی است و با مقایسهٔ <code>n</code> و <code>y</code> می‌توانیم به‌دنبال مقداری برابر با <code>y</code> بیرونی بگردیم.</p>
+<p>اگر الگوی بازو با عملگر <code>|</code> چند گزینه داشته باشد، شرط نگهبان بر همهٔ گزینه‌ها اعمال می‌شود. قطعه‌کد ۱۹-۲۸ تقدم آن‌ها را نشان می‌دهد. نگهبان <code>if y</code> به هر سه مقدار <code>4</code>، <code>5</code> و <code>6</code> مربوط است.</p>
 <figure class="listing" id="listing-19-28">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let x = 4;
@@ -606,17 +602,19 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
         _ =&gt; println!("no"),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-28">Listing 19-28</a>: ترکیب چندین الگو با یک match guard</figcaption>
+<figcaption><a href="#listing-19-28">Listing 19-28</a>: ترکیب چند الگو با یک نگهبان تطبیق</figcaption>
 </figure>
-<p>شرط مطابقت بیان می‌کند که بازو فقط زمانی مطابقت دارد که مقدار <code>x</code> برابر با <code>4</code>، <code>5</code>، یا <code>6</code> <em>و</em> مقدار <code>y</code> برابر با <code>true</code> باشد. وقتی این کد اجرا می‌شود، الگوی بازوی اول مطابقت دارد زیرا <code>x</code> برابر با <code>4</code> است، اما match guard <code>if y</code> برابر با false است، بنابراین بازوی اول انتخاب نمی‌شود. کد به بازوی دوم می‌رود که مطابقت دارد، و این برنامه <code>no</code> را چاپ می‌کند. دلیل این است که شرط <code>if</code> برای کل الگوی <code>4 | 5 | 6</code> اعمال می‌شود، نه فقط برای مقدار آخر <code>6</code>. به عبارت دیگر، تقدم یک match guard نسبت به یک الگو به این شکل رفتار می‌کند:</p>
+<p>بازو فقط وقتی انتخاب می‌شود که <code>x</code> برابر <code>4</code>، <code>5</code> یا <code>6</code> باشد و <code>y</code> هم <code>true</code> باشد. هنگام اجرا، <code>x</code> برابر <code>4</code> است، پس الگوی بازوی اول منطبق می‌شود. اما <code>y</code> مقدار <code>false</code> دارد و بازوی اول انتخاب نمی‌شود. برنامه بازوی دوم را انتخاب می‌کند و <code>no</code> چاپ می‌شود. برای نمایش تقدم، می‌توان نقش نگهبان را به‌صورت زیر تصور کرد:</p>
 <pre><code class="language-text">(4 | 5 | 6) if y =&gt; ...
 </code></pre>
-<p>و نه به این شکل:</p>
+<p>اگر نگهبان فقط به آخرین گزینه تعلق داشت، شکل فرضی چنین بود:</p>
 <pre><code class="language-text">4 | 5 | (6 if y) =&gt; ...
 </code></pre>
-<p>بعد از اجرای کد، رفتار تقدم آشکار می‌شود: اگر match guard فقط برای مقدار نهایی در لیست مقادیر مشخص‌شده با استفاده از عملگر <code>|</code> اعمال می‌شد، بازو مطابقت می‌داشت و برنامه پیام <code>yes</code> را چاپ می‌کرد.</p>
-<h3 id="-bindings"><a class="header" href="#-bindings"><code>@</code> Bindings</a></h3>
-<p>عملگر <em>at</em> (<code>@</code>) به ما امکان می‌دهد یک متغیر ایجاد کنیم که یک مقدار را نگه می‌دارد و همزمان آن مقدار را برای تطبیق با الگو آزمایش می‌کند. در فهرست 19-29، ما می‌خواهیم بررسی کنیم که آیا فیلد <code>id</code> در <code>Message::Hello</code> در بازه <code>3..=7</code> قرار دارد یا نه. همچنین می‌خواهیم مقدار را به متغیر <code>id_variable</code> متصل کنیم تا بتوانیم در کد مرتبط با بازو از آن استفاده کنیم. می‌توانستیم این متغیر را <code>id</code> بنامیم، مشابه فیلد، اما برای این مثال از نام متفاوتی استفاده خواهیم کرد.</p>
+<p>خروجی تفاوت را نشان می‌دهد. اگر شرط تنها برای گزینهٔ آخر بررسی می‌شد، <code>4</code> بازوی اول را انتخاب می‌کرد و <code>yes</code> چاپ می‌شد.</p>
+<p><a id="-bindings"></a>
+<a id="using--bindings"></a></p>
+<h3 id="مقید-کردن-مقدار-با-"><a class="header" href="#مقید-کردن-مقدار-با-">مقید کردن مقدار با <code>@</code></a></h3>
+<p>با عملگر <code>@</code> می‌توانیم هم‌زمان بررسی کنیم که مقداری با الگو منطبق است و همان مقدار را به متغیری مقید کنیم. در قطعه‌کد ۱۹-۲۹ می‌خواهیم ببینیم فیلد <code>id</code> در <code>Message::Hello</code> در بازهٔ <code>3..=7</code> قرار دارد یا خیر. همچنین مقدار آن را به <code>id</code> مقید می‌کنیم تا بتوانیم در کد بازو از آن استفاده کنیم.</p>
 <figure class="listing" id="listing-19-29">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum Message {
@@ -635,15 +633,16 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
         Message::Hello { id } =&gt; println!("Found some other id: {id}"),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-29">Listing 19-29</a>: استفاده از <code>@</code> برای اتصال به یک مقدار در یک الگو و همزمان آزمایش آن</figcaption>
+<figcaption><a href="#listing-19-29">Listing 19-29</a>: بررسی و مقید کردن هم‌زمان مقدار در الگو با @</figcaption>
 </figure>
-<p>این مثال پیام <code>Found an id in range: 5</code> را چاپ می‌کند. با مشخص کردن <code>id_variable @</code> قبل از بازه <code>3..=7</code>، ما هر مقداری که با بازه مطابقت داشت را ذخیره می‌کنیم و همزمان بررسی می‌کنیم که آیا مقدار با الگوی بازه مطابقت دارد.</p>
-<p>در بازوی دوم، جایی که فقط یک بازه در الگو مشخص شده است، کدی که با بازو مرتبط است متغیری ندارد که مقدار واقعی فیلد <code>id</code> را شامل شود. مقدار فیلد <code>id</code> می‌توانست 10، 11، یا 12 باشد، اما کدی که با آن الگو مرتبط است نمی‌داند مقدار چیست. کد بازو نمی‌تواند از مقدار فیلد <code>id</code> استفاده کند، زیرا ما مقدار <code>id</code> را در یک متغیر ذخیره نکرده‌ایم.</p>
-<p>در بازوی آخر، جایی که یک متغیر بدون بازه مشخص کرده‌ایم، مقدار برای استفاده در کد بازو در متغیری به نام <code>id</code> در دسترس است. دلیل این است که ما از نحو کوتاه فیلدهای struct استفاده کرده‌ایم. اما در این بازو هیچ آزمایشی برای مقدار در فیلد <code>id</code> اعمال نکرده‌ایم، همان‌طور که در دو بازوی اول انجام دادیم: هر مقداری با این الگو مطابقت خواهد داشت.</p>
-<p>استفاده از <code>@</code> به ما امکان می‌دهد یک مقدار را آزمایش کنیم و همزمان آن را در یک متغیر ذخیره کنیم، همه در یک الگو.</p>
-<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
-<p>الگوهای راست در تشخیص بین انواع مختلف داده بسیار مفید هستند. وقتی در عبارات <code>match</code> استفاده می‌شوند، راست اطمینان حاصل می‌کند که الگوهای شما تمام مقادیر ممکن را پوشش می‌دهند، وگرنه برنامه شما کامپایل نخواهد شد. الگوها در عبارات <code>let</code> و پارامترهای تابع این ساختارها را مفیدتر می‌کنند و تخریب مقادیر به بخش‌های کوچک‌تر را همزمان با تخصیص به متغیرها ممکن می‌سازند. ما می‌توانیم الگوهای ساده یا پیچیده‌ای ایجاد کنیم که نیازهای ما را برآورده کنند.</p>
-<p>در فصل ماقبل آخر این کتاب، به برخی از جنبه‌های پیشرفته از ویژگی‌های مختلف راست خواهیم پرداخت.</p>
+<p>کد <code>Found an id in range: 5</code> را چاپ می‌کند. با گذاشتن <code>id @</code> پیش از <code>3..=7</code>، هر مقداری که در بازه باشد در متغیر <code>id</code> قرار می‌گیرد.</p>
+<p>در الگوی بازوی دوم فقط یک بازه نوشته‌ایم، پس کد آن بازو متغیری ندارد که مقدار واقعی فیلد <code>id</code> را نگه دارد. ممکن است فیلد برابر ۱۰، ۱۱ یا ۱۲ باشد و کد بازو نمی‌تواند تشخیص دهد کدام مقدار بوده است، چون مقدار را به متغیری مقید نکرده‌ایم.</p>
+<p>در بازوی آخر، با شکل کوتاه فیلد ساختار، مقدار را به متغیر <code>id</code> مقید می‌کنیم و در کد بازو به آن دسترسی داریم. چون برای این فیلد شرطی مانند بازه‌های دو بازوی اول تعیین نکرده‌ایم، هر مقداری در این جایگاه پذیرفته می‌شود.</p>
+<p><code>@</code> امکان بررسی و مقید کردن مقدار را در یک الگو فراهم می‌کند.</p>
+<p><a id="chapter-19-summary"></a></p>
+<h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
+<p>الگوهای راست به ما کمک می‌کنند شکل‌های گوناگون داده را از یکدیگر تشخیص دهیم. در عبارت <code>match</code>، راست بررسی می‌کند که بازوها همهٔ مقادیر ممکن را پوشش دهند و در صورت پوشش ناکافی کد کامپایل نمی‌شود. الگوها در دستورهای <code>let</code> و پارامترهای تابع اجازه می‌دهند مقدار را به بخش‌های کوچک‌تر تجزیه کنیم و هر بخش را به متغیری مقید کنیم. بسته به نیاز می‌توان الگوهای ساده یا پیچیده نوشت.</p>
+<p>در فصل یکی‌مانده‌به‌آخر، جنبه‌های پیشرفته‌تر چند قابلیت راست را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -674,22 +673,6 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -708,7 +691,6 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

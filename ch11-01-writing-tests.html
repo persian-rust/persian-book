@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,36 +160,29 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="چگونه-تست-بنویسیم"><a class="header" href="#چگونه-تست-بنویسیم">چگونه تست بنویسیم</a></h2>
-<p>تست‌ها توابعی در Rust هستند که بررسی می‌کنند کد غیرتستی به شکل مورد انتظار کار می‌کند. بدنه توابع تست معمولاً این سه عمل را انجام می‌دهد:</p>
+                        <p><a id="how-to-write-tests"></a></p>
+<h2 id="چگونه-آزمون-بنویسیم"><a class="header" href="#چگونه-آزمون-بنویسیم">چگونه آزمون بنویسیم؟</a></h2>
+<p><em>آزمون‌ها</em> توابعی در راست‌اند که بررسی می‌کنند کدِ تحت آزمون مطابق انتظار کار می‌کند. بدنهٔ تابع آزمون معمولاً سه کار انجام می‌دهد:</p>
 <ul>
-<li>تنظیم هر داده یا وضعیت مورد نیاز.</li>
-<li>اجرای کدی که می‌خواهید تست کنید.</li>
-<li>تأیید اینکه نتایج همان چیزی است که انتظار دارید.</li>
+<li>داده‌ها یا وضعیت لازم را آماده می‌کند.</li>
+<li>کدِ مورد نظر را اجرا می‌کند.</li>
+<li>با یک گزارهٔ آزمون بررسی می‌کند که نتیجه مطابق انتظار است.</li>
 </ul>
-<p>بیایید به ویژگی‌هایی که Rust به طور خاص برای نوشتن تست‌هایی که این اقدامات را انجام می‌دهند فراهم کرده است نگاهی بیندازیم. این ویژگی‌ها شامل ویژگی <code>test</code>، چند ماکرو و ویژگی <code>should_panic</code> هستند.</p>
-<h3 id="آناتومی-یک-تابع-تست"><a class="header" href="#آناتومی-یک-تابع-تست">آناتومی یک تابع تست</a></h3>
-<p>در ساده‌ترین حالت، یک تست در Rust یک تابع است که با ویژگی <code>test</code> حاشیه‌نویسی شده است. ویژگی‌ها متاداده‌هایی درباره بخش‌های کد Rust هستند؛ یک مثال ویژگی <code>derive</code> است که در فصل ۵ با ساختارها استفاده کردیم. برای تغییر یک تابع به یک تابع تست، <code>#[test]</code> را به خط قبل از <code>fn</code> اضافه کنید. وقتی تست‌های خود را با فرمان <code>cargo test</code> اجرا می‌کنید، Rust یک باینری تست رانر ایجاد می‌کند که توابع حاشیه‌نویسی‌شده را اجرا می‌کند و گزارش می‌دهد که آیا هر تابع تست موفق یا ناموفق بوده است.</p>
-<p>هر زمان که یک پروژه کتابخانه‌ای جدید با Cargo ایجاد می‌کنیم، یک ماژول تست با یک تابع تست در آن به صورت خودکار برای ما تولید می‌شود. این ماژول یک قالب برای نوشتن تست‌های شما فراهم می‌کند تا نیازی به جستجوی ساختار و نحو دقیق هر بار که یک پروژه جدید شروع می‌کنید نداشته باشید. می‌توانید هر تعداد تابع تست اضافی و هر تعداد ماژول تست اضافی که می‌خواهید اضافه کنید!</p>
-<p>ما برخی از جنبه‌های نحوه عملکرد تست‌ها را با آزمایش قالب تست قبل از اینکه واقعاً کدی را تست کنیم بررسی خواهیم کرد. سپس تست‌هایی در دنیای واقعی می‌نویسیم که برخی کدهایی که نوشته‌ایم را فراخوانی می‌کنند و تأیید می‌کنند که رفتار آن صحیح است.</p>
-<p>بیایید یک پروژه کتابخانه‌ای جدید به نام <code>adder</code> ایجاد کنیم که دو عدد را با هم جمع کند:</p>
+<p>امکاناتی مانند صفت <code>test</code>، چند ماکرو و صفت <code>should_panic</code> به ما کمک می‌کنند این آزمون‌ها را بنویسیم.</p>
+<p><a id="the-anatomy-of-a-test-function"></a>
+<a id="structuring-test-functions"></a></p>
+<h3 id="ساختار-تابع-آزمون"><a class="header" href="#ساختار-تابع-آزمون">ساختار تابع آزمون</a></h3>
+<p>ساده‌ترین آزمون در راست تابعی است که صفت (attribute) <code>test</code> دارد. صفت‌ها فراداده‌ای دربارهٔ بخش‌هایی از کد راست‌اند. نمونه‌ای از آن‌ها صفت <code>derive</code> است که در فصل ۵ برای ساختارها به کار بردیم. برای تبدیل تابعی به آزمون، <code>#[test]</code> را در سطر پیش از <code>fn</code> بنویسید. با اجرای <code>cargo test</code>، راست برنامهٔ اجراییِ آزمون‌گردان را می‌سازد که توابع مشخص‌شده را اجرا می‌کند و نتیجهٔ هر آزمون را گزارش می‌دهد.</p>
+<p>هر بار با کارگو پروژهٔ کتابخانه‌ای تازه‌ای می‌سازیم، کارگو ماژولی شامل یک تابع آزمون تولید می‌کند. این ماژول الگویی برای آزمون‌نویسی است تا هنگام شروع هر پروژه مجبور نباشید ساختار و نحو دقیق را دوباره پیدا کنید. می‌توانید هر تعداد تابع و ماژول آزمون دیگر اضافه کنید.</p>
+<p>ابتدا با تغییر آزمون نمونه، شیوهٔ کار آزمون‌ها را بررسی می‌کنیم. سپس برای کدی که خودمان نوشته‌ایم آزمون‌هایی می‌نویسیم تا درستی رفتارش را بررسی کنیم.</p>
+<p>پروژهٔ کتابخانه‌ای <code>adder</code> را برای جمع دو عدد می‌سازیم:</p>
 <pre><code class="language-console">$ cargo new adder --lib
      Created library `adder` project
 $ cd adder
 </code></pre>
-<p>محتویات فایل <em>src/lib.rs</em> در کتابخانه <code>adder</code> شما باید شبیه به لیست ۱۱-۱ باشد.</p>
+<p>محتوای فایل <em>src/lib.rs</em> در کتابخانهٔ <code>adder</code> باید مانند قطعه‌کد ۱۱-۱ باشد.</p>
 <figure class="listing" id="listing-11-1">
 <span class="file-name">Filename: src/lib.rs</span>
-<!-- manual-regeneration
-cd listings/ch11-writing-automated-tests
-rm -rf listing-11-01
-cargo new listing-11-01 --lib --name adder
-cd listing-11-01
-echo "$ cargo test" > output.txt
-RUSTFLAGS="-A unused_variables -A dead_code" RUST_TEST_THREADS=1 cargo test >> output.txt 2>&1
-git diff output.txt # commit any relevant changes; discard irrelevant ones
-cd ../../..
--->
 <pre><code class="language-rust noplayground">pub fn add(left: u64, right: u64) -&gt; u64 {
     left + right
 }
@@ -227,12 +197,12 @@ mod tests {
         assert_eq!(result, 4);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-1">Listing 11-1</a>: کدی که به طور خودکار توسط <code>cargo new</code> تولید می‌شود</figcaption>
+<figcaption><a href="#listing-11-1">Listing 11-1</a>: کدی که cargo new به‌طور خودکار تولید می‌کند</figcaption>
 </figure>
-<p>این فایل با یک تابع نمونه به نام <code>add</code> شروع می‌شود تا چیزی برای تست کردن داشته باشیم.</p>
-<p>فعلاً روی تابع <code>it_works</code> تمرکز می‌کنیم. به حاشیه‌نویسی <code>#[test]</code> توجه کنید: این ویژگی نشان می‌دهد که این یک تابع تست است، بنابراین تست رانر می‌داند که این تابع را به عنوان یک تست در نظر بگیرد. ممکن است توابع غیرتستی نیز در ماژول <code>tests</code> داشته باشیم که به تنظیم سناریوهای مشترک یا انجام عملیات‌های مشترک کمک می‌کنند، بنابراین همیشه باید مشخص کنیم کدام توابع تست هستند.</p>
-<p>بدنه تابع نمونه از ماکرو <code>assert_eq!</code> استفاده می‌کند تا اطمینان حاصل کند که <code>result</code>، که حاوی نتیجه فراخوانی <code>add</code> با مقادیر ۲ و ۲ است، برابر با ۴ باشد. این اطمینان به عنوان یک مثال از فرمت یک تست معمولی عمل می‌کند. بیایید آن را اجرا کنیم تا ببینیم این تست پاس می‌شود.</p>
-<p>فرمان <code>cargo test</code> تمام تست‌های پروژه ما را اجرا می‌کند، همانطور که در لیست ۱۱-۲ نشان داده شده است.</p>
+<p>در ابتدای فایل تابع نمونهٔ <code>add</code> آمده است تا کدی برای آزمودن داشته باشیم.</p>
+<p>فعلاً فقط تابع <code>it_works</code> را بررسی می‌کنیم. صفت <code>#[test]</code> به آزمون‌گردان می‌گوید که این تابع یک آزمون است. ماژول <code>tests</code> می‌تواند توابع کمکی برای آماده‌سازی وضعیت مشترک یا انجام کارهای تکراری هم داشته باشد. به همین دلیل باید توابع آزمون را صریح مشخص کنیم.</p>
+<p>در بدنهٔ آزمون، ماکروی <code>assert_eq!</code> بررسی می‌کند که <code>result</code>، یعنی حاصل فراخوانی <code>add</code> با ۲ و ۲، برابر با ۴ باشد. این گزاره ساختار معمول یک آزمون را نشان می‌دهد. آن را اجرا کنیم تا نتیجه را ببینیم.</p>
+<p>فرمان <code>cargo test</code> همهٔ آزمون‌های پروژه را اجرا می‌کند. قطعه‌کد ۱۱-۲ خروجی را نشان می‌دهد.</p>
 <figure class="listing" id="listing-11-2">
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
@@ -251,24 +221,14 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<figcaption><a href="#listing-11-2">Listing 11-2</a>: خروجی اجرای تستی که به طور خودکار تولید شده است</figcaption>
+<figcaption><a href="#listing-11-2">Listing 11-2</a>: خروجی اجرای آزمون تولیدشده به‌صورت خودکار</figcaption>
 </figure>
-<p>Cargo تست را کامپایل و اجرا کرد. خط <code>running 1 test</code> را می‌بینیم. خط بعدی نام تابع تست تولیدشده را نشان می‌دهد، که <code>tests::it_works</code> نام دارد، و نتیجه اجرای آن تست <code>ok</code> است. خلاصه کلی <code>test result: ok.</code> نشان می‌دهد که تمام تست‌ها پاس شده‌اند، و بخشی که <code>1 passed; 0 failed</code> را می‌خواند تعداد تست‌هایی که پاس شده‌اند یا ناموفق بوده‌اند را نشان می‌دهد.</p>
-<p>امکان علامت‌گذاری یک تست به‌عنوان ignored وجود دارد تا در یک اجرای خاص اجرا نشود؛<br />
-ما این موضوع را در بخش <a href="ch11-02-running-tests.html#ignoring-some-tests-unless-specifically-requested">“نادیده گرفتن برخی تست‌ها مگر در صورت درخواست خاص”</a><!-- ignore --><br />
-در ادامه‌ی این فصل بررسی خواهیم کرد.<br />
-چون در اینجا این کار را انجام نداده‌ایم، خلاصه نشان‌دهنده‌ی <code>0 ignored</code> است.<br />
-همچنین می‌توانیم آرگومانی به دستور <code>cargo test</code> بدهیم تا فقط تست‌هایی اجرا شوند که نامشان با رشته‌ای مطابقت دارد؛<br />
-این کار <em>filtering</em> نامیده می‌شود و در بخش <a href="ch11-02-running-tests.html#running-a-subset-of-tests-by-name">“اجرای زیرمجموعه‌ای از تست‌ها بر اساس نام”</a><!-- ignore --> بررسی خواهد شد.<br />
-در اینجا تست‌ها فیلتر نشده‌اند، بنابراین انتهای خلاصه <code>0 filtered out</code> را نشان می‌دهد.</p>
-<p>آمار <code>0 measured</code> برای تست‌های بنچمارک است که عملکرد را اندازه‌گیری می‌کنند. تست‌های بنچمارک، در زمان نوشتن این متن، فقط در نسخه شبانه Rust موجود هستند. برای اطلاعات بیشتر مستندات مربوط به <a href="../unstable-book/library-features/test.html">تست‌های بنچمارک</a> را ببینید.</p>
-<p>قسمت بعدی خروجی تست که از <code>Doc-tests adder</code> شروع می‌شود، مربوط به نتایج تست‌های مستندات است.
-فعلاً تست مستنداتی نداریم، اما Rust می‌تواند هر نمونه کدی که در مستندات API ما آمده است را کامپایل کند.
-این ویژگی به هماهنگ نگه‌داشتن مستندات و کد شما کمک می‌کند!
-در بخش <a href="ch14-02-publishing-to-crates-io.html#documentation-comments-as-tests">“نظرات مستندات به‌عنوان تست”</a><!-- ignore --> در فصل ۱۴، نحوه‌ی نوشتن تست‌های مستندات را بررسی خواهیم کرد.
-فعلاً خروجی <code>Doc-tests</code> را نادیده می‌گیریم.</p>
-<p>بیایید تست را مطابق نیازهای خود شخصی‌سازی کنیم. ابتدا نام تابع <code>it_works</code> را به یک نام دیگر، مانند <code>exploration</code> تغییر دهید، به این صورت:</p>
-<p><span class="filename">Filename: src/lib.rs</span></p>
+<p>کارگو آزمون را کامپایل و اجرا کرد. پس از سطر <code>running 1 test</code>، نام تابع تولیدشده، یعنی <code>tests::it_works</code>، و نتیجهٔ <code>ok</code> را می‌بینیم. در خلاصه، <code>test result: ok.</code> یعنی همهٔ آزمون‌های اجراشده موفق بوده‌اند و <code>1 passed; 0 failed</code> تعداد آزمون‌های موفق و ناموفق را نشان می‌دهد.</p>
+<p>می‌توان آزمونی را علامت‌گذاری کرد تا در اجرای عادی اجرا نشود. در بخش <a href="ch11-02-running-tests.html#ignoring-tests-unless-specifically-requested">«اجرای آزمون‌های نادیده‌گرفته‌شده فقط در صورت درخواست»</a><!-- ignore --> به این موضوع می‌پردازیم. چون اینجا چنین آزمونی نداریم، خلاصه <code>0 ignored</code> را نشان می‌دهد. همچنین می‌توان به <code>cargo test</code> رشته‌ای داد تا فقط آزمون‌هایی اجرا شوند که نامشان با آن مطابقت دارد. به این کار <em>فیلتر کردن</em> می‌گویند و در بخش <a href="ch11-02-running-tests.html#running-a-subset-of-tests-by-name">«اجرای زیرمجموعه‌ای از آزمون‌ها بر اساس نام»</a><!-- ignore --> آن را بررسی می‌کنیم. اینجا فیلتری اعمال نکرده‌ایم و در پایان خلاصه <code>0 filtered out</code> را می‌بینیم.</p>
+<p>آمار <code>0 measured</code> مربوط به آزمون‌های سنجش کارایی (benchmark) است. در زمان نگارش این متن، این آزمون‌ها فقط در نسخهٔ شبانهٔ راست در دسترس‌اند. برای جزئیات به <a href="https://doc.rust-lang.org/unstable-book/library-features/test.html">مستندات آزمون‌های سنجش کارایی</a> مراجعه کنید.</p>
+<p>بخشی که با <code>Doc-tests adder</code> شروع می‌شود نتیجهٔ آزمون‌های مستندات را نشان می‌دهد. هنوز چنین آزمونی نداریم، اما راست می‌تواند نمونه‌کدهای مستندات API را کامپایل کند تا مستندات و کد همگام بمانند. در فصل ۱۴، بخش <a href="ch14-02-publishing-to-crates-io.html#documentation-comments-as-tests">«توضیحات مستندات به‌عنوان آزمون»</a><!-- ignore -->، شیوهٔ نوشتن این آزمون‌ها را می‌بینیم. فعلاً از خروجی <code>Doc-tests</code> می‌گذریم.</p>
+<p>آزمون را متناسب با نیازمان تغییر دهیم. ابتدا نام تابع <code>it_works</code> را مثلاً به <code>exploration</code> تغییر دهید:</p>
+<p><span class="filename">نام فایل: src/lib.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn add(left: u64, right: u64) -&gt; u64 {
     left + right
 }
@@ -283,7 +243,7 @@ mod tests {
         assert_eq!(result, 4);
     }
 }</code></pre>
-<p>سپس دوباره <code>cargo test</code> را اجرا کنید. خروجی اکنون به جای <code>it_works</code> نام <code>exploration</code> را نشان می‌دهد:</p>
+<p>دوباره <code>cargo test</code> را اجرا کنید. این بار در خروجی به‌جای <code>it_works</code>، نام <code>exploration</code> دیده می‌شود:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
@@ -301,7 +261,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>حالا یک تست دیگر اضافه می‌کنیم، اما این بار تستی می‌نویسیم که شکست بخورد! تست‌ها زمانی شکست می‌خورند که چیزی در تابع تست باعث ایجاد panic شود. هر تست در یک نخ (thread) جدید اجرا می‌شود، و وقتی نخ اصلی می‌بیند که یک نخ تست متوقف شده است، تست به عنوان شکست‌خورده علامت‌گذاری می‌شود. در فصل ۹، درباره اینکه ساده‌ترین راه برای panic کردن فراخوانی ماکروی <code>panic!</code> است صحبت کردیم. تابع جدیدی به نام <code>another</code> وارد کنید تا فایل <em>src/lib.rs</em> شما شبیه به لیست ۱۱-۳ شود.</p>
+<p>حالا آزمون دیگری اضافه می‌کنیم که عمداً ناموفق است. وقتی کدِ تابع آزمون پنیک کند، آزمون عادی شکست می‌خورد. هر آزمون در یک ریسهٔ جداگانه اجرا می‌شود و وقتی ریسهٔ اصلی پایان ریسهٔ آزمون بر اثر پنیک را تشخیص دهد، آزمون را ناموفق گزارش می‌کند. در فصل ۹ دیدیم که ساده‌ترین راه ایجاد پنیک، فراخوانی ماکروی <code>panic!</code> است. تابع آزمون <code>another</code> را اضافه کنید تا محتوای <em>src/lib.rs</em> مانند قطعه‌کد ۱۱-۳ شود.</p>
 <figure class="listing" id="listing-11-3">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust panics noplayground">pub fn add(left: u64, right: u64) -&gt; u64 {
@@ -323,9 +283,9 @@ mod tests {
         panic!("Make this test fail");
     }
 }</code></pre>
-<figcaption><a href="#listing-11-3">Listing 11-3</a>: اضافه کردن یک تست دوم که به دلیل فراخوانی ماکروی <code>panic!</code> شکست می‌خورد</figcaption>
+<figcaption><a href="#listing-11-3">Listing 11-3</a>: افزودن آزمون دومی که با فراخوانی panic! شکست می‌خورد</figcaption>
 </figure>
-<p>دوباره تست‌ها را با استفاده از <code>cargo test</code> اجرا کنید. خروجی باید شبیه به لیست ۱۱-۴ باشد، که نشان می‌دهد تست <code>exploration</code> موفق شده است و <code>another</code> شکست خورده است.</p>
+<p>دوباره <code>cargo test</code> را اجرا کنید. خروجی قطعه‌کد ۱۱-۴ نشان می‌دهد <code>exploration</code> موفق و <code>another</code> ناموفق بوده است.</p>
 <figure class="listing" id="listing-11-4">
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
@@ -340,7 +300,7 @@ failures:
 
 ---- tests::another stdout ----
 
-thread 'tests::another' panicked at src/lib.rs:17:9:
+thread 'tests::another' (6019162) panicked at src/lib.rs:17:9:
 Make this test fail
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -352,21 +312,16 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<figcaption><a href="#listing-11-4">Listing 11-4</a>: نتایج تست زمانی که یک تست موفق می‌شود و یک تست شکست می‌خورد</figcaption>
+<figcaption><a href="#listing-11-4">Listing 11-4</a>: نتیجهٔ یک آزمون موفق و یک آزمون ناموفق</figcaption>
 </figure>
-<p>به جای <code>ok</code>، در خط <code>test tests::another</code> عبارت <code>FAILED</code> نمایش داده می‌شود.
-دو بخش جدید بین نتایج فردی و خلاصه ظاهر می‌شوند:
-اولی دلیل دقیق هر شکست تست را نمایش می‌دهد.
-در این مورد، جزئیات نشان می‌دهد که <code>tests::another</code> شکست خورده زیرا در خط ۱۷ فایل <em>src/lib.rs</em>
-با پیام <code>Make this test fail</code> دچار panic شده است.
-بخش بعدی فقط نام تمام تست‌های شکست‌خورده را فهرست می‌کند،
-که وقتی تعداد تست‌ها زیاد و خروجی شکست تست‌ها مفصل است، مفید است.
-می‌توانیم از نام تست شکست‌خورده استفاده کنیم تا فقط آن تست را اجرا کنیم و راحت‌تر آن را اشکال‌زدایی کنیم؛
-در بخش <a href="ch11-02-running-tests.html#controlling-how-tests-are-run">“کنترل نحوه‌ی اجرای تست‌ها”</a><!-- ignore --> بیشتر درباره‌ی روش‌های اجرای تست صحبت خواهیم کرد.</p>
-<p>حالا که دیدید نتایج تست در سناریوهای مختلف چگونه به نظر می‌رسند، بیایید به برخی از ماکروهای دیگر به جز <code>panic!</code> که در تست‌ها مفید هستند نگاهی بیندازیم.</p>
-<h3 id="بررسی-نتایج-با-ماکروی-assert"><a class="header" href="#بررسی-نتایج-با-ماکروی-assert">بررسی نتایج با ماکروی <code>assert!</code></a></h3>
-<p>ماکروی <code>assert!</code> که توسط کتابخانه استاندارد ارائه شده است، زمانی مفید است که بخواهید اطمینان حاصل کنید که یک شرط در یک تست به <code>true</code> ارزیابی می‌شود. ماکروی <code>assert!</code> یک آرگومان می‌گیرد که به یک مقدار بولی ارزیابی می‌شود. اگر مقدار <code>true</code> باشد، هیچ اتفاقی نمی‌افتد و تست پاس می‌شود. اگر مقدار <code>false</code> باشد، ماکروی <code>assert!</code> فراخوانی <code>panic!</code> را انجام می‌دهد تا باعث شکست تست شود. استفاده از ماکروی <code>assert!</code> به ما کمک می‌کند تا بررسی کنیم که کد ما همانطور که قصد داریم عمل می‌کند.</p>
-<p>در فصل ۵، لیست ۵-۱۵، از یک ساختار <code>Rectangle</code> و یک متد <code>can_hold</code> استفاده کردیم، که در لیست ۱۱-۵ دوباره تکرار شده است. این کد را در فایل <em>src/lib.rs</em> قرار دهید، سپس با استفاده از ماکروی <code>assert!</code> چند تست برای آن بنویسید.</p>
+<p>در سطر <code>test tests::another</code> به‌جای <code>ok</code>، عبارت <code>FAILED</code> آمده است. میان نتایج تک‌تک آزمون‌ها و خلاصه نیز دو بخش تازه می‌بینیم. بخش اول علت شکست هر آزمون را شرح می‌دهد. اینجا <code>tests::another</code> با پیام <code>Make this test fail</code> در سطر ۱۷ فایل <em>src/lib.rs</em> پنیک کرده است. بخش بعد فقط نام آزمون‌های ناموفق را می‌آورد. وقتی آزمون‌ها زیادند و جزئیات شکست طولانی است، این فهرست کمک می‌کند آزمون ناموفق را با نامش جداگانه اجرا و آسان‌تر اشکال‌زدایی کنیم. در بخش <a href="ch11-02-running-tests.html#controlling-how-tests-are-run">«کنترل شیوهٔ اجرای آزمون‌ها»</a><!-- ignore --> این گزینه‌ها را می‌بینیم.</p>
+<p>در پایان، خلاصه نتیجهٔ کلی <code>FAILED</code> را نشان می‌دهد. یک آزمون موفق و یک آزمون ناموفق داشتیم.</p>
+<p>حالا که خروجی آزمون‌ها را در وضعیت‌های مختلف دیدیم، به سراغ ماکروهای دیگری می‌رویم که در آزمون‌ها به کار می‌آیند.</p>
+<p><a id="checking-results-with-the-assert-macro"></a>
+<a id="checking-results-with-assert"></a></p>
+<h3 id="بررسی-نتیجه-با-assert"><a class="header" href="#بررسی-نتیجه-با-assert">بررسی نتیجه با <code>assert!</code></a></h3>
+<p>ماکروی <code>assert!</code> در کتابخانهٔ استاندارد بررسی می‌کند که شرطی در آزمون برقرار باشد. عبارتی با نتیجهٔ بولی به آن می‌دهیم. اگر مقدار <code>true</code> باشد، ماکرو کاری نمی‌کند و اجرای آزمون ادامه می‌یابد. اگر مقدار <code>false</code> باشد، ماکرو با فراخوانی <code>panic!</code> باعث شکست آزمون می‌شود. این ماکرو برای بررسی رفتار مورد انتظار کد مفید است.</p>
+<p>قطعه‌کد ۱۱-۵ ساختار <code>Rectangle</code> و متد <code>can_hold</code> را از قطعه‌کد ۵-۱۵ تکرار می‌کند. این کد را در <em>src/lib.rs</em> بگذاریم و با <code>assert!</code> برایش آزمون بنویسیم.</p>
 <figure class="listing" id="listing-11-5">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">#[derive(Debug)]
@@ -380,9 +335,9 @@ impl Rectangle {
         self.width &gt; other.width &amp;&amp; self.height &gt; other.height
     }
 }</code></pre>
-<figcaption><a href="#listing-11-5">Listing 11-5</a>: ساختار <code>Rectangle</code> و متد <code>can_hold</code> آن از فصل ۵</figcaption>
+<figcaption><a href="#listing-11-5">Listing 11-5</a>: ساختار Rectangle و متد can_hold از فصل ۵</figcaption>
 </figure>
-<p>متد <code>can_hold</code> یک مقدار بولی بازمی‌گرداند، که به این معنی است که یک مورد استفاده عالی برای ماکروی <code>assert!</code> است. در لیست ۱۱-۶، ما تستی می‌نویسیم که متد <code>can_hold</code> را با ایجاد یک نمونه از <code>Rectangle</code> که عرض ۸ و ارتفاع ۷ دارد آزمایش می‌کند و تأیید می‌کند که می‌تواند نمونه دیگری از <code>Rectangle</code> که عرض ۵ و ارتفاع ۱ دارد را در خود جای دهد.</p>
+<p><code>can_hold</code> مقداری بولی برمی‌گرداند و برای آزمودن با <code>assert!</code> مناسب است. در قطعه‌کد ۱۱-۶ مستطیلی با عرض ۸ و ارتفاع ۷ می‌سازیم و بررسی می‌کنیم که بتواند مستطیلی با عرض ۵ و ارتفاع ۱ را در خود جا دهد.</p>
 <figure class="listing" id="listing-11-6">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">#[derive(Debug)]
@@ -415,10 +370,10 @@ mod tests {
         assert!(larger.can_hold(&amp;smaller));
     }
 }</code></pre>
-<figcaption><a href="#listing-11-6">Listing 11-6</a>: تستی برای <code>can_hold</code> که بررسی می‌کند آیا یک مستطیل بزرگ‌تر می‌تواند واقعاً یک مستطیل کوچک‌تر را در خود جای دهد</figcaption>
+<figcaption><a href="#listing-11-6">Listing 11-6</a>: بررسی اینکه مستطیل بزرگ‌تر مستطیل کوچک‌تر را در خود جا می‌دهد</figcaption>
 </figure>
-<p>به خط <code>use super::*;</code> در داخل ماژول <code>tests</code> توجه کنید. ماژول <code>tests</code> یک ماژول معمولی است که از قوانین دیدپذیری معمولی که در فصل ۷ در بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">“مسیرها برای اشاره به یک مورد در درخت ماژول”</a><!-- ignore --> پوشش دادیم پیروی می‌کند. از آنجا که ماژول <code>tests</code> یک ماژول داخلی است، باید کدی که در ماژول خارجی است را به دامنه ماژول داخلی بیاوریم. در اینجا از یک glob استفاده می‌کنیم، بنابراین هر چیزی که در ماژول خارجی تعریف کنیم برای این ماژول <code>tests</code> در دسترس است.</p>
-<p>تست خود را <code>larger_can_hold_smaller</code> نام‌گذاری کرده‌ایم، و دو نمونه <code>Rectangle</code> که نیاز داشتیم را ایجاد کرده‌ایم. سپس ماکروی <code>assert!</code> را فراخوانی کردیم و نتیجه فراخوانی <code>larger.can_hold(&amp;smaller)</code> را به آن پاس دادیم. این عبارت قرار است <code>true</code> بازگرداند، بنابراین تست ما باید پاس شود. بیایید ببینیم چه اتفاقی می‌افتد!</p>
+<p>به سطر <code>use super::*;</code> در ماژول <code>tests</code> توجه کنید. <code>tests</code> ماژولی عادی است و از قواعد رؤیت‌پذیری بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">«مسیرهای ارجاع به یک عضو در درخت ماژول‌ها»</a><!-- ignore --> در فصل ۷ پیروی می‌کند. چون <code>tests</code> ماژولی درونی است، کدِ تحت آزمون را از ماژول بیرونی به حوزهٔ آن وارد می‌کنیم. الگوی فراگیر <code>*</code> همهٔ اعضای در دسترس ماژول بیرونی را وارد حوزهٔ <code>tests</code> می‌کند.</p>
+<p>آزمون را <code>larger_can_hold_smaller</code> نامیده‌ایم و دو نمونهٔ <code>Rectangle</code> ساخته‌ایم. سپس نتیجهٔ <code>larger.can_hold(&amp;smaller)</code> را به <code>assert!</code> می‌دهیم. انتظار داریم نتیجه <code>true</code> باشد و آزمون موفق شود. آن را اجرا کنیم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling rectangle v0.1.0 (file:///projects/rectangle)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
@@ -436,8 +391,8 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>پاس شد! حالا یک تست دیگر اضافه کنیم، این بار تأیید می‌کنیم که یک مستطیل کوچک‌تر نمی‌تواند یک مستطیل بزرگ‌تر را در خود جای دهد:</p>
-<p><span class="filename">Filename: src/lib.rs</span></p>
+<p>آزمون موفق است. حالا آزمون دیگری اضافه می‌کنیم که بررسی کند مستطیل کوچک‌تر نمی‌تواند مستطیل بزرگ‌تر را در خود جا دهد:</p>
+<p><span class="filename">نام فایل: src/lib.rs</span></p>
 <pre><code class="language-rust noplayground"><span class="boring">#[derive(Debug)]
 </span><span class="boring">struct Rectangle {
 </span><span class="boring">    width: u32,
@@ -483,7 +438,7 @@ mod tests {
         assert!(!smaller.can_hold(&amp;larger));
     }
 }</code></pre>
-<p>از آنجا که نتیجه صحیح تابع <code>can_hold</code> در این مورد <code>false</code> است، باید آن نتیجه را قبل از پاس دادن به ماکروی <code>assert!</code> منفی کنیم. به این ترتیب، تست ما زمانی پاس می‌شود که <code>can_hold</code> مقدار <code>false</code> را بازگرداند:</p>
+<p>نتیجهٔ درستِ <code>can_hold</code> این بار <code>false</code> است. پس پیش از دادن نتیجه به <code>assert!</code> آن را با <code>!</code> وارونه می‌کنیم. آزمون زمانی موفق می‌شود که <code>can_hold</code> مقدار <code>false</code> برگرداند:</p>
 <pre><code class="language-console">$ cargo test
    Compiling rectangle v0.1.0 (file:///projects/rectangle)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
@@ -502,7 +457,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>دو تست که پاس می‌شوند! حالا بیایید ببینیم وقتی باگی به کد خود وارد می‌کنیم چه اتفاقی برای نتایج تست ما می‌افتد. پیاده‌سازی متد <code>can_hold</code> را با جایگزینی علامت بزرگتر (<code>&gt;</code>) با علامت کوچکتر (<code>&lt;</code>) هنگام مقایسه عرض‌ها تغییر می‌دهیم:</p>
+<p>هر دو آزمون موفق‌اند. حالا عمداً در <code>can_hold</code> اشکالی ایجاد می‌کنیم تا اثرش را بر نتیجه ببینیم. هنگام مقایسهٔ عرض‌ها، علامت بزرگ‌تر (<code>&gt;</code>) را به کوچک‌تر (<code>&lt;</code>) تغییر می‌دهیم:</p>
 <pre><code class="language-rust not_desired_behavior noplayground"><span class="boring">#[derive(Debug)]
 </span><span class="boring">struct Rectangle {
 </span><span class="boring">    width: u32,
@@ -548,7 +503,7 @@ impl Rectangle {
 </span><span class="boring">        assert!(!smaller.can_hold(&amp;larger));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>اجرای تست‌ها اکنون خروجی زیر را تولید می‌کند:</p>
+<p>اجرای آزمون‌ها این خروجی را می‌دهد:</p>
 <pre><code class="language-console">$ cargo test
    Compiling rectangle v0.1.0 (file:///projects/rectangle)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
@@ -562,7 +517,7 @@ failures:
 
 ---- tests::larger_can_hold_smaller stdout ----
 
-thread 'tests::larger_can_hold_smaller' panicked at src/lib.rs:28:9:
+thread 'tests::larger_can_hold_smaller' (6020788) panicked at src/lib.rs:28:9:
 assertion failed: larger.can_hold(&amp;smaller)
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -574,10 +529,12 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>تست‌های ما باگ را پیدا کردند! از آنجا که <code>larger.width</code> مقدار <code>8</code> و <code>smaller.width</code> مقدار <code>5</code> دارد، مقایسه عرض‌ها در <code>can_hold</code> اکنون <code>false</code> بازمی‌گرداند: ۸ کمتر از ۵ نیست.</p>
-<h3 id="تست-برابری-با-ماکروهای-assert_eq-و-assert_ne"><a class="header" href="#تست-برابری-با-ماکروهای-assert_eq-و-assert_ne">تست برابری با ماکروهای <code>assert_eq!</code> و <code>assert_ne!</code></a></h3>
-<p>یک روش معمول برای بررسی عملکرد، تست برابری بین نتیجه کد تحت تست و مقدار مورد انتظار است. می‌توانید این کار را با استفاده از ماکروی <code>assert!</code> و پاس دادن یک عبارت با استفاده از عملگر <code>==</code> انجام دهید. با این حال، این یک تست بسیار معمول است که کتابخانه استاندارد یک جفت ماکرو—<code>assert_eq!</code> و <code>assert_ne!</code>—برای انجام این تست به صورت راحت‌تر فراهم کرده است. این ماکروها به ترتیب دو آرگومان را برای برابری یا نابرابری مقایسه می‌کنند. اگر ادعا شکست بخورد، این ماکروها دو مقدار را نیز چاپ می‌کنند، که مشاهده دلیل شکست تست را آسان‌تر می‌کند. در مقابل، ماکروی <code>assert!</code> فقط نشان می‌دهد که یک مقدار <code>false</code> برای عبارت <code>==</code> دریافت کرده است، بدون چاپ مقادیری که منجر به مقدار <code>false</code> شده‌اند.</p>
-<p>در لیست ۱۱-۷، تابعی به نام <code>add_two</code> می‌نویسیم که <code>۲</code> را به پارامتر خود اضافه می‌کند، سپس این تابع را با استفاده از ماکروی <code>assert_eq!</code> تست می‌کنیم.</p>
+<p>آزمون اشکال را پیدا کرد. <code>larger.width</code> برابر با <code>8</code> و <code>smaller.width</code> برابر با <code>5</code> است. اکنون مقایسهٔ عرض‌ها در <code>can_hold</code> مقدار <code>false</code> می‌دهد، چون ۸ از ۵ کوچک‌تر نیست.</p>
+<p><a id="testing-equality-with-the-assert_eq-and-assert_ne-macros"></a>
+<a id="testing-equality-with-assert_eq-and-assert_ne"></a></p>
+<h3 id="بررسی-برابری-با-assert_eq-و-assert_ne"><a class="header" href="#بررسی-برابری-با-assert_eq-و-assert_ne">بررسی برابری با <code>assert_eq!</code> و <code>assert_ne!</code></a></h3>
+<p>یکی از راه‌های رایج بررسی رفتار کد، مقایسهٔ نتیجهٔ واقعی با مقدار مورد انتظار است. می‌توان عبارت مقایسه با <code>==</code> را به <code>assert!</code> داد. چون این کار بسیار رایج است، کتابخانهٔ استاندارد ماکروهای <code>assert_eq!</code> و <code>assert_ne!</code> را به‌ترتیب برای بررسی برابری و نابرابری فراهم می‌کند. اگر گزاره برقرار نباشد، این ماکروها هر دو مقدار را چاپ می‌کنند و یافتن علت شکست آسان‌تر می‌شود. <code>assert!</code> فقط گزارش می‌دهد که عبارت مقایسه <code>false</code> شده است و مقادیر دو طرف را چاپ نمی‌کند.</p>
+<p>در قطعه‌کد ۱۱-۷ تابع <code>add_two</code> را می‌نویسیم که <code>2</code> را به ورودی اضافه می‌کند. سپس آن را با <code>assert_eq!</code> می‌آزماییم.</p>
 <figure class="listing" id="listing-11-7">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub fn add_two(a: u64) -&gt; u64 {
@@ -594,9 +551,9 @@ mod tests {
         assert_eq!(result, 4);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-7">Listing 11-7</a>: تست تابع <code>add_two</code> با استفاده از ماکروی <code>assert_eq!</code></figcaption>
+<figcaption><a href="#listing-11-7">Listing 11-7</a>: آزمودن تابع add_two با assert_eq!</figcaption>
 </figure>
-<p>بیایید بررسی کنیم که آیا پاس می‌شود!</p>
+<p>آزمون را اجرا می‌کنیم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
@@ -614,10 +571,8 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>ما متغیری به نام <code>result</code> ایجاد می‌کنیم که نتیجه‌ی فراخوانی <code>add_two(2)</code> را نگه می‌دارد.
-سپس <code>result</code> و عدد <code>4</code> را به‌عنوان آرگومان به ماکروی <code>assert_eq!</code> می‌دهیم.
-خط خروجی این تست به شکل <code>test tests::it_adds_two ... ok</code> است،
-و متن <code>ok</code> نشان می‌دهد که تست ما با موفقیت گذشت!</p>
+<p>حاصل <code>add_two(2)</code> را در <code>result</code> می‌گذاریم و <code>result</code> و <code>4</code> را به <code>assert_eq!</code> می‌دهیم. عبارت <code>ok</code> در سطر <code>test tests::it_adds_two ... ok</code> نشان می‌دهد آزمون موفق بوده است.</p>
+<p>برای دیدن خروجیِ شکست <code>assert_eq!</code>، پیاده‌سازی <code>add_two</code> را طوری تغییر می‌دهیم که <code>3</code> اضافه کند:</p>
 <pre><code class="language-rust not_desired_behavior noplayground">pub fn add_two(a: u64) -&gt; u64 {
     a + 3
 }
@@ -632,7 +587,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 </span><span class="boring">        assert_eq!(result, 4);
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>تست‌ها را دوباره اجرا کنید:</p>
+<p>آزمون‌ها را دوباره اجرا کنید:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
@@ -645,7 +600,7 @@ failures:
 
 ---- tests::it_adds_two stdout ----
 
-thread 'tests::it_adds_two' panicked at src/lib.rs:12:9:
+thread 'tests::it_adds_two' (6020955) panicked at src/lib.rs:12:9:
 assertion `left == right` failed
   left: 5
  right: 4
@@ -659,27 +614,15 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>تست ما باگ را پیدا کرد! تست <code>tests::it_adds_two</code> شکست خورد،
-و پیام نشان می‌دهد که ادعای ناموفق <code>left == right</code> بوده است و مقدارهای <code>left</code> و <code>right</code> چیستند.
-این پیام به ما کمک می‌کند تا فرآیند اشکال‌زدایی را شروع کنیم:
-آرگومان <code>left</code> که نتیجه‌ی فراخوانی <code>add_two(2)</code> بود، مقدار <code>5</code> داشت،
-اما آرگومان <code>right</code> مقدار <code>4</code> بود.
-می‌توانید تصور کنید که این موضوع زمانی که تعداد زیادی تست اجرا می‌شود، چقدر مفید است.</p>
-<p>توجه کنید که در برخی زبان‌ها و فریم‌ورک‌های تست، پارامترهای تابع ادعای برابری (assertion)
-به نام‌های <code>expected</code> و <code>actual</code> شناخته می‌شوند و ترتیب آرگومان‌ها اهمیت دارد.
-اما در Rust، این پارامترها <code>left</code> و <code>right</code> نامیده می‌شوند و ترتیب مقدار مورد انتظار و مقدار تولید شده توسط کد اهمیت ندارد.
-می‌توانیم ادعای این تست را به صورت <code>assert_eq!(4, result)</code> نیز بنویسیم،
-که نتیجه‌ی همان پیام شکست با عنوان <code> assertion `left == right` failed</code> را خواهد داشت.</p>
-<p>ماکروی <code>assert_ne!</code> زمانی پاس می‌شود که دو مقداری که به آن می‌دهیم برابر نباشند و شکست می‌خورد اگر برابر باشند. این ماکرو برای مواردی مفید است که مطمئن نیستیم یک مقدار <em>چه خواهد بود</em>، اما می‌دانیم که مقدار به طور قطع <em>چه نباید باشد</em>. برای مثال، اگر تابعی را تست می‌کنیم که تضمین شده است ورودی خود را به نوعی تغییر دهد، اما نحوه تغییر ورودی به روز هفته‌ای که تست‌های خود را اجرا می‌کنیم بستگی دارد، بهترین چیزی که می‌توانیم تأیید کنیم این است که خروجی تابع برابر با ورودی نیست.</p>
-<p>در پس‌زمینه، ماکروهای <code>assert_eq!</code> و <code>assert_ne!</code> به ترتیب از عملگرهای <code>==</code> و <code>!=</code> استفاده می‌کنند. وقتی ادعا شکست می‌خورد، این ماکروها آرگومان‌های خود را با استفاده از قالب‌بندی دیباگ چاپ می‌کنند، که به این معنی است که مقادیر مقایسه‌شده باید ویژگی‌های <code>PartialEq</code> و <code>Debug</code> را پیاده‌سازی کنند. تمام نوع‌های اولیه و بیشتر نوع‌های کتابخانه استاندارد این ویژگی‌ها را پیاده‌سازی می‌کنند. برای ساختارها و انوم‌هایی که خودتان تعریف می‌کنید، باید <code>PartialEq</code> را برای تأیید برابری این نوع‌ها پیاده‌سازی کنید. همچنین باید <code>Debug</code> را برای چاپ مقادیر زمانی که ادعا شکست می‌خورد پیاده‌سازی کنید. از آنجا که هر دو ویژگی قابل اشتقاق هستند، همانطور که در لیست ۵-۱۲ فصل ۵ اشاره شد، این معمولاً به سادگی افزودن حاشیه‌نویسی <code>#[derive(PartialEq, Debug)]</code> به تعریف ساختار یا انوم شما است. برای جزئیات بیشتر در مورد این ویژگی‌ها و سایر ویژگی‌های قابل اشتقاق، به ضمیمه ج، <a href="appendix-03-derivable-traits.html">“ویژگی‌های قابل اشتقاق”</a><!-- ignore --> مراجعه کنید.</p>
-<h3 id="افزودن-پیامهای-شکست-سفارشی"><a class="header" href="#افزودن-پیامهای-شکست-سفارشی">افزودن پیام‌های شکست سفارشی</a></h3>
-<p>شما همچنین می‌توانید یک پیام سفارشی را به‌عنوان آرگومان‌های اختیاری به ماکروهای <code>assert!</code>، <code>assert_eq!</code> و <code>assert_ne!</code> اضافه کنید تا همراه با پیام شکست چاپ شود.
-هر آرگومانی که پس از آرگومان‌های ضروری وارد شود، به ماکرو <code>format!</code> (که در بخش <a href="ch08-02-strings.html#concatenation-with-the--operator-or-the-format-macro">“ادغام با عملگر <code>+</code> یا ماکرو <code>format!</code>”</a><!-- ignore --> در فصل ۸ توضیح داده شده) ارسال می‌شود،
-پس می‌توانید یک رشته‌ی قالب (format string) حاوی جای‌نگهدارهای <code>{}</code> و مقادیری برای جای‌گذاری در آن‌ها ارسال کنید.
-پیام‌های سفارشی برای مستندسازی معنای یک assertion مفید هستند؛
-وقتی تست شکست می‌خورد، درک بهتری از مشکل کد خواهید داشت.</p>
-<p>برای مثال، فرض کنید تابعی داریم که افراد را با نامشان خوشامد می‌گوید و می‌خواهیم تست کنیم که نامی که به تابع پاس می‌دهیم در خروجی ظاهر می‌شود:</p>
-<p><span class="filename">Filename: src/lib.rs</span></p>
+<p>آزمون <code>tests::it_adds_two</code> اشکال را پیدا کرد. پیام هم گزارهٔ ناموفقِ <code>left == right</code> و هم مقدارهای <code>left</code> و <code>right</code> را نشان می‌دهد. حاصل <code>add_two(2)</code> در سمت چپ <code>5</code> است و مقدار سمت راست <code>4</code> است. این اطلاعات به شروع اشکال‌زدایی کمک می‌کنند، به‌ویژه وقتی آزمون‌های زیادی داریم.</p>
+<p>در بعضی زبان‌ها و چارچوب‌های آزمون، دو آرگومانِ بررسی برابری <code>expected</code> و <code>actual</code> نام دارند و ترتیبشان مهم است. در راست آن‌ها را <code>left</code> و <code>right</code> می‌نامند و جابه‌جایی مقدار مورد انتظار و مقدار واقعی، موفقیت یا شکست آزمون برابری را عوض نمی‌کند. اگر <code>assert_eq!(4, result)</code> را بنویسیم، باز هم پیام <code>assertion `left == right` failed</code> را می‌بینیم، با این تفاوت که جای مقادیر چاپ‌شده عوض می‌شود.</p>
+<p><code>assert_ne!</code> وقتی برقرار است که دو مقدار متفاوت باشند و وقتی برابر باشند شکست می‌خورد. این ماکرو زمانی مفید است که مقدار دقیق خروجی را نمی‌دانیم، اما می‌دانیم با چه مقداری نباید برابر باشد. مثلاً اگر تابعی حتماً ورودی را تغییر می‌دهد، ولی نوع تغییر به روز هفته بستگی دارد، می‌توانیم بررسی کنیم خروجی با ورودی برابر نباشد.</p>
+<p><code>assert_eq!</code> و <code>assert_ne!</code> به‌ترتیب از <code>==</code> و <code>!=</code> استفاده می‌کنند. در صورت شکست، مقادیر را نیز با قالب اشکال‌زدایی چاپ می‌کنند. بنابراین انواع مقایسه‌شده باید صفت‌های <code>PartialEq</code> و <code>Debug</code> را پیاده‌سازی کنند. انواع پایه و بیشتر انواع کتابخانهٔ استاندارد این صفت‌ها را دارند. برای انواع ساختاری و شمارشیِ خودتان، <code>PartialEq</code> مقایسه را فراهم می‌کند و <code>Debug</code> چاپ مقادیر هنگام شکست را. همان‌طور که در قطعه‌کد ۵-۱۲ دیدیم، هر دو صفت مشتق‌پذیرند و معمولاً کافی است <code>#[derive(PartialEq, Debug)]</code> را به تعریف نوع اضافه کنید. برای جزئیات به <a href="appendix-03-derivable-traits.html">پیوست C، «صفت‌های مشتق‌پذیر»</a><!-- ignore --> مراجعه کنید.</p>
+<p><a id="adding-custom-failure-messages"></a></p>
+<h3 id="افزودن-پیام-سفارشی-برای-شکست-آزمون"><a class="header" href="#افزودن-پیام-سفارشی-برای-شکست-آزمون">افزودن پیام سفارشی برای شکست آزمون</a></h3>
+<p>در <code>assert!</code>، <code>assert_eq!</code> و <code>assert_ne!</code> می‌توانیم پس از آرگومان‌های الزامی، آرگومان‌هایی اختیاری برای چاپ پیام سفارشی هنگام شکست بنویسیم. این آرگومان‌ها به ماکروی <code>format!</code> داده می‌شوند که در فصل ۸، بخش <a href="ch08-02-strings.html#concatenating-with--or-format">«الحاق با <code>+</code> یا <code>format!</code>»</a><!-- ignore -->، دیدیم. می‌توانید رشتهٔ قالبی با جای‌نگهدارهای <code>{}</code> و مقادیر متناظر بدهید. پیام سفارشی هدف گزارهٔ آزمون را روشن می‌کند و یافتن مشکل را پس از شکست آسان‌تر می‌کند.</p>
+<p>فرض کنید تابعی داریم که به افراد با نامشان خوشامد می‌گوید. می‌خواهیم بررسی کنیم نامی که به تابع می‌دهیم در خروجی آمده باشد:</p>
+<p><span class="filename">نام فایل: src/lib.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn greeting(name: &amp;str) -&gt; String {
     format!("Hello {name}!")
 }
@@ -694,8 +637,8 @@ mod tests {
         assert!(result.contains("Carol"));
     }
 }</code></pre>
-<p>نیازمندی‌های این برنامه هنوز مورد توافق قرار نگرفته‌اند، و ما تقریباً مطمئن هستیم که متن <code>Hello</code> در ابتدای پیام خوشامد تغییر خواهد کرد. تصمیم گرفتیم که نمی‌خواهیم وقتی نیازمندی‌ها تغییر می‌کنند، تست را به‌روزرسانی کنیم، بنابراین به جای بررسی برابری دقیق با مقدار بازگشتی از تابع <code>greeting</code>، فقط تأیید می‌کنیم که خروجی شامل متن پارامتر ورودی است.</p>
-<p>حالا بیایید یک باگ به این کد وارد کنیم با تغییر <code>greeting</code> به‌طوری که <code>name</code> را شامل نشود تا ببینیم پیام شکست تست پیش‌فرض چگونه است:</p>
+<p>نیازمندی‌های برنامه هنوز قطعی نیستند و احتمال دارد متن <code>Hello</code> در آغاز پیام تغییر کند. برای آنکه با این تغییر نیازی به اصلاح آزمون نباشد، فقط بررسی می‌کنیم خروجی <code>greeting</code> متن پارامتر ورودی را در خود داشته باشد.</p>
+<p>برای دیدن پیام پیش‌فرض شکست، عمداً <code>greeting</code> را تغییر می‌دهیم تا <code>name</code> را در خروجی نیاورد:</p>
 <pre><code class="language-rust not_desired_behavior noplayground">pub fn greeting(name: &amp;str) -&gt; String {
     String::from("Hello!")
 }
@@ -710,7 +653,7 @@ mod tests {
 </span><span class="boring">        assert!(result.contains("Carol"));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>اجرای این تست خروجی زیر را تولید می‌کند:</p>
+<p>اجرای آزمون این خروجی را می‌دهد:</p>
 <pre><code class="language-console">$ cargo test
    Compiling greeter v0.1.0 (file:///projects/greeter)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
@@ -723,7 +666,7 @@ failures:
 
 ---- tests::greeting_contains_name stdout ----
 
-thread 'tests::greeting_contains_name' panicked at src/lib.rs:12:9:
+thread 'tests::greeting_contains_name' (6021143) panicked at src/lib.rs:12:9:
 assertion failed: result.contains("Carol")
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -735,7 +678,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>این نتیجه فقط نشان می‌دهد که ادعا شکست خورده است و خطی که ادعا در آن قرار دارد کدام است. یک پیام شکست مفیدتر مقدار بازگشتی از تابع <code>greeting</code> را چاپ می‌کرد. بیایید یک پیام شکست سفارشی اضافه کنیم که از یک رشته قالب با یک نگهدارنده که با مقدار واقعی بازگشتی از تابع <code>greeting</code> پر شده است، تشکیل شده باشد:</p>
+<p>این پیام فقط می‌گوید گزاره برقرار نبوده و شمارهٔ سطر را نشان می‌دهد. اگر مقدار بازگشتی <code>greeting</code> هم چاپ شود، علت شکست روشن‌تر خواهد بود. پیام سفارشی را با رشتهٔ قالب و جای‌نگهداری می‌نویسیم که با مقدار واقعی <code>greeting</code> پر می‌شود:</p>
 <pre><code class="language-rust ignore"><span class="boring">pub fn greeting(name: &amp;str) -&gt; String {
 </span><span class="boring">    String::from("Hello!")
 </span><span class="boring">}
@@ -753,7 +696,7 @@ error: test failed, to rerun pass `--lib`
         );
     }
 <span class="boring">}</span></code></pre>
-<p>حالا وقتی تست را اجرا می‌کنیم، یک پیام خطای اطلاع‌رسان‌تر دریافت خواهیم کرد:</p>
+<p>حالا با اجرای آزمون، پیام دقیق‌تری می‌گیریم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling greeter v0.1.0 (file:///projects/greeter)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
@@ -766,7 +709,7 @@ failures:
 
 ---- tests::greeting_contains_name stdout ----
 
-thread 'tests::greeting_contains_name' panicked at src/lib.rs:12:9:
+thread 'tests::greeting_contains_name' (6021333) panicked at src/lib.rs:12:9:
 Greeting did not contain name, value was `Hello!`
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -778,11 +721,12 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>ما می‌توانیم مقدار واقعی‌ای که در خروجی تست دریافت کردیم را ببینیم، که به ما کمک می‌کند تا اشکال‌زدایی کنیم که چه اتفاقی افتاد به جای آنچه که انتظار داشتیم اتفاق بیفتد.</p>
-<h3 id="بررسی-پانیک-با-should_panic"><a class="header" href="#بررسی-پانیک-با-should_panic">بررسی پانیک با <code>should_panic</code></a></h3>
-<p>علاوه بر بررسی مقادیر بازگشتی، مهم است که بررسی کنیم کد ما شرایط خطا را همانطور که انتظار داریم مدیریت می‌کند. برای مثال، نوع <code>Guess</code> را که در فصل ۹، لیست ۹-۱۳ ایجاد کردیم در نظر بگیرید. سایر کدهایی که از <code>Guess</code> استفاده می‌کنند به این تضمین وابسته هستند که نمونه‌های <code>Guess</code> فقط مقادیر بین ۱ و ۱۰۰ را شامل می‌شوند. می‌توانیم تستی بنویسیم که اطمینان حاصل کند که تلاش برای ایجاد یک نمونه <code>Guess</code> با مقداری خارج از این بازه منجر به پانیک می‌شود.</p>
-<p>این کار را با افزودن ویژگی <code>should_panic</code> به تابع تست خود انجام می‌دهیم. اگر کد داخل تابع پانیک کند، تست پاس می‌شود؛ اگر کد داخل تابع پانیک نکند، تست شکست می‌خورد.</p>
-<p>لیست ۱۱-۸ یک تست را نشان می‌دهد که بررسی می‌کند شرایط خطای <code>Guess::new</code> زمانی که انتظار داریم رخ می‌دهند.</p>
+<p>خروجی واقعی تابع را در نتیجهٔ آزمون می‌بینیم و می‌توانیم اختلاف آن را با رفتار مورد انتظار بررسی کنیم.</p>
+<p><a id="checking-for-panics-with-should_panic"></a></p>
+<h3 id="بررسی-پنیک-با-should_panic"><a class="header" href="#بررسی-پنیک-با-should_panic">بررسی پنیک با <code>should_panic</code></a></h3>
+<p>علاوه بر مقادیر بازگشتی، باید بررسی کنیم کد در وضعیت خطا هم رفتار مورد انتظار را دارد. فصل ۹، قطعه‌کد ۹-۱۳، نوع <code>Guess</code> را تعریف کرد. کدی که از <code>Guess</code> استفاده می‌کند به این تضمین تکیه دارد که هر نمونه فقط مقداری بین ۱ تا ۱۰۰ نگه می‌دارد. می‌توانیم آزمونی بنویسیم که بررسی کند تلاش برای ساخت نمونه‌ای خارج از این بازه باعث پنیک می‌شود.</p>
+<p>صفت <code>should_panic</code> را به تابع آزمون اضافه می‌کنیم. اگر کد داخل تابع پنیک کند، آزمون موفق است. اگر پنیک نکند، آزمون شکست می‌خورد.</p>
+<p>قطعه‌کد ۱۱-۸ بررسی می‌کند که <code>Guess::new</code> در وضعیت خطای مورد انتظار پنیک کند.</p>
 <figure class="listing" id="listing-11-8">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub struct Guess {
@@ -809,9 +753,9 @@ mod tests {
         Guess::new(200);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-8">Listing 11-8</a>: تست کردن اینکه آیا یک شرط باعث یک <code>panic!</code> می‌شود</figcaption>
+<figcaption><a href="#listing-11-8">Listing 11-8</a>: بررسی اینکه یک وضعیت باعث پنیک می‌شود</figcaption>
 </figure>
-<p>ما ویژگی <code>#[should_panic]</code> را بعد از ویژگی <code>#[test]</code> و قبل از تابع تستی که به آن اعمال می‌شود قرار می‌دهیم. بیایید به نتیجه‌ای که وقتی این تست پاس می‌شود نگاه کنیم:</p>
+<p>صفت <code>#[should_panic]</code> را پس از <code>#[test]</code> و پیش از تعریف تابع آزمون می‌نویسیم. خروجی آزمون موفق چنین است:</p>
 <pre><code class="language-console">$ cargo test
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
@@ -829,7 +773,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>به نظر خوب می‌آید! حالا بیایید یک باگ در کد خود وارد کنیم با حذف شرطی که تابع <code>new</code> را مجبور می‌کند اگر مقدار بیشتر از ۱۰۰ باشد پانیک کند:</p>
+<p>حالا عمداً شرطی را حذف می‌کنیم که باعث می‌شود <code>new</code> برای مقدار بزرگ‌تر از ۱۰۰ پنیک کند:</p>
 <pre><code class="language-rust not_desired_behavior noplayground"><span class="boring">pub struct Guess {
 </span><span class="boring">    value: i32,
 </span><span class="boring">}
@@ -855,7 +799,7 @@ impl Guess {
 </span><span class="boring">        Guess::new(200);
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>وقتی تست در لیست ۱۱-۸ را اجرا می‌کنیم، شکست می‌خورد:</p>
+<p>آزمون قطعه‌کد ۱۱-۸ این بار شکست می‌خورد:</p>
 <pre><code class="language-console">$ cargo test
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
@@ -867,7 +811,7 @@ test tests::greater_than_100 - should panic ... FAILED
 failures:
 
 ---- tests::greater_than_100 stdout ----
-note: test did not panic as expected
+note: test did not panic as expected at src/lib.rs:21:8
 
 failures:
     tests::greater_than_100
@@ -876,8 +820,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>در این مورد پیام خیلی مفیدی دریافت نمی‌کنیم، اما وقتی به تابع تست نگاه می‌کنیم، می‌بینیم که با <code>#[should_panic]</code> حاشیه‌نویسی شده است. شکست به این معناست که کدی که در تابع تست قرار دارد باعث یک پانیک نشده است.</p>
-<p>تست‌هایی که از <code>should_panic</code> استفاده می‌کنند می‌توانند دقیق نباشند. یک تست <code>should_panic</code> حتی اگر تست برای دلیلی غیر از آنچه انتظار داشتیم پانیک کند، پاس می‌شود. برای دقیق‌تر کردن تست‌های <code>should_panic</code>، می‌توانیم یک پارامتر اختیاری <code>expected</code> به ویژگی <code>should_panic</code> اضافه کنیم. تست رانر اطمینان حاصل می‌کند که پیام شکست شامل متن ارائه‌شده است. برای مثال، کد تغییر داده‌شده برای <code>Guess</code> در لیست ۱۱-۹ را در نظر بگیرید که تابع <code>new</code> با پیام‌های مختلف بسته به اینکه مقدار خیلی کوچک یا خیلی بزرگ باشد پانیک می‌کند.</p>
+<p>پیام اطلاعات زیادی نمی‌دهد. از صفت <code>#[should_panic]</code> در تعریف تابع و پیام شکست می‌فهمیم کد داخل آزمون پنیک نکرده است.</p>
+<p>آزمونی با <code>should_panic</code> ممکن است به علت پنیکی نامرتبط موفق شود. برای دقیق‌تر کردن آن، می‌توان پارامتر اختیاری <code>expected</code> را به صفت افزود. آزمون‌گردان بررسی می‌کند پیام پنیک متن تعیین‌شده را در خود داشته باشد. در قطعه‌کد ۱۱-۹، <code>Guess::new</code> برای مقدار کمتر یا بیشتر از بازه با پیام‌های متفاوتی پنیک می‌کند.</p>
 <figure class="listing" id="listing-11-9">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Guess {
@@ -912,10 +856,10 @@ mod tests {
         Guess::new(200);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-9">Listing 11-9</a>: تست کردن یک <code>panic!</code> با یک پیام پانیک که حاوی یک زیررشته مشخص است</figcaption>
+<figcaption><a href="#listing-11-9">Listing 11-9</a>: بررسی وجود زیررشته‌ای مشخص در پیام پنیک</figcaption>
 </figure>
-<p>این تست پاس می‌شود زیرا مقداری که در پارامتر <code>expected</code> ویژگی <code>should_panic</code> قرار داده‌ایم یک زیررشته از پیامی است که تابع <code>Guess::new</code> با آن پانیک می‌کند. می‌توانستیم کل پیام پانیکی که انتظار داریم را مشخص کنیم، که در این مورد می‌شد <code>Guess value must be less than or equal to 100, got 200</code>. آنچه انتخاب می‌کنید بستگی به این دارد که چه مقدار از پیام پانیک منحصر به فرد یا پویا است و چقدر می‌خواهید تست شما دقیق باشد. در این مورد، یک زیررشته از پیام پانیک کافی است تا اطمینان حاصل شود که کد در تابع تست مورد <code>else if value &gt; 100</code> را اجرا می‌کند.</p>
-<p>برای دیدن اینکه وقتی یک تست <code>should_panic</code> با یک پیام <code>expected</code> شکست می‌خورد چه اتفاقی می‌افتد، بیایید دوباره یک باگ به کد خود وارد کنیم با جابه‌جا کردن بدنه‌های بلوک‌های <code>if value &lt; 1</code> و <code>else if value &gt; 100</code>:</p>
+<p>آزمون موفق است، چون مقدار <code>expected</code> زیررشته‌ای از پیام پنیک <code>Guess::new</code> است. می‌توانستیم پیام کامل <code>Guess value must be less than or equal to 100, got 200</code> را بنویسیم. انتخاب متن به بخش‌های متمایز یا متغیر پیام و دقت مورد نیاز آزمون بستگی دارد. اینجا یک زیررشته کافی است تا بررسی کنیم کد آزمون شاخهٔ <code>else if value &gt; 100</code> را اجرا کرده است.</p>
+<p>برای دیدن نتیجهٔ شکست آزمون با <code>expected</code>، بدنهٔ شاخه‌های <code>if value &lt; 1</code> و <code>else if value &gt; 100</code> را جابه‌جا می‌کنیم:</p>
 <pre><code class="language-rust ignore not_desired_behavior"><span class="boring">pub struct Guess {
 </span><span class="boring">    value: i32,
 </span><span class="boring">}
@@ -946,7 +890,7 @@ mod tests {
 </span><span class="boring">        Guess::new(200);
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>این بار وقتی تست <code>should_panic</code> را اجرا می‌کنیم، شکست خواهد خورد:</p>
+<p>این بار آزمون <code>should_panic</code> شکست می‌خورد:</p>
 <pre><code class="language-console">$ cargo test
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
@@ -959,12 +903,12 @@ failures:
 
 ---- tests::greater_than_100 stdout ----
 
-thread 'tests::greater_than_100' panicked at src/lib.rs:12:13:
+thread 'tests::greater_than_100' (6021675) panicked at src/lib.rs:12:13:
 Guess value must be greater than or equal to 1, got 200.
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 note: panic did not contain expected string
-      panic message: `"Guess value must be greater than or equal to 1, got 200."`,
- expected substring: `"less than or equal to 100"`
+      panic message: "Guess value must be greater than or equal to 1, got 200."
+ expected substring: "less than or equal to 100"
 
 failures:
     tests::greater_than_100
@@ -973,18 +917,19 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>پیام شکست نشان می‌دهد که این تست همانطور که انتظار داشتیم پانیک کرد، اما پیام پانیک شامل رشته مورد انتظار <code>less than or equal to 100</code> نبود. پیام پانیکی که در این مورد دریافت کردیم <code>Guess value must be greater than or equal to 1, got 200.</code> بود. حالا می‌توانیم شروع به پیدا کردن محل باگ کنیم!</p>
-<h3 id="استفاده-از-resultt-e-در-تستها"><a class="header" href="#استفاده-از-resultt-e-در-تستها">استفاده از <code>Result&lt;T, E&gt;</code> در تست‌ها</a></h3>
-<p>تست‌های ما تا اینجا همه زمانی که شکست می‌خورند پانیک می‌کنند. همچنین می‌توانیم تست‌هایی بنویسیم که از <code>Result&lt;T, E&gt;</code> استفاده کنند! در اینجا تست لیست ۱۱-۱ را بازنویسی کرده‌ایم تا از <code>Result&lt;T, E&gt;</code> استفاده کند و به جای پانیک کردن، یک <code>Err</code> بازگرداند:</p>
+<p>پیام نشان می‌دهد که کد پنیک کرده است، اما پیام آن شامل رشتهٔ مورد انتظار <code>less than or equal to 100</code> نیست. پیام واقعی <code>Guess value must be greater than or equal to 1, got 200</code> است. اکنون سرنخی برای پیدا کردن اشکال داریم.</p>
+<p><a id="using-resultt-e-in-tests"></a></p>
+<h3 id="استفاده-از-resultt-e-در-آزمونها"><a class="header" href="#استفاده-از-resultt-e-در-آزمونها">استفاده از <code>Result&lt;T, E&gt;</code> در آزمون‌ها</a></h3>
+<p>آزمون‌هایی که تاکنون دیدیم هنگام شکست پنیک می‌کنند. می‌توانیم آزمونی بنویسیم که <code>Result&lt;T, E&gt;</code> برگرداند. آزمون قطعه‌کد ۱۱-۱ را بازنویسی می‌کنیم تا در صورت شکست <code>Err</code> برگرداند:</p>
 <pre><code class="language-rust noplayground"><span class="boring">pub fn add(left: u64, right: u64) -&gt; u64 {
 </span><span class="boring">    left + right
 </span><span class="boring">}
 </span><span class="boring">
-</span><span class="boring">#[cfg(test)]
-</span><span class="boring">mod tests {
-</span><span class="boring">    use super::*;
-</span><span class="boring">
-</span>    #[test]
+</span>#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
     fn it_works() -&gt; Result&lt;(), String&gt; {
         let result = add(2, 2);
 
@@ -994,11 +939,11 @@ error: test failed, to rerun pass `--lib`
             Err(String::from("two plus two does not equal four"))
         }
     }
-<span class="boring">}</span></code></pre>
-<p>تابع <code>it_works</code> اکنون نوع بازگشتی <code>Result&lt;(), String&gt;</code> دارد. در بدنه تابع، به جای فراخوانی ماکروی <code>assert_eq!</code>، وقتی تست پاس می‌شود <code>Ok(())</code> و وقتی تست شکست می‌خورد یک <code>Err</code> با یک <code>String</code> داخل آن بازمی‌گردانیم.</p>
-<p>نوشتن تست‌هایی که یک <code>Result&lt;T, E&gt;</code> بازمی‌گردانند به شما اجازه می‌دهد از عملگر سوالی <code>?</code> در بدنه تست‌ها استفاده کنید، که می‌تواند راهی راحت برای نوشتن تست‌هایی باشد که اگر هر عملیاتی در آن‌ها یک واریانت <code>Err</code> بازگرداند، شکست بخورند.</p>
-<p>شما نمی‌توانید از حاشیه‌نویسی <code>#[should_panic]</code> در تست‌هایی که از <code>Result&lt;T, E&gt;</code> استفاده می‌کنند استفاده کنید. برای تأیید اینکه یک عملیات یک واریانت <code>Err</code> بازمی‌گرداند، <em>از</em> عملگر سوالی روی مقدار <code>Result&lt;T, E&gt;</code> استفاده نکنید. در عوض، از <code>assert!(value.is_err())</code> استفاده کنید.</p>
-<p>حالا که چندین روش برای نوشتن تست‌ها را یاد گرفتید، بیایید نگاهی به آنچه هنگام اجرای تست‌ها اتفاق می‌افتد بیندازیم و گزینه‌های مختلفی را که می‌توانیم با <code>cargo test</code> استفاده کنیم بررسی کنیم.</p>
+}</code></pre>
+<p>نوع بازگشتی <code>it_works</code> اکنون <code>Result&lt;(), String&gt;</code> است. بدنه به‌جای فراخوانی <code>assert_eq!</code>، در صورت موفقیت <code>Ok(())</code> و در صورت شکست <code>Err</code> حاوی یک <code>String</code> برمی‌گرداند.</p>
+<p>در آزمونی با نوع بازگشتی <code>Result&lt;T, E&gt;</code> می‌توان در بدنه از عملگر <code>?</code> استفاده کرد. این روش زمانی مناسب است که آزمون باید با بازگشت <code>Err</code> از هر یک از عملیات درونش شکست بخورد.</p>
+<p>صفت <code>#[should_panic]</code> را نمی‌توان برای آزمونی با نوع بازگشتی <code>Result&lt;T, E&gt;</code> به کار برد. اگر هدف آزمون این است که مطمئن شویم عملیاتی <code>Err</code> برمی‌گرداند، از <code>assert!(value.is_err())</code> استفاده کنید. عملگر <code>?</code> خطا را به آزمون‌گردان منتقل می‌کند و در این حالت آزمون شکست می‌خورد.</p>
+<p>حالا که چند شیوهٔ نوشتن آزمون را می‌شناسیم، در بخش بعد رفتار آزمون‌گردان و گزینه‌های <code>cargo test</code> را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -1029,22 +974,6 @@ error: test failed, to rerun pass `--lib`
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -1063,7 +992,6 @@ error: test failed, to rerun pass `--lib`
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

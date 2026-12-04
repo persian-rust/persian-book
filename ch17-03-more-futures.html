@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>کار با تعداد دلخواهی از Futures - The Rust Programming Language</title>
+        <title>واگذاری کنترل و ترکیب futureها - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,546 +160,31 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="کار-با-تعداد-دلخواهی-از-futures"><a class="header" href="#کار-با-تعداد-دلخواهی-از-futures">کار با تعداد دلخواهی از Futures</a></h2>
-<p>وقتی در بخش قبلی از استفاده از دو future به سه future تغییر دادیم، مجبور شدیم به جای استفاده از <code>join</code> از <code>join3</code> استفاده کنیم. این مسئله آزاردهنده خواهد بود اگر هر بار که تعداد futuresی که می‌خواهیم join کنیم تغییر می‌کند، مجبور به فراخوانی یک تابع متفاوت باشیم. خوشبختانه، یک فرم ماکروی <code>join</code> داریم که می‌توانیم به آن تعداد دلخواهی از آرگومان‌ها را ارسال کنیم. این ماکرو همچنین خودش مدیریت انتظار برای futures را انجام می‌دهد. بنابراین، می‌توانیم کد لیست ۱۷-۱۳ را بازنویسی کنیم تا به جای <code>join3</code> از <code>join!</code> استفاده کنیم، همان‌طور که در لیست ۱۷-۱۴ نشان داده شده است.</p>
+                        <p><a id="working-with-any-number-of-futures"></a>
+<a id="yielding"></a>
+<a id="yielding-control-to-the-runtime"></a></p>
+<h3 id="واگذاری-کنترل-به-محیط-اجرا"><a class="header" href="#واگذاری-کنترل-به-محیط-اجرا">واگذاری کنترل به محیط اجرا</a></h3>
+<p>از بخش <a href="ch17-01-futures-and-syntax.html#our-first-async-program">«نخستین برنامهٔ ناهمگام»</a> به یاد دارید که در هر
+نقطهٔ انتظار، اگر آینده آماده نباشد، راست به محیط اجرا فرصت می‌دهد وظیفهٔ
+جاری را متوقف کند و به وظیفهٔ دیگری بپردازد. عکس این موضوع هم صادق است.
+راست فقط در نقطهٔ انتظار می‌تواند اجرای یک بلوک <code>async</code> را متوقف کند و
+کنترل را به محیط اجرا برگرداند. اجرای کد بین نقاط انتظار همگام است.</p>
+<p>اگر در یک بلوک <code>async</code> کار زیادی انجام دهید و در این میان نقطهٔ انتظاری
+نباشد، آن آینده مانع پیشرفت آینده‌های دیگری می‌شود که باید روی همان ریسه پیش بروند. گاهی از این وضعیت با
+عنوان <em>محرومیت از فرصت اجرا</em> (starvation) یاد می‌کنند. در بعضی موارد مشکل چندانی ایجاد
+نمی‌کند. اما اگر آماده‌سازی پرهزینه یا کاری طولانی در پیش دارید، یا آینده
+قرار است کاری را تا مدت نامحدود انجام دهد، باید در نظر بگیرید چه وقت و کجا
+کنترل را به محیط اجرا برگردانید.</p>
+<p>برای نشان دادن این مشکل، ابتدا عملیاتی طولانی را شبیه‌سازی می‌کنیم و سپس
+راه‌حل آن را بررسی می‌کنیم. قطعه‌کد ۱۷-۱۴ تابع <code>slow</code> را معرفی می‌کند.</p>
 <figure class="listing" id="listing-17-14">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span><span class="boring">        let tx1_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let rx_fut = async {
-</span><span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let tx_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span>        trpl::join!(tx1_fut, tx_fut, rx_fut);
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-14">Listing 17-14</a>: استفاده از <code>join!</code> برای منتظر ماندن چندین آینده</figcaption>
-</figure>
-<p>این قطعاً نسبت به جابجایی بین <code>join</code>، <code>join3</code>، <code>join4</code> و موارد دیگر بهبود یافته است! با این حال، حتی این فرم ماکرو نیز فقط زمانی کار می‌کند که تعداد futures را از قبل بدانیم. اما در دنیای واقعی Rust، اضافه کردن futures به یک مجموعه و سپس انتظار برای کامل شدن برخی یا تمام آن‌ها یک الگوی رایج است.</p>
-<p>برای بررسی همه‌ی futureها در یک مجموعه، باید روی همه‌ی آن‌ها پیمایش کنیم و روی همه join کنیم.
-تابع <code>trpl::join_all</code> هر نوعی را می‌پذیرد که trait <code>Iterator</code> را پیاده‌سازی کرده باشد،
-که در فصل ۱۳ در بخش <a href="ch13-02-iterators.html#the-iterator-trait-and-the-next-method">trait پیمایشگر و متد <code>next</code></a> درباره‌ی آن آموختید،
-پس به نظر می‌رسد که دقیقاً مناسب باشد.
-بیایید futureهایمان را در یک بردار قرار دهیم و <code>join!</code> را با <code>join_all</code> جایگزین کنیم،
-همان‌طور که در لیستینگ 17-15 نشان داده شده است.</p>
-<figure class="listing" id="listing-17-15">
-<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span><span class="boring">        let tx1_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let rx_fut = async {
-</span><span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let tx_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span>        let futures = vec![tx1_fut, rx_fut, tx_fut];
-
-        trpl::join_all(futures).await;
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-15">Listing 17-15</a>: ذخیره آینده‌های ناشناس در یک بردار و فراخوانی <code>join_all</code></figcaption>
-</figure>
-<p>متأسفانه، این کد کامپایل نمی‌شود. در عوض، با این خطا مواجه می‌شویم:</p>
-<!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-15/
-cargo build
-copy just the compiler error
--->
-<pre><code class="language-text">error[E0308]: mismatched types
-  --&gt; src/main.rs:45:37
-   |
-10 |         let tx1_fut = async move {
-   |                       ---------- the expected `async` block
-...
-24 |         let rx_fut = async {
-   |                      ----- the found `async` block
-...
-45 |         let futures = vec![tx1_fut, rx_fut, tx_fut];
-   |                                     ^^^^^^ expected `async` block, found a different `async` block
-   |
-   = note: expected `async` block `{async block@src/main.rs:10:23: 10:33}`
-              found `async` block `{async block@src/main.rs:24:22: 24:27}`
-   = note: no two async blocks, even if identical, have the same type
-   = help: consider pinning your async block and casting it to a trait object
-</code></pre>
-<p>این ممکن است شگفت‌آور باشد. بالاخره، هیچ‌یک از بلوک‌های async چیزی بازنمی‌گردانند، بنابراین هر کدام یک <code>Future&lt;Output = ()&gt;</code> تولید می‌کنند. اما به یاد داشته باشید که <code>Future</code> یک ویژگی (<em>trait</em>) است و کامپایلر برای هر بلوک async یک enum منحصربه‌فرد ایجاد می‌کند. نمی‌توانید دو struct مختلف را که دستی نوشته شده‌اند در یک <code>Vec</code> قرار دهید، و همین قانون برای enumهای مختلفی که توسط کامپایلر تولید می‌شوند اعمال می‌شود.</p>
-<blockquote>
-<p>توجه: در بخش <a href="ch08-01-vectors.html#using-an-enum-to-store-multiple-types">استفاده از یک enum برای نگهداری چند مقدار</a><!-- ignore --> در فصل ۸،
-روش دیگری برای گنجاندن چند نوع مختلف در یک <code>Vec</code> را بررسی کردیم:
-استفاده از یک <code>enum</code> برای نمایش هر نوعی که ممکن است در بردار وجود داشته باشد.
-اما در اینجا نمی‌توانیم این کار را انجام دهیم.
-اولاً، هیچ راهی برای نام‌گذاری نوع‌های مختلف نداریم چون آن‌ها ناشناس (anonymous) هستند.
-ثانیاً، دلیل اصلی استفاده‌ی ما از بردار و <code>join_all</code> این بود که بتوانیم با مجموعه‌ای پویا از futureها کار کنیم،
-جایی که تنها مهم است همه خروجی‌های آن‌ها یکسان باشند.</p>
-</blockquote>
-<blockquote>
-<p>نکته: در بخش فصل ۸ <a href="ch08-01-vectors.html#using-an-enum-to-store-multiple-types">استفاده از یک Enum برای ذخیره مقادیر متعدد</a><!-- ignore -->، درباره یک روش دیگر برای شامل کردن چندین نوع در یک <code>Vec</code> صحبت کردیم: استفاده از یک enum برای نمایش هر نوعی که می‌تواند در وکتور ظاهر شود. اما نمی‌توانیم اینجا از آن استفاده کنیم. از یک طرف، هیچ راهی برای نام‌گذاری انواع مختلف نداریم، زیرا آن‌ها ناشناس هستند. از طرف دیگر، دلیلی که ما در وهله اول به دنبال یک وکتور و <code>join_all</code> رفتیم، این بود که بتوانیم با یک مجموعه پویا از futures کار کنیم، جایی که فقط به این اهمیت می‌دهیم که همه آن‌ها خروجی یکسانی دارند.</p>
-</blockquote>
-<p>ابتدا هر future درون <code>vec!</code> را در یک <code>Box::new</code> بسته‌بندی می‌کنیم، همان‌طور که در لیست ۱۷-۱۶ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-16">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span><span class="boring">        let tx1_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let rx_fut = async {
-</span><span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let tx_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span>        let futures =
-            vec![Box::new(tx1_fut), Box::new(rx_fut), Box::new(tx_fut)];
-
-        trpl::join_all(futures).await;
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-16">Listing 17-16</a>: استفاده از <code>Box::new</code> برای تطبیق انواع futures در یک <code>Vec</code></figcaption>
-</figure>
-<p>متأسفانه، این کد هنوز هم کامپایل نمی‌شود. در واقع، همان خطای پایه‌ای که قبلاً دریافت کردیم، برای فراخوانی‌های دوم و سوم <code>Box::new</code> نیز رخ می‌دهد، به همراه خطاهای جدیدی که به ویژگی <code>Unpin</code> اشاره دارند. به زودی به خطاهای مرتبط با <code>Unpin</code> بازمی‌گردیم. ابتدا، بیایید خطاهای نوع در فراخوانی‌های <code>Box::new</code> را با مشخص کردن صریح نوع متغیر <code>futures</code> رفع کنیم (نگاه کنید به لیست ۱۷-۱۷).</p>
-<figure class="listing" id="listing-17-17">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span><span class="boring">        let tx1_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let rx_fut = async {
-</span><span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let tx_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span>        let futures: Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt; =
-            vec![Box::new(tx1_fut), Box::new(rx_fut), Box::new(tx_fut)];
-<span class="boring">
-</span><span class="boring">        trpl::join_all(futures).await;
-</span><span class="boring">    });
-</span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-17">Listing 17-17</a>: برطرف کردن بقیه خطاهای ناسازگاری نوع با استفاده از اعلان صریح نوع</figcaption>
-</figure>
-<p>این type declaration کمی پیچیده است، بنابراین بیایید آن را مرحله به مرحله بررسی کنیم:</p>
-<ol>
-<li>نوع داخلی‌ترین، خود future است. به‌طور صریح اعلام می‌کنیم که خروجی future نوع واحد <code>()</code> است، با نوشتن <code>Future&lt;Output = ()&gt;</code>.</li>
-<li>سپس ویژگی را با <code>dyn</code> علامت‌گذاری می‌کنیم تا به‌صورت دینامیک باشد.</li>
-<li>کل مرجع ویژگی در یک <code>Box</code> بسته‌بندی می‌شود.</li>
-<li>در نهایت، به‌طور صریح بیان می‌کنیم که <code>futures</code> یک <code>Vec</code> است که شامل این آیتم‌ها است.</li>
-</ol>
-<p>این تغییر تأثیر قابل‌توجهی داشت. اکنون وقتی کامپایلر را اجرا می‌کنیم، فقط خطاهایی که به <code>Unpin</code> اشاره دارند باقی می‌مانند. اگرچه سه خطا وجود دارد، اما محتوای آن‌ها بسیار مشابه است.</p>
-<!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-17
-cargo build
-# copy *only* the errors
-# fix the paths
--->
-<pre><code class="language-text">error[E0277]: `dyn Future&lt;Output = ()&gt;` cannot be unpinned
-   --&gt; src/main.rs:49:24
-    |
-49  |         trpl::join_all(futures).await;
-    |         -------------- ^^^^^^^ the trait `Unpin` is not implemented for `dyn Future&lt;Output = ()&gt;`
-    |         |
-    |         required by a bound introduced by this call
-    |
-    = note: consider using the `pin!` macro
-            consider using `Box::pin` if you need to access the pinned value outside of the current scope
-    = note: required for `Box&lt;dyn Future&lt;Output = ()&gt;&gt;` to implement `Future`
-note: required by a bound in `join_all`
-   --&gt; file:///home/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.30/src/future/join_all.rs:105:14
-    |
-102 | pub fn join_all&lt;I&gt;(iter: I) -&gt; JoinAll&lt;I::Item&gt;
-    |        -------- required by a bound in this function
-...
-105 |     I::Item: Future,
-    |              ^^^^^^ required by this bound in `join_all`
-
-error[E0277]: `dyn Future&lt;Output = ()&gt;` cannot be unpinned
-  --&gt; src/main.rs:49:9
-   |
-49 |         trpl::join_all(futures).await;
-   |         ^^^^^^^^^^^^^^^^^^^^^^^ the trait `Unpin` is not implemented for `dyn Future&lt;Output = ()&gt;`
-   |
-   = note: consider using the `pin!` macro
-           consider using `Box::pin` if you need to access the pinned value outside of the current scope
-   = note: required for `Box&lt;dyn Future&lt;Output = ()&gt;&gt;` to implement `Future`
-note: required by a bound in `futures_util::future::join_all::JoinAll`
-  --&gt; file:///home/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.30/src/future/join_all.rs:29:8
-   |
-27 | pub struct JoinAll&lt;F&gt;
-   |            ------- required by a bound in this struct
-28 | where
-29 |     F: Future,
-   |        ^^^^^^ required by this bound in `JoinAll`
-
-error[E0277]: `dyn Future&lt;Output = ()&gt;` cannot be unpinned
-  --&gt; src/main.rs:49:33
-   |
-49 |         trpl::join_all(futures).await;
-   |                                 ^^^^^ the trait `Unpin` is not implemented for `dyn Future&lt;Output = ()&gt;`
-   |
-   = note: consider using the `pin!` macro
-           consider using `Box::pin` if you need to access the pinned value outside of the current scope
-   = note: required for `Box&lt;dyn Future&lt;Output = ()&gt;&gt;` to implement `Future`
-note: required by a bound in `futures_util::future::join_all::JoinAll`
-  --&gt; file:///home/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.30/src/future/join_all.rs:29:8
-   |
-27 | pub struct JoinAll&lt;F&gt;
-   |            ------- required by a bound in this struct
-28 | where
-29 |     F: Future,
-   |        ^^^^^^ required by this bound in `JoinAll`
-
-For more information about this error, try `rustc --explain E0277`.
-error: could not compile `async_await` (bin "async_await") due to 3 previous errors
-</code></pre>
-<p>این پیام حجم زیادی از اطلاعات را دارد، پس بیایید آن را بخش‌بندی کنیم.
-بخش اول پیام می‌گوید که اولین بلاک async (<code>src/main.rs:8:23: 20:10</code>) trait <code>Unpin</code> را پیاده‌سازی نکرده است
-و پیشنهاد می‌کند برای رفع این مشکل از <code>pin!</code> یا <code>Box::pin</code> استفاده کنیم.
-در ادامه‌ی فصل، به جزئیات بیشتری درباره‌ی <code>Pin</code> و <code>Unpin</code> خواهیم پرداخت.
-فعلاً می‌توانیم فقط از توصیه‌ی کامپایلر پیروی کنیم تا مشکل برطرف شود.
-در لیستینگ 17-18، ابتدا <code>Pin</code> را از <code>std::pin</code> وارد می‌کنیم.
-سپس نوع <code>futures</code> را به‌روزرسانی می‌کنیم، به‌طوری که هر <code>Box</code> داخل یک <code>Pin</code> قرار گیرد.
-در نهایت، از <code>Box::pin</code> برای pin کردن خود futureها استفاده می‌کنیم.</p>
-<figure class="listing" id="listing-17-18">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span>use std::pin::Pin;
-
-// -- snip --
-
-<span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span><span class="boring">        let tx1_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let rx_fut = async {
-</span><span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span><span class="boring">        let tx_fut = async move {
-</span><span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span><span class="boring">        };
-</span><span class="boring">
-</span>        let futures: Vec&lt;Pin&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt;&gt; =
-            vec![Box::pin(tx1_fut), Box::pin(rx_fut), Box::pin(tx_fut)];
-<span class="boring">
-</span><span class="boring">        trpl::join_all(futures).await;
-</span><span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-18">Listing 17-18</a>: استفاده از <code>Pin</code> و <code>Box::pin</code> برای برطرف کردن نوع <code>Vec</code></figcaption>
-</figure>
-<p>اگر این کد را کامپایل و اجرا کنیم، در نهایت خروجی موردنظر خود را دریافت می‌کنیم:</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
-<pre><code class="language-text">received 'hi'
-received 'more'
-received 'from'
-received 'messages'
-received 'the'
-received 'for'
-received 'future'
-received 'you'
-</code></pre>
-<p>آه!</p>
-<p>اینجا چیزهای بیشتری برای بررسی وجود دارد. برای یک مورد، استفاده از <code>Pin&lt;Box&lt;T&gt;&gt;</code> یک مقدار کمی سربار اضافه می‌کند، زیرا این futures را با <code>Box</code> روی heap قرار می‌دهیم—و ما فقط این کار را برای هم‌تراز کردن انواع انجام می‌دهیم. بعد از همه این‌ها، ما <em>واقعاً</em> نیازی به تخصیص heap نداریم: این futures به این تابع خاص محدود هستند. همان‌طور که قبلاً ذکر شد، <code>Pin</code> خودش یک نوع wrapper است، بنابراین می‌توانیم از مزیت داشتن یک نوع واحد در <code>Vec</code> بهره‌مند شویم—دلیل اصلی که به دنبال <code>Box</code> رفتیم—بدون انجام تخصیص heap. می‌توانیم مستقیماً از <code>Pin</code> با هر future استفاده کنیم، با استفاده از ماکروی <code>std::pin::pin</code>.</p>
-<p>با این حال، همچنان باید به‌صورت صریح نوع رفرنس پین‌شده را مشخص کنیم؛<br />
-در غیر این صورت، Rust نمی‌داند که این‌ها باید به عنوان trait objectهای داینامیک تفسیر شوند،<br />
-که این همان چیزی است که در <code>Vec</code> به آن نیاز داریم.<br />
-بنابراین، <code>pin</code> را به لیست واردات‌مان از <code>std::pin</code> اضافه می‌کنیم.<br />
-سپس می‌توانیم هر future را هنگام تعریف آن با <code>pin!</code> پین کنیم<br />
-و <code>futures</code> را به‌صورت یک <code>Vec</code> شامل رفرنس‌های mutable پین‌شده به نوع dynamic future تعریف کنیم،<br />
-همان‌طور که در لیستینگ 17-19 نشان داده شده است.</p>
-<p>با این حال، باید به‌صراحت نوع مرجع pinned را مشخص کنیم؛ در غیر این صورت، راست همچنان نمی‌داند که این‌ها را به‌عنوان شیءهای ویژگی دینامیک تفسیر کند، که همان چیزی است که برای قرار گرفتن در <code>Vec</code> نیاز داریم. بنابراین، هر آینده را وقتی تعریف می‌کنیم <code>pin!</code> می‌کنیم و <code>futures</code> را به‌عنوان یک <code>Vec</code> که شامل مراجع متغیر pinned به نوع ویژگی دینامیک <code>Future</code> است تعریف می‌کنیم، همانطور که در فهرست 17-19 نشان داده شده است.</p>
-<figure class="listing" id="listing-17-19">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span>use std::pin::{Pin, pin};
-
-// -- snip --
-
-<span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let (tx, mut rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">        let tx1 = tx.clone();
-</span>        let tx1_fut = pin!(async move {
-            // --snip--
-<span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("hi"),
-</span><span class="boring">                String::from("from"),
-</span><span class="boring">                String::from("the"),
-</span><span class="boring">                String::from("future"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx1.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span>        });
-
-        let rx_fut = pin!(async {
-            // --snip--
-<span class="boring">            while let Some(value) = rx.recv().await {
-</span><span class="boring">                println!("received '{value}'");
-</span><span class="boring">            }
-</span>        });
-
-        let tx_fut = pin!(async move {
-            // --snip--
-<span class="boring">            let vals = vec![
-</span><span class="boring">                String::from("more"),
-</span><span class="boring">                String::from("messages"),
-</span><span class="boring">                String::from("for"),
-</span><span class="boring">                String::from("you"),
-</span><span class="boring">            ];
-</span><span class="boring">
-</span><span class="boring">            for val in vals {
-</span><span class="boring">                tx.send(val).unwrap();
-</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
-</span><span class="boring">            }
-</span>        });
-
-        let futures: Vec&lt;Pin&lt;&amp;mut dyn Future&lt;Output = ()&gt;&gt;&gt; =
-            vec![tx1_fut, rx_fut, tx_fut];
-<span class="boring">
-</span><span class="boring">        trpl::join_all(futures).await;
-</span><span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-19">Listing 17-19</a>: استفاده مستقیم از <code>Pin</code> با ماکروی <code>pin!</code> برای اجتناب از تخصیص‌های غیرضروری heap</figcaption>
-</figure>
-<p>تا اینجا با نادیده گرفتن این واقعیت که ممکن است نوع‌های <code>Output</code> مختلفی داشته باشیم، پیش رفتیم. برای مثال، در فهرست 17-20، آینده ناشناس برای <code>a</code> ویژگی <code>Future&lt;Output = u32&gt;</code> را پیاده‌سازی می‌کند، آینده ناشناس برای <code>b</code> ویژگی <code>Future&lt;Output = &amp;str&gt;</code> را پیاده‌سازی می‌کند، و آینده ناشناس برای <code>c</code> ویژگی <code>Future&lt;Output = bool&gt;</code> را پیاده‌سازی می‌کند.</p>
-<figure class="listing" id="listing-17-20">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let a = async { 1u32 };
-        let b = async { "Hello!" };
-        let c = async { true };
-
-        let (a_result, b_result, c_result) = trpl::join!(a, b, c);
-        println!("{a_result}, {b_result}, {c_result}");
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-20">Listing 17-20</a>: سه آینده با نوع‌های متفاوت</figcaption>
-</figure>
-<p>می‌توانیم از <code>trpl::join!</code> برای منتظر ماندن استفاده کنیم، زیرا به ما اجازه می‌دهد چندین نوع future را ارسال کنیم و یک tuple از آن انواع تولید می‌کند. اما <em>نمی‌توانیم</em> از <code>trpl::join_all</code> استفاده کنیم، زیرا این تابع نیاز دارد که همه futures ارسال‌شده نوع یکسانی داشته باشند. به یاد داشته باشید، همین خطا بود که ما را به این ماجراجویی با <code>Pin</code> کشاند!</p>
-<p>این یک معاوضه بنیادی است: می‌توانیم با تعداد پویایی از futures با استفاده از <code>join_all</code> کار کنیم، به شرطی که همه آن‌ها نوع یکسانی داشته باشند، یا می‌توانیم با تعداد مشخصی از futures با توابع <code>join</code> یا ماکروی <code>join!</code> کار کنیم، حتی اگر آن‌ها انواع مختلفی داشته باشند. این همان شرایطی است که هنگام کار با هر نوع دیگری در Rust با آن مواجه می‌شویم. Futures خاص نیستند، حتی اگر سینتکس مناسبی برای کار با آن‌ها داشته باشیم، و این یک نکته مثبت است.</p>
-<h3 id="racing-futures"><a class="header" href="#racing-futures">Racing Futures</a></h3>
-<p>وقتی آینده‌ها را با خانواده توابع و ماکروهای <code>join</code> “منتظر می‌مانیم”، نیاز داریم <em>همه</em> آن‌ها تمام شوند قبل از اینکه به مرحله بعدی برویم. گاهی اوقات، اما، فقط نیاز داریم <em>یکی</em> از آینده‌ها از مجموعه‌ای تمام شود قبل از اینکه به مرحله بعدی برویم—کمی شبیه به مسابقه دادن یک آینده در برابر دیگری.</p>
-<p>در لیست ۱۷-۲۱، ما دوباره از <code>trpl::race</code> استفاده می‌کنیم تا دو future، یعنی <code>slow</code> و <code>fast</code>، را در برابر یکدیگر اجرا کنیم.</p>
-<figure class="listing" id="listing-17-21">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::Duration;
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let slow = async {
-            println!("'slow' started.");
-            trpl::sleep(Duration::from_millis(100)).await;
-            println!("'slow' finished.");
-        };
-
-        let fast = async {
-            println!("'fast' started.");
-            trpl::sleep(Duration::from_millis(50)).await;
-            println!("'fast' finished.");
-        };
-
-        trpl::race(slow, fast).await;
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-21">Listing 17-21</a>: استفاده از <code>race</code> برای دریافت نتیجه اولین آینده‌ای که تمام می‌شود</figcaption>
-</figure>
-<p>هر future یک پیام هنگام شروع اجرا چاپ می‌کند، با فراخوانی و انتظار برای <code>sleep</code> به مدت مشخصی مکث می‌کند، و سپس یک پیام دیگر هنگام اتمام چاپ می‌کند. سپس، هر دو future یعنی <code>slow</code> و <code>fast</code> را به <code>trpl::race</code> ارسال می‌کنیم و منتظر می‌مانیم تا یکی از آن‌ها به پایان برسد. (نتیجه اینجا چندان شگفت‌آور نیست: <code>fast</code> برنده می‌شود.) برخلاف زمانی که در <a href="ch17-01-futures-and-syntax.html#our-first-async-program">“اولین برنامه Async ما”</a><!-- ignore --> از <code>race</code> استفاده کردیم، اینجا به نمونه <code>Either</code> که بازمی‌گرداند توجه نمی‌کنیم، زیرا تمام رفتار جالب در بدنه بلوک‌های async رخ می‌دهد.</p>
-<p>توجه کنید که اگر ترتیب آرگومان‌ها به <code>race</code> را جابه‌جا کنید، ترتیب پیام‌های “started” تغییر می‌کند، حتی اگر future <code>fast</code> همیشه زودتر به پایان برسد. دلیل این است که پیاده‌سازی این تابع خاص <code>race</code> منصفانه نیست. این تابع همیشه futures ارسال‌شده را به ترتیب آرگومان‌ها اجرا می‌کند. سایر پیاده‌سازی‌ها <em>منصفانه</em> هستند و به صورت تصادفی انتخاب می‌کنند که کدام future را ابتدا poll کنند. با این حال، صرف‌نظر از اینکه پیاده‌سازی <code>race</code> ما منصفانه باشد یا نه، <em>یکی</em> از futures تا اولین <code>await</code> در بدنه‌اش اجرا می‌شود قبل از اینکه task دیگری بتواند شروع شود.</p>
-<p>به یاد بیاورید از <a href="ch17-01-futures-and-syntax.html#our-first-async-program">اولین برنامه Async ما</a><!-- ignore --> که در هر نقطه <code>await</code>، Rust به runtime اجازه می‌دهد تا task را متوقف کند و به task دیگری سوئیچ کند اگر future در حال انتظار آماده نباشد. عکس این موضوع هم صادق است: Rust فقط بلوک‌های async را متوقف می‌کند و کنترل را به runtime بازمی‌گرداند در یک نقطه <code>await</code>.</p>
-<p>این بدان معناست که اگر در یک بلوک async بدون نقطه <code>await</code> مقدار زیادی کار انجام دهید، آن future دیگر futures را از پیشرفت باز می‌دارد. گاهی اوقات ممکن است به این موضوع اشاره شود که یک future <em>دیگر futures را گرسنه می‌کند</em>. در برخی موارد، این ممکن است مشکل بزرگی نباشد. با این حال، اگر در حال انجام برخی تنظیمات پرهزینه یا کار طولانی‌مدت هستید، یا اگر futureای دارید که به طور نامحدود یک کار خاص را انجام می‌دهد، باید به این فکر کنید که چه زمانی و کجا کنترل را به runtime بازگردانید.</p>
-<p>به همان اندازه، اگر عملیات‌های مسدودکننده طولانی‌مدت دارید، async می‌تواند ابزاری مفید برای ارائه راه‌هایی باشد که بخش‌های مختلف برنامه بتوانند با یکدیگر تعامل داشته باشند.</p>
-<p>اما در این موارد <em>چگونه</em> کنترل را به runtime بازمی‌گردانید؟</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="yielding"></a></p>
-<h3 id="yielding-control-to-the-runtime"><a class="header" href="#yielding-control-to-the-runtime">Yielding Control to the Runtime</a></h3>
-<p>بیایید یک عملیات طولانی‌مدت را شبیه‌سازی کنیم. لیست ۱۷-۲۲ یک تابع به نام <code>slow</code> معرفی می‌کند.</p>
-<figure class="listing" id="listing-17-22">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::{thread, time::Duration};
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span><span class="boring">        // We will call `slow` here later
 </span><span class="boring">    });
 </span><span class="boring">}
@@ -731,18 +193,21 @@ received 'you'
     thread::sleep(Duration::from_millis(ms));
     println!("'{name}' ran for {ms}ms");
 }</code></pre></pre>
-<figcaption><a href="#listing-17-22">Listing 17-22</a>: استفاده از <code>thread::sleep</code> برای شبیه‌سازی عملیات کند</figcaption>
+<figcaption><a href="#listing-17-14">Listing 17-14</a>: شبیه‌سازی عملیات کند با <code>thread::sleep</code></figcaption>
 </figure>
-<p>این کد از <code>std::thread::sleep</code> به جای <code>trpl::sleep</code> استفاده می‌کند، به طوری که فراخوانی <code>slow</code>، Thread فعلی را برای مدت مشخصی از میلی‌ثانیه‌ها مسدود می‌کند. می‌توانیم از <code>slow</code> به عنوان جایگزینی برای عملیات‌های واقعی که هم طولانی‌مدت هستند و هم مسدودکننده، استفاده کنیم.</p>
-<p>در لیست ۱۷-۲۳، از <code>slow</code> برای شبیه‌سازی انجام این نوع کارهای CPU-bound در یک جفت future استفاده می‌کنیم.</p>
-<figure class="listing" id="listing-17-23">
+<p>این کد به‌جای <code>trpl::sleep</code> از <code>std::thread::sleep</code> استفاده می‌کند تا
+فراخوانی <code>slow</code> ریسهٔ فعلی را برای چند میلی‌ثانیه مسدود کند. از <code>slow</code> برای
+شبیه‌سازی عملیات واقعی استفاده می‌کنیم که هم طولانی‌اند و هم ریسه را مسدود می‌کنند.</p>
+<p>در قطعه‌کد ۱۷-۱۵، با <code>slow</code> چنین کاری را در دو آینده شبیه‌سازی می‌کنیم.
+این مکث مسدودکننده نقش کاری را دارد که در عمل می‌تواند محدود به توان پردازش باشد.</p>
+<figure class="listing" id="listing-17-15">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::{thread, time::Duration};
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span>        let a = async {
             println!("'a' started.");
             slow("a", 30);
@@ -762,7 +227,7 @@ received 'you'
             println!("'b' finished.");
         };
 
-        trpl::race(a, b).await;
+        trpl::select(a, b).await;
 <span class="boring">    });
 </span><span class="boring">}
 </span><span class="boring">
@@ -770,11 +235,12 @@ received 'you'
 </span><span class="boring">    thread::sleep(Duration::from_millis(ms));
 </span><span class="boring">    println!("'{name}' ran for {ms}ms");
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-23">Listing 17-23</a>: استفاده از <code>thread::sleep</code> برای شبیه‌سازی عملیات کند</figcaption>
+<figcaption><a href="#listing-17-15">Listing 17-15</a>: فراخوانی <code>slow</code> برای شبیه‌سازی عملیات کند</figcaption>
 </figure>
-<p>برای شروع، هر future فقط <em>پس از</em> انجام یک سری عملیات کند، کنترل را به runtime بازمی‌گرداند. اگر این کد را اجرا کنید، این خروجی را مشاهده خواهید کرد:</p>
+<p>هر آینده تنها <em>پس از</em> انجام چند عملیات کند، کنترل را به محیط اجرا
+برمی‌گرداند. نمونه‌ای از خروجی چنین است:</p>
 <!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-23/
+cd listings/ch17-async-await/listing-17-15/
 cargo run
 copy just the output
 -->
@@ -789,16 +255,26 @@ copy just the output
 'b' ran for 350ms
 'a' finished.
 </code></pre>
-<p>همان‌طور که در مثال قبلی دیدیم، <code>race</code> همچنان به محض اینکه <code>a</code> تمام شود، کار را تمام می‌کند. اما بین دو future هیچ تداخل یا جابه‌جایی وجود ندارد. future <code>a</code> تمام کار خود را انجام می‌دهد تا زمانی که فراخوانی <code>trpl::sleep</code> منتظر بماند، سپس future <code>b</code> تمام کار خود را انجام می‌دهد تا زمانی که فراخوانی <code>trpl::sleep</code> خودش منتظر بماند، و در نهایت future <code>a</code> کامل می‌شود. برای اینکه هر دو future بتوانند بین taskهای کند خود پیشرفت کنند، به نقاط <code>await</code> نیاز داریم تا بتوانیم کنترل را به runtime بازگردانیم. این به این معناست که به چیزی نیاز داریم که بتوانیم برای آن منتظر بمانیم!</p>
-<p>هم‌اکنون می‌توانیم این نوع انتقال کنترل را در لیست ۱۷-۲۳ مشاهده کنیم: اگر <code>trpl::sleep</code> در انتهای future <code>a</code> را حذف کنیم، این future بدون اجرای future <code>b</code> به طور کامل به پایان می‌رسد. بیایید از تابع <code>sleep</code> به‌عنوان نقطه شروعی برای اجازه دادن به عملیات‌ها برای جابه‌جا شدن و پیشرفت استفاده کنیم، همان‌طور که در لیست ۱۷-۲۴ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-24">
+<p>در قطعه‌کد ۱۷-۵ با <code>trpl::select</code> دو آینده را برای دریافت دو نشانی وب
+به رقابت انداختیم. اینجا هم <code>select</code> به‌محض پایان یافتن <code>a</code> تمام می‌شود.
+اما فراخوانی‌های <code>slow</code> در دو آینده درهم نمی‌آمیزند. ابتدا آینده
+به‌نام <code>a</code> همهٔ کارهایش را تا نقطهٔ انتظارِ <code>trpl::sleep</code> انجام می‌دهد،
+سپس <code>b</code> تا نقطهٔ انتظارِ <code>trpl::sleep</code> خودش پیش می‌رود و سرانجام
+<code>a</code> به پایان می‌رسد. برای اینکه هر دو آینده بین عملیات کند پیشرفت
+کنند، باید در نقاط انتظار کنترل را به محیط اجرا برگردانیم. پس به چیزی
+نیاز داریم که بتوانیم با <code>await</code> منتظرش بمانیم.</p>
+<p>نمونه‌ای از همین واگذاری را در قطعه‌کد ۱۷-۱۵ می‌بینیم. اگر <code>trpl::sleep</code>
+را از انتهای <code>a</code> برداریم، <code>a</code> تمام می‌شود و <code>b</code> اصلاً اجرا نمی‌شود.
+در قطعه‌کد ۱۷-۱۶ ابتدا از تابع <code>trpl::sleep</code> استفاده می‌کنیم تا هر عملیات
+به‌نوبت پیش برود.</p>
+<figure class="listing" id="listing-17-16">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::{thread, time::Duration};
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span>        let one_ms = Duration::from_millis(1);
 
         let a = async {
@@ -825,7 +301,7 @@ copy just the output
             println!("'b' finished.");
         };
 <span class="boring">
-</span><span class="boring">        trpl::race(a, b).await;
+</span><span class="boring">        trpl::select(a, b).await;
 </span><span class="boring">    });
 </span><span class="boring">}
 </span><span class="boring">
@@ -833,11 +309,12 @@ copy just the output
 </span><span class="boring">    thread::sleep(Duration::from_millis(ms));
 </span><span class="boring">    println!("'{name}' ran for {ms}ms");
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-24">Listing 17-24</a>: استفاده از <code>sleep</code> برای اجازه دادن به عملیات‌ها برای پیشرفت متناوب</figcaption>
+<figcaption><a href="#listing-17-16">Listing 17-16</a>: پیش بردن عملیات به‌نوبت با <code>trpl::sleep</code></figcaption>
 </figure>
-<p>در فهرست 17-24، فراخوانی‌های <code>trpl::sleep</code> با نقاط انتظار بین هر فراخوانی به <code>slow</code> اضافه می‌کنیم. اکنون کار دو آینده درهم‌تنیده شده است:</p>
+<p>پس از هر فراخوانی <code>slow</code>، یک فراخوانی <code>trpl::sleep</code> با نقطهٔ انتظار
+گذاشته‌ایم. حالا کار دو آینده به‌صورت درهم‌تنیده پیش می‌رود.</p>
 <!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-24
+cd listings/ch17-async-await/listing-17-16
 cargo run
 copy just the output
 -->
@@ -851,16 +328,23 @@ copy just the output
 'b' ran for 15ms
 'a' finished.
 </code></pre>
-<p>future <code>a</code> هنوز برای مدتی اجرا می‌شود قبل از اینکه کنترل را به <code>b</code> منتقل کند، زیرا ابتدا <code>slow</code> را فراخوانی می‌کند قبل از اینکه <code>trpl::sleep</code> را فراخوانی کند. اما پس از آن، futures هر بار که یکی از آن‌ها به یک نقطه <code>await</code> می‌رسد، به صورت متناوب جابه‌جا می‌شوند. در این مورد، ما این کار را پس از هر فراخوانی به <code>slow</code> انجام داده‌ایم، اما می‌توانستیم کار را به هر شکلی که برای ما منطقی‌تر است تقسیم کنیم.</p>
-<p>با این حال، واقعاً نمی‌خواهیم اینجا <em>sleep</em> کنیم؛ می‌خواهیم به سریع‌ترین شکلی که می‌توانیم پیشرفت کنیم. فقط نیاز داریم کنترل را به runtime بازگردانیم. می‌توانیم این کار را به‌طور مستقیم با استفاده از تابع <code>yield_now</code> انجام دهیم. در فهرست 17-25، تمام این فراخوانی‌های <code>sleep</code> را با <code>yield_now</code> جایگزین می‌کنیم.</p>
-<figure class="listing" id="listing-17-25">
+<p>از آنجا که <code>a</code> پیش از نخستین <code>trpl::sleep</code> تابع <code>slow</code> را فرا می‌خواند،
+اندکی پیش از واگذاری کنترل به <code>b</code> اجرا می‌شود. از آن پس، هر بار یکی از دو
+آینده به نقطهٔ انتظار می‌رسد و نتیجه هنوز آماده نیست، دیگری فرصت پیشروی پیدا می‌کند. اینجا بعد از هر
+فراخوانی <code>slow</code> این کار را کرده‌ایم، اما می‌توانیم کار را به هر شکلی
+که مناسب باشد بخش‌بندی کنیم.</p>
+<p>هدف ما این است که برنامه بدون مکثِ زمان‌دار پیش برود. کافی است کنترل را به
+محیط اجرا پس بدهیم. تابع <code>trpl::yield_now</code> مستقیماً همین کار را می‌کند.
+در قطعه‌کد ۱۷-۱۷ همهٔ فراخوانی‌های <code>trpl::sleep</code> را با <code>trpl::yield_now</code>
+جایگزین می‌کنیم.</p>
+<figure class="listing" id="listing-17-17">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::{thread, time::Duration};
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span>        let a = async {
             println!("'a' started.");
             slow("a", 30);
@@ -885,7 +369,7 @@ copy just the output
             println!("'b' finished.");
         };
 <span class="boring">
-</span><span class="boring">        trpl::race(a, b).await;
+</span><span class="boring">        trpl::select(a, b).await;
 </span><span class="boring">    });
 </span><span class="boring">}
 </span><span class="boring">
@@ -893,95 +377,77 @@ copy just the output
 </span><span class="boring">    thread::sleep(Duration::from_millis(ms));
 </span><span class="boring">    println!("'{name}' ran for {ms}ms");
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-25">Listing 17-25</a>: استفاده از <code>yield_now</code> برای اجازه دادن به عملیات‌ها برای پیشرفت متناوب</figcaption>
+<figcaption><a href="#listing-17-17">Listing 17-17</a>: پیش بردن عملیات به‌نوبت با <code>yield_now</code></figcaption>
 </figure>
-<p>این کد هم از نظر بیان هدف واقعی واضح‌تر است و هم می‌تواند به طور قابل‌توجهی سریع‌تر از استفاده از <code>sleep</code> باشد، زیرا تایمرهایی مانند آنچه که توسط <code>sleep</code> استفاده می‌شود اغلب محدودیت‌هایی در دقت خود دارند. نسخه‌ای از <code>sleep</code> که ما استفاده می‌کنیم، برای مثال، همیشه حداقل به مدت یک میلی‌ثانیه می‌خوابد، حتی اگر یک <code>Duration</code> یک نانوثانیه‌ای به آن بدهیم. دوباره، کامپیوترهای مدرن <em>سریع</em> هستند: آن‌ها می‌توانند در یک میلی‌ثانیه کارهای زیادی انجام دهند!</p>
-<p>می‌توانید خودتان این را ببینید با راه‌اندازی یک بنچمارک کوچک، مانند آنچه در لیست ۱۷-۲۶ نشان داده شده است. (این روش به‌ویژه دقیقی برای انجام تست عملکرد نیست، اما برای نشان دادن تفاوت در اینجا کافی است.)</p>
-<figure class="listing" id="listing-17-26">
+<p>این کد مقصودمان را روشن‌تر بیان می‌کند و ممکن است بسیار سریع‌تر از
+<code>sleep</code> باشد، زیرا دقت زمان‌سنج‌هایی مانند زمان‌سنج <code>sleep</code> محدود است.
+برای مثال، نسخهٔ <code>sleep</code> که اینجا به کار می‌بریم همیشه دست‌کم یک
+میلی‌ثانیه صبر می‌کند، حتی اگر <code>Duration</code> برابر با یک نانوثانیه به آن
+بدهیم. رایانه‌های امروزی در یک میلی‌ثانیه کار زیادی انجام می‌دهند.</p>
+<p>بسته به کارهای دیگر برنامه، برنامه‌نویسی ناهمگام برای وظایف محدود به
+پردازش هم سودمند است. این شیوه به سازمان‌دهی رابطهٔ بخش‌های برنامه
+کمک می‌کند و در عوض سربار ماشین حالت ناهمگام را دارد. این نمونه‌ای از
+<em>چندوظیفگی مشارکتی</em> (cooperative multitasking) است. هر آینده با نقاط
+انتظار تعیین می‌کند چه زمانی کنترل را واگذار کند، بنابراین مسئول است
+که ریسه را بیش از اندازه مسدود نکند. در برخی سیستم‌عامل‌های نهفتهٔ مبتنی
+بر راست، این تنها شیوهٔ چندوظیفگی است.</p>
+<p>در کد واقعی معمولاً بعد از هر فراخوانی تابع نقطهٔ انتظار نمی‌گذاریم.
+واگذاری کنترل هزینهٔ کمی دارد، اما بی‌هزینه نیست. بخش‌بندی یک کار محدود
+به پردازش در بسیاری موارد آن را به‌طور محسوسی کند می‌کند. گاهی مسدود
+ماندن کوتاه یک عملیات به نفع کارایی <em>کل</em> برنامه است. همیشه اندازه‌گیری
+کنید تا گلوگاه‌های واقعی کد را بیابید. اگر کارهایی که انتظار داشتید
+هم‌زمان پیش بروند یکی پس از دیگری اجرا می‌شوند، این سازوکار را در نظر بگیرید.</p>
+<p><a id="building-our-own-async-abstractions"></a></p>
+<h3 id="ساخت-انتزاعهای-ناهمگام"><a class="header" href="#ساخت-انتزاعهای-ناهمگام">ساخت انتزاع‌های ناهمگام</a></h3>
+<p>می‌توانیم futureها را با هم ترکیب کنیم و الگوهای تازه‌ای بسازیم. برای
+مثال، تابع <code>timeout</code> را با اجزای ناهمگامی که در اختیار داریم می‌سازیم.
+نتیجه خودش جزء سازنده‌ای خواهد بود که می‌توانیم در انتزاع‌های ناهمگام
+دیگر به کار ببریم.</p>
+<p>قطعه‌کد ۱۷-۱۸ نشان می‌دهد از <code>timeout</code> هنگام اجرای یک آینده کند چه
+رفتاری انتظار داریم.</p>
+<figure class="listing" id="listing-17-18">
 <span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::time::{Duration, Instant};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let one_ns = Duration::from_nanos(1);
-        let start = Instant::now();
-        async {
-            for _ in 1..1000 {
-                trpl::sleep(one_ns).await;
-            }
-        }
-        .await;
-        let time = Instant::now() - start;
-        println!(
-            "'sleep' version finished after {} seconds.",
-            time.as_secs_f32()
-        );
-
-        let start = Instant::now();
-        async {
-            for _ in 1..1000 {
-                trpl::yield_now().await;
-            }
-        }
-        .await;
-        let time = Instant::now() - start;
-        println!(
-            "'yield' version finished after {} seconds.",
-            time.as_secs_f32()
-        );
-<span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-26">Listing 17-26</a>: مقایسه عملکرد <code>sleep</code> و <code>yield_now</code></figcaption>
-</figure>
-<p>در اینجا، تمام چاپ وضعیت را کنار می‌گذاریم، یک <code>Duration</code> یک نانوثانیه‌ای به <code>trpl::sleep</code> می‌دهیم و اجازه می‌دهیم هر future به‌صورت مستقل اجرا شود، بدون هیچ جابه‌جایی بین futures. سپس ۱,۰۰۰ بار این عملیات را تکرار می‌کنیم و می‌بینیم که futureی که از <code>trpl::sleep</code> استفاده می‌کند در مقایسه با futureی که از <code>trpl::yield_now</code> استفاده می‌کند چقدر زمان می‌برد.</p>
-<p>نسخه‌ای که از <code>yield_now</code> استفاده می‌کند، <em>بسیار</em> سریع‌تر است!</p>
-<p>این بدان معناست که async حتی برای وظایف وابسته به CPU می‌تواند مفید باشد، بسته به اینکه برنامه شما چه کار دیگری انجام می‌دهد، زیرا ابزاری مفید برای ساختاردهی روابط بین بخش‌های مختلف برنامه فراهم می‌کند. این نوعی از <em>چندوظیفه‌گی مشارکتی</em> است، جایی که هر آینده قدرت تصمیم‌گیری درباره زمان واگذاری کنترل از طریق نقاط انتظار را دارد. بنابراین، هر آینده نیز مسئولیت دارد که از مسدود کردن بیش از حد طولانی اجتناب کند. در برخی سیستم‌عامل‌های مبتنی بر راست برای سیستم‌های تعبیه‌شده، این <em>تنها</em> نوع چندوظیفه‌گی است!</p>
-<p>در کد واقعی، معمولاً فراخوانی توابع را با نقاط <code>await</code> در هر خط متناوب نمی‌کنید، البته. در حالی که واگذاری کنترل به این روش نسبتاً کم‌هزینه است، اما رایگان نیست. در بسیاری از موارد، تلاش برای تقسیم یک task که CPU-bound است ممکن است آن را به‌طور قابل توجهی کندتر کند، بنابراین گاهی اوقات برای <em>عملکرد کلی</em> بهتر است که اجازه دهید یک عملیات به‌طور مختصر مسدود شود. همیشه اندازه‌گیری کنید تا ببینید تنگناهای عملکرد واقعی کد شما کجا هستند. اما، این دینامیک اساسی را باید در ذهن داشته باشید، به‌ویژه اگر <em>واقعاً</em> شاهد انجام مقدار زیادی کار به‌صورت ترتیبی باشید، در حالی که انتظار داشتید به‌طور همزمان انجام شود!</p>
-<h3 id="ساخت-انتزاعات-async-خودمان"><a class="header" href="#ساخت-انتزاعات-async-خودمان">ساخت انتزاعات Async خودمان</a></h3>
-<p>ما همچنین می‌توانیم futures را با هم ترکیب کنیم تا الگوهای جدیدی ایجاد کنیم. برای مثال، می‌توانیم یک تابع <code>timeout</code> با استفاده از بلوک‌های سازنده async که از قبل داریم، بسازیم. هنگامی که کارمان تمام شد، نتیجه یک بلوک سازنده دیگر خواهد بود که می‌توانیم برای ایجاد انتزاعات async بیشتری از آن استفاده کنیم.</p>
-<p>فهرست 17-27 نشان می‌دهد که چگونه انتظار داریم این <code>timeout</code> با یک آینده کند کار کند.</p>
-<figure class="listing" id="listing-17-27">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::time::Duration;
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span>        let slow = async {
-            trpl::sleep(Duration::from_millis(100)).await;
-            "I finished!"
+            trpl::sleep(Duration::from_secs(5)).await;
+            "Finally finished"
         };
 
-        match timeout(slow, Duration::from_millis(10)).await {
+        match timeout(slow, Duration::from_secs(2)).await {
             Ok(message) =&gt; println!("Succeeded with '{message}'"),
             Err(duration) =&gt; {
                 println!("Failed after {} seconds", duration.as_secs())
             }
         }
 <span class="boring">    });
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-27">Listing 17-27</a>: تعریف نحوه کار <code>timeout</code> با یک آینده کند</figcaption>
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-17-18">Listing 17-18</a>: اجرای عملیاتی کند با مهلت زمانی به کمک تابع فرضی <code>timeout</code></figcaption>
 </figure>
-<p>بیایید این را پیاده‌سازی کنیم! برای شروع، بیایید به API مورد نیاز برای <code>timeout</code> فکر کنیم:</p>
+<p>حالا آن را پیاده‌سازی می‌کنیم. ابتدا API تابع <code>timeout</code> را مشخص می‌کنیم.</p>
 <ul>
-<li>باید خودش یک تابع async باشد تا بتوانیم منتظر آن بمانیم.</li>
-<li>پارامتر اول آن باید یک آینده برای اجرا باشد. می‌توانیم آن را عمومی کنیم تا بتواند با هر آینده‌ای کار کند.</li>
-<li>پارامتر دوم آن مدت‌زمان حداکثری برای انتظار خواهد بود. اگر از یک <code>Duration</code> استفاده کنیم، این کار ارسال آن به <code>trpl::sleep</code> را آسان می‌کند.</li>
-<li>باید یک <code>Result</code> بازگرداند. اگر آینده با موفقیت کامل شود، <code>Result</code> شامل <code>Ok</code> با مقدار تولیدشده توسط آینده خواهد بود. اگر زمان محدودیت زودتر سپری شود، <code>Result</code> شامل <code>Err</code> با مدت‌زمانی که زمان محدودیت برای آن منتظر ماند خواهد بود.</li>
+<li>خود تابع باید ناهمگام باشد تا بتوانیم با <code>await</code> منتظر نتیجهٔ آن بمانیم.</li>
+<li>پارامتر اول باید آینده مورد نظر برای اجرا باشد. با تعریف پارامتر
+جنریک، تابع با هر آینده کار می‌کند.</li>
+<li>پارامتر دوم حداکثر مدت انتظار است. اگر از <code>Duration</code> استفاده کنیم،
+می‌توانیم آن را به‌آسانی به <code>trpl::sleep</code> بدهیم.</li>
+<li>تابع باید یک <code>Result</code> برگرداند. اگر آینده پیش از پایان مهلت کامل شود، نتیجه
+<code>Ok</code> حاوی مقدار تولیدشده خواهد بود. اگر مهلت زودتر تمام شود، نتیجه
+<code>Err</code> حاوی مدت زمانی است که منتظر مانده‌ایم.</li>
 </ul>
-<p>فهرست 17-28 این اعلان را نشان می‌دهد.</p>
-<!-- This is not tested because it intentionally does not compile. -->
-<figure class="listing" id="listing-17-28">
+<p>اعلان تابع در قطعه‌کد ۱۷-۱۹ آمده است.</p>
+<figure class="listing" id="listing-17-19">
 <span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore"><span class="boring">extern crate trpl; // required for mdbook test
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">use std::time::Duration;
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span><span class="boring">        let slow = async {
 </span><span class="boring">            trpl::sleep(Duration::from_secs(5)).await;
 </span><span class="boring">            "Finally finished"
@@ -1002,12 +468,15 @@ copy just the output
 ) -&gt; Result&lt;F::Output, Duration&gt; {
     // Here is where our implementation will go!
 }</code></pre>
-<figcaption><a href="#listing-17-28">Listing 17-28</a>: تعریف امضای <code>timeout</code></figcaption>
+<figcaption><a href="#listing-17-19">Listing 17-19</a>: تعریف امضای تابع <code>timeout</code></figcaption>
 </figure>
-<p>این اهداف ما برای نوع‌ها را برآورده می‌کند. حالا بیایید به <em>رفتاری</em> که نیاز داریم فکر کنیم: می‌خواهیم آینده ارسال‌شده به آن را در برابر مدت‌زمان محدودیت مسابقه دهیم. می‌توانیم از <code>trpl::sleep</code> برای ساختن یک آینده تایمر از مدت‌زمان استفاده کنیم و از <code>trpl::race</code> برای اجرای آن تایمر با آینده‌ای که کاربر ارسال می‌کند استفاده کنیم.</p>
-<p>ما همچنین می‌دانیم که <code>race</code> منصفانه نیست و آرگومان‌ها را به ترتیب ارسال‌شده poll می‌کند. بنابراین، ابتدا <code>future_to_try</code> را به <code>race</code> ارسال می‌کنیم تا حتی اگر <code>max_time</code> مدت زمان بسیار کوتاهی باشد، فرصتی برای تکمیل شدن داشته باشد. اگر <code>future_to_try</code> زودتر تمام شود، <code>race</code> مقدار <code>Left</code> را با خروجی <code>future_to_try</code> بازمی‌گرداند. اگر <code>timer</code> زودتر تمام شود، <code>race</code> مقدار <code>Right</code> را با خروجی <code>()</code> تایمر بازمی‌گرداند.</p>
-<p>در لیست ۱۷-۲۹، نتیجه انتظار برای <code>trpl::race</code> را match می‌کنیم.</p>
-<figure class="listing" id="listing-17-29">
+<p>این اعلان نوع‌های مورد نیاز را مشخص می‌کند. برای پیاده‌سازی <em>رفتار</em>
+تابع، آینده ورودی را با یک زمان‌سنج به رقابت می‌اندازیم. با <code>trpl::sleep</code>
+از مدت انتظار یک آینده برای زمان‌سنج می‌سازیم و با <code>trpl::select</code> آن را
+در کنار آینده ورودی اجرا می‌کنیم.</p>
+<p>در قطعه‌کد ۱۷-۲۰، <code>timeout</code> را با تطبیق الگو روی نتیجهٔ انتظار برای
+<code>trpl::select</code> پیاده می‌کنیم.</p>
+<figure class="listing" id="listing-17-20">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
@@ -1017,48 +486,58 @@ copy just the output
 
 // --snip--
 
-fn main() {
-    trpl::run(async {
-        let slow = async {
-            trpl::sleep(Duration::from_secs(5)).await;
-            "Finally finished"
-        };
-
-        match timeout(slow, Duration::from_secs(2)).await {
-            Ok(message) =&gt; println!("Succeeded with '{message}'"),
-            Err(duration) =&gt; {
-                println!("Failed after {} seconds", duration.as_secs())
-            }
-        }
-    });
-}
-
-async fn timeout&lt;F: Future&gt;(
+<span class="boring">fn main() {
+</span><span class="boring">    trpl::block_on(async {
+</span><span class="boring">        let slow = async {
+</span><span class="boring">            trpl::sleep(Duration::from_secs(5)).await;
+</span><span class="boring">            "Finally finished"
+</span><span class="boring">        };
+</span><span class="boring">
+</span><span class="boring">        match timeout(slow, Duration::from_secs(2)).await {
+</span><span class="boring">            Ok(message) =&gt; println!("Succeeded with '{message}'"),
+</span><span class="boring">            Err(duration) =&gt; {
+</span><span class="boring">                println!("Failed after {} seconds", duration.as_secs())
+</span><span class="boring">            }
+</span><span class="boring">        }
+</span><span class="boring">    });
+</span><span class="boring">}
+</span><span class="boring">
+</span>async fn timeout&lt;F: Future&gt;(
     future_to_try: F,
     max_time: Duration,
 ) -&gt; Result&lt;F::Output, Duration&gt; {
-    match trpl::race(future_to_try, trpl::sleep(max_time)).await {
+    match trpl::select(future_to_try, trpl::sleep(max_time)).await {
         Either::Left(output) =&gt; Ok(output),
         Either::Right(_) =&gt; Err(max_time),
     }
-<span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-29">Listing 17-29</a>: تعریف <code>timeout</code> با استفاده از <code>race</code> و <code>sleep</code></figcaption>
+}</code></pre></pre>
+<figcaption><a href="#listing-17-20">Listing 17-20</a>: تعریف <code>timeout</code> با <code>select</code> و <code>sleep</code></figcaption>
 </figure>
-<p>اگر <code>future_to_try</code> موفق شود و مقدار <code>Left(output)</code> دریافت کنیم، مقدار <code>Ok(output)</code> را بازمی‌گردانیم. اگر به جای آن تایمر خواب منقضی شود و مقدار <code>Right(())</code> دریافت کنیم، <code>()</code> را با <code>_</code> نادیده گرفته و به جای آن مقدار <code>Err(max_time)</code> را بازمی‌گردانیم.</p>
-<p>با این کار، یک <code>timeout</code> عملیاتی داریم که از دو ابزار کمکی async دیگر ساخته شده است. اگر کد خود را اجرا کنیم، پس از انقضای timeout، حالت شکست را چاپ خواهد کرد:</p>
+<p>تابع <code>trpl::select</code> آرگومان‌ها را همیشه به ترتیب دریافت آن‌ها وارسی
+(<code>poll</code>) می‌کند، پس در زمان‌بندی میان آن‌ها منصفانه عمل نمی‌کند. در
+پیاده‌سازی‌های دیگر <code>select</code> ممکن است اولین آرگومان برای وارسی به‌صورت
+تصادفی انتخاب شود. بنابراین ابتدا <code>future_to_try</code> را به <code>select</code> می‌دهیم
+تا حتی اگر <code>max_time</code> بسیار کوتاه باشد، فرصت پایان یافتن را داشته باشد.
+اگر <code>future_to_try</code> زودتر تمام شود، <code>select</code> مقدار <code>Left</code> را همراه با
+خروجی آن برمی‌گرداند. اگر <code>timer</code> زودتر تمام شود، <code>Right</code> را همراه
+با خروجی <code>()</code> زمان‌سنج برمی‌گرداند.</p>
+<p>اگر <code>future_to_try</code> زودتر کامل شود و <code>Left(output)</code> به دست آید،
+<code>Ok(output)</code> را برمی‌گردانیم. اگر مهلت تمام شود و <code>Right(())</code>
+به دست آید، با <code>_</code> از مقدار <code>()</code> صرف‌نظر می‌کنیم و <code>Err(max_time)</code>
+را برمی‌گردانیم.</p>
+<p>به این ترتیب، تابع <code>timeout</code> را از دو ابزار ناهمگام ساخته‌ایم.
+با اجرای کد، پس از پایان مهلت پیام زیر چاپ می‌شود.</p>
 <pre><code class="language-text">Failed after 2 seconds
 </code></pre>
-<p>از آنجا که futures می‌توانند با دیگر futures ترکیب شوند، می‌توانید ابزارهای بسیار قدرتمندی با استفاده از بلوک‌های سازنده کوچک‌تر async بسازید. برای مثال، می‌توانید از همین رویکرد برای ترکیب timeoutها با retries استفاده کنید و به نوبه خود از آن‌ها با عملیاتی مانند تماس‌های شبکه (یکی از مثال‌های ابتدای فصل) استفاده کنید.</p>
-<p>در عمل، معمولاً مستقیماً با <code>async</code> و <code>await</code> کار می‌کنید و به طور ثانویه از توابع و ماکروهایی مانند <code>join</code>، <code>join_all</code>، <code>race</code> و غیره استفاده می‌کنید. فقط گاهی نیاز خواهید داشت از <code>pin</code> برای استفاده از futures با آن APIها استفاده کنید.</p>
-<p>اکنون روش‌های متعددی برای کار با چندین future به طور همزمان دیده‌ایم. در ادامه، بررسی خواهیم کرد که چگونه می‌توانیم با چندین future به صورت متوالی در طول زمان با <em>streams</em> کار کنیم. با این حال، در ابتدا ممکن است بخواهید به چند نکته دیگر توجه کنید:</p>
-<ul>
-<li>
-<p>ما از یک <code>Vec</code> همراه با <code>join_all</code> استفاده کردیم تا منتظر بمانیم تمام futures در یک گروه به پایان برسند. چگونه می‌توانید از یک <code>Vec</code> برای پردازش یک گروه از futures به صورت متوالی استفاده کنید؟ معاوضه‌های انجام این کار چیست؟</p>
-</li>
-<li>
-<p>به نوع <code>futures::stream::FuturesUnordered</code> از crate <code>futures</code> نگاهی بیندازید. استفاده از آن چگونه می‌تواند با استفاده از یک <code>Vec</code> متفاوت باشد؟ (نگران این نباشید که این نوع از بخش <code>stream</code> crate آمده است؛ با هر مجموعه‌ای از futures به خوبی کار می‌کند.)</p>
-</li>
-</ul>
+<p>از ترکیب futureها می‌توان با اجزای کوچک ناهمگام ابزارهای توانمندی ساخت.
+برای مثال، می‌توانیم با همین روش محدودیت زمانی را با تلاش مجدد ترکیب
+کنیم و حاصل را در عملیاتی مانند درخواست‌های شبکهٔ قطعه‌کد ۱۷-۵ به کار ببریم.</p>
+<p>در عمل معمولاً مستقیماً با <code>async</code> و <code>await</code> کار می‌کنید و برای کنترل
+اجرای بیرونی‌ترین futureها از تابع‌هایی مانند <code>select</code> و ماکروهایی
+مانند <code>join!</code> نیز کمک می‌گیرید.</p>
+<p>تا اینجا چند روش برای کار هم‌زمان با چند آینده دیدیم. در بخش بعد
+بررسی می‌کنیم چگونه با <em>جریان‌ها</em> (streams) با توالی futureها در طول
+زمان کار کنیم.</p>
 
                     </main>
 
@@ -1089,22 +568,6 @@ async fn timeout&lt;F: Future&gt;(
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -1123,7 +586,6 @@ async fn timeout&lt;F: Future&gt;(
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

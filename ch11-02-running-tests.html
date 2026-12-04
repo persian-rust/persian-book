@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,19 +160,22 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="کنترل-نحوه-اجرای-تستها"><a class="header" href="#کنترل-نحوه-اجرای-تستها">کنترل نحوه اجرای تست‌ها</a></h2>
-<p>دقیقاً همانطور که <code>cargo run</code> کد شما را کامپایل کرده و باینری حاصل را اجرا می‌کند، <code>cargo test</code> کد شما را در حالت تست کامپایل کرده و باینری تست حاصل را اجرا می‌کند. رفتار پیش‌فرض باینری تولیدشده توسط <code>cargo test</code> این است که تمام تست‌ها را به صورت موازی اجرا کرده و خروجی تولید شده در طول اجرای تست‌ها را ضبط کند. این کار از نمایش خروجی جلوگیری کرده و خواندن خروجی مرتبط با نتایج تست را آسان‌تر می‌کند. با این حال، می‌توانید با مشخص کردن گزینه‌های خط فرمان این رفتار پیش‌فرض را تغییر دهید.</p>
-<p>برخی گزینه‌های خط فرمان به <code>cargo test</code> می‌روند و برخی دیگر به باینری تست حاصل ارسال می‌شوند. برای جدا کردن این دو نوع آرگومان، آرگومان‌هایی که به <code>cargo test</code> می‌روند را ذکر کنید و سپس جداکننده <code>--</code> و آرگومان‌هایی که به باینری تست می‌روند را بیاورید. اجرای <code>cargo test --help</code> گزینه‌هایی را نمایش می‌دهد که می‌توانید با <code>cargo test</code> استفاده کنید، و اجرای <code>cargo test -- --help</code> گزینه‌هایی را که می‌توانید پس از جداکننده استفاده کنید نمایش می‌دهد. این گزینه‌ها همچنین در <a href="https://doc.rust-lang.org/rustc/tests/index.html">بخش “تست‌ها”</a> از <a href="https://doc.rust-lang.org/rustc/index.html">کتاب rustc</a> مستند شده‌اند.</p>
-<h3 id="اجرای-تستها-به-صورت-موازی-یا-متوالی"><a class="header" href="#اجرای-تستها-به-صورت-موازی-یا-متوالی">اجرای تست‌ها به صورت موازی یا متوالی</a></h3>
-<p>وقتی چندین تست را اجرا می‌کنید، به طور پیش‌فرض این تست‌ها به صورت موازی با استفاده از نخ‌ها (threads) اجرا می‌شوند، به این معنی که سریع‌تر به پایان می‌رسند و بازخورد سریع‌تری دریافت می‌کنید. از آنجا که تست‌ها به صورت هم‌زمان اجرا می‌شوند، باید اطمینان حاصل کنید که تست‌های شما به یکدیگر یا به هیچ حالت مشترکی، از جمله یک محیط مشترک مانند دایرکتوری کاری جاری یا متغیرهای محیطی، وابسته نیستند.</p>
-<p>برای مثال، فرض کنید هر یک از تست‌های شما کدی را اجرا می‌کند که یک فایل به نام <em>test-output.txt</em> روی دیسک ایجاد کرده و داده‌هایی در آن فایل می‌نویسد. سپس هر تست داده‌های موجود در آن فایل را خوانده و تأیید می‌کند که فایل شامل یک مقدار خاص است، که در هر تست متفاوت است. چون تست‌ها به طور هم‌زمان اجرا می‌شوند، ممکن است یک تست فایل را در زمانی که تست دیگری در حال نوشتن و خواندن فایل است، بازنویسی کند. در این صورت، تست دوم شکست خواهد خورد، نه به این دلیل که کد اشتباه است بلکه به این دلیل که تست‌ها در هنگام اجرای موازی با یکدیگر تداخل پیدا کرده‌اند. یک راه‌حل این است که مطمئن شوید هر تست به یک فایل متفاوت می‌نویسد؛ راه‌حل دیگر این است که تست‌ها را یکی یکی اجرا کنید.</p>
-<p>اگر نمی‌خواهید تست‌ها به صورت موازی اجرا شوند یا اگر می‌خواهید کنترل بیشتری بر تعداد نخ‌های استفاده‌شده داشته باشید، می‌توانید فلگ <code>--test-threads</code> و تعداد نخ‌هایی که می‌خواهید استفاده کنید را به باینری تست ارسال کنید. به مثال زیر توجه کنید:</p>
+                        <p><a id="controlling-how-tests-are-run"></a></p>
+<h2 id="کنترل-شیوهٔ-اجرای-آزمونها"><a class="header" href="#کنترل-شیوهٔ-اجرای-آزمونها">کنترل شیوهٔ اجرای آزمون‌ها</a></h2>
+<p>همان‌طور که <code>cargo run</code> کد را کامپایل می‌کند و فایل اجرایی حاصل را اجرا می‌کند، <code>cargo test</code> کد را در حالت آزمون کامپایل می‌کند و سپس برنامهٔ آزمون‌گردان را اجرا می‌کند. این برنامه به‌طور پیش‌فرض آزمون‌ها را موازی اجرا و خروجی آن‌ها را ضبط می‌کند. نمایش ندادن خروجی عادی آزمون‌ها خواندن گزارش نتیجه را آسان‌تر می‌کند. با گزینه‌های خط فرمان می‌توانید این رفتار را تغییر دهید.</p>
+<p>برخی گزینه‌ها به <code>cargo test</code> و برخی به برنامهٔ اجراییِ آزمون‌گردان داده می‌شوند. ابتدا آرگومان‌های <code>cargo test</code>، سپس جداکنندهٔ <code>--</code> و بعد آرگومان‌های آزمون‌گردان را بنویسید. <code>cargo test --help</code> گزینه‌های خود فرمان و <code>cargo test -- --help</code> گزینه‌های پس از جداکننده را نشان می‌دهد. این گزینه‌ها در <a href="https://doc.rust-lang.org/rustc/tests/index.html">بخش «Tests» کتاب <code>rustc</code></a> هم مستند شده‌اند.</p>
+<p><a id="running-tests-in-parallel-or-consecutively"></a></p>
+<h3 id="اجرای-موازی-یا-پیدرپی-آزمونها"><a class="header" href="#اجرای-موازی-یا-پیدرپی-آزمونها">اجرای موازی یا پی‌درپی آزمون‌ها</a></h3>
+<p>آزمون‌ها به‌طور پیش‌فرض در چند ریسه به‌صورت موازی اجرا می‌شوند تا زودتر نتیجه بگیرید. چون اجرای آن‌ها هم‌زمان است، نباید به یکدیگر یا به وضعیت مشترک، از جمله محیط مشترکی مانند پوشهٔ کاری جاری یا متغیرهای محیطی، وابسته باشند.</p>
+<p>فرض کنید هر آزمون فایلی به نام <em>test-output.txt</em> می‌سازد، داده‌ای در آن می‌نویسد و سپس فایل را می‌خواند تا بررسی کند مقدار مورد انتظارش در آن است. مقدار مورد انتظار هر آزمون متفاوت است. اگر آزمون‌ها هم‌زمان اجرا شوند، ممکن است آزمونی بین نوشتن و خواندن آزمون دیگر، فایل را بازنویسی کند. در این صورت، آزمون دوم بر اثر تداخل آزمون‌ها شکست می‌خورد، حتی اگر کد درست کار کند. می‌توانید برای هر آزمون فایل جداگانه‌ای در نظر بگیرید یا آزمون‌ها را یکی‌یکی اجرا کنید.</p>
+<p>برای اجرای پی‌درپی یا تعیین دقیق تعداد ریسه‌ها، گزینهٔ <code>--test-threads</code> و تعداد دلخواه را به آزمون‌گردان بدهید:</p>
 <pre><code class="language-console">$ cargo test -- --test-threads=1
 </code></pre>
-<p>ما تعداد نخ‌های تست را به <code>1</code> تنظیم کردیم، به برنامه می‌گوییم از هیچ موازی‌سازی استفاده نکند. اجرای تست‌ها با یک نخ بیشتر از اجرای آن‌ها به صورت موازی طول می‌کشد، اما تست‌ها در صورتی که حالت مشترکی داشته باشند با یکدیگر تداخل پیدا نمی‌کنند.</p>
-<h3 id="نمایش-خروجی-توابع"><a class="header" href="#نمایش-خروجی-توابع">نمایش خروجی توابع</a></h3>
-<p>به طور پیش‌فرض، اگر یک تست پاس شود، کتابخانه تست Rust هر چیزی که به خروجی استاندارد چاپ شده را ضبط می‌کند. برای مثال، اگر در یک تست از <code>println!</code> استفاده کنیم و تست پاس شود، خروجی <code>println!</code> را در ترمینال نخواهیم دید؛ فقط خطی که نشان می‌دهد تست پاس شده است را خواهیم دید. اگر یک تست شکست بخورد، هر چیزی که به خروجی استاندارد چاپ شده باشد را همراه با پیام شکست خواهیم دید.</p>
-<p>برای مثال، لیست ۱۱-۱۰ یک تابع ساده دارد که مقدار پارامتر خود را چاپ کرده و مقدار ۱۰ را بازمی‌گرداند، همچنین یک تست که پاس می‌شود و یک تست که شکست می‌خورد.</p>
+<p>با تعیین تعداد ریسه‌ها روی <code>1</code>، از اجرای موازی جلوگیری می‌کنیم. اجرا با یک ریسه بیشتر طول می‌کشد، اما اگر آزمون‌ها وضعیت مشترکی داشته باشند، هنگام اجرا با یکدیگر تداخل پیدا نمی‌کنند.</p>
+<p><a id="showing-function-output"></a></p>
+<h3 id="نمایش-خروجی-تابعها"><a class="header" href="#نمایش-خروجی-تابعها">نمایش خروجی تابع‌ها</a></h3>
+<p>کتابخانهٔ آزمون راست به‌طور پیش‌فرض خروجی استاندارد آزمون موفق را ضبط می‌کند و نمایش نمی‌دهد. برای نمونه، اگر آزمونی <code>println!</code> را فراخوانی کند و موفق شود، در پایانه فقط سطر نتیجهٔ موفق را می‌بینیم. اگر آزمون شکست بخورد، محتوای چاپ‌شده در خروجی استاندارد همراه با پیام شکست نمایش داده می‌شود.</p>
+<p>در قطعه‌کد ۱۱-۱۰ تابع ساده‌ای داریم که مقدار پارامترش را چاپ می‌کند و ۱۰ برمی‌گرداند. یکی از آزمون‌ها موفق و دیگری ناموفق است.</p>
 <figure class="listing" id="listing-11-10">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust panics noplayground">fn prints_and_returns_10(a: i32) -&gt; i32 {
@@ -219,9 +199,9 @@ mod tests {
         assert_eq!(value, 5);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-10">Listing 11-10</a>: تست‌هایی برای یک تابع که از <code>println!</code> استفاده می‌کند</figcaption>
+<figcaption><a href="#listing-11-10">Listing 11-10</a>: آزمون تابعی که println! را فراخوانی می‌کند</figcaption>
 </figure>
-<p>وقتی این تست‌ها را با <code>cargo test</code> اجرا می‌کنیم، خروجی زیر را خواهیم دید:</p>
+<p>با اجرای <code>cargo test</code> این خروجی را می‌بینیم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling silly-function v0.1.0 (file:///projects/silly-function)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
@@ -236,7 +216,7 @@ failures:
 ---- tests::this_test_will_fail stdout ----
 I got the value 8
 
-thread 'tests::this_test_will_fail' panicked at src/lib.rs:19:9:
+thread 'tests::this_test_will_fail' (6019863) panicked at src/lib.rs:19:9:
 assertion `left == right` failed
   left: 10
  right: 5
@@ -250,11 +230,11 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>توجه کنید که در هیچ جای این خروجی <code>I got the value 4</code> که هنگام اجرای تست پاس‌شده چاپ می‌شود، نمی‌بینیم. این خروجی ضبط شده است. خروجی تست شکست‌خورده، <code>I got the value 8</code>، در بخش خلاصه خروجی تست ظاهر می‌شود که علت شکست تست را نیز نشان می‌دهد.</p>
-<p>اگر بخواهیم مقادیر چاپ‌شده برای تست‌های پاس‌شده را نیز ببینیم، می‌توانیم به Rust بگوییم که خروجی تست‌های موفق را با استفاده از <code>--show-output</code> نیز نمایش دهد:</p>
+<p>عبارت <code>I got the value 4</code> را که آزمون موفق چاپ کرده است در گزارش نمی‌بینیم، چون آزمون‌گردان آن را ضبط کرده و نمایش نداده است. در مقابل، <code>I got the value 8</code> از آزمون ناموفق، در همان بخشی می‌آید که علت شکست را نشان می‌دهد.</p>
+<p>برای دیدن خروجی آزمون‌های موفق نیز می‌توانیم گزینهٔ <code>--show-output</code> را به آزمون‌گردان بدهیم:</p>
 <pre><code class="language-console">$ cargo test -- --show-output
 </code></pre>
-<p>وقتی تست‌های لیست ۱۱-۱۰ را دوباره با فلگ <code>--show-output</code> اجرا می‌کنیم، خروجی زیر را خواهیم دید:</p>
+<p>با اجرای دوبارهٔ آزمون‌های قطعه‌کد ۱۱-۱۰ با این گزینه، خروجی زیر را می‌بینیم:</p>
 <pre><code class="language-console">$ cargo test -- --show-output
    Compiling silly-function v0.1.0 (file:///projects/silly-function)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
@@ -278,7 +258,7 @@ failures:
 ---- tests::this_test_will_fail stdout ----
 I got the value 8
 
-thread 'tests::this_test_will_fail' panicked at src/lib.rs:19:9:
+thread 'tests::this_test_will_fail' (6022313) panicked at src/lib.rs:19:9:
 assertion `left == right` failed
   left: 10
  right: 5
@@ -292,9 +272,10 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<h3 id="اجرای-زیرمجموعهای-از-تستها-با-نام"><a class="header" href="#اجرای-زیرمجموعهای-از-تستها-با-نام">اجرای زیرمجموعه‌ای از تست‌ها با نام</a></h3>
-<p>گاهی اوقات، اجرای یک مجموعه کامل از تست‌ها می‌تواند زمان زیادی ببرد. اگر در حال کار روی کدی در یک بخش خاص هستید، ممکن است بخواهید فقط تست‌های مربوط به آن کد را اجرا کنید. می‌توانید با پاس دادن نام یا نام‌های تست‌هایی که می‌خواهید اجرا کنید به <code>cargo test</code>، انتخاب کنید که کدام تست‌ها اجرا شوند.</p>
-<p>برای نشان دادن نحوه اجرای یک زیرمجموعه از تست‌ها، ابتدا سه تست برای تابع <code>add_two</code> خود ایجاد می‌کنیم، همانطور که در لیست ۱۱-۱۱ نشان داده شده است، و انتخاب می‌کنیم کدام‌یک را اجرا کنیم.</p>
+<p><a id="running-a-subset-of-tests-by-name"></a></p>
+<h3 id="اجرای-زیرمجموعهای-از-آزمونها-بر-اساس-نام"><a class="header" href="#اجرای-زیرمجموعهای-از-آزمونها-بر-اساس-نام">اجرای زیرمجموعه‌ای از آزمون‌ها بر اساس نام</a></h3>
+<p>اجرای مجموعهٔ کامل آزمون‌ها گاهی طولانی است. اگر روی بخش خاصی از کد کار می‌کنید، می‌توانید با دادن فیلتر نام به <code>cargo test</code> فقط آزمون‌های مرتبط را اجرا کنید.</p>
+<p>برای دیدن این روش، سه آزمون برای <code>add_two</code> می‌نویسیم و انتخاب می‌کنیم کدام‌یک اجرا شوند.</p>
 <figure class="listing" id="listing-11-11">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub fn add_two(a: u64) -&gt; u64 {
@@ -323,9 +304,9 @@ mod tests {
         assert_eq!(result, 102);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-11">Listing 11-11</a>: سه تست با سه نام مختلف</figcaption>
+<figcaption><a href="#listing-11-11">Listing 11-11</a>: سه آزمون با نام‌های متفاوت</figcaption>
 </figure>
-<p>اگر تست‌ها را بدون پاس دادن هیچ آرگومانی اجرا کنیم، همانطور که قبلاً دیدیم، تمام تست‌ها به صورت موازی اجرا می‌شوند:</p>
+<p>اگر هیچ آرگومانی ندهیم، هر سه آزمون به‌طور پیش‌فرض موازی اجرا می‌شوند:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
@@ -345,8 +326,9 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<h4 id="اجرای-تستهای-منفرد"><a class="header" href="#اجرای-تستهای-منفرد">اجرای تست‌های منفرد</a></h4>
-<p>می‌توانیم نام هر تابع تست را به <code>cargo test</code> پاس دهیم تا فقط همان تست اجرا شود:</p>
+<p><a id="running-single-tests"></a></p>
+<h4 id="اجرای-یک-آزمون"><a class="header" href="#اجرای-یک-آزمون">اجرای یک آزمون</a></h4>
+<p>می‌توانیم نام تابع آزمون را به <code>cargo test</code> بدهیم تا فقط آزمون مطابق با آن اجرا شود:</p>
 <pre><code class="language-console">$ cargo test one_hundred
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
@@ -358,10 +340,11 @@ test tests::one_hundred ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
 
 </code></pre>
-<p>فقط تستی با نام <code>one_hundred</code> اجرا شد؛ دو تست دیگر با این نام مطابقت نداشتند. خروجی تست به ما اطلاع می‌دهد که تست‌های بیشتری وجود داشته‌اند که اجرا نشده‌اند و در انتها <code>2 filtered out</code> را نمایش می‌دهد.</p>
-<p>نمی‌توانیم به این روش نام چندین تست را مشخص کنیم؛ فقط اولین مقداری که به <code>cargo test</code> داده می‌شود استفاده خواهد شد. اما راهی برای اجرای چندین تست وجود دارد.</p>
-<h4 id="فیلتر-کردن-برای-اجرای-چندین-تست"><a class="header" href="#فیلتر-کردن-برای-اجرای-چندین-تست">فیلتر کردن برای اجرای چندین تست</a></h4>
-<p>می‌توانیم بخشی از یک نام تست را مشخص کنیم، و هر تستی که نامش با آن مقدار مطابقت داشته باشد اجرا خواهد شد. برای مثال، چون دو تا از نام‌های تست‌های ما شامل <code>add</code> هستند، می‌توانیم آن دو را با اجرای <code>cargo test add</code> اجرا کنیم:</p>
+<p>فقط <code>one_hundred</code> اجرا شد. دو آزمون دیگر با این فیلتر مطابقت نداشتند و گزارش با <code>2 filtered out</code> شمار آن‌ها را نشان می‌دهد.</p>
+<p>در این جایگاه، <code>cargo test</code> فقط یک فیلتر می‌پذیرد. برای انتخاب چند آزمون می‌توانیم از بخش مشترک نام‌هایشان استفاده کنیم.</p>
+<p><a id="filtering-to-run-multiple-tests"></a></p>
+<h4 id="فیلتر-کردن-برای-اجرای-چند-آزمون"><a class="header" href="#فیلتر-کردن-برای-اجرای-چند-آزمون">فیلتر کردن برای اجرای چند آزمون</a></h4>
+<p>می‌توانیم بخشی از نام آزمون را مشخص کنیم تا هر آزمونی که نامش شامل آن بخش است اجرا شود. چون نام دو آزمون شامل <code>add</code> است، می‌توانیم هر دو را با <code>cargo test add</code> اجرا کنیم:</p>
 <pre><code class="language-console">$ cargo test add
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
@@ -374,10 +357,12 @@ test tests::add_two_and_two ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
 
 </code></pre>
-<p>این فرمان تمام تست‌هایی که <code>add</code> در نامشان دارند را اجرا کرد و تستی با نام <code>one_hundred</code> را فیلتر کرد. همچنین توجه داشته باشید که ماژولی که یک تست در آن ظاهر می‌شود بخشی از نام تست می‌شود، بنابراین می‌توانیم تمام تست‌های یک ماژول را با فیلتر کردن روی نام ماژول اجرا کنیم.</p>
-<h3 id="نادیده-گرفتن-برخی-تستها-مگر-اینکه-صریحاً-درخواست-شوند"><a class="header" href="#نادیده-گرفتن-برخی-تستها-مگر-اینکه-صریحاً-درخواست-شوند">نادیده گرفتن برخی تست‌ها مگر اینکه صریحاً درخواست شوند</a></h3>
-<p>گاهی اوقات چند تست خاص می‌توانند بسیار وقت‌گیر باشند، بنابراین ممکن است بخواهید آن‌ها را در اکثر اجراهای <code>cargo test</code> حذف کنید. به جای لیست کردن تمام تست‌هایی که می‌خواهید اجرا کنید، می‌توانید تست‌های وقت‌گیر را با استفاده از ویژگی <code>ignore</code> حاشیه‌نویسی کنید تا آن‌ها را حذف کنید، همانطور که در اینجا نشان داده شده است:</p>
-<p><span class="filename">Filename: src/lib.rs</span></p>
+<p>فرمان همهٔ آزمون‌هایی را که نامشان شامل <code>add</code> بود اجرا کرد و <code>one_hundred</code> را کنار گذاشت. نام ماژول هم بخشی از نام کامل آزمون است، پس با فیلتر کردن بر اساس نام ماژول می‌توانیم همهٔ آزمون‌های آن ماژول را اجرا کنیم.</p>
+<p><a id="ignoring-some-tests-unless-specifically-requested"></a>
+<a id="ignoring-tests-unless-specifically-requested"></a></p>
+<h3 id="اجرای-آزمونهای-نادیدهگرفتهشده-فقط-در-صورت-درخواست"><a class="header" href="#اجرای-آزمونهای-نادیدهگرفتهشده-فقط-در-صورت-درخواست">اجرای آزمون‌های نادیده‌گرفته‌شده فقط در صورت درخواست</a></h3>
+<p>گاهی چند آزمون به زمان زیادی نیاز دارند و می‌خواهیم در بیشتر اجراهای <code>cargo test</code> کنار گذاشته شوند. برای این کار، کافی است آزمون‌های زمان‌بر را با صفت <code>ignore</code> علامت‌گذاری کنیم:</p>
+<p><span class="filename">نام فایل: src/lib.rs</span></p>
 <pre><code class="language-rust noplayground"><span class="boring">pub fn add(left: u64, right: u64) -&gt; u64 {
 </span><span class="boring">    left + right
 </span><span class="boring">}
@@ -398,7 +383,7 @@ mod tests {
         // code that takes an hour to run
     }
 }</code></pre>
-<p>بعد از <code>#[test]</code>، خط <code>#[ignore]</code> را به تستی که می‌خواهیم حذف کنیم اضافه می‌کنیم. حالا وقتی تست‌های خود را اجرا می‌کنیم، <code>it_works</code> اجرا می‌شود، اما <code>expensive_test</code> اجرا نمی‌شود:</p>
+<p>سطر <code>#[ignore]</code> را پس از <code>#[test]</code> در تعریف آزمون مورد نظر اضافه می‌کنیم. حالا <code>it_works</code> اجرا می‌شود و <code>expensive_test</code> کنار گذاشته می‌شود:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
@@ -417,7 +402,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>تابع <code>expensive_test</code> به عنوان <code>ignored</code> فهرست شده است. اگر بخواهیم فقط تست‌های نادیده‌گرفته‌شده را اجرا کنیم، می‌توانیم از <code>cargo test -- --ignored</code> استفاده کنیم:</p>
+<p>آزمون‌گردان <code>expensive_test</code> را با وضعیت <code>ignored</code> گزارش می‌کند. برای اجرای فقط آزمون‌های نادیده‌گرفته‌شده، از <code>cargo test -- --ignored</code> استفاده می‌کنیم:</p>
 <pre><code class="language-console">$ cargo test -- --ignored
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
@@ -435,7 +420,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>با کنترل اینکه کدام تست‌ها اجرا می‌شوند، می‌توانید مطمئن شوید که نتایج <code>cargo test</code> شما به سرعت بازگردانده می‌شوند. وقتی در نقطه‌ای هستید که منطقی است نتایج تست‌های <code>ignored</code> را بررسی کنید و زمان برای انتظار نتایج دارید، می‌توانید به جای آن <code>cargo test -- --ignored</code> را اجرا کنید. اگر می‌خواهید تمام تست‌ها را اجرا کنید، چه نادیده‌گرفته‌شده و چه نشده، می‌توانید <code>cargo test -- --include-ignored</code> را اجرا کنید.</p>
+<p>با انتخاب آزمون‌ها می‌توانید در اجراهای معمول زودتر نتیجه بگیرید. وقتی به نتیجهٔ آزمون‌های زمان‌بر نیاز دارید، <code>cargo test -- --ignored</code> را اجرا کنید. برای اجرای همهٔ آزمون‌ها، از جمله آزمون‌های نادیده‌گرفته‌شده، از <code>cargo test -- --include-ignored</code> استفاده کنید.</p>
 
                     </main>
 
@@ -466,22 +451,6 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -500,7 +469,6 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

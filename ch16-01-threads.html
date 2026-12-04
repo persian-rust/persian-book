@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,20 +160,20 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="استفاده-از-نخها-برای-اجرای-همزمان-کد"><a class="header" href="#استفاده-از-نخها-برای-اجرای-همزمان-کد">استفاده از نخ‌ها برای اجرای همزمان کد</a></h2>
-<p>در اغلب سیستم‌عامل‌های امروزی، کدی که در یک برنامه اجرا می‌شود در قالب یک <em>پروسه (process)</em> اجرا می‌شود، و سیستم‌عامل به‌طور هم‌زمان چندین پروسه را مدیریت می‌کند.<br />
-در درون یک برنامه، می‌توان بخش‌های مستقلی نیز داشت که به‌صورت هم‌زمان اجرا می‌شوند. ویژگی‌هایی که این بخش‌های مستقل را اجرا می‌کنند، <em>ترد (thread)</em> نام دارند.<br />
-برای مثال، یک وب‌سرور می‌تواند چندین ترد داشته باشد تا بتواند هم‌زمان به چندین درخواست پاسخ دهد.</p>
-<p>تقسیم محاسبات در برنامه شما به چندین نخ برای اجرای چندین کار به طور همزمان می‌تواند عملکرد را بهبود بخشد، اما همچنین پیچیدگی را افزایش می‌دهد. از آنجایی که نخ‌ها می‌توانند به طور همزمان اجرا شوند، هیچ تضمینی برای ترتیب اجرای بخش‌های کد در نخ‌های مختلف وجود ندارد. این موضوع می‌تواند به مشکلاتی منجر شود، مانند:</p>
+                        <p><a id="using-threads-to-run-code-simultaneously"></a></p>
+<h2 id="اجرای-همزمان-کد-با-ریسهها"><a class="header" href="#اجرای-همزمان-کد-با-ریسهها">اجرای هم‌زمان کد با ریسه‌ها</a></h2>
+<p>در بیشتر سیستم‌عامل‌های امروزی، کد برنامه در یک <em>فرایند</em> (process) اجرا می‌شود و سیستم‌عامل چند فرایند را هم‌زمان مدیریت می‌کند. درون یک برنامه هم می‌توان بخش‌های مستقلی داشت که هم‌زمان اجرا شوند. به واحدهای اجرای این بخش‌ها <em>ریسه</em> (thread) می‌گوییم. مثلاً یک وب‌سرور می‌تواند چند ریسه داشته باشد تا هم‌زمان به چند درخواست پاسخ دهد.</p>
+<p>تقسیم محاسبات برنامه میان چند ریسه می‌تواند کارایی را بهتر کند، اما پیچیدگی را هم افزایش می‌دهد. هیچ تضمین ذاتی برای ترتیب اجرای بخش‌های کد در ریسه‌های مختلف وجود ندارد. این وضعیت می‌تواند مشکلات زیر را به وجود آورد:</p>
 <ul>
-<li>شرایط رقابتی (Race conditions)، زمانی که تردها به داده‌ها یا منابع به‌صورت نامنظم و ناسازگار دسترسی پیدا می‌کنند</li>
-<li>بن‌بست‌ها (Deadlocks)، زمانی که دو ترد منتظر یکدیگر هستند و هیچ‌کدام نمی‌توانند به اجرای خود ادامه دهند</li>
-<li>باگ‌هایی که تنها در شرایط خاصی رخ می‌دهند و بازتولید و رفع آن‌ها به‌صورت قابل‌اعتماد دشوار است</li>
+<li>شرط رقابتی (race condition)، وقتی ترتیب دسترسی ریسه‌ها به داده یا منابع نتیجه را تغییر می‌دهد.</li>
+<li>بن‌بست (deadlock)، وقتی دو ریسه منتظر یکدیگر می‌مانند و هیچ‌کدام نمی‌توانند ادامه دهند.</li>
+<li>اشکال‌هایی که فقط در شرایط خاص رخ می‌دهند و بازتولید و رفع مطمئنشان دشوار است.</li>
 </ul>
-<p>Rust تلاش می‌کند اثرات منفی استفاده از نخ‌ها را کاهش دهد، اما برنامه‌نویسی در یک زمینه چندنخی همچنان نیاز به تفکر دقیق و ساختاری متفاوت از برنامه‌های تک‌نخی دارد.</p>
-<p>زبان‌های برنامه‌نویسی، پیاده‌سازی تردها را به روش‌های مختلفی انجام می‌دهند و بسیاری از سیستم‌عامل‌ها یک API برای ایجاد تردهای جدید در اختیار زبان برنامه‌نویسی قرار می‌دهند. کتابخانه استاندارد Rust از مدل پیاده‌سازی ترد <strong>1:1</strong> استفاده می‌کند؛ به‌عبارت دیگر، هر ترد زبان، متناظر با یک ترد سیستم‌عامل است. کتابخانه‌هایی (crate) نیز وجود دارند که مدل‌های دیگری از تردینگ را پیاده‌سازی می‌کنند و نسبت به مدل 1:1، مصالحه‌ها و ویژگی‌های متفاوتی دارند. (سیستم async در Rust، که در فصل بعدی آن را خواهیم دید، نیز رویکردی دیگر برای هم‌زمانی ارائه می‌دهد.)</p>
-<h3 id="ایجاد-یک-نخ-جدید-با-spawn"><a class="header" href="#ایجاد-یک-نخ-جدید-با-spawn">ایجاد یک نخ جدید با <code>spawn</code></a></h3>
-<p>برای ایجاد یک ترد جدید، از تابع <code>thread::spawn</code> استفاده می‌کنیم و یک closure (که در فصل ۱۳ درباره آن صحبت کردیم) را به آن می‌دهیم که حاوی کدی است که می‌خواهیم در ترد جدید اجرا شود. مثال موجود در لیستینگ 16-1، متنی را از ترد اصلی چاپ می‌کند و متنی دیگر را از یک ترد جدید.</p>
+<p>راست می‌کوشد پیامدهای منفی کار با ریسه‌ها را کاهش دهد. بااین‌حال، برنامه‌نویسی چندریسه‌ای همچنان به دقت نیاز دارد و ساختار کد آن با برنامهٔ تک‌ریسه‌ای فرق می‌کند.</p>
+<p>زبان‌های برنامه‌نویسی ریسه‌ها را به شیوه‌های گوناگون پیاده‌سازی می‌کنند. بسیاری از سیستم‌عامل‌ها برای ساخت ریسهٔ تازه API دارند. کتابخانهٔ استاندارد راست از مدل <em>یک‌به‌یک</em> استفاده می‌کند که در آن هر ریسهٔ زبان یک ریسهٔ متناظر در سیستم‌عامل دارد. بعضی کریت‌ها مدل‌های دیگری ارائه می‌دهند که مزایا و هزینه‌های متفاوتی دارند. سازوکار ناهمگام راست، که در فصل بعد می‌بینیم، راه دیگری برای هم‌روندی است.</p>
+<p><a id="creating-a-new-thread-with-spawn"></a></p>
+<h3 id="ساخت-ریسهٔ-تازه-با-spawn"><a class="header" href="#ساخت-ریسهٔ-تازه-با-spawn">ساخت ریسهٔ تازه با <code>spawn</code></a></h3>
+<p>برای ساخت ریسه، <code>thread::spawn</code> را فراخوانی می‌کنیم و بستاری حاوی کدی را که باید در ریسهٔ تازه اجرا شود به آن می‌دهیم. در فصل ۱۳ با بستارها آشنا شدیم. در قطعه‌کد ۱۶-۱، ریسهٔ اصلی و ریسهٔ تازه هرکدام متن متفاوتی چاپ می‌کنند.</p>
 <figure class="listing" id="listing-16-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::thread;
@@ -215,12 +192,9 @@ fn main() {
         thread::sleep(Duration::from_millis(1));
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-16-1">Listing 16-1</a>: ایجاد یک نخ جدید برای چاپ یک چیز در حالی که نخ اصلی چیز دیگری چاپ می‌کند</figcaption>
+<figcaption><a href="#listing-16-1">Listing 16-1</a>: چاپ متن‌های متفاوت در ریسهٔ اصلی و ریسهٔ تازه</figcaption>
 </figure>
-<p>توجه داشته باشید که وقتی نخ اصلی یک برنامه Rust تکمیل می‌شود، تمام نخ‌های ایجادشده متوقف می‌شوند، چه آن‌ها اجرای خود را تکمیل کرده باشند یا نه. خروجی این برنامه ممکن است هر بار کمی متفاوت باشد، اما به صورت مشابه زیر خواهد بود:</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
+<p>با پایان ریسهٔ اصلی برنامهٔ راست، همهٔ ریسه‌های ساخته‌شده متوقف می‌شوند، حتی اگر هنوز کارشان تمام نشده باشد. خروجی ممکن است در هر اجرا کمی فرق کند، اما شبیه نمونهٔ زیر است:</p>
 <pre><code class="language-text">hi number 1 from the main thread!
 hi number 1 from the spawned thread!
 hi number 2 from the main thread!
@@ -231,11 +205,13 @@ hi number 4 from the main thread!
 hi number 4 from the spawned thread!
 hi number 5 from the spawned thread!
 </code></pre>
-<p>فراخوانی‌های <code>thread::sleep</code> باعث می‌شوند یک ترد اجرای خود را برای مدت کوتاهی متوقف کند و به ترد دیگری اجازه اجرای کد را بدهد. احتمالاً تردها به نوبت اجرا خواهند شد، اما این موضوع تضمین‌شده نیست: این‌که کدام ترد اجرا شود بستگی به نحوه زمان‌بندی (scheduling) تردها توسط سیستم‌عامل دارد. در این اجرا، ترد اصلی زودتر چاپ کرد، با این‌که دستور چاپ ترد جدید زودتر در کد آمده است. و حتی با این‌که به ترد جدید گفتیم تا زمانی که مقدار <code>i</code> به <code>9</code> برسد چاپ کند، فقط تا مقدار <code>5</code> اجرا شد پیش از آن‌که ترد اصلی متوقف شود.</p>
-<p>اگر این کد را اجرا کردید و فقط خروجی نخ اصلی را دیدید یا هیچ تداخل زمانی مشاهده نکردید، سعی کنید اعداد موجود در بازه‌ها را افزایش دهید تا فرصت بیشتری برای سیستم‌عامل ایجاد شود تا بین نخ‌ها جابه‌جا شود.</p>
-<h3 id="منتظر-ماندن-برای-تکمیل-همه-نخها-با-استفاده-از-join-handles"><a class="header" href="#منتظر-ماندن-برای-تکمیل-همه-نخها-با-استفاده-از-join-handles">منتظر ماندن برای تکمیل همه نخ‌ها با استفاده از <code>join</code> Handles</a></h3>
-<p>کد موجود در لیستینگ 16-1 نه تنها بیشتر اوقات نخ ایجادشده را به دلیل پایان نخ اصلی زودتر از موعد متوقف می‌کند، بلکه به دلیل اینکه هیچ تضمینی برای ترتیب اجرای نخ‌ها وجود ندارد، نمی‌توانیم اطمینان حاصل کنیم که نخ ایجادشده اجرا خواهد شد!</p>
-<p>ما می‌توانیم مشکل اجرا نشدن ترد جدید یا پایان زودهنگام آن را با ذخیره مقدار بازگشتی <code>thread::spawn</code> در یک متغیر حل کنیم. نوع بازگشتی <code>thread::spawn</code> برابر است با <code>JoinHandle&lt;T&gt;</code>. یک <code>JoinHandle&lt;T&gt;</code> یک مقدار مالک (owned) است که وقتی متد <code>join</code> را روی آن فراخوانی کنیم، منتظر می‌ماند تا اجرای ترد مربوطه به پایان برسد. در فهرست 16-2 نشان داده شده است که چگونه از <code>JoinHandle&lt;T&gt;</code> تردی که در فهرست 16-1 ایجاد کردیم استفاده کنیم و چگونه با فراخوانی <code>join</code> اطمینان حاصل کنیم که ترد جدید پیش از خروج <code>main</code> به پایان می‌رسد.</p>
+<p><code>thread::sleep</code> اجرای ریسهٔ فعلی را برای مدت کوتاهی متوقف می‌کند و به ریسه‌ای دیگر فرصت اجرا می‌دهد. شاید ریسه‌ها به‌نوبت اجرا شوند، اما ترتیب به زمان‌بندی سیستم‌عامل بستگی دارد. در این اجرا، ریسهٔ اصلی اول چاپ کرد، هرچند دستور چاپ ریسهٔ تازه زودتر در کد آمده است. ریسهٔ تازه قرار بود تا <code>i</code> برابر با <code>9</code> چاپ کند، اما تا پیش از پایان ریسهٔ اصلی فقط به <code>5</code> رسید.</p>
+<p>اگر فقط خروجی ریسهٔ اصلی را دیدید یا خروجی دو ریسه در هم نیامیخت، کران بازه‌ها را بالا ببرید تا سیستم‌عامل فرصت بیشتری برای جابه‌جایی میان ریسه‌ها داشته باشد.</p>
+<p><a id="waiting-for-all-threads-to-finish-using-join-handles"></a>
+<a id="waiting-for-all-threads-to-finish"></a></p>
+<h3 id="انتظار-برای-پایان-همهٔ-ریسهها"><a class="header" href="#انتظار-برای-پایان-همهٔ-ریسهها">انتظار برای پایان همهٔ ریسه‌ها</a></h3>
+<p>در قطعه‌کد ۱۶-۱، پایان ریسهٔ اصلی معمولاً ریسهٔ تازه را زودتر از موعد متوقف می‌کند. چون ترتیب اجرا تضمین نشده است، حتی ممکن است ریسهٔ تازه اصلاً فرصت اجرا پیدا نکند.</p>
+<p>برای رفع این مشکل، مقدار بازگشتی <code>thread::spawn</code> را در متغیری نگه می‌داریم. نوع این مقدار <code>JoinHandle&lt;T&gt;</code> است. با فراخوانی <code>join</code> روی این دستگیرهٔ دارای مالکیت، ریسهٔ فراخواننده تا پایان ریسهٔ متناظر منتظر می‌ماند. قطعه‌کد ۱۶-۲ نشان می‌دهد چگونه با دستگیرهٔ ریسهٔ ساخته‌شده در قطعه‌کد ۱۶-۱، پایان آن را پیش از خروج از <code>main</code> تضمین کنیم.</p>
 <figure class="listing" id="listing-16-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::thread;
@@ -256,9 +232,9 @@ fn main() {
 
     handle.join().unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-16-2">Listing 16-2</a>: ذخیره یک <code>JoinHandle&lt;T&gt;</code> از <code>thread::spawn</code> برای تضمین اجرای کامل ترد</figcaption>
+<figcaption><a href="#listing-16-2">Listing 16-2</a>: نگه داشتن JoinHandle برای انتظار تا پایان ریسه</figcaption>
 </figure>
-<p>فراخوانی <code>join</code> روی handle نخ جاری را مسدود می‌کند تا زمانی که نخ نمایانده‌شده توسط handle خاتمه یابد. <em>مسدود کردن</em> یک نخ به این معناست که آن نخ از انجام کار یا خروج جلوگیری می‌شود. چون فراخوانی <code>join</code> را بعد از حلقه <code>for</code> نخ اصلی قرار داده‌ایم، اجرای لیستینگ 16-2 باید خروجی مشابه زیر تولید کند:</p>
+<p>فراخوانی <code>join</code> ریسهٔ فعلی را تا پایان ریسه‌ای که دستگیره نمایندگی می‌کند <em>مسدود</em> می‌کند. ریسهٔ مسدود در این مدت نمی‌تواند به کار بعدی برسد یا خارج شود. چون <code>join</code> را پس از حلقهٔ <code>for</code> ریسهٔ اصلی گذاشته‌ایم، خروجی قطعه‌کد ۱۶-۲ ممکن است چنین باشد:</p>
 <pre><code class="language-text">hi number 1 from the main thread!
 hi number 2 from the main thread!
 hi number 1 from the spawned thread!
@@ -273,8 +249,8 @@ hi number 7 from the spawned thread!
 hi number 8 from the spawned thread!
 hi number 9 from the spawned thread!
 </code></pre>
-<p>دو نخ همچنان به صورت متناوب اجرا می‌شوند، اما نخ اصلی به دلیل فراخوانی <code>handle.join()</code> منتظر می‌ماند و تا زمانی که نخ ایجادشده تکمیل نشود پایان نمی‌یابد.</p>
-<p>اما بیایید ببینیم چه اتفاقی می‌افتد اگر <code>handle.join()</code> را قبل از حلقه <code>for</code> در <code>main</code> منتقل کنیم، به این صورت:</p>
+<p>خروجی دو ریسه در هم می‌آمیزد. ریسهٔ اصلی به‌دلیل فراخوانی <code>handle.join()</code> تا پایان ریسهٔ تازه منتظر می‌ماند.</p>
+<p>حالا ببینیم اگر <code>handle.join()</code> را پیش از حلقهٔ <code>for</code> در <code>main</code> بگذاریم، چه اتفاقی می‌افتد:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::thread;
@@ -296,10 +272,7 @@ fn main() {
     }
 }</code></pre></pre>
 </figure>
-<p>نخ اصلی منتظر می‌ماند تا نخ ایجادشده خاتمه یابد و سپس حلقه <code>for</code> خود را اجرا می‌کند، بنابراین خروجی دیگر به صورت متناوب نخواهد بود، همان‌طور که در اینجا نشان داده شده است:</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
+<p>ریسهٔ اصلی ابتدا منتظر پایان ریسهٔ تازه می‌ماند و سپس حلقهٔ خودش را اجرا می‌کند. در نتیجه خروجی دو ریسه دیگر در هم نمی‌آمیزد:</p>
 <pre><code class="language-text">hi number 1 from the spawned thread!
 hi number 2 from the spawned thread!
 hi number 3 from the spawned thread!
@@ -314,10 +287,11 @@ hi number 2 from the main thread!
 hi number 3 from the main thread!
 hi number 4 from the main thread!
 </code></pre>
-<p>جزئیات کوچک، مانند مکان فراخوانی <code>join</code>، می‌توانند بر اینکه نخ‌های شما همزمان اجرا می‌شوند یا خیر تأثیر بگذارند.</p>
-<h3 id="استفاده-از-closureهای-move-با-نخها"><a class="header" href="#استفاده-از-closureهای-move-با-نخها">استفاده از Closureهای <code>move</code> با نخ‌ها</a></h3>
-<p>ما اغلب از کلمه کلیدی <code>move</code> همراه با closuresهایی که به <code>thread::spawn</code> داده می‌شوند استفاده می‌کنیم، زیرا در این صورت closure مالکیت مقادیری که از محیط استفاده می‌کند را به خود می‌گیرد، و به این ترتیب مالکیت آن مقادیر از یک ترد به ترد دیگر منتقل می‌شود. در بخش <a href="ch13-01-closures.html#capturing-references-or-moving-ownership">«گرفتن رفرنس یا انتقال مالکیت»</a><!-- ignore --> در فصل 13، <code>move</code> را در زمینه‌ی closures بررسی کردیم. اکنون تمرکز بیشتری بر تعامل بین <code>move</code> و <code>thread::spawn</code> خواهیم داشت.</p>
-<p>در فهرست 16-1 توجه کنید که closureیی که به <code>thread::spawn</code> می‌دهیم هیچ آرگومانی نمی‌گیرد: ما در کد ترد ایجاد شده از هیچ داده‌ای از ترد اصلی استفاده نمی‌کنیم. برای استفاده از داده‌های ترد اصلی در ترد جدید، closure در ترد جدید باید مقادیری را که نیاز دارد capture کند. فهرست 16-3 تلاشی را برای ایجاد یک vector در ترد اصلی و استفاده از آن در ترد ایجاد شده نشان می‌دهد. با این حال، همان‌طور که در ادامه خواهید دید، این کد هنوز کار نخواهد کرد.</p>
+<p>حتی جزئی کوچکی مانند محل فراخوانی <code>join</code> می‌تواند تعیین کند که بخش‌های مورد نظر از دو ریسه هم‌زمان اجرا شوند یا پی‌درپی.</p>
+<p><a id="using-move-closures-with-threads"></a></p>
+<h3 id="استفاده-از-بستارهای-move-با-ریسهها"><a class="header" href="#استفاده-از-بستارهای-move-با-ریسهها">استفاده از بستارهای <code>move</code> با ریسه‌ها</a></h3>
+<p>اغلب برای بستاری که به <code>thread::spawn</code> می‌دهیم از کلیدواژهٔ <code>move</code> استفاده می‌کنیم تا بستار مقادیرِ گرفته‌شده از محیط را با مالکیت در اختیار بگیرد و همراه خود به ریسهٔ تازه ببرد. در فصل ۱۳، بخش <a href="ch13-01-closures.html#capturing-references-or-moving-ownership">«گرفتن مرجع یا انتقال مالکیت»</a><!-- ignore -->، کاربرد <code>move</code> در بستارها را بررسی کردیم. اینجا بر کاربرد آن با <code>thread::spawn</code> تمرکز می‌کنیم.</p>
+<p>در قطعه‌کد ۱۶-۱، بستاری که به <code>thread::spawn</code> می‌دهیم آرگومانی ندارد و از محیط ریسهٔ اصلی هم داده‌ای نمی‌گیرد. برای استفاده از دادهٔ ریسهٔ اصلی، بستار باید مقادیر مورد نیاز را از محیط بگیرد. قطعه‌کد ۱۶-۳ تلاش می‌کند برداری را در ریسهٔ اصلی بسازد و در ریسهٔ تازه از آن استفاده کند. این نسخه هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-16-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::thread;
@@ -331,9 +305,9 @@ fn main() {
 
     handle.join().unwrap();
 }</code></pre>
-<figcaption><a href="#listing-16-3">Listing 16-3</a>: تلاش برای استفاده از یک بردار ایجادشده توسط نخ اصلی در یک نخ دیگر</figcaption>
+<figcaption><a href="#listing-16-3">Listing 16-3</a>: تلاش برای استفاده از بردار ساخته‌شده در ریسهٔ اصلی، در ریسه‌ای دیگر</figcaption>
 </figure>
-<p>این closure از <code>v</code> استفاده می‌کند، بنابراین <code>v</code> را می‌گیرد و آن را بخشی از محیط closure می‌کند. از آنجا که <code>thread::spawn</code> این closure را در یک نخ جدید اجرا می‌کند، باید بتوانیم به <code>v</code> در داخل آن نخ جدید دسترسی داشته باشیم. اما وقتی این مثال را کامپایل می‌کنیم، خطای زیر را دریافت می‌کنیم:</p>
+<p>بستار از <code>v</code> استفاده می‌کند، پس آن را از محیط می‌گیرد. از آنجا که <code>thread::spawn</code> بستار را در ریسه‌ای تازه اجرا می‌کند، انتظار داریم در آن ریسه به <code>v</code> دسترسی داشته باشیم. بااین‌حال، کامپایلر این خطا را گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling threads v0.1.0 (file:///projects/threads)
 error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function
@@ -360,8 +334,8 @@ help: to force the closure to take ownership of `v` (and any other referenced va
 For more information about this error, try `rustc --explain E0373`.
 error: could not compile `threads` (bin "threads") due to 1 previous error
 </code></pre>
-<p>زبان Rust به صورت خودکار <em>تشخیص</em> می‌دهد که چگونه باید مقدار <code>v</code> را capture کند، و از آن‌جا که <code>println!</code> تنها به یک رفرنس به <code>v</code> نیاز دارد، closure تلاش می‌کند تا <code>v</code> را قرض بگیرد (borrow کند). اما مشکلی وجود دارد: Rust نمی‌تواند تشخیص دهد که ترد ایجادشده چه مدت اجرا خواهد شد، بنابراین نمی‌داند که آیا رفرنس به <code>v</code> همیشه معتبر خواهد ماند یا نه.</p>
-<p>فهرست 16-4 سناریویی را نشان می‌دهد که احتمال نامعتبر بودن رفرنس به <code>v</code> در آن بیشتر است.</p>
+<p>راست شیوهٔ گرفتن <code>v</code> را استنباط می‌کند. چون <code>println!</code> فقط به مرجع نیاز دارد، بستار تلاش می‌کند <code>v</code> را قرض بگیرد. کامپایلر نمی‌تواند زمان پایان ریسهٔ تازه را تعیین کند و در نتیجه نمی‌تواند معتبر ماندن مرجع به <code>v</code> را تضمین کند.</p>
+<p>قطعه‌کد ۱۶-۴ موقعیتی را نشان می‌دهد که در آن مرجع به <code>v</code> ممکن است نامعتبر شود.</p>
 <figure class="listing" id="listing-16-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::thread;
@@ -377,19 +351,16 @@ fn main() {
 
     handle.join().unwrap();
 }</code></pre>
-<figcaption><a href="#listing-16-4">Listing 16-4</a>: یک نخ با closureی که سعی می‌کند یک ارجاع به <code>v</code> را از نخ اصلی که <code>v</code> را حذف می‌کند بگیرد</figcaption>
+<figcaption><a href="#listing-16-4">Listing 16-4</a>: تلاش برای گرفتن مرجع به v در حالی که ریسهٔ اصلی آن را پاک‌سازی می‌کند</figcaption>
 </figure>
-<p>اگر Rust اجازه اجرای این کد را به ما می‌داد، این احتمال وجود داشت که ترد ایجادشده بلافاصله به پس‌زمینه منتقل شود بدون آن‌که اجرا شود. این ترد ایجادشده، یک رفرنس به <code>v</code> در درون خود دارد، اما ترد اصلی بلافاصله <code>v</code> را drop می‌کند، با استفاده از تابع <code>drop</code> که در فصل ۱۵ درباره‌اش صحبت کردیم. سپس، زمانی که ترد ایجادشده شروع به اجرا کند، دیگر <code>v</code> وجود ندارد، بنابراین رفرنسی که به آن اشاره دارد نیز نامعتبر خواهد بود. اوه نه!</p>
-<p>برای رفع خطای کامپایل در لیستینگ 16-3، می‌توانیم از مشاوره پیام خطا استفاده کنیم:</p>
-<!-- manual-regeneration
-after automatic regeneration, look at listings/ch16-fearless-concurrency/listing-16-03/output.txt and copy the relevant part
--->
+<p>اگر اجرای چنین کدی مجاز بود، ممکن بود ریسهٔ تازه بلافاصله پس از ساخت از نوبت اجرا کنار برود. این ریسه مرجعی به <code>v</code> دارد، اما ریسهٔ اصلی فوراً با تابع <code>drop</code> که در فصل ۱۵ دیدیم، <code>v</code> را پاک‌سازی می‌کند. وقتی ریسهٔ تازه شروع به اجرا کند، دیگر نه <code>v</code> و نه مرجع به آن معتبر خواهد بود.</p>
+<p>برای رفع خطای قطعه‌کد ۱۶-۳، می‌توانیم پیشنهاد کامپایلر را به کار بگیریم:</p>
 <pre><code class="language-text">help: to force the closure to take ownership of `v` (and any other referenced variables), use the `move` keyword
   |
 6 |     let handle = thread::spawn(move || {
   |                                ++++
 </code></pre>
-<p>با اضافه‌کردن کلمه‌ی کلیدی <code>move</code> قبل از closure، ما closure را مجبور می‌کنیم که مالکیت مقادیری را که استفاده می‌کند، بگیرد، به‌جای آن‌که اجازه دهیم Rust به‌طور ضمنی نتیجه بگیرد که باید آن مقادیر را قرض بگیرد. اصلاحات اعمال‌شده روی Listing 16-3 که در Listing 16-5 نشان داده شده‌اند، همان‌گونه که انتظار داریم کامپایل شده و اجرا خواهند شد.</p>
+<p>با نوشتن <code>move</code> پیش از بستار، آن را وادار می‌کنیم مقادیر مورد استفاده را با مالکیت بگیرد و صرفاً آن‌ها را قرض نگیرد. تغییر نشان‌داده‌شده در قطعه‌کد ۱۶-۵ کامپایل می‌شود و مطابق انتظار اجرا خواهد شد.</p>
 <figure class="listing" id="listing-16-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::thread;
@@ -403,30 +374,37 @@ fn main() {
 
     handle.join().unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-16-5">Listing 16-5</a>: استفاده از کلمه کلیدی <code>move</code> برای مجبور کردن یک closure به گرفتن مالکیت مقادیری که استفاده می‌کند</figcaption>
+<figcaption><a href="#listing-16-5">Listing 16-5</a>: گرفتن مالکیت مقادیر مورد استفادهٔ بستار با move</figcaption>
 </figure>
-<p>ممکن است وسوسه شویم که همین کار را برای رفع کد در لیستینگ 16-4 که نخ اصلی <code>drop</code> را فراخوانی می‌کند با استفاده از یک closure <code>move</code> انجام دهیم. با این حال، این راه‌حل کار نخواهد کرد زیرا آنچه لیستینگ 16-4 تلاش می‌کند انجام دهد به دلیل دیگری مجاز نیست. اگر <code>move</code> را به closure اضافه کنیم، <code>v</code> را به محیط closure منتقل می‌کنیم و دیگر نمی‌توانیم <code>drop</code> را در نخ اصلی روی آن فراخوانی کنیم. در عوض، این خطای کامپایل را دریافت خواهیم کرد:</p>
+<p>شاید بخواهیم قطعه‌کد ۱۶-۴ را هم که در آن ریسهٔ اصلی <code>drop</code> را فراخوانی می‌کند، به همین شیوه اصلاح کنیم. اما با افزودن <code>move</code>، مالکیت <code>v</code> به محیط بستار منتقل می‌شود و دیگر نمی‌توانیم آن را در ریسهٔ اصلی به <code>drop</code> بدهیم. این بار خطای زیر را می‌گیریم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling threads v0.1.0 (file:///projects/threads)
 error[E0382]: use of moved value: `v`
   --&gt; src/main.rs:10:10
    |
-4  |     let v = vec![1, 2, 3];
+ 4 |     let v = vec![1, 2, 3];
    |         - move occurs because `v` has type `Vec&lt;i32&gt;`, which does not implement the `Copy` trait
-5  |
-6  |     let handle = thread::spawn(move || {
+ 5 |
+ 6 |     let handle = thread::spawn(move || {
    |                                ------- value moved into closure here
-7  |         println!("Here's a vector: {v:?}");
+ 7 |         println!("Here's a vector: {v:?}");
    |                                     - variable moved due to use in closure
 ...
 10 |     drop(v); // oh no!
    |          ^ value used here after move
+   |
+help: consider cloning the value before moving it into the closure
+   |
+ 6 ~     let value = v.clone();
+ 7 ~     let handle = thread::spawn(move || {
+ 8 ~         println!("Here's a vector: {value:?}");
+   |
 
 For more information about this error, try `rustc --explain E0382`.
 error: could not compile `threads` (bin "threads") due to 1 previous error
 </code></pre>
-<p>قوانین مالکیت Rust باز هم ما را نجات دادند! در کد موجود در Listing 16-3 خطا دریافت کردیم، زیرا Rust به‌صورت محافظه‌کارانه عمل کرده و تنها <code>v</code> را برای thread قرض گرفته بود، که این یعنی thread اصلی می‌توانست به‌طور نظری رفرنسی که thread ایجادشده به آن نیاز دارد را نامعتبر کند. با گفتن این موضوع به Rust که مالکیت <code>v</code> را به thread جدید منتقل کند (<code>move</code>)، ما این تضمین را به Rust می‌دهیم که thread اصلی دیگر از <code>v</code> استفاده نخواهد کرد. اگر Listing 16-4 را هم به همین شکل تغییر دهیم، در واقع داریم قوانین مالکیت را با تلاش برای استفاده از <code>v</code> در thread اصلی نقض می‌کنیم. کلمه‌ی کلیدی <code>move</code> رفتار پیش‌فرض محافظه‌کارانه‌ی Rust را که قرض‌گیری است، لغو می‌کند؛ اما اجازه نمی‌دهد قوانین مالکیت را زیر پا بگذاریم.</p>
-<p>اکنون که درک خوبی از چیستی threadها و متدهای ارائه‌شده توسط API مربوط به thread داریم، بیایید به بررسی برخی موقعیت‌ها بپردازیم که می‌توانیم در آن‌ها از threadها استفاده کنیم.</p>
+<p>در قطعه‌کد ۱۶-۳، قرض گرفتن <code>v</code> می‌توانست مرجعی بسازد که ریسهٔ اصلی آن را نامعتبر کند. با انتقال مالکیت <code>v</code> به ریسهٔ تازه، تضمین می‌کنیم ریسهٔ اصلی دیگر از آن استفاده نکند. در قطعه‌کد ۱۶-۴، اگر همان تغییر را بدهیم و همچنان در ریسهٔ اصلی از <code>v</code> استفاده کنیم، قواعد مالکیت نقض می‌شوند. <code>move</code> شیوهٔ گرفتن مقدار را از قرض‌گیری به گرفتن با مالکیت تغییر می‌دهد و قواعد مالکیت همچنان برقرارند.</p>
+<p>حالا که با ریسه‌ها و امکانات API آن‌ها آشنا شدیم، چند کاربردشان را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -457,22 +435,6 @@ error: could not compile `threads` (bin "threads") due to 1 previous error
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -491,7 +453,6 @@ error: could not compile `threads` (bin "threads") due to 1 previous error
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

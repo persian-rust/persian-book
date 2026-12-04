@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,25 +160,26 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="استفاده-از-اشیاء-صفت-برای-مقادیر-با-انواع-مختلف"><a class="header" href="#استفاده-از-اشیاء-صفت-برای-مقادیر-با-انواع-مختلف">استفاده از اشیاء صفت برای مقادیر با انواع مختلف</a></h2>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="using-trait-objects-that-allow-for-values-of-different-types"></a></p>
-<p>در فصل 8، اشاره کردیم که یکی از محدودیت‌های وکتورها این است که می‌توانند فقط عناصر یک نوع را ذخیره کنند. در لیستینگ 8-9، راه‌حلی ایجاد کردیم که در آن یک enum به نام <code>SpreadsheetCell</code> تعریف کردیم که انواع مختلفی مانند اعداد صحیح، اعداد اعشاری و متن را در خود جای می‌داد. این به ما اجازه می‌داد داده‌های مختلفی را در هر سلول ذخیره کنیم و همچنان یک وکتور داشته باشیم که نمایانگر یک ردیف از سلول‌ها باشد. این راه‌حل زمانی مناسب است که آیتم‌های قابل تعویض ما مجموعه‌ای ثابت از انواع باشد که هنگام کامپایل کد می‌دانیم.</p>
-<p>با این حال، گاهی اوقات می‌خواهیم کاربران کتابخانه ما بتوانند مجموعه‌ای از انواع معتبر در یک وضعیت خاص را گسترش دهند. برای نشان دادن نحوه انجام این کار، یک ابزار رابط کاربری گرافیکی (GUI) نمونه ایجاد می‌کنیم که از طریق یک لیست از آیتم‌ها تکرار می‌کند و متدی به نام <code>draw</code> را برای هر آیتم فراخوانی می‌کند تا آن را روی صفحه رسم کند—یک تکنیک رایج برای ابزارهای GUI. یک crate کتابخانه‌ای به نام <code>gui</code> ایجاد می‌کنیم که ساختار یک کتابخانه GUI را شامل می‌شود. این crate ممکن است شامل برخی انواع باشد که افراد از آن‌ها استفاده کنند، مانند <code>Button</code> یا <code>TextField</code>. علاوه بر این، کاربران <code>gui</code> می‌خواهند انواع خود را که می‌توانند رسم شوند ایجاد کنند: برای مثال، یک برنامه‌نویس ممکن است یک <code>Image</code> اضافه کند و دیگری ممکن است یک <code>SelectBox</code> اضافه کند.</p>
-<p>ما برای این مثال یک کتابخانه GUI کامل پیاده‌سازی نخواهیم کرد، اما نشان خواهیم داد که قطعات چگونه به هم متصل می‌شوند. هنگام نوشتن این کتابخانه، نمی‌توانیم تمام انواعی که برنامه‌نویسان دیگر ممکن است بخواهند ایجاد کنند را بدانیم و تعریف کنیم. اما می‌دانیم که <code>gui</code> باید مقادیر زیادی از انواع مختلف را پیگیری کند و باید متدی به نام <code>draw</code> را برای هر یک از این مقادیر با نوع متفاوت فراخوانی کند. نیازی به دانستن دقیق آنچه هنگام فراخوانی متد <code>draw</code> اتفاق می‌افتد نداریم، فقط اینکه مقدار باید این متد را داشته باشد.</p>
-<p>برای انجام این کار در یک زبان با وراثت، ممکن است یک کلاس به نام <code>Component</code> تعریف کنیم که یک متد به نام <code>draw</code> داشته باشد. سایر کلاس‌ها، مانند <code>Button</code>، <code>Image</code> و <code>SelectBox</code>، از <code>Component</code> ارث می‌برند و به این ترتیب متد <code>draw</code> را به ارث می‌برند. آن‌ها می‌توانند متد <code>draw</code> را بازنویسی کنند تا رفتار سفارشی خود را تعریف کنند، اما فریم‌ورک می‌تواند تمام این انواع را به گونه‌ای مدیریت کند که گویی نمونه‌هایی از <code>Component</code> هستند و متد <code>draw</code> را روی آن‌ها فراخوانی کند. اما چون Rust وراثت ندارد، باید راه دیگری برای ساختاردهی کتابخانه <code>gui</code> پیدا کنیم تا به کاربران اجازه دهد آن را با انواع جدید گسترش دهند.</p>
-<h3 id="تعریف-یک-صفت-برای-رفتار-مشترک"><a class="header" href="#تعریف-یک-صفت-برای-رفتار-مشترک">تعریف یک صفت برای رفتار مشترک</a></h3>
-<p>برای پیاده‌سازی رفتاری که می‌خواهیم <code>gui</code> داشته باشد، یک صفت به نام <code>Draw</code> تعریف می‌کنیم که یک متد به نام <code>draw</code> خواهد داشت. سپس می‌توانیم یک وکتور تعریف کنیم که یک <em>شیء صفت</em> را بگیرد. یک شیء صفت به یک نمونه از یک نوع که صفت مشخصی را پیاده‌سازی کرده اشاره می‌کند و همچنین یک جدول برای جستجوی متدهای صفت روی آن نوع در زمان اجرا را شامل می‌شود. برای ایجاد یک شیء صفت، باید نوع اشاره‌گر (Pointer) (مانند یک ارجاع <code>&amp;</code> یا یک اشاره‌گر (Pointer) هوشمند <code>Box&lt;T&gt;</code>)، کلمه کلیدی <code>dyn</code> و سپس صفت مربوطه را مشخص کنیم. (در فصل 20، بخش <a href="ch20-03-advanced-types.html#dynamically-sized-types-and-the-sized-trait">“انواع با اندازه پویا و صفت <code>Sized</code>”</a><!-- ignore --> دلیل اینکه اشیاء صفت باید از یک اشاره‌گر (Pointer) استفاده کنند را توضیح خواهیم داد.) می‌توانیم از اشیاء صفت به جای یک نوع جنریک یا نوع مشخص استفاده کنیم. هر جا که از یک شیء صفت استفاده کنیم، سیستم نوع Rust در زمان کامپایل تضمین می‌کند که هر مقداری که در آن زمینه استفاده شود، صفت شیء صفت را پیاده‌سازی می‌کند. بنابراین نیازی به دانستن تمام انواع ممکن در زمان کامپایل نداریم.</p>
-<p>اشاره کردیم که در Rust از استفاده از اصطلاح “اشیاء” برای structها و enumها اجتناب می‌کنیم تا آن‌ها را از اشیاء سایر زبان‌ها متمایز کنیم. در یک struct یا enum، داده‌ها در فیلدهای struct و رفتار در بلوک‌های <code>impl</code> جدا شده‌اند، در حالی که در سایر زبان‌ها داده‌ها و رفتار معمولاً در یک مفهوم واحد به نام شیء ترکیب می‌شوند. اما اشیاء صفت در Rust بیشتر شبیه اشیاء در سایر زبان‌ها هستند، زیرا داده‌ها و رفتار را ترکیب می‌کنند. با این حال، اشیاء صفت از اشیاء سنتی متفاوت هستند زیرا نمی‌توان داده‌ای به یک شیء صفت اضافه کرد. اشیاء صفت به اندازه اشیاء در سایر زبان‌ها عمومی نیستند: هدف خاص آن‌ها فراهم کردن انتزاع در رفتار مشترک است.</p>
-<p>لیستینگ 18-3 نشان می‌دهد چگونه می‌توان یک صفت به نام <code>Draw</code> با یک متد به نام <code>draw</code> تعریف کرد:</p>
+                        <p><a id="using-trait-objects-that-allow-for-values-of-different-types"></a>
+<a id="using-trait-objects-to-abstract-over-shared-behavior"></a></p>
+<h2 id="انتزاع-رفتار-مشترک-با-اشیای-صفت"><a class="header" href="#انتزاع-رفتار-مشترک-با-اشیای-صفت">انتزاع رفتار مشترک با اشیای صفت</a></h2>
+<p>در فصل ۸ دیدیم که بردار فقط عناصری از یک نوع نگه می‌دارد. در قطعه‌کد ۸-۹ برای عبور از این محدودیت، نوع شمارشی <code>SpreadsheetCell</code> را تعریف کردیم که گونه‌هایی برای عدد صحیح، عدد ممیز شناور و متن داشت. به این ترتیب، می‌توانستیم داده‌های متفاوتی در سلول‌ها بگذاریم و یک ردیف سلول را با یک بردار نمایش دهیم. این راه‌حل زمانی مناسب است که مجموعهٔ نوع‌های مجاز ثابت باشد و هنگام کامپایل آن را بشناسیم.</p>
+<p>گاهی می‌خواهیم کاربران کتابخانه بتوانند نوع‌های مجاز را گسترش دهند. برای نمونه، ابزار رابط کاربری گرافیکی (GUI) می‌سازیم که فهرستی از اجزا را پیمایش کند و متد <code>draw</code> هر جزء را برای رسم آن روی صفحه فراخوانی کند. این روش در ابزارهای گرافیکی رایج است. کریت کتابخانه‌ای <code>gui</code> ساختار چنین کتابخانه‌ای را فراهم می‌کند و می‌تواند نوع‌هایی مانند <code>Button</code> و <code>TextField</code> داشته باشد. کاربران هم می‌توانند نوع‌های قابل رسم خودشان را بسازند. مثلاً یکی <code>Image</code> اضافه کند و دیگری <code>SelectBox</code>.</p>
+<p>هنگام نوشتن کتابخانه نمی‌توانیم همهٔ نوع‌هایی را که دیگران ممکن است بسازند پیش‌بینی و تعریف کنیم. فقط می‌دانیم <code>gui</code> باید مقادیری از نوع‌های مختلف نگه دارد و <code>draw</code> را روی هر یک فراخوانی کند. کتابخانه لازم نیست بداند فراخوانی <code>draw</code> دقیقاً چه می‌کند. کافی است بتواند آن را روی مقدار فراخوانی کند.</p>
+<p>در زبانی با وراثت، می‌توانستیم کلاسی به نام <code>Component</code> با متد <code>draw</code> تعریف کنیم. کلاس‌هایی مانند <code>Button</code>، <code>Image</code> و <code>SelectBox</code> متد را از <code>Component</code> به ارث می‌بردند و هر کدام می‌توانستند برای رفتار خاص خودشان آن را بازنویسی کنند. چارچوب هم می‌توانست با همهٔ آن‌ها مانند نمونه‌های <code>Component</code> رفتار کند و <code>draw</code> را فراخوانی کند. در راست وراثت نداریم، پس باید <code>gui</code> را طوری دیگر سازمان دهیم تا کاربران بتوانند نوع‌هایی سازگار با کتابخانه بسازند.</p>
+<p><a id="defining-a-trait-for-common-behavior"></a></p>
+<h3 id="تعریف-صفت-برای-رفتار-مشترک"><a class="header" href="#تعریف-صفت-برای-رفتار-مشترک">تعریف صفت برای رفتار مشترک</a></h3>
+<p>برای رفتار مورد نیاز <code>gui</code>، صفت <code>Draw</code> را با یک متد به نام <code>draw</code> تعریف می‌کنیم. سپس برداری از اشاره‌گرها به اشیای صفت می‌سازیم. اشاره‌گر به <em>شیء صفت</em> (trait object) هم به نمونه‌ای از نوعِ پیاده‌کنندهٔ صفت اشاره می‌کند و هم به جدولی که در زمان اجرا برای یافتن پیاده‌سازی متدهای صفتِ آن نوع به کار می‌رود. برای نوشتن نوع آن، از اشاره‌گری مانند مرجع یا اشاره‌گر هوشمند <code>Box&lt;T&gt;</code> استفاده می‌کنیم و نوع مورد اشاره را با کلیدواژهٔ <code>dyn</code> و نام صفت مشخص می‌کنیم. دلیل نیاز به اشاره‌گر را در بخش <a href="ch20-03-advanced-types.html#dynamically-sized-types-and-the-sized-trait">«نوع‌های با اندازهٔ پویا و صفت Sized»</a><!-- ignore --> در فصل ۲۰ بررسی می‌کنیم. می‌توانیم از شیء صفت در جاهایی استفاده کنیم که در غیر این صورت نوعی مشخص یا جنریک می‌نوشتیم. سامانهٔ نوع راست هنگام کامپایل تضمین می‌کند که هر مقداری که در آن جایگاه به کار می‌بریم صفت لازم را پیاده کرده باشد. بنابراین لازم نیست همهٔ نوع‌های ممکن را هنگام کامپایل بشناسیم.</p>
+<p>در راست برای تمایز با اشیای زبان‌های دیگر، ساختارها و انواع شمارشی را «شیء» نمی‌نامیم. داده‌ها در تعریف نوع قرار دارند و رفتار در بلوک‌های <code>impl</code> تعریف می‌شود. در برخی زبان‌های دیگر، داده و رفتار در مفهومی واحد به نام شیء گرد می‌آیند. شیء صفت در راست تفاوت دیگری هم دارد. نمی‌توان فیلد داده‌ای به آن اضافه کرد. کاربرد مشخص آن انتزاع روی رفتار مشترک است و همهٔ کاربردهای اشیا در زبان‌های دیگر را ندارد.</p>
+<p>قطعه‌کد ۱۸-۳ صفت <code>Draw</code> را با متد <code>draw</code> تعریف می‌کند.</p>
 <figure class="listing" id="listing-18-3">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub trait Draw {
     fn draw(&amp;self);
 }</code></pre>
-<figcaption><a href="#listing-18-3">Listing 18-3</a>: Definition of the <code>Draw</code> trait</figcaption>
+<figcaption><a href="#listing-18-3">Listing 18-3</a>: تعریف صفت Draw</figcaption>
 </figure>
-<p>این نحو باید از بحث‌های ما در فصل 10 در مورد نحوه تعریف صفات آشنا باشد. حالا به نحو جدیدی می‌رسیم: لیستینگ 18-4 یک ساختار به نام <code>Screen</code> را تعریف می‌کند که یک بردار به نام <code>components</code> دارد. این بردار از نوع <code>Box&lt;dyn Draw&gt;</code> است، که یک شیء صفت است؛ این به‌عنوان جایگزینی برای هر نوع داخل یک <code>Box</code> که صفت <code>Draw</code> را پیاده‌سازی کرده عمل می‌کند.</p>
+<p>این نحو را در فصل ۱۰ هنگام تعریف صفت‌ها دیدیم. قطعه‌کد ۱۸-۴ ساختار <code>Screen</code> را با فیلد تازهٔ <code>components</code> تعریف می‌کند. این فیلد برداری از مقادیر <code>Box&lt;dyn Draw&gt;</code> است. در هر عنصر می‌توان مقدار جعبه‌شده‌ای از هر نوعِ پیاده‌کنندهٔ <code>Draw</code> قرار داد.</p>
 <figure class="listing" id="listing-18-4">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
@@ -211,9 +189,9 @@
 </span>pub struct Screen {
     pub components: Vec&lt;Box&lt;dyn Draw&gt;&gt;,
 }</code></pre>
-<figcaption><a href="#listing-18-4">Listing 18-4</a>: تعریف ساختار <code>Screen</code> با یک فیلد <code>components</code> که یک بردار از اشیاء صفت را نگه می‌دارد که صفت <code>Draw</code> را پیاده‌سازی کرده‌اند</figcaption>
+<figcaption><a href="#listing-18-4">Listing 18-4</a>: ساختار Screen با بردار components از اشاره‌گرها به اشیای صفت Draw</figcaption>
 </figure>
-<p>روی ساختار <code>Screen</code>، متدی به نام <code>run</code> تعریف می‌کنیم که متد <code>draw</code> را روی هر یک از <code>components</code> خود فراخوانی می‌کند، همان‌طور که در لیستینگ 18-5 نشان داده شده است:</p>
+<p>متد <code>run</code> را برای <code>Screen</code> تعریف می‌کنیم تا مانند قطعه‌کد ۱۸-۵، <code>draw</code> را روی هر جزءِ <code>components</code> فراخوانی کند.</p>
 <figure class="listing" id="listing-18-5">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
@@ -231,9 +209,9 @@
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-18-5">Listing 18-5</a>: متد <code>run</code> روی <code>Screen</code> که متد <code>draw</code> را روی هر کامپوننت فراخوانی می‌کند</figcaption>
+<figcaption><a href="#listing-18-5">Listing 18-5</a>: متد run در Screen، متد draw هر جزء را فراخوانی می‌کند</figcaption>
 </figure>
-<p>این روش متفاوت از تعریف ساختاری است که از یک پارامتر نوع جنریک با محدودیت‌های صفت استفاده می‌کند. یک پارامتر نوع جنریک فقط می‌تواند یک نوع مشخص را در هر زمان جایگزین کند، در حالی که اشیاء صفت به ما اجازه می‌دهند چندین نوع مشخص را در زمان اجرا به جای اشیاء صفت قرار دهیم. برای مثال، می‌توانستیم ساختار <code>Screen</code> را با استفاده از یک نوع جنریک و یک محدودیت صفت به صورت لیستینگ 18-6 تعریف کنیم:</p>
+<p>این روش با ساختاری که پارامتر نوع جنریک و قید صفت دارد فرق می‌کند. در هر نمونهٔ مشخص از نوع جنریک، فقط یک نوع مشخص می‌تواند جای پارامتر نوع قرار بگیرد. با اشیای صفت می‌توان در زمان اجرا مقادیری از انواع مشخص متفاوت را در همان مجموعه نگه داشت. برای مقایسه، قطعه‌کد ۱۸-۶ <code>Screen</code> را با پارامتر نوع جنریک و قید صفت تعریف می‌کند.</p>
 <figure class="listing" id="listing-18-6">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
@@ -254,12 +232,13 @@ where
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-18-6">Listing 18-6</a>: یک پیاده‌سازی جایگزین برای ساختار <code>Screen</code> و متد <code>run</code> آن با استفاده از جنریک‌ها و محدودیت‌های صفت</figcaption>
+<figcaption><a href="#listing-18-6">Listing 18-6</a>: تعریف Screen و متد run با پارامتر نوع جنریک و قید صفت</figcaption>
 </figure>
-<p>این روش ما را محدود به یک نمونه <code>Screen</code> می‌کند که لیستی از کامپوننت‌ها همه از نوع <code>Button</code> یا همه از نوع <code>TextField</code> داشته باشد. اگر فقط مجموعه‌های همگن داشته باشید، استفاده از جنریک‌ها و محدودیت‌های صفت ترجیح داده می‌شود زیرا این تعاریف در زمان کامپایل با استفاده از انواع مشخص مونومورفیزه می‌شوند.</p>
-<p>از طرف دیگر، با استفاده از روش مبتنی بر اشیاء صفت، یک نمونه <code>Screen</code> می‌تواند یک <code>Vec&lt;T&gt;</code> داشته باشد که شامل یک <code>Box&lt;Button&gt;</code> و همچنین یک <code>Box&lt;TextField&gt;</code> باشد. بیایید ببینیم که چگونه این کار می‌کند، سپس درباره پیامدهای عملکرد در زمان اجرا صحبت کنیم.</p>
+<p>در این نسخه، اجزای هر نمونهٔ <code>Screen</code> ناچار هم‌نوع‌اند. مثلاً همه <code>Button</code> یا همه <code>TextField</code> هستند. اگر مجموعه‌ها همواره هم‌نوع‌اند، استفاده از جنریک و قید صفت مناسب‌تر است، چون کامپایلر هنگام تک‌ریخت‌سازی، کد ویژهٔ نوع مشخص را تولید می‌کند.</p>
+<p>با اشیای صفت، یک نمونهٔ <code>Screen</code> می‌تواند در همان بردار <code>Vec&lt;Box&lt;dyn Draw&gt;&gt;</code> هم دکمه‌ای جعبه‌شده و هم فیلد متنی جعبه‌شده نگه دارد. ابتدا سازوکار آن و سپس تأثیرش بر کارایی زمان اجرا را بررسی می‌کنیم.</p>
+<p><a id="implementing-the-trait"></a></p>
 <h3 id="پیادهسازی-صفت"><a class="header" href="#پیادهسازی-صفت">پیاده‌سازی صفت</a></h3>
-<p>حالا برخی از انواعی که صفت <code>Draw</code> را پیاده‌سازی می‌کنند اضافه می‌کنیم. نوع <code>Button</code> را ارائه می‌دهیم. دوباره، پیاده‌سازی یک کتابخانه GUI کامل فراتر از محدوده این کتاب است، بنابراین متد <code>draw</code> هیچ پیاده‌سازی مفیدی در بدنه خود نخواهد داشت. برای تصور اینکه پیاده‌سازی ممکن است چگونه باشد، یک ساختار <code>Button</code> ممکن است فیلدهایی برای <code>width</code>، <code>height</code> و <code>label</code> داشته باشد، همان‌طور که در لیستینگ 18-7 نشان داده شده است:</p>
+<p>حالا نوع‌هایی اضافه می‌کنیم که <code>Draw</code> را پیاده می‌کنند. در کتابخانه نوع <code>Button</code> را تعریف می‌کنیم. پیاده‌سازی کامل کتابخانهٔ گرافیکی خارج از موضوع کتاب است، بنابراین بدنهٔ <code>draw</code> چیزی رسم نمی‌کند. برای تصور شکل پیاده‌سازی، ساختار <code>Button</code> می‌تواند مطابق قطعه‌کد ۱۸-۷ فیلدهای <code>width</code>، <code>height</code> و <code>label</code> را داشته باشد.</p>
 <figure class="listing" id="listing-18-7">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Draw {
@@ -289,10 +268,10 @@ impl Draw for Button {
         // code to actually draw a button
     }
 }</code></pre>
-<figcaption><a href="#listing-18-7">Listing 18-7</a>: یک ساختار <code>Button</code> که صفت <code>Draw</code> را پیاده‌سازی می‌کند</figcaption>
+<figcaption><a href="#listing-18-7">Listing 18-7</a>: ساختار Button که صفت Draw را پیاده می‌کند</figcaption>
 </figure>
-<p>فیلدهای <code>width</code>، <code>height</code> و <code>label</code> در <code>Button</code> با فیلدهای کامپوننت‌های دیگر متفاوت خواهند بود. برای مثال، یک نوع <code>TextField</code> ممکن است همان فیلدها به‌علاوه یک فیلد <code>placeholder</code> داشته باشد. هر یک از انواعی که می‌خواهیم روی صفحه رسم شوند، صفت <code>Draw</code> را پیاده‌سازی می‌کنند اما از کد متفاوتی در متد <code>draw</code> برای تعریف نحوه رسم آن نوع خاص استفاده می‌کنند، همان‌طور که در اینجا برای <code>Button</code> آمده است (بدون کد GUI واقعی، همان‌طور که ذکر شد). نوع <code>Button</code>، برای مثال، ممکن است یک بلوک <code>impl</code> اضافی شامل متدهایی مرتبط با آنچه هنگام کلیک کاربر روی دکمه اتفاق می‌افتد داشته باشد. این نوع متدها برای انواعی مانند <code>TextField</code> اعمال نمی‌شوند.</p>
-<p>اگر کسی که از کتابخانه‌ی ما استفاده می‌کند بخواهد یک ساختار <code>SelectBox</code> تعریف کند که شامل فیلدهای <code>width</code>، <code>height</code> و <code>options</code> باشد، او همچنین باید <code>trait</code> <code>Draw</code> را برای نوع <code>SelectBox</code> پیاده‌سازی کند، همان‌طور که در لیستینگ 18-8 نشان داده شده است.</p>
+<p>فیلدهای <code>Button</code> می‌توانند با اجزای دیگر فرق داشته باشند. مثلاً <code>TextField</code> می‌تواند همان فیلدها را به‌علاوهٔ <code>placeholder</code> داشته باشد. هر نوع قابل رسم صفت <code>Draw</code> را پیاده می‌کند، اما هر یک در بدنهٔ <code>draw</code> شیوهٔ رسم خودش را تعریف می‌کند. پیاده‌سازی <code>Button</code> در این نمونه فقط جای کد رسم را نشان می‌دهد. همچنین <code>Button</code> می‌تواند بلوک <code>impl</code> دیگری برای واکنش به کلیک کاربر داشته باشد. چنین متدهایی برای نوعی مانند <code>TextField</code> کاربرد ندارند.</p>
+<p>اگر کاربری ساختار <code>SelectBox</code> را با فیلدهای <code>width</code>، <code>height</code> و <code>options</code> بسازد، می‌تواند همان‌طور که در قطعه‌کد ۱۸-۸ آمده، <code>Draw</code> را هم برای آن پیاده کند.</p>
 <figure class="listing" id="listing-18-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use gui::Draw;
@@ -310,9 +289,9 @@ impl Draw for SelectBox {
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre>
-<figcaption><a href="#listing-18-8">Listing 18-8</a>: یک crate دیگر که از <code>gui</code> استفاده می‌کند و صفت <code>Draw</code> را روی یک ساختار <code>SelectBox</code> پیاده‌سازی می‌کند</figcaption>
+<figcaption><a href="#listing-18-8">Listing 18-8</a>: کریتی که از gui استفاده می‌کند و Draw را برای SelectBox پیاده می‌کند</figcaption>
 </figure>
-<p>اکنون کاربر کتابخانه ما می‌تواند تابع <code>main</code> خود را بنویسد تا یک نمونه <code>Screen</code> ایجاد کند. به نمونه <code>Screen</code>، آن‌ها می‌توانند یک <code>SelectBox</code> و یک <code>Button</code> اضافه کنند، با قرار دادن هر یک در یک <code>Box&lt;T&gt;</code> تا به یک شیء صفت تبدیل شوند. سپس می‌توانند متد <code>run</code> را روی نمونه <code>Screen</code> فراخوانی کنند، که متد <code>draw</code> را روی هر یک از کامپوننت‌ها فراخوانی می‌کند. لیستینگ 18-9 این پیاده‌سازی را نشان می‌دهد:</p>
+<p>کاربر کتابخانه اکنون می‌تواند در <code>main</code> نمونه‌ای از <code>Screen</code> بسازد. یک <code>SelectBox</code> و یک <code>Button</code> را در <code>Box&lt;T&gt;</code> قرار می‌دهد تا به نوع <code>Box&lt;dyn Draw&gt;</code> تبدیل شوند و آن‌ها را به صفحه اضافه می‌کند. سپس با فراخوانی <code>run</code> روی <code>Screen</code>، متد <code>draw</code> هر جزء اجرا می‌شود. قطعه‌کد ۱۸-۹ این پیاده‌سازی را نشان می‌دهد.</p>
 <figure class="listing" id="listing-18-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use gui::Draw;
@@ -353,12 +332,12 @@ fn main() {
 
     screen.run();
 }</code></pre>
-<figcaption><a href="#listing-18-9">Listing 18-9</a>: استفاده از اشیاء صفت برای ذخیره مقادیری با انواع مختلف که یک صفت یکسان را پیاده‌سازی می‌کنند</figcaption>
+<figcaption><a href="#listing-18-9">Listing 18-9</a>: نگه‌داری مقادیر ناهم‌نوع که همگی یک صفت را پیاده می‌کنند</figcaption>
 </figure>
-<p>وقتی کتابخانه را نوشتیم، نمی‌دانستیم که کسی ممکن است نوع <code>SelectBox</code> را اضافه کند، اما پیاده‌سازی <code>Screen</code> ما توانست روی نوع جدید عمل کند و آن را رسم کند زیرا <code>SelectBox</code> صفت <code>Draw</code> را پیاده‌سازی کرده است، که به این معناست که متد <code>draw</code> را پیاده‌سازی کرده است.</p>
-<p>این مفهوم—فقط به پیام‌هایی که یک مقدار به آن‌ها پاسخ می‌دهد اهمیت داده می‌شود، نه نوع دقیق مقدار—مشابه مفهوم <em>duck typing</em> در زبان‌های با نوع‌دهی پویا است: اگر مانند اردک حرکت می‌کند و مانند اردک صدا می‌کند، پس حتماً یک اردک است! در پیاده‌سازی متد <code>run</code> روی <code>Screen</code> در لیستینگ 18-5، <code>run</code> نیازی ندارد بداند نوع دقیق هر کامپوننت چیست. نیازی ندارد بررسی کند که آیا یک کامپوننت نمونه‌ای از <code>Button</code> یا <code>SelectBox</code> است؛ فقط متد <code>draw</code> را روی کامپوننت فراخوانی می‌کند. با مشخص کردن <code>Box&lt;dyn Draw&gt;</code> به‌عنوان نوع مقادیر در بردار <code>components</code>، ما تعریف کرده‌ایم که <code>Screen</code> به مقادیری نیاز دارد که بتوانیم متد <code>draw</code> را روی آن‌ها فراخوانی کنیم.</p>
-<p>مزیت استفاده از اشیاء صفت و سیستم نوع Rust برای نوشتن کدی مشابه با duck typing این است که هرگز نیازی به بررسی نداریم که آیا یک مقدار متدی خاص را در زمان اجرا پیاده‌سازی کرده است یا خیر، یا نگران خطاهایی باشیم اگر یک مقدار متدی را پیاده‌سازی نکرده اما ما آن را فراخوانی کنیم. Rust کد ما را کامپایل نمی‌کند اگر مقادیر صفاتی را که اشیاء صفت نیاز دارند پیاده‌سازی نکنند.</p>
-<p>برای مثال، لیستینگ 18-10 نشان می‌دهد چه اتفاقی می‌افتد اگر بخواهیم یک <code>Screen</code> با یک <code>String</code> به‌عنوان یک کامپوننت ایجاد کنیم:</p>
+<p>هنگام نوشتن کتابخانه نمی‌دانستیم کسی ممکن است <code>SelectBox</code> را بسازد. بااین‌حال، <code>Screen</code> می‌تواند آن را به کار بگیرد و رسم کند، چون <code>SelectBox</code> صفت <code>Draw</code> و در نتیجه متد <code>draw</code> را پیاده کرده است.</p>
+<p>توجه به پیام‌هایی که یک مقدار به آن‌ها پاسخ می‌دهد، مستقل از نوع مشخص آن، به <em>نوع‌دهی اردکی</em> (duck typing) در زبان‌های با نوع‌دهی پویا شباهت دارد. اگر مثل اردک راه می‌رود و مثل اردک صدا می‌کند، لابد اردک است! در پیاده‌سازی <code>run</code> برای <code>Screen</code> در قطعه‌کد ۱۸-۵ لازم نیست نوع مشخص هر جزء را بدانیم. متد بررسی نمی‌کند جزء نمونه‌ای از <code>Button</code> است یا <code>SelectBox</code>. فقط <code>draw</code> را روی آن فراخوانی می‌کند. با تعیین <code>Box&lt;dyn Draw&gt;</code> برای عناصر بردار <code>components</code> مشخص کرده‌ایم که <code>Screen</code> به مقادیری نیاز دارد که بتوان روی آن‌ها <code>draw</code> را فراخوانی کرد.</p>
+<p>با اشیای صفت و سامانهٔ نوع راست، کد رفتاری شبیه نوع‌دهی اردکی دارد، اما وجود متد در زمان کامپایل بررسی می‌شود. اگر مقداری صفت لازم را پیاده نکرده باشد، کد اصلاً کامپایل نمی‌شود. به همین دلیل، لازم نیست در زمان اجرا وجود متد را بررسی کنیم یا نگران فراخوانی متدی باشیم که مقدار آن را ندارد.</p>
+<p>برای نمونه، قطعه‌کد ۱۸-۱۰ تلاش می‌کند <code>Screen</code> را با جزء از نوع <code>String</code> بسازد.</p>
 <figure class="listing" id="listing-18-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use gui::Screen;
@@ -370,28 +349,33 @@ fn main() {
 
     screen.run();
 }</code></pre>
-<figcaption><a href="#listing-18-10">Listing 18-10</a>: تلاش برای استفاده از نوعی که صفت شیء صفت را پیاده‌سازی نکرده است</figcaption>
+<figcaption><a href="#listing-18-10">Listing 18-10</a>: تلاش برای استفاده از نوعی که صفت لازم را پیاده نکرده است</figcaption>
 </figure>
-<p>ما این خطا را دریافت خواهیم کرد زیرا <code>String</code> صفت <code>Draw</code> را پیاده‌سازی نکرده است:</p>
+<p>چون <code>String</code> صفت <code>Draw</code> را پیاده نمی‌کند، این خطا را می‌گیریم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling gui v0.1.0 (file:///projects/gui)
 error[E0277]: the trait bound `String: Draw` is not satisfied
- --&gt; src/main.rs:5:26
-  |
-5 |         components: vec![Box::new(String::from("Hi"))],
-  |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Draw` is not implemented for `String`
-  |
-  = help: the trait `Draw` is implemented for `Button`
-  = note: required for the cast from `Box&lt;String&gt;` to `Box&lt;dyn Draw&gt;`
+  --&gt; src/main.rs:5:26
+   |
+ 5 |         components: vec![Box::new(String::from("Hi"))],
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Draw` is not implemented for `String`
+   |
+help: the trait `Draw` is implemented for `Button`
+  --&gt; src/lib.rs:23:1
+   |
+23 | impl Draw for Button {
+   | ^^^^^^^^^^^^^^^^^^^^
+   = note: required for the cast from `Box&lt;String&gt;` to `Box&lt;dyn Draw&gt;`
 
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `gui` (bin "gui") due to 1 previous error
 </code></pre>
-<p>این خطا به ما اطلاع می‌دهد که یا چیزی را به <code>Screen</code> پاس داده‌ایم که منظورمان نبوده و باید نوع متفاوتی پاس دهیم، یا باید <code>trait</code> <code>Draw</code> را برای نوع <code>String</code> پیاده‌سازی کنیم تا <code>Screen</code> بتواند متد <code>draw</code> را روی آن فراخوانی کند.</p>
-<h3 id="اشیاء-صفت-اجرای-dispatch-پویا-را-انجام-میدهند"><a class="header" href="#اشیاء-صفت-اجرای-dispatch-پویا-را-انجام-میدهند">اشیاء صفت اجرای Dispatch پویا را انجام می‌دهند</a></h3>
-<p>در بخش <a href="ch10-01-syntax.html#performance-of-code-using-generics">«کارایی کدی که از Genericها استفاده می‌کند»</a><!-- ignore --> در فصل ۱۰، درباره‌ی فرآیند مونومورفیزاسیون (monomorphization) که توسط کامپایلر روی genericها انجام می‌شود صحبت کردیم: کامپایلر پیاده‌سازی‌های غیر generic از توابع و متدها را برای هر نوع مشخصی که به‌جای پارامتر generic استفاده می‌کنیم تولید می‌کند. کدی که در نتیجه‌ی مونومورفیزاسیون به‌دست می‌آید از <em>ارسال ایستا</em> (static dispatch) استفاده می‌کند، به این معنا که کامپایلر در زمان کامپایل می‌داند کدام متد را فراخوانی می‌کنید. این در مقابل <em>ارسال پویا</em> (dynamic dispatch) است، که در آن کامپایلر نمی‌تواند در زمان کامپایل تشخیص دهد کدام متد فراخوانی خواهد شد. در حالت ارسال پویا، کامپایلر کدی تولید می‌کند که در زمان اجرا تشخیص می‌دهد کدام متد را باید فراخوانی کند.</p>
-<p>زمانی که از <code>trait object</code>ها استفاده می‌کنیم، Rust مجبور است از ارسال پویا استفاده کند. کامپایلر نمی‌داند همه‌ی نوع‌هایی که ممکن است با کدی که از <code>trait object</code> استفاده می‌کند به کار روند، کدامند؛ بنابراین نمی‌تواند مشخص کند کدام متد روی کدام نوع باید فراخوانی شود. در عوض، Rust در زمان اجرا از اشاره‌گرهای درون <code>trait object</code> استفاده می‌کند تا بداند کدام متد را باید فراخوانی کند. این جستجو هزینه‌ای در زمان اجرا دارد که در ارسال ایستا رخ نمی‌دهد. همچنین ارسال پویا مانع از این می‌شود که کامپایلر کد متد را inline کند که این موضوع باعث جلوگیری از برخی بهینه‌سازی‌ها می‌شود. Rust قوانینی در مورد محل‌هایی که می‌توان و نمی‌توان از ارسال پویا استفاده کرد دارد که به آن‌ها <em>هماهنگی dyn</em> (dyn compatibility) گفته می‌شود. این قوانین فراتر از محدوده‌ی این بحث هستند، اما می‌توانید درباره‌ی آن‌ها بیشتر در <a href="https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility">مستندات مرجع</a><!-- ignore --> بخوانید.</p>
-<p>با این حال، کدی که در لیستینگ 18-5 نوشتیم و در لیستینگ 18-9 پشتیبانی کردیم، انعطاف‌پذیری بیشتری داشت؛ بنابراین این یک معامله‌ی قابل توجه است که باید در نظر گرفته شود.</p>
+<p>خطا نشان می‌دهد که باید یا مقداری از نوع مناسب به <code>Screen</code> بدهیم یا <code>Draw</code> را برای <code>String</code> پیاده کنیم تا <code>Screen</code> بتواند <code>draw</code> را روی آن فراخوانی کند.</p>
+<p><a id="trait-objects-perform-dynamic-dispatch"></a>
+<a id="performing-dynamic-dispatch"></a></p>
+<h3 id="گزینش-پویای-پیادهسازی-متد"><a class="header" href="#گزینش-پویای-پیادهسازی-متد">گزینش پویای پیاده‌سازی متد</a></h3>
+<p>در بخش <a href="ch10-01-syntax.html#performance-of-code-using-generics">«کارایی کد جنریک»</a><!-- ignore --> در فصل ۱۰ دیدیم که کامپایلر هنگام تک‌ریخت‌سازی برای هر نوع مشخصی که جای پارامتر نوع جنریک قرار می‌گیرد، پیاده‌سازی ویژه‌ای از تابع‌ها و متدها تولید می‌کند. در این حالت <em>گزینش ایستا</em> (static dispatch) داریم، یعنی کامپایلر هنگام کامپایل می‌داند کدام پیاده‌سازی متد فراخوانی می‌شود. در <em>گزینش پویا</em> (dynamic dispatch)، پیاده‌سازی هنگام کامپایل مشخص نیست. کامپایلر کدی تولید می‌کند که در زمان اجرا پیاده‌سازی مناسب را می‌یابد.</p>
+<p>هنگام استفاده از شیء صفت، کامپایلر نمی‌داند کد با کدام نوع‌ها به کار خواهد رفت و در نتیجه نمی‌تواند پیاده‌سازی متد را از پیش مشخص کند. راست در زمان اجرا از جدول همراه اشاره‌گر استفاده می‌کند تا پیاده‌سازی لازم را بیابد. این جست‌وجو هزینه‌ای دارد که در گزینش ایستا وجود ندارد. فراخوانی پویا همچنین مانع از آن می‌شود که کامپایلر در همان نقطه بدنهٔ متد را مستقیماً جای فراخوانی بگذارد و به همین دلیل برخی بهینه‌سازی‌ها ممکن نیستند. قواعدی به نام <em>سازگاری با <code>dyn</code></em> مشخص می‌کنند کجا می‌توان از این روش استفاده کرد. شرح این قواعد خارج از بحث حاضر است و می‌توانید آن را در <a href="https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility">مرجع راست</a><!-- ignore --> بخوانید. در ازای این محدودیت‌ها، قطعه‌کد ۱۸-۵ انعطافی به دست آورد که در قطعه‌کد ۱۸-۹ از آن استفاده کردیم.</p>
 
                     </main>
 
@@ -422,22 +406,6 @@ error: could not compile `gui` (bin "gui") due to 1 previous error
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -456,7 +424,6 @@ error: could not compile `gui` (bin "gui") due to 1 previous error
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

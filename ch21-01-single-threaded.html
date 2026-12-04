@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>ساخت یک وب‌سرور single-threaded - The Rust Programming Language</title>
+        <title>ساخت وب‌سرور تک‌ریسه‌ای - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,17 +160,19 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ساخت-یک-وب-سرور-single-threaded"><a class="header" href="#ساخت-یک-وب-سرور-single-threaded">ساخت یک وب سرور Single-Threaded</a></h2>
-<p>ما با راه‌اندازی یک وب سرور Single-Threaded شروع خواهیم کرد. پیش از شروع، بیایید یک مرور سریع بر پروتکل‌های مرتبط با ساخت وب سرورها داشته باشیم. جزئیات این پروتکل‌ها خارج از محدوده این کتاب است، اما یک نمای کلی اطلاعات لازم را به شما می‌دهد.</p>
-<p>دو پروتکل اصلی که در وب سرورها درگیر هستند، <em>Hypertext Transfer Protocol</em> <em>(HTTP)</em> و <em>Transmission Control Protocol</em> <em>(TCP)</em> هستند. هر دو پروتکل <em>request-response</em> هستند، به این معنی که یک <em>client</em> درخواست‌ها را آغاز می‌کند و یک <em>server</em> به درخواست‌ها گوش می‌دهد و پاسخی به client ارائه می‌دهد. محتوای این درخواست‌ها و پاسخ‌ها توسط پروتکل‌ها تعریف شده است.</p>
-<p>TCP یک پروتکل سطح پایین‌تر است که جزئیات چگونگی انتقال اطلاعات از یک سرور به سرور دیگر را توصیف می‌کند اما مشخص نمی‌کند که آن اطلاعات چیست. HTTP بر روی TCP ساخته شده است و محتوای درخواست‌ها و پاسخ‌ها را تعریف می‌کند. از لحاظ فنی امکان استفاده از HTTP با سایر پروتکل‌ها وجود دارد، اما در اکثر موارد، HTTP داده‌های خود را بر روی TCP ارسال می‌کند. ما با بایت‌های خام درخواست‌ها و پاسخ‌های TCP و HTTP کار خواهیم کرد.</p>
-<h3 id="گوش-دادن-به-اتصال-tcp"><a class="header" href="#گوش-دادن-به-اتصال-tcp">گوش دادن به اتصال TCP</a></h3>
-<p>وب سرور ما نیاز دارد به اتصال TCP گوش دهد، بنابراین این اولین بخشی است که روی آن کار می‌کنیم. کتابخانه استاندارد یک ماژول <code>std::net</code> ارائه می‌دهد که به ما این امکان را می‌دهد این کار را انجام دهیم. بیایید یک پروژه جدید به روش معمول ایجاد کنیم:</p>
+                        <p><a id="building-a-single-threaded-web-server"></a></p>
+<h2 id="ساخت-وبسرور-تکریسهای"><a class="header" href="#ساخت-وبسرور-تکریسهای">ساخت وب‌سرور تک‌ریسه‌ای</a></h2>
+<p>ابتدا وب‌سروری می‌سازیم که در یک ریسه کار کند. پیش از شروع، مروری کوتاه بر پروتکل‌هایی داریم که برای ساخت وب‌سرور به کار می‌روند. جزئیات کامل این پروتکل‌ها خارج از موضوع کتاب است، اما همین مرور اطلاعات لازم برای پروژه را فراهم می‌کند.</p>
+<p>دو پروتکل اصلیِ این پروژه <em>پروتکل انتقال ابرمتن</em> (HTTP) و <em>پروتکل کنترل انتقال</em> (TCP) هستند. در الگوی درخواست و پاسخِ HTTP، <em>کارخواه</em> (client) درخواست را آغاز می‌کند و <em>سرور</em> (server) درخواست را می‌خواند و پاسخ می‌دهد. HTTP قالب درخواست و پاسخ را تعیین می‌کند و TCP جریان بایت‌ها را میان دو طرف اتصال جابه‌جا می‌کند.</p>
+<p>TCP پروتکل سطح پایین‌تری است که شیوهٔ انتقال اطلاعات میان دو نقطه را تعیین می‌کند، بی‌آنکه معنای داده‌ها را مشخص کند. HTTP روی TCP کار می‌کند و محتوای درخواست و پاسخ را تعریف می‌کند. HTTP می‌تواند روی پروتکل‌های دیگری هم اجرا شود، اما در این پروژه با بایت‌های درخواست‌ها و پاسخ‌های HTTP روی جریان TCP کار می‌کنیم.</p>
+<p><a id="listening-to-the-tcp-connection"></a></p>
+<h3 id="گوش-دادن-به-اتصالهای-tcp"><a class="header" href="#گوش-دادن-به-اتصالهای-tcp">گوش دادن به اتصال‌های TCP</a></h3>
+<p>نخست باید وب‌سرور را آماده کنیم تا به اتصال‌های TCP گوش دهد. ماژول <code>std::net</code> در کتابخانهٔ استاندارد امکانات لازم را فراهم می‌کند. پروژه‌ای تازه می‌سازیم:</p>
 <pre><code class="language-console">$ cargo new hello
      Created binary (application) `hello` project
 $ cd hello
 </code></pre>
-<p>حالا کد لیست ۲۱-۱ را در فایل <em>src/main.rs</em> وارد کنید تا شروع کنیم. این کد به آدرس محلی <code>127.0.0.1:7878</code> برای جریان‌های ورودی TCP گوش می‌دهد. وقتی یک جریان ورودی دریافت می‌کند، پیام <code>Connection established!</code> را چاپ می‌کند.</p>
+<p>کد قطعه‌کد ۲۱-۱ را در <em>src/main.rs</em> وارد کنید. برنامه روی نشانی محلی <code>127.0.0.1:7878</code> منتظر جریان‌های ورودی TCP می‌ماند و پس از دریافت هر جریان <code>Connection established!</code> را چاپ می‌کند.</p>
 <figure class="listing" id="listing-21-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024">use std::net::TcpListener;
@@ -207,26 +186,27 @@ fn main() {
         println!("Connection established!");
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-21-1">Listing 21-1</a>: گوش دادن به جریان‌های ورودی و چاپ یک پیام هنگام دریافت یک جریان</figcaption>
+<figcaption><a href="#listing-21-1">Listing 21-1</a>: گوش دادن به جریان‌های ورودی و چاپ پیام هنگام دریافت جریان</figcaption>
 </figure>
-<p>با استفاده از <code>TcpListener</code>، می‌توانیم به اتصالات TCP در آدرس <code>127.0.0.1:7878</code> گوش دهیم. در این آدرس، بخش قبل از دونقطه یک آدرس IP است که نمایانگر کامپیوتر شما است (این آدرس روی همه کامپیوترها یکسان است و نمایانگر کامپیوتر نویسندگان نیست) و <code>7878</code> پورت است. این پورت را به دو دلیل انتخاب کرده‌ایم: HTTP معمولاً روی این پورت پذیرفته نمی‌شود، بنابراین احتمالاً سرور ما با هیچ وب سرور دیگری که ممکن است روی دستگاه شما اجرا شود تداخل نخواهد داشت، و 7878 روی تلفن به صورت <em>rust</em> تایپ می‌شود.</p>
-<p>تابع <code>bind</code> در این سناریو مانند تابع <code>new</code> عمل می‌کند به این صورت که یک نمونه جدید از <code>TcpListener</code> بازمی‌گرداند. این تابع <code>bind</code> نامیده می‌شود زیرا در شبکه، اتصال به یک پورت برای گوش دادن به آن به عنوان “binding to a port” شناخته می‌شود.</p>
-<p>تابع <code>bind</code> مقداری از نوع <code>Result&lt;T, E&gt;</code> برمی‌گرداند، که نشان می‌دهد امکان شکست در عملیات bind وجود دارد. برای مثال، اگر دو نمونه از برنامه‌ی ما به‌طور هم‌زمان اجرا شوند و هر دو بخواهند به یک پورت گوش دهند، این عملیات ممکن است شکست بخورد. از آن‌جا که ما در حال نوشتن یک سرور ساده فقط برای اهداف آموزشی هستیم، نگران مدیریت این نوع خطاها نخواهیم بود؛ در عوض، از تابع <code>unwrap</code> استفاده می‌کنیم تا در صورت بروز خطا، برنامه متوقف شود.</p>
-<p>متد <code>incoming</code> روی <code>TcpListener</code> یک iterator بازمی‌گرداند که به ما دنباله‌ای از جریان‌ها (<em>streams</em>) می‌دهد (به طور خاص، جریان‌هایی از نوع <code>TcpStream</code>). یک <em>stream</em> نشان‌دهنده یک اتصال باز بین client و server است. یک <em>connection</em> به فرآیند کامل درخواست و پاسخ گفته می‌شود که در آن یک client به سرور متصل می‌شود، سرور یک پاسخ تولید می‌کند، و سپس اتصال توسط سرور بسته می‌شود. بنابراین، ما از <code>TcpStream</code> برای خواندن آنچه client ارسال کرده استفاده می‌کنیم و سپس پاسخ خود را به جریان می‌نویسیم تا داده‌ها را به client بازگردانیم. به طور کلی، این حلقه <code>for</code> هر اتصال را به نوبت پردازش کرده و یک سری جریان‌ها را برای مدیریت به ما می‌دهد.</p>
-<p>فعلاً، مدیریت ما روی جریان به فراخوانی <code>unwrap</code> محدود می‌شود تا در صورتی که جریان دارای خطا باشد، برنامه متوقف شود. اگر خطایی وجود نداشته باشد، برنامه یک پیام چاپ می‌کند. در لیست بعدی، عملکرد بیشتری برای حالت موفقیت اضافه خواهیم کرد. دلیل اینکه ممکن است از متد <code>incoming</code> هنگام اتصال یک client به سرور خطا دریافت کنیم این است که ما در واقع روی اتصالات تکرار نمی‌کنیم، بلکه روی <em>تلاش‌های اتصال</em> تکرار می‌کنیم. اتصال ممکن است به دلایل مختلف موفقیت‌آمیز نباشد که بسیاری از آن‌ها مربوط به سیستم‌عامل هستند. برای مثال، بسیاری از سیستم‌عامل‌ها محدودیتی برای تعداد اتصالات همزمان باز دارند؛ تلاش‌های اتصال جدیدی که بیش از این تعداد باشند، تا زمانی که برخی از اتصالات باز بسته نشوند، خطا تولید خواهند کرد.</p>
-<p>بیایید اجرای این کد را امتحان کنیم! دستور <code>cargo run</code> را در ترمینال اجرا کنید و سپس آدرس <em>127.0.0.1:7878</em> را در یک مرورگر وب بارگذاری کنید. مرورگر باید پیامی مانند «Connection reset» نمایش دهد، چون سرور در حال حاضر هیچ داده‌ای ارسال نمی‌کند. اما وقتی به ترمینال خود نگاه کنید، باید چندین پیام ببینید که هنگام اتصال مرورگر به سرور چاپ شده‌اند!</p>
+<p>با <code>TcpListener</code> روی <code>127.0.0.1:7878</code> به اتصال‌های TCP گوش می‌دهیم. بخش پیش از دونقطه، نشانی IP حلقهٔ بازگشت (loopback) است که به همان رایانه اشاره می‌کند. این نشانی روی رایانه‌های دیگر هم همین کاربرد را دارد. <code>7878</code> شمارهٔ درگاه است. این درگاه معمولاً برای HTTP استفاده نمی‌شود، پس احتمال تداخل با وب‌سرور دیگری کم است. همچنین رقم‌های ۷۸۷۸ روی صفحه‌کلید تلفن با حروف واژهٔ <em>rust</em> متناظرند.</p>
+<p>تابع <code>bind</code> در اینجا شبیه سازندهٔ <code>new</code> عمل می‌کند و در صورت موفقیت نمونه‌ای از <code>TcpListener</code> می‌دهد. در شبکه، اختصاص دادن نشانی و درگاه محلی به سوکت برای گوش دادن به اتصال‌ها را <em>مقید کردن</em> (binding) می‌نامند.</p>
+<p><code>bind</code> مقدار <code>Result&lt;T, E&gt;</code> برمی‌گرداند، چون ممکن است مقید کردن سوکت ناموفق باشد. مثلاً اگر نمونهٔ دیگری از برنامه از قبل روی همان درگاه گوش دهد، نمونهٔ دوم ممکن است نتواند آن درگاه را بگیرد. چون این سرور برای یادگیری است، فعلاً با <code>unwrap</code> در صورت خطا برنامه را متوقف می‌کنیم.</p>
+<p>متد <code>incoming</code> روی <code>TcpListener</code> پیمایشگری برمی‌گرداند که نتیجهٔ تلاش برای پذیرش اتصال‌ها را می‌دهد. در حالت موفق، هر <code>TcpStream</code> جریانِ اتصال باز میان کارخواه و سرور را نمایش می‌دهد. در این سرور، کارخواه متصل می‌شود، سرور درخواست را می‌خواند و پاسخ می‌دهد و سپس اتصال را می‌بندد. برای دیدن دادهٔ کارخواه از <code>TcpStream</code> می‌خوانیم و برای فرستادن پاسخ در همان جریان می‌نویسیم. حلقهٔ <code>for</code> اتصال‌ها را به‌ترتیب برای پردازش در اختیارمان می‌گذارد.</p>
+<p>فعلاً برای هر نتیجه <code>unwrap</code> را فراخوانی می‌کنیم تا در صورت خطا برنامه متوقف شود و در صورت موفقیت پیامی چاپ می‌کنیم. در قطعه‌کد بعد به مسیر موفقیت قابلیت بیشتری اضافه می‌کنیم. پیمایشگر <code>incoming</code> نتیجهٔ <em>تلاش‌های پذیرش اتصال</em> را می‌دهد و هر تلاش لزوماً به اتصال موفق نمی‌انجامد. علت خطا می‌تواند به سیستم‌عامل مربوط باشد. برای نمونه، سیستم‌عامل‌ها ممکن است تعداد اتصال‌های باز هم‌زمان را محدود کنند و تا بسته شدن بعضی اتصال‌ها، تلاش‌های بعدی خطا بدهند.</p>
+<p>در پایانه <code>cargo run</code> را اجرا کنید و سپس <em>127.0.0.1:7878</em> را در مرورگر باز کنید. چون سرور هنوز داده‌ای نمی‌فرستد، مرورگر ممکن است خطایی مانند «Connection reset» نشان دهد. در پایانه چند پیام از اتصال مرورگر می‌بینید:</p>
 <pre><code class="language-text">     Running `target/debug/hello`
 Connection established!
 Connection established!
 Connection established!
 </code></pre>
-<p>گاهی ممکن است برای یک درخواست مرورگر، چندین پیام چاپ‌شده ببینید؛ دلیل این موضوع می‌تواند این باشد که مرورگر، علاوه بر درخواست صفحه، برای منابع دیگری مانند آیکون <em>favicon.ico</em> که در تب مرورگر نمایش داده می‌شود نیز درخواست ارسال می‌کند.</p>
-<p>همچنین ممکن است مرورگر چندین بار تلاش کند تا به سرور متصل شود، چون سرور هیچ داده‌ای پاسخ نمی‌دهد. وقتی <code>stream</code> از محدوده خارج شده و در انتهای حلقه <code>drop</code> می‌شود، اتصال به عنوان بخشی از پیاده‌سازی <code>drop</code> بسته می‌شود. مرورگرها گاهی با اتصال‌های بسته‌شده با تلاش مجدد برخورد می‌کنند، چون ممکن است مشکل موقتی باشد.</p>
-<p>مرورگرها همچنین گاهی بدون ارسال هیچ درخواستی، چندین اتصال به سرور باز می‌کنند تا اگر بعداً بخواهند درخواستی ارسال کنند، آن درخواست‌ها سریع‌تر انجام شوند. وقتی این اتفاق می‌افتد، سرور ما هر اتصال را مشاهده می‌کند، صرف‌نظر از این‌که آیا درخواستی از طریق آن اتصال وجود دارد یا نه. بسیاری از نسخه‌های مرورگرهای مبتنی بر Chrome این کار را انجام می‌دهند؛ می‌توانید این بهینه‌سازی را با استفاده از حالت مرور خصوصی (private browsing) یا استفاده از مرورگر متفاوت غیرفعال کنید.</p>
-<p>نکته‌ی مهم این است که ما موفق شده‌ایم به یک اتصال TCP دسترسی پیدا کنیم!</p>
-<p>به یاد داشته باشید که پس از اجرای یک نسخه خاص از کد، برنامه را با فشردن <kbd>ctrl</kbd>+<kbd>C</kbd> متوقف کنید. سپس، پس از ایجاد هر مجموعه از تغییرات در کد، با اجرای دستور <code>cargo run</code> برنامه را دوباره اجرا کنید تا مطمئن شوید جدیدترین نسخه‌ی کد را اجرا می‌کنید.</p>
+<p>گاهی با باز کردن یک صفحه چند پیام چاپ می‌شود. مرورگر ممکن است علاوه بر خود صفحه، منابع دیگری مانند <em>favicon.ico</em>، یعنی نماد زبانهٔ مرورگر، را هم درخواست کند.</p>
+<p>گاهی هم مرورگر چون داده‌ای نمی‌گیرد دوباره متصل می‌شود. وقتی <code>stream</code> در انتهای دور حلقه از حوزه بیرون می‌رود، پیاده‌سازی <code>drop</code> اتصال را می‌بندد. برخی مرورگرها پس از بسته شدن اتصال دوباره تلاش می‌کنند، چون ممکن است مشکل موقتی باشد.</p>
+<p>بعضی مرورگرها چند اتصال را از پیش باز می‌کنند تا درخواست‌های بعدی سریع‌تر فرستاده شوند. سرور ما هر اتصال را می‌بیند، حتی اگر در آن هنوز درخواستی فرستاده نشده باشد. بسیاری از نسخه‌های مرورگرهای مبتنی بر کروم چنین می‌کنند. برای کنار گذاشتن این بهینه‌سازی می‌توانید حالت مرور خصوصی یا مرورگری دیگر را امتحان کنید.</p>
+<p>اکنون برنامه به جریان یک اتصال TCP دسترسی دارد.</p>
+<p>پس از آزمودن هر نسخه با <kbd>Ctrl</kbd>-<kbd>C</kbd> برنامه را متوقف کنید. پس از هر تغییر، دوباره <code>cargo run</code> را اجرا کنید تا نسخهٔ تازهٔ کد را اجرا کنید.</p>
+<p><a id="reading-the-request"></a></p>
 <h3 id="خواندن-درخواست"><a class="header" href="#خواندن-درخواست">خواندن درخواست</a></h3>
-<p>بیایید عملکرد خواندن درخواست از مرورگر را پیاده‌سازی کنیم! برای جدا کردن نگرانی‌ها از اتصال اولیه و سپس انجام برخی اقدامات با اتصال، یک تابع جدید برای پردازش اتصالات ایجاد می‌کنیم. در این تابع جدید <code>handle_connection</code>، داده‌ها را از جریان TCP می‌خوانیم و آن‌ها را چاپ می‌کنیم تا بتوانیم داده‌هایی که از مرورگر ارسال می‌شوند را ببینیم. کد را تغییر دهید تا شبیه لیست ۲۱-۲ شود.</p>
+<p>برای جدا کردن پذیرش اتصال از پردازش آن، تابع تازه‌ای به نام <code>handle_connection</code> تعریف می‌کنیم. این تابع داده را از جریان TCP می‌خواند و چاپ می‌کند تا ببینیم مرورگر چه فرستاده است. کد را مطابق قطعه‌کد ۲۱-۲ تغییر دهید.</p>
 <figure class="listing" id="listing-21-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024">use std::{
@@ -254,17 +234,17 @@ fn handle_connection(mut stream: TcpStream) {
 
     println!("Request: {http_request:#?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-21-2">Listing 21-2</a>: خواندن از <code>TcpStream</code> و چاپ داده‌ها</figcaption>
+<figcaption><a href="#listing-21-2">Listing 21-2</a>: خواندن داده از TcpStream و چاپ آن</figcaption>
 </figure>
-<p>ما <code>std::io::prelude</code> و <code>std::io::BufReader</code> را وارد دامنه می‌کنیم تا به ویژگی‌ها و نوع‌هایی که به ما اجازه خواندن و نوشتن از جریان را می‌دهند دسترسی داشته باشیم. در حلقه <code>for</code> در تابع <code>main</code>، به جای چاپ یک پیام که می‌گوید یک اتصال برقرار کردیم، حالا تابع جدید <code>handle_connection</code> را فراخوانی می‌کنیم و <code>stream</code> را به آن ارسال می‌کنیم.</p>
-<p>در تابع <code>handle_connection</code>، یک نمونه‌ی جدید از <code>BufReader</code> ایجاد می‌کنیم که یک رفرنس به <code>stream</code> را درون خود نگه می‌دارد. <code>BufReader</code> با مدیریت فراخوانی‌های متدهای trait مربوط به <code>std::io::Read</code>، به ما امکان می‌دهد تا به‌صورت بهینه‌تر از بافر استفاده کنیم.</p>
-<p>ما یک متغیر به نام <code>http_request</code> ایجاد می‌کنیم تا خطوط درخواست ارسالی مرورگر به سرور را جمع‌آوری کنیم. مشخص می‌کنیم که می‌خواهیم این خطوط را در یک بردار جمع‌آوری کنیم با اضافه کردن نوع <code>Vec&lt;_&gt;</code> به عنوان حاشیه‌نویسی.</p>
-<p><code>BufReader</code> ویژگی <code>std::io::BufRead</code> را پیاده‌سازی می‌کند که متد <code>lines</code> را ارائه می‌دهد. متد <code>lines</code> یک iterator از نوع <code>Result&lt;String, std::io::Error&gt;</code> بازمی‌گرداند، که با هر بار مشاهده یک بایت newline جریان داده را تقسیم می‌کند. برای دریافت هر <code>String</code>، هر <code>Result</code> را map و <code>unwrap</code> می‌کنیم. اگر داده‌ها UTF-8 معتبری نباشند یا اگر مشکلی در خواندن از جریان وجود داشته باشد، ممکن است <code>Result</code> خطایی باشد. باز هم، یک برنامه تولیدی باید این خطاها را به صورت کارآمدتری مدیریت کند، اما برای سادگی، ما انتخاب می‌کنیم که در حالت خطا برنامه متوقف شود.</p>
-<p>مرورگر پایان یک درخواست HTTP را با ارسال دو کاراکتر newline متوالی نشان می‌دهد، بنابراین برای دریافت یک درخواست از جریان، خطوط را می‌گیریم تا زمانی که به یک خط خالی برسیم. پس از جمع‌آوری خطوط در بردار، آن‌ها را با استفاده از فرمت دیباگ زیبا چاپ می‌کنیم تا بتوانیم دستورالعمل‌هایی که مرورگر وب به سرور ما ارسال می‌کند را ببینیم.</p>
-<p>بیایید این کد را امتحان کنیم! برنامه را اجرا کنید و دوباره یک درخواست در مرورگر وب ارسال کنید. توجه داشته باشید که همچنان در مرورگر یک صفحه خطا خواهیم دید، اما خروجی برنامه در ترمینال اکنون مشابه این خواهد بود:</p>
+<p>برای دسترسی به نوع‌ها و صفت‌های خواندن و نوشتن جریان، <code>std::io::BufReader</code> و <code>std::io::prelude</code> را به حوزه می‌آوریم. در حلقهٔ <code>for</code> در <code>main</code>، به‌جای چاپ پیام برقراری اتصال، <code>stream</code> را به تابع <code>handle_connection</code> می‌دهیم.</p>
+<p>در <code>handle_connection</code>، یک <code>BufReader</code> روی مرجعی به <code>stream</code> می‌سازیم. <code>BufReader</code> فراخوانی متدهای صفت <code>std::io::Read</code> را مدیریت می‌کند تا داده با میان‌گیر خوانده شود.</p>
+<p>متغیر <code>http_request</code> سطرهای درخواستی را که مرورگر فرستاده نگه می‌دارد. با نشانه‌گذاری نوع <code>Vec&lt;_&gt;</code> مشخص می‌کنیم که می‌خواهیم سطرها را در برداری جمع کنیم.</p>
+<p><code>BufReader</code> صفت <code>std::io::BufRead</code> را پیاده می‌کند که متد <code>lines</code> را فراهم می‌آورد. این متد جریان داده را در بایت‌های سطر جدید جدا می‌کند و پیمایشگری از <code>Result&lt;String, std::io::Error&gt;</code> می‌دهد. با <code>map</code> روی هر نتیجه <code>unwrap</code> را فراخوانی می‌کنیم تا <code>String</code> را بگیریم. اگر داده UTF-8 معتبر نباشد یا هنگام خواندن مشکلی پیش بیاید، نتیجه خطاست. برنامهٔ عملیاتی باید چنین خطاهایی را مدیریت کند. اینجا برای ساده ماندن نمونه، در صورت خطا برنامه را متوقف می‌کنیم.</p>
+<p>در درخواست‌های سادهٔ این مثال، سطر خالی پایان سرآیندها را نشان می‌دهد. در HTTP/1.1 این مرز با دو دنبالهٔ پیاپی <code>CRLF</code> مشخص می‌شود. بنابراین سطرها را تا رسیدن به رشتهٔ خالی جمع می‌کنیم. سپس بردار را با قالب خوانای اشکال‌زدایی چاپ می‌کنیم تا داده‌هایی را که مرورگر فرستاده است ببینیم.</p>
+<p>برنامه را اجرا کنید و از مرورگر دوباره درخواست بفرستید. هنوز در مرورگر صفحهٔ خطا می‌بینید، اما خروجی پایانه شبیه این خواهد بود:</p>
 <pre><code class="language-console">$ cargo run
    Compiling hello v0.1.0 (file:///projects/hello)
-    Finished dev [unoptimized + debuginfo] target(s) in 0.42s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
      Running `target/debug/hello`
 Request: [
     "GET / HTTP/1.1",
@@ -283,32 +263,36 @@ Request: [
     "Cache-Control: max-age=0",
 ]
 </code></pre>
-<p>بسته به مرورگری که استفاده می‌کنید، ممکن است خروجی کمی متفاوت دریافت کنید. اکنون که داده‌های درخواست را چاپ می‌کنیم، می‌توانیم دلیل دریافت چندین اتصال از یک درخواست مرورگر را با نگاه کردن به مسیر بعد از <code>GET</code> در خط اول درخواست متوجه شویم. اگر اتصالات تکراری همه <em>/</em> را درخواست کنند، می‌دانیم که مرورگر سعی دارد <em>/</em> را بارها و بارها درخواست کند زیرا پاسخی از برنامه ما دریافت نمی‌کند.</p>
-<p>بیایید این داده‌های درخواست را تجزیه کنیم تا متوجه شویم مرورگر از برنامه ما چه چیزی می‌خواهد.</p>
-<h3 id="نگاهی-دقیقتر-به-یک-درخواست-http"><a class="header" href="#نگاهی-دقیقتر-به-یک-درخواست-http">نگاهی دقیق‌تر به یک درخواست HTTP</a></h3>
-<p>HTTP یک پروتکل مبتنی بر متن است و یک درخواست فرمت زیر را دارد:</p>
+<p>بسته به مرورگر، خروجی ممکن است کمی فرق کند. با بررسی مسیر پس از <code>GET</code> در سطر نخست می‌توانیم علت چند اتصال را بهتر بفهمیم. اگر همهٔ اتصال‌های تکراری <em>/</em> را درخواست کنند، مرورگر به‌دلیل نگرفتن پاسخ دوباره همان مسیر را می‌خواهد.</p>
+<p>حالا اجزای درخواست را بررسی می‌کنیم تا ببینیم مرورگر از برنامه چه می‌خواهد.</p>
+<p><a id="a-closer-look-at-an-http-request"></a>
+<a id="looking-closer-at-an-http-request"></a>
+<a id="looking-more-closely-at-an-http-request"></a></p>
+<h3 id="بررسی-دقیقتر-درخواست-http"><a class="header" href="#بررسی-دقیقتر-درخواست-http">بررسی دقیق‌تر درخواست HTTP</a></h3>
+<p>در HTTP/1.1، سطر درخواست و سرآیندها قالب متنی دارند. شکل کلی درخواست چنین است:</p>
 <pre><code class="language-text">Method Request-URI HTTP-Version CRLF
 headers CRLF
 message-body
 </code></pre>
-<p>خط اول <em>خط درخواست</em> است که اطلاعاتی درباره آنچه client درخواست می‌کند را نگه می‌دارد. قسمت اول خط درخواست، <em>method</em> استفاده‌شده را نشان می‌دهد، مانند <code>GET</code> یا <code>POST</code>، که توضیح می‌دهد client چگونه این درخواست را انجام می‌دهد. client ما از یک درخواست <code>GET</code> استفاده کرده است، به این معنی که در حال درخواست اطلاعات است.</p>
-<p>بخش بعدی از خط درخواست، <em>/</em> است که نشان‌دهنده‌ی <em>شناسه‌ی یکنواخت منبع</em> یا <em>(uniform resource identifier)</em> است که کلاینت آن را درخواست کرده است؛ یک URI تقریباً، اما نه کاملاً، همانند <em>نشانی یکنواخت منبع</em> یا <em>(uniform resource locator)</em> یا همان URL است. تفاوت بین URI و URL برای اهداف ما در این فصل اهمیت خاصی ندارد، اما مشخصات HTTP از اصطلاح <em>URI</em> استفاده می‌کند، بنابراین می‌توانیم در ذهن خود به‌جای URI از URL استفاده کنیم.</p>
-<p>آخرین بخش نسخه‌ی HTTP است که کلاینت استفاده می‌کند، و سپس خط درخواست با یک دنباله‌ی CRLF به پایان می‌رسد. (CRLF مخفف <em>carriage return</em> و <em>line feed</em> است، که اصطلاحاتی مربوط به دوران ماشین تحریر هستند!) دنباله‌ی CRLF همچنین به‌صورت <code>\r\n</code> نیز نوشته می‌شود، جایی که <code>\r</code> به معنای carriage return و <code>\n</code> به معنای line feed است. <em>دنباله‌ی CRLF</em> خط درخواست را از باقی داده‌های درخواست جدا می‌کند. توجه داشته باشید که هنگام چاپ CRLF، ما شروع یک خط جدید را می‌بینیم، نه <code>\r\n</code>.</p>
-<p>با نگاه کردن به داده‌های خط درخواست که تاکنون از اجرای برنامه خود دریافت کرده‌ایم، می‌بینیم که <code>GET</code> متد است، <em>/</em> شناسه URI درخواست‌شده است، و <code>HTTP/1.1</code> نسخه است.</p>
-<p>بعد از خط درخواست، خطوط باقی‌مانده از <code>Host:</code> به بعد هدرها هستند. درخواست‌های <code>GET</code> بدنه ندارند.</p>
-<p>سعی کنید یک درخواست از مرورگری دیگر یا آدرسی متفاوت، مانند <em>127.0.0.1:7878/test</em>، ارسال کنید تا ببینید داده‌های درخواست چگونه تغییر می‌کنند.</p>
-<p>اکنون که می‌دانیم مرورگر چه چیزی می‌خواهد، بیایید داده‌ای را به آن بازگردانیم!</p>
-<h3 id="نوشتن-یک-پاسخ"><a class="header" href="#نوشتن-یک-پاسخ">نوشتن یک پاسخ</a></h3>
-<p>ما قصد داریم ارسال داده در پاسخ به یک درخواست client را پیاده‌سازی کنیم. پاسخ‌ها فرمت زیر را دارند:</p>
+<p>سطر نخست، <em>سطر درخواست</em>، مشخص می‌کند کارخواه چه می‌خواهد. بخش نخست آن روش درخواست، مانند <code>GET</code> یا <code>POST</code>، است. کارخواه ما از <code>GET</code> استفاده کرده است، یعنی اطلاعاتی را درخواست می‌کند.</p>
+<p>بخش بعدی <em>/</em> است که <em>شناسهٔ یکنواخت منبع</em> (URI) درخواستی را مشخص می‌کند. URI به <em>مکان‌یاب یکنواخت منبع</em> (URL) نزدیک است، اما معنای دقیقشان یکسان نیست. برای این فصل تفاوتشان اهمیتی ندارد. چون مشخصات HTTP از واژهٔ URI استفاده می‌کند، می‌توانید در این مثال آن را همان نشانی مورد درخواست در نظر بگیرید.</p>
+<p>بخش پایانی، نسخهٔ HTTP کارخواه است و سپس سطر با دنبالهٔ CRLF پایان می‌یابد. CRLF مخفف <em>بازگشت به ابتدای سطر</em> (carriage return) و <em>رفتن به سطر بعد</em> (line feed) است. این اصطلاح‌ها از دورهٔ ماشین تحریر آمده‌اند. این دنباله را با <code>\r\n</code> می‌نویسیم که در آن <code>\r</code> بازگشت به ابتدای سطر و <code>\n</code> رفتن به سطر بعد است. CRLF سطر درخواست را از بقیهٔ داده جدا می‌کند. هنگام چاپ مستقیم آن، به‌جای دیدن متن <code>\r\n</code>، آغاز سطر تازه را می‌بینیم.</p>
+<p>در دادهٔ دریافتیِ برنامه، <code>GET</code> روش است، <em>/</em> شناسهٔ منبع درخواستی و <code>HTTP/1.1</code> نسخهٔ پروتکل است.</p>
+<p>پس از سطر درخواست، سطرهایی که از <code>Host:</code> شروع می‌شوند سرآیندند. درخواست <code>GET</code> مرورگر در این مثال بدنه ندارد.</p>
+<p>با مرورگری دیگر درخواست بفرستید یا نشانی‌ای مانند <em>127.0.0.1:7878/test</em> را باز کنید و تغییر دادهٔ درخواست را ببینید.</p>
+<p>اکنون که درخواست را می‌شناسیم، می‌توانیم داده‌ای در پاسخ بفرستیم.</p>
+<p><a id="writing-a-response"></a></p>
+<h3 id="نوشتن-پاسخ"><a class="header" href="#نوشتن-پاسخ">نوشتن پاسخ</a></h3>
+<p>ارسال داده در پاسخ به درخواست کارخواه را پیاده می‌کنیم. پاسخ چنین قالبی دارد:</p>
 <pre><code class="language-text">HTTP-Version Status-Code Reason-Phrase CRLF
 headers CRLF
 message-body
 </code></pre>
-<p>خط اول یک <em>خط وضعیت</em> است که شامل نسخه HTTP استفاده‌شده در پاسخ، یک کد وضعیت عددی که نتیجه درخواست را خلاصه می‌کند، و یک عبارت دلیل که توضیح متنی برای کد وضعیت ارائه می‌دهد. پس از دنباله CRLF، هر هدر و سپس یک دنباله CRLF دیگر و بدنه پاسخ قرار می‌گیرد.</p>
-<p>در اینجا یک مثال پاسخ آورده شده است که از نسخه HTTP 1.1 استفاده می‌کند، کد وضعیت 200 دارد، عبارت دلیل “OK” است، هیچ هدر و بدنه‌ای ندارد:</p>
+<p>سطر اول، <em>سطر وضعیت</em>، شامل نسخهٔ HTTP، کد عددی وضعیت برای بیان نتیجهٔ درخواست و عبارت توضیحیِ آن کد است. پس از CRLF، سرآیندها می‌آیند. یک سطر خالیِ دیگر بخش سرآیندها را از بدنه جدا می‌کند.</p>
+<p>نمونهٔ زیر پاسخ HTTP نسخهٔ ۱٫۱ با کد وضعیت ۲۰۰ و عبارت <code>OK</code> است. این پاسخ سرآیند و بدنه ندارد:</p>
 <pre><code class="language-text">HTTP/1.1 200 OK\r\n\r\n
 </code></pre>
-<p>کد وضعیت 200 پاسخ استاندارد موفقیت است. این متن یک پاسخ HTTP کوچک و موفقیت‌آمیز است. بیایید این را به عنوان پاسخ خود به یک درخواست موفق به جریان بنویسیم! از تابع <code>handle_connection</code>، <code>println!</code> که داده‌های درخواست را چاپ می‌کرد، حذف کنید و آن را با کد موجود در لیست ۲۱-۳ جایگزین کنید.</p>
+<p>کد ۲۰۰ پاسخ استاندارد موفقیت است و این متن یک پاسخ موفق بسیار کوتاه است. برای نوشتن آن در جریان، <code>println!</code> مربوط به چاپ درخواست را از <code>handle_connection</code> بردارید و کد قطعه‌کد ۲۱-۳ را جایش بگذارید.</p>
 <figure class="listing" id="listing-21-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024"><span class="boring">use std::{
@@ -338,12 +322,13 @@ message-body
 
     stream.write_all(response.as_bytes()).unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-21-3">Listing 21-3</a>: نوشتن یک پاسخ HTTP کوچک و موفقیت‌آمیز به جریان</figcaption>
+<figcaption><a href="#listing-21-3">Listing 21-3</a>: نوشتن پاسخ کوتاه موفقیت در جریان</figcaption>
 </figure>
-<p>خط جدید اول متغیر <code>response</code> را تعریف می‌کند که داده پیام موفقیت را در خود نگه می‌دارد. سپس با فراخوانی <code>as_bytes</code> روی <code>response</code> داده رشته‌ای را به بایت‌ها تبدیل می‌کنیم. متد <code>write_all</code> روی <code>stream</code> یک <code>&amp;[u8]</code> می‌گیرد و آن بایت‌ها را مستقیماً به اتصال ارسال می‌کند. از آنجا که عملیات <code>write_all</code> ممکن است شکست بخورد، مانند قبل، روی هر نتیجه خطا از <code>unwrap</code> استفاده می‌کنیم. باز هم، در یک برنامه واقعی باید اینجا مدیریت خطا اضافه کنید.</p>
-<p>با این تغییرات، بیایید کد خود را اجرا کنیم و یک درخواست ارسال کنیم. دیگر هیچ داده‌ای به ترمینال چاپ نمی‌کنیم، بنابراین هیچ خروجی‌ای به غیر از خروجی Cargo نخواهید دید. وقتی آدرس <em>127.0.0.1:7878</em> را در یک مرورگر وب بارگذاری می‌کنید، باید یک صفحه خالی به جای یک خطا دریافت کنید. شما اکنون دریافت یک درخواست HTTP و ارسال یک پاسخ را به صورت دستی کدنویسی کرده‌اید!</p>
-<h3 id="بازگرداندن-html-واقعی-returning-real-html"><a class="header" href="#بازگرداندن-html-واقعی-returning-real-html">بازگرداندن HTML واقعی (Returning Real HTML)</a></h3>
-<p>بیایید عملکرد بازگرداندن چیزی بیش از یک صفحه خالی را پیاده‌سازی کنیم. فایل جدیدی به نام <em>hello.html</em> در ریشه دایرکتوری پروژه خود ایجاد کنید، نه در دایرکتوری <em>src</em>. می‌توانید هر HTML که می‌خواهید وارد کنید؛ لیست ۲۱-۴ یک نمونه را نشان می‌دهد.</p>
+<p>سطر تازهٔ اول متغیر <code>response</code> را تعریف می‌کند که دادهٔ پاسخ موفق را دارد. سپس با <code>as_bytes</code> نمای بایتی رشته را می‌گیریم. متد <code>write_all</code> روی <code>stream</code> یک <code>&amp;[u8]</code> می‌گیرد و بایت‌ها را در اتصال می‌نویسد. چون این عملیات ممکن است خطا بدهد، مانند قبل <code>unwrap</code> را به کار می‌بریم. در برنامه‌ای واقعی باید این خطا را مدیریت کنیم.</p>
+<p>برنامه را اجرا کنید و در مرورگر درخواست بفرستید. دیگر چیزی جز خروجی خود کارگو در پایانه چاپ نمی‌شود. در <em>127.0.0.1:7878</em> به‌جای خطا، صفحه‌ای خالی می‌بینید. حالا دریافت درخواست HTTP و فرستادن پاسخ را خودمان پیاده کرده‌ایم.</p>
+<p><a id="returning-real-html"></a></p>
+<h3 id="بازگرداندن-html"><a class="header" href="#بازگرداندن-html">بازگرداندن HTML</a></h3>
+<p>حالا می‌خواهیم به‌جای صفحهٔ خالی، محتوایی برگردانیم. فایل <em>hello.html</em> را در ریشهٔ پروژه، کنار پوشهٔ <em>src</em>، بسازید. می‌توانید هر HTML دلخواهی بنویسید یا از نمونهٔ قطعه‌کد ۲۱-۴ استفاده کنید.</p>
 <figure class="listing" id="listing-21-4">
 <span class="file-name">Filename: hello.html</span>
 <pre><code class="language-html">&lt;!DOCTYPE html&gt;
@@ -358,9 +343,9 @@ message-body
   &lt;/body&gt;
 &lt;/html&gt;
 </code></pre>
-<figcaption><a href="#listing-21-4">Listing 21-4</a>: یک فایل نمونه HTML برای بازگرداندن در پاسخ</figcaption>
+<figcaption><a href="#listing-21-4">Listing 21-4</a>: فایل HTML نمونه برای بدنهٔ پاسخ</figcaption>
 </figure>
-<p>این یک سند HTML5 حداقلی با یک عنوان و مقداری متن است. برای بازگرداندن این فایل از سرور هنگام دریافت یک درخواست، کد <code>handle_connection</code> را همان‌طور که در لیست ۲۱-۵ نشان داده شده است تغییر می‌دهیم تا فایل HTML را بخواند، آن را به عنوان بدنه پاسخ اضافه کند و ارسال کند.</p>
+<p>این سند سادهٔ HTML5 عنوان و مقداری متن دارد. برای فرستادن آن پس از دریافت درخواست، <code>handle_connection</code> را مانند قطعه‌کد ۲۱-۵ تغییر می‌دهیم تا فایل را بخواند، آن را در بدنهٔ پاسخ بگذارد و پاسخ را بفرستد.</p>
 <figure class="listing" id="listing-21-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024">use std::{
@@ -397,14 +382,15 @@ message-body
 
     stream.write_all(response.as_bytes()).unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-21-5">Listing 21-5</a>: ارسال محتوای <em>hello.html</em> به عنوان بدنه پاسخ</figcaption>
+<figcaption><a href="#listing-21-5">Listing 21-5</a>: فرستادن محتوای hello.html در بدنهٔ پاسخ</figcaption>
 </figure>
-<p>ما <code>fs</code> را به دستور <code>use</code> اضافه کرده‌ایم تا ماژول سیستم فایل کتابخانه استاندارد را وارد دامنه کنیم. کدی که محتوای یک فایل را به یک رشته می‌خواند باید آشنا به نظر برسد؛ ما در فصل ۱۲ زمانی که محتوای یک فایل را برای پروژه ورودی/خروجی خود خواندیم از آن استفاده کردیم (لیست ۱۲-۴).</p>
-<p>سپس، از <code>format!</code> برای اضافه کردن محتوای فایل به عنوان بدنه پاسخ موفقیت استفاده می‌کنیم. برای اطمینان از یک پاسخ HTTP معتبر، هدر <code>Content-Length</code> را اضافه می‌کنیم که به اندازه بدنه پاسخ ما تنظیم شده است، که در این مورد اندازه فایل <code>hello.html</code> است.</p>
-<p>این کد را با دستور <code>cargo run</code> اجرا کنید و آدرس <em>127.0.0.1:7878</em> را در مرورگر خود بارگذاری کنید؛ باید HTML خود را که به درستی رندر شده است ببینید!</p>
-<p>در حال حاضر، ما داده‌های درخواست در <code>http_request</code> را نادیده می‌گیریم و فقط محتوای فایل HTML را بدون شرط بازمی‌گردانیم. این بدان معناست که اگر در مرورگر خود آدرس <em>127.0.0.1:7878/something-else</em> را درخواست کنید، همچنان همین پاسخ HTML را دریافت خواهید کرد. در این لحظه، سرور ما بسیار محدود است و کارهایی که اکثر وب سرورها انجام می‌دهند را انجام نمی‌دهد. ما می‌خواهیم پاسخ‌های خود را بر اساس درخواست سفارشی کنیم و فقط فایل HTML را برای یک درخواست خوش‌ساخت به <em>/</em> بازگردانیم.</p>
-<h3 id="اعتبارسنجی-درخواست-و-پاسخدهی-انتخابی"><a class="header" href="#اعتبارسنجی-درخواست-و-پاسخدهی-انتخابی">اعتبارسنجی درخواست و پاسخ‌دهی انتخابی</a></h3>
-<p>در حال حاضر، وب سرور ما محتوای فایل HTML را بدون توجه به درخواست client بازمی‌گرداند. بیایید عملکردی اضافه کنیم تا بررسی کند که مرورگر <em>/</em> را درخواست کرده باشد، سپس فایل HTML را بازگرداند و اگر مرورگر چیز دیگری درخواست کرد، یک خطا بازگرداند. برای این کار باید تابع <code>handle_connection</code> را همان‌طور که در لیست ۲۱-۶ نشان داده شده است تغییر دهیم. این کد جدید محتوای درخواست دریافتی را با آنچه که می‌دانیم یک درخواست برای <em>/</em> باید به نظر برسد مقایسه می‌کند و بلوک‌های <code>if</code> و <code>else</code> را اضافه می‌کند تا درخواست‌ها به صورت متفاوتی مدیریت شوند.</p>
+<p>ماژول فایل‌سیستم <code>fs</code> را با <code>use</code> به حوزه می‌آوریم. خواندن محتوای فایل در یک رشته را پیش‌تر در پروژهٔ ورودی و خروجیِ قطعه‌کد ۱۲-۴ دیدیم.</p>
+<p>سپس با <code>format!</code> محتوای فایل را به‌عنوان بدنهٔ پاسخ موفق اضافه می‌کنیم. برای مشخص کردن طول بدنه، سرآیند <code>Content-Length</code> را می‌فرستیم و مقدارش را برابر اندازهٔ بدنه بر حسب بایت می‌گذاریم که در این نمونه اندازهٔ محتوای <code>hello.html</code> است.</p>
+<p>با <code>cargo run</code> برنامه را اجرا کنید و <em>127.0.0.1:7878</em> را در مرورگر باز کنید. مرورگر HTML را نمایش می‌دهد.</p>
+<p>فعلاً دادهٔ <code>http_request</code> را نادیده می‌گیریم و همیشه همان فایل را برمی‌گردانیم. حتی اگر <em>127.0.0.1:7878/something-else</em> را باز کنید، همان پاسخ HTML را می‌گیرید. این رفتار کاربرد سرور را محدود می‌کند. می‌خواهیم پاسخ به درخواست وابسته باشد و فایل را فقط برای درخواستِ مورد انتظار به <em>/</em> برگردانیم.</p>
+<p><a id="validating-the-request-and-selectively-responding"></a></p>
+<h3 id="بررسی-درخواست-و-انتخاب-پاسخ"><a class="header" href="#بررسی-درخواست-و-انتخاب-پاسخ">بررسی درخواست و انتخاب پاسخ</a></h3>
+<p>اکنون سرور بدون توجه به درخواست کارخواه فایل را برمی‌گرداند. می‌خواهیم پیش از آن بررسی کنیم مرورگر <em>/</em> را خواسته است و برای درخواست‌های دیگر پاسخ خطا بدهیم. <code>handle_connection</code> را مطابق قطعه‌کد ۲۱-۶ تغییر می‌دهیم. این کد درخواست دریافتی را با شکل مورد انتظار درخواست <em>/</em> می‌سنجد و با شاخه‌های <code>if</code> و <code>else</code> میان آن‌ها فرق می‌گذارد.</p>
 <figure class="listing" id="listing-21-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024"><span class="boring">use std::{
@@ -442,13 +428,13 @@ fn handle_connection(mut stream: TcpStream) {
         // some other request
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-21-6">Listing 21-6</a>: مدیریت درخواست‌های <em>/</em> به صورت متفاوت با سایر درخواست‌ها</figcaption>
+<figcaption><a href="#listing-21-6">Listing 21-6</a>: رسیدگی جداگانه به درخواست مسیر ریشه</figcaption>
 </figure>
-<p>ما فقط به خط اول درخواست HTTP نگاه خواهیم کرد، بنابراین به جای خواندن کل درخواست در یک بردار، از <code>next</code> استفاده می‌کنیم تا اولین آیتم از iterator را بگیریم. اولین <code>unwrap</code> مقدار <code>Option</code> را مدیریت می‌کند و اگر iterator هیچ آیتمی نداشته باشد برنامه را متوقف می‌کند. دومین <code>unwrap</code> مقدار <code>Result</code> را مدیریت می‌کند و همان اثری را دارد که <code>unwrap</code> در <code>map</code> اضافه‌شده در لیست ۲۱-۲ داشت.</p>
-<p>سپس، مقدار <code>request_line</code> را بررسی می‌کنیم تا ببینیم آیا برابر با خط درخواست یک درخواست GET به مسیر <em>/</em> است یا خیر. اگر این‌طور باشد، بلوک <code>if</code> محتوای فایل HTML ما را بازمی‌گرداند.</p>
-<p>اگر مقدار <code>request_line</code> برابر با درخواست GET به مسیر <em>/</em> نباشد، به این معنی است که یک درخواست دیگر دریافت کرده‌ایم. در بلوک <code>else</code> کدی اضافه خواهیم کرد تا به سایر درخواست‌ها پاسخ دهد.</p>
-<p>این کد را اجرا کنید و آدرس <em>127.0.0.1:7878</em> را درخواست کنید؛ باید HTML موجود در فایل <em>hello.html</em> را دریافت کنید. اگر درخواست دیگری مانند <em>127.0.0.1:7878/something-else</em> ارسال کنید، یک خطای اتصال مشابه آنچه در اجرای کدهای لیست ۲۱-۱ و ۲۱-۲ دیدید دریافت خواهید کرد.</p>
-<p>حالا کد موجود در لیست ۲۱-۷ را به بلوک <code>else</code> اضافه کنید تا پاسخی با کد وضعیت 404 بازگرداند، که نشان می‌دهد محتوای درخواست‌شده پیدا نشد. همچنین مقداری HTML برای یک صفحه خطا بازمی‌گردانیم تا در مرورگر به کاربر نهایی نمایش داده شود.</p>
+<p>فقط به سطر نخست درخواست نیاز داریم. بنابراین به‌جای گردآوری سطرها در بردار، با <code>next</code> نخستین عضو پیمایشگر را می‌گیریم. <code>unwrap</code> اول <code>Option</code> را باز می‌کند و اگر پیمایشگر عضوی نداشته باشد، پنیک می‌کند. <code>unwrap</code> دوم <code>Result</code> را باز می‌کند و مانند <code>unwrap</code> درون <code>map</code> در قطعه‌کد ۲۱-۲ عمل می‌کند.</p>
+<p>بعد بررسی می‌کنیم که <code>request_line</code> دقیقاً برابر سطر درخواست <code>GET</code> به مسیر <em>/</em> باشد. اگر برابر باشد، بلوک <code>if</code> محتوای فایل HTML را می‌فرستد.</p>
+<p>اگر سطر برابر نباشد، درخواست دیگری دریافت کرده‌ایم. کمی بعد در بلوک <code>else</code> برای درخواست‌های دیگر پاسخ می‌نویسیم.</p>
+<p>در این مرحله با باز کردن <em>127.0.0.1:7878</em> محتوای <em>hello.html</em> را می‌گیرید. درخواست مسیر دیگری مانند <em>127.0.0.1:7878/something-else</em> به خطای اتصالی شبیه نمونه‌های ۲۱-۱ و ۲۱-۲ می‌انجامد.</p>
+<p>کد قطعه‌کد ۲۱-۷ را به بلوک <code>else</code> اضافه می‌کنیم تا با کد وضعیت ۴۰۴ اعلام کند محتوای درخواستی پیدا نشده است. HTML صفحهٔ خطا را هم می‌فرستیم تا مرورگر بتواند نتیجه را به کاربر نشان دهد.</p>
 <figure class="listing" id="listing-21-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024"><span class="boring">use std::{
@@ -494,9 +480,9 @@ fn handle_connection(mut stream: TcpStream) {
         stream.write_all(response.as_bytes()).unwrap();
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-21-7">Listing 21-7</a>: پاسخ‌دهی با کد وضعیت 404 و یک صفحه خطا اگر چیزی به غیر از <em>/</em> درخواست شود</figcaption>
+<figcaption><a href="#listing-21-7">Listing 21-7</a>: فرستادن پاسخ ۴۰۴ و صفحهٔ خطا برای درخواست‌های دیگر</figcaption>
 </figure>
-<p>در اینجا، پاسخ ما یک خط وضعیت با کد وضعیت 404 و عبارت دلیل <code>NOT FOUND</code> دارد. بدنه پاسخ HTML موجود در فایل <em>404.html</em> خواهد بود. باید فایل <em>404.html</em> را در کنار فایل <em>hello.html</em> برای صفحه خطا ایجاد کنید؛ باز هم، می‌توانید هر HTML که می‌خواهید استفاده کنید یا از HTML نمونه موجود در لیست ۲۱-۸ استفاده کنید.</p>
+<p>سطر وضعیت پاسخ کد ۴۰۴ و عبارت <code>NOT FOUND</code> را دارد. بدنهٔ پاسخ از <em>404.html</em> می‌آید. این فایل را کنار <em>hello.html</em> بسازید. می‌توانید HTML دلخواهی بنویسید یا از نمونهٔ قطعه‌کد ۲۱-۸ استفاده کنید.</p>
 <figure class="listing" id="listing-21-8">
 <span class="file-name">Filename: 404.html</span>
 <pre><code class="language-html">&lt;!DOCTYPE html&gt;
@@ -511,11 +497,13 @@ fn handle_connection(mut stream: TcpStream) {
   &lt;/body&gt;
 &lt;/html&gt;
 </code></pre>
-<figcaption><a href="#listing-21-8">Listing 21-8</a>: محتوای نمونه برای صفحه‌ای که با هر پاسخ 404 بازگردانده می‌شود</figcaption>
+<figcaption><a href="#listing-21-8">Listing 21-8</a>: محتوای نمونه برای پاسخ ۴۰۴</figcaption>
 </figure>
-<p>با این تغییرات، سرور خود را دوباره اجرا کنید. درخواست آدرس <em>127.0.0.1:7878</em> باید محتوای فایل <em>hello.html</em> را بازگرداند، و هر درخواست دیگری مانند <em>127.0.0.1:7878/foo</em> باید HTML خطا از فایل <em>404.html</em> را بازگرداند.</p>
-<h3 id="کمی-بازسازی-refactoring"><a class="header" href="#کمی-بازسازی-refactoring">کمی بازسازی (Refactoring)</a></h3>
-<p>در حال حاضر، بلوک‌های <code>if</code> و <code>else</code> مقدار زیادی تکرار دارند: هر دو فایل‌ها را می‌خوانند و محتوای فایل‌ها را به جریان می‌نویسند. تنها تفاوت‌ها خط وضعیت و نام فایل هستند. بیایید کد را مختصرتر کنیم و این تفاوت‌ها را به خطوط جداگانه <code>if</code> و <code>else</code> انتقال دهیم که مقادیر خط وضعیت و نام فایل را به متغیرها اختصاص دهند؛ سپس می‌توانیم از این متغیرها به طور شرطی برای خواندن فایل و نوشتن پاسخ استفاده کنیم. لیست ۲۱-۹ کد نتیجه‌شده پس از جایگزینی بلوک‌های بزرگ <code>if</code> و <code>else</code> را نشان می‌دهد.</p>
+<p>سرور را دوباره اجرا کنید. درخواست <em>127.0.0.1:7878</em> باید محتوای <em>hello.html</em> و درخواست مسیری دیگر، مانند <em>127.0.0.1:7878/foo</em>، محتوای <em>404.html</em> را برگرداند.</p>
+<p><a id="a-touch-of-refactoring"></a>
+<a id="refactoring"></a></p>
+<h3 id="بازآرایی"><a class="header" href="#بازآرایی">بازآرایی</a></h3>
+<p>بلوک‌های <code>if</code> و <code>else</code> هر دو فایل می‌خوانند و محتوای آن را در جریان می‌نویسند. تنها تفاوتشان سطر وضعیت و نام فایل است. برای کوتاه‌تر کردن کد، انتخاب این دو مقدار را در شاخه‌ها نگه می‌داریم و سپس در کد مشترک، با همان مقدارها فایل را می‌خوانیم و پاسخ می‌نویسیم. قطعه‌کد ۲۱-۹ حاصل این بازآرایی را نشان می‌دهد.</p>
 <figure class="listing" id="listing-21-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024"><span class="boring">use std::{
@@ -554,12 +542,12 @@ fn handle_connection(mut stream: TcpStream) {
 
     stream.write_all(response.as_bytes()).unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-21-9">Listing 21-9</a>: بازسازی بلوک‌های <code>if</code> و <code>else</code> برای شامل شدن تنها کدی که بین دو حالت متفاوت است</figcaption>
+<figcaption><a href="#listing-21-9">Listing 21-9</a>: جدا کردن تفاوت دو پاسخ از کد مشترک خواندن فایل و نوشتن پاسخ</figcaption>
 </figure>
-<p>اکنون بلوک‌های <code>if</code> و <code>else</code> تنها مقادیر مناسب برای خط وضعیت و نام فایل را در یک تاپل بازمی‌گردانند؛ سپس با استفاده از یک الگو در دستور <code>let</code>، این دو مقدار به <code>status_line</code> و <code>filename</code> تخصیص داده می‌شوند، همان‌طور که در فصل ۱۹ بحث شد.</p>
-<p>کدی که قبلاً تکراری بود اکنون خارج از بلوک‌های <code>if</code> و <code>else</code> قرار دارد و از متغیرهای <code>status_line</code> و <code>filename</code> استفاده می‌کند. این کار تشخیص تفاوت بین دو حالت را آسان‌تر می‌کند و به این معنی است که اگر بخواهیم نحوه خواندن فایل و نوشتن پاسخ را تغییر دهیم، تنها یک مکان برای به‌روزرسانی کد داریم. رفتار کد در لیست ۲۱-۹ با لیست ۲۱-۷ یکسان خواهد بود.</p>
-<p>عالی! اکنون یک وب سرور ساده با تقریباً ۴۰ خط کد Rust داریم که به یک درخواست با یک صفحه محتوا پاسخ می‌دهد و به تمام درخواست‌های دیگر یک پاسخ 404 می‌دهد.</p>
-<p>در حال حاضر، سرور ما در یک Thread اجرا می‌شود، به این معنی که تنها می‌تواند یک درخواست را در یک زمان سرویس دهد. بیایید بررسی کنیم که چگونه این موضوع می‌تواند مشکل‌ساز شود، با شبیه‌سازی برخی درخواست‌های کند. سپس سرور را طوری بهبود می‌دهیم که بتواند چندین درخواست را همزمان مدیریت کند.</p>
+<p>اکنون شاخه‌های <code>if</code> و <code>else</code> فقط سطر وضعیت و نام فایل مناسب را در یک تاپل برمی‌گردانند. همان‌طور که در فصل ۱۹ دیدیم، با الگوی تجزیه در دستور <code>let</code>، دو مقدار را به <code>status_line</code> و <code>filename</code> مقید می‌کنیم.</p>
+<p>کدی که پیش‌تر در هر دو شاخه تکرار شده بود، اکنون بیرون آن‌هاست و از <code>status_line</code> و <code>filename</code> استفاده می‌کند. به این ترتیب، تفاوت دو حالت روشن‌تر است و برای تغییر شیوهٔ خواندن فایل یا نوشتن پاسخ فقط یک جا را ویرایش می‌کنیم. رفتار قطعه‌کد ۲۱-۹ با قطعه‌کد ۲۱-۷ یکسان است.</p>
+<p>اکنون با حدود ۴۰ سطر کد راست، وب‌سرور ساده‌ای داریم که برای یک درخواست صفحهٔ اصلی و برای درخواست‌های دیگر پاسخ ۴۰۴ برمی‌گرداند.</p>
+<p>سرور در یک ریسه اجرا می‌شود و هر بار تنها به یک درخواست رسیدگی می‌کند. در بخش بعد با شبیه‌سازی درخواست‌های کند، محدودیت این طرح را می‌بینیم و سپس سرور را طوری تغییر می‌دهیم که بتواند هم‌زمان به چند درخواست پاسخ دهد.</p>
 
                     </main>
 
@@ -590,22 +578,6 @@ fn handle_connection(mut stream: TcpStream) {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -624,7 +596,6 @@ fn handle_connection(mut stream: TcpStream) {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

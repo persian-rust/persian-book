@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,12 +160,14 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="بررسی-دقیقتر-ویژگیها-برای-async"><a class="header" href="#بررسی-دقیقتر-ویژگیها-برای-async">بررسی دقیق‌تر ویژگی‌ها برای Async</a></h2>
-<p>در طول این فصل، از ویژگی‌های <code>Future</code>، <code>Pin</code>، <code>Unpin</code>، <code>Stream</code>، و <code>StreamExt</code> به روش‌های مختلفی استفاده کرده‌ایم. تاکنون، از ورود بیش از حد به جزئیات نحوه کارکرد یا چگونگی تطبیق آن‌ها با یکدیگر اجتناب کرده‌ایم، که برای بیشتر کارهای روزمره شما با Rust کافی است. با این حال، گاهی اوقات با موقعیت‌هایی مواجه می‌شوید که نیاز دارید کمی بیشتر از این جزئیات را بفهمید. در این بخش، به اندازه‌ای به این موضوع می‌پردازیم که در این سناریوها کمک کند، در حالی که بررسی <em>عمیق‌تر</em> را به مستندات دیگر می‌سپاریم.</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="future"></a></p>
-<h3 id="ویژگی-future"><a class="header" href="#ویژگی-future">ویژگی <code>Future</code></a></h3>
-<p>بیایید با بررسی دقیق‌تر نحوه عملکرد ویژگی <code>Future</code> شروع کنیم. در اینجا نحوه تعریف آن در Rust آمده است:</p>
+                        <p><a id="digging-into-the-traits-for-async"></a>
+<a id="a-closer-look-at-the-traits-for-async"></a></p>
+<h2 id="بررسی-دقیقتر-صفتهای-برنامهنویسی-ناهمگام"><a class="header" href="#بررسی-دقیقتر-صفتهای-برنامهنویسی-ناهمگام">بررسی دقیق‌تر صفت‌های برنامه‌نویسی ناهمگام</a></h2>
+<p>در این فصل از صفت‌های <code>Future</code>، <code>Stream</code> و <code>StreamExt</code> به شیوه‌های مختلف استفاده کردیم. برای بیشتر کارهای روزمره با راست، همان آشنایی کلی با سازوکار و ارتباط این صفت‌ها کافی است. گاهی لازم است جزئیات بیشتری از این صفت‌ها، نوع <code>Pin</code> و صفت <code>Unpin</code> بدانید. در این بخش به‌اندازهٔ لازم برای چنین موقعیت‌هایی پیش می‌رویم و بررسی عمیق‌تر را به مستندات دیگر می‌سپاریم.</p>
+<p><a id="future"></a>
+<a id="the-future-trait"></a></p>
+<h3 id="صفت-future"><a class="header" href="#صفت-future">صفت <code>Future</code></a></h3>
+<p>برای فهم دقیق‌تر سازوکار <code>Future</code>، ابتدا تعریف آن را در راست می‌بینیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use std::pin::Pin;
@@ -200,20 +179,20 @@ pub trait Future {
     fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این تعریف Trait شامل چندین نوع جدید و همچنین نحوی است که قبلاً ندیده‌ایم، بنابراین بیایید قطعه به قطعه آن را بررسی کنیم.</p>
-<p>ابتدا، نوع وابسته <code>Output</code> در ویژگی <code>Future</code> مشخص می‌کند که نتیجه future چه خواهد بود. این شبیه به نوع وابسته <code>Item</code> در ویژگی <code>Iterator</code> است. دوم، ویژگی <code>Future</code> همچنین متد <code>poll</code> را دارد که یک مرجع خاص <code>Pin</code> برای پارامتر <code>self</code> و یک مرجع متغیر به نوع <code>Context</code> می‌گیرد و یک <code>Poll&lt;Self::Output&gt;</code> بازمی‌گرداند. در ادامه درباره <code>Pin</code> و <code>Context</code> بیشتر صحبت خواهیم کرد. فعلاً بیایید روی چیزی که متد بازمی‌گرداند، یعنی نوع <code>Poll</code>، تمرکز کنیم:</p>
+<p>در این تعریف چند نوع تازه و نحوی وجود دارد که تاکنون ندیده‌ایم. اجزای آن را یکی‌یکی بررسی می‌کنیم.</p>
+<p>نخست، نوع وابستهٔ <code>Output</code> مشخص می‌کند آینده پس از تکمیل چه نوع مقداری تولید می‌کند. این نوع مشابه نوع وابستهٔ <code>Item</code> در صفت <code>Iterator</code> است. دوم، متد <code>poll</code> پارامتر <code>self</code> را به‌شکل مرجع تغییرپذیرِ مقیدشده با <code>Pin</code> و یک مرجع تغییرپذیر به <code>Context</code> می‌گیرد و <code>Poll&lt;Self::Output&gt;</code> برمی‌گرداند. کمی بعد به <code>Pin</code> و <code>Context</code> برمی‌گردیم. فعلاً نوع بازگشتی متد، یعنی <code>Poll</code>، را بررسی می‌کنیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>enum Poll&lt;T&gt; {
+</span>pub enum Poll&lt;T&gt; {
     Ready(T),
     Pending,
 }
 <span class="boring">}</span></code></pre></pre>
-<p>نوع <code>Poll</code> شبیه به یک <code>Option</code> است. این نوع دو حالت دارد: یکی <code>Ready(T)</code> که شامل یک مقدار است و دیگری <code>Pending</code> که شامل مقدار نیست. با این حال، <code>Poll</code> معنای کاملاً متفاوتی از <code>Option</code> دارد! حالت <code>Pending</code> نشان می‌دهد که future هنوز کارهایی برای انجام دادن دارد، بنابراین فراخواننده باید بعداً دوباره بررسی کند. حالت <code>Ready</code> نشان می‌دهد که future کار خود را به پایان رسانده و مقدار <code>T</code> در دسترس است.</p>
+<p><code>Poll</code> از نظر ساختار شبیه <code>Option</code> است. گونهٔ <code>Ready(T)</code> مقداری دارد و گونهٔ <code>Pending</code> مقداری ندارد. معنای آن‌ها متفاوت است. <code>Pending</code> یعنی نتیجه هنوز آماده نیست و فراخواننده باید بعداً دوباره آن را وارسی کند. <code>Ready</code> یعنی آینده کارش را تمام کرده و مقدار <code>T</code> در دسترس است.</p>
 <blockquote>
-<p>نکته: برای بیشتر futures، فراخواننده نباید پس از اینکه future مقدار <code>Ready</code> بازگرداند، دوباره <code>poll</code> را فراخوانی کند. بسیاری از futures اگر پس از آماده شدن دوباره <code>poll</code> شوند، دچار وحشت (<em>panic</em>) می‌شوند. futuresی که ایمن برای poll دوباره هستند، به‌طور صریح این موضوع را در مستندات خود ذکر خواهند کرد. این شبیه به نحوه رفتار <code>Iterator::next</code> است.</p>
+<p>یادداشت: به‌ندرت لازم است <code>poll</code> را مستقیماً فراخوانی کنید. اگر چنین کردید، در نظر داشته باشید که بیشتر آینده‌ها را نباید پس از بازگرداندن <code>Ready</code> دوباره وارسی کنید. بسیاری از آینده‌ها در این حالت پنیک می‌کنند. مستندات آینده‌ای که می‌توان دوباره وارسی‌اش کرد، این امکان را صریحاً ذکر می‌کند. این رفتار شبیه <code>Iterator::next</code> است.</p>
 </blockquote>
-<p>وقتی کدی را می‌بینید که از <code>await</code> استفاده می‌کند، Rust آن را در پشت صحنه به کدی که <code>poll</code> را فراخوانی می‌کند کامپایل می‌کند. اگر به لیست ۱۷-۴ که در آن عنوان صفحه برای یک URL واحد پس از حل‌شدن چاپ شد، نگاهی بیندازید، Rust آن را به چیزی که (اگرچه دقیقاً نه، اما تقریباً) شبیه به این است کامپایل می‌کند:</p>
+<p>راست کدی را که از <code>await</code> استفاده می‌کند به کدی تبدیل می‌کند که <code>poll</code> را فراخوانی می‌کند. در قطعه‌کد ۱۷-۴، پس از آماده شدن نتیجهٔ یک نشانی، عنوان صفحه را چاپ کردیم. معادل تقریبی آن چنین است:</p>
 <pre><code class="language-rust ignore">match page_title(url).poll() {
     Ready(page_title) =&gt; match page_title {
         Some(title) =&gt; println!("The title for {url} was {title}"),
@@ -223,7 +202,7 @@ pub trait Future {
         // But what goes here?
     }
 }</code></pre>
-<p>وقتی که future هنوز در حالت <code>Pending</code> است، چه کاری باید انجام دهیم؟ نیاز داریم به نوعی دوباره امتحان کنیم، و این کار را بارها تکرار کنیم، تا زمانی که future در نهایت آماده شود. به عبارت دیگر، نیاز به یک حلقه داریم:</p>
+<p>اگر نتیجه هنوز <code>Pending</code> باشد، چه باید کرد؟ باید بتوانیم وارسی را تکرار کنیم تا نتیجه آماده شود. برای بیان این رفتار، حلقه‌ای را تصور کنید:</p>
 <pre><code class="language-rust ignore">let mut page_title_fut = page_title(url);
 loop {
     match page_title_fut.poll() {
@@ -236,26 +215,99 @@ loop {
         }
     }
 }</code></pre>
-<p>اگر Rust دقیقاً این کد را کامپایل می‌کرد، هر <code>await</code> مسدودکننده (<em>blocking</em>) می‌شد—دقیقاً برعکس چیزی که می‌خواستیم! در عوض، Rust اطمینان حاصل می‌کند که حلقه بتواند کنترل را به چیزی واگذار کند که بتواند کار روی این future را متوقف کرده، روی futures دیگر کار کند، و سپس دوباره این یکی را بررسی کند. همان‌طور که دیدیم، این وظیفه یک runtime async است، و این برنامه‌ریزی و هماهنگی یکی از وظایف اصلی آن است.</p>
-<p>در ابتدای فصل، درباره انتظار برای <code>rx.recv</code> صحبت کردیم. فراخوانی <code>recv</code> یک future بازمی‌گرداند و منتظر شدن برای future آن را poll می‌کند. اشاره کردیم که یک runtime future را تا زمانی که آماده شود—چه با <code>Some(message)</code> یا با <code>None</code> در صورت بسته شدن کانال—متوقف می‌کند. با درک عمیق‌تر از ویژگی <code>Future</code> و به‌طور خاص <code>Future::poll</code>، می‌توانیم ببینیم این چگونه کار می‌کند. وقتی future مقدار <code>Poll::Pending</code> بازمی‌گرداند، runtime می‌داند که آماده نیست. برعکس، وقتی <code>poll</code> مقدار <code>Poll::Ready(Some(message))</code> یا <code>Poll::Ready(None)</code> بازمی‌گرداند، runtime می‌داند که future آماده است و آن را پیش می‌برد.</p>
-<p>جزئیات دقیق نحوه انجام این کار توسط یک runtime فراتر از محدوده این کتاب است، اما نکته کلیدی این است که مکانیک پایه‌ای futures را ببینیم: یک runtime هر future که مسئول آن است را <em>poll</em> می‌کند و وقتی هنوز آماده نیست، future را دوباره به حالت خواب می‌برد.</p>
+<p>اگر راست دقیقاً چنین کدی تولید می‌کرد، هر <code>await</code> مسدودکننده می‌شد. در عمل، هنگام آماده نبودن آینده، کنترل می‌تواند به محیط اجرای ناهمگام برگردد. محیط اجرا می‌تواند کار روی این آینده را موقتاً کنار بگذارد، آینده‌های دیگر را پیش ببرد و بعداً دوباره آن را وارسی کند. این زمان‌بندی و هماهنگی از وظایف اصلی محیط اجراست.</p>
+<p>در بخش <a href="ch17-02-concurrency-with-async.html#sending-data-between-two-tasks-using-message-passing">«انتقال داده میان دو وظیفه با ارسال پیام»</a><!-- ignore --> دربارهٔ انتظار برای <code>rx.recv()</code> صحبت کردیم. <code>recv</code> یک آینده برمی‌گرداند و انتظار برای آن باعث وارسی‌اش می‌شود. این آینده با دریافت پیام، <code>Some(message)</code>، و با بسته شدن کانال و پایان پیام‌ها، <code>None</code> تولید می‌کند. با شناخت <code>Future::poll</code> می‌توانیم سازوکار آن را دقیق‌تر ببینیم. <code>Poll::Pending</code> به محیط اجرا می‌گوید نتیجه هنوز آماده نیست. وقتی <code>poll</code> مقدار <code>Poll::Ready(Some(message))</code> یا <code>Poll::Ready(None)</code> برگرداند، محیط اجرا می‌داند نتیجه آماده است و اجرا می‌تواند ادامه یابد.</p>
+<p>جزئیات این فرایند در محیط‌های اجرای مختلف خارج از بحث این کتاب است. سازوکار اصلی این است که محیط اجرا آینده‌هایی را که بر عهده دارد وارسی می‌کند و اگر نتیجهٔ آینده‌ای هنوز آماده نباشد، ادامهٔ کار آن را به بعد موکول می‌کند.</p>
 <p><a id="pinning-and-the-pin-and-unpin-traits"></a></p>
-<h3 id="ویژگیهای-pin-و-unpin"><a class="header" href="#ویژگیهای-pin-و-unpin">ویژگی‌های <code>Pin</code> و <code>Unpin</code></a></h3>
-<p>وقتی مفهوم pinning را در لیست ۱۷-۱۶ معرفی کردیم، با یک پیام خطای بسیار پیچیده مواجه شدیم. در اینجا بخش مرتبط با آن دوباره آمده است:</p>
+<p><a id="the-pin-and-unpin-traits"></a>
+<a id="the-pin-type-and-the-unpin-trait"></a></p>
+<h3 id="نوع-pin-و-صفت-unpin"><a class="header" href="#نوع-pin-و-صفت-unpin">نوع <code>Pin</code> و صفت <code>Unpin</code></a></h3>
+<p>در قطعه‌کد ۱۷-۱۳ از ماکروی <code>trpl::join!</code> استفاده کردیم تا منتظر سه
+آینده بمانیم. اما تعداد آینده‌های یک مجموعه، مثلاً یک بردار، اغلب
+تا زمان اجرا مشخص نیست. در قطعه‌کد ۱۷-۲۳، سه آینده را در یک بردار
+می‌گذاریم و به‌جای ماکرو، تابع <code>trpl::join_all</code> را فرا می‌خوانیم.
+این کد هنوز کامپایل نمی‌شود.</p>
+<figure class="listing" id="listing-17-23">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
+</span><span class="boring">
+</span><span class="boring">use std::time::Duration;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    trpl::block_on(async {
+</span><span class="boring">        let (tx, mut rx) = trpl::channel();
+</span><span class="boring">
+</span><span class="boring">        let tx1 = tx.clone();
+</span><span class="boring">        let tx1_fut = async move {
+</span><span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("hi"),
+</span><span class="boring">                String::from("from"),
+</span><span class="boring">                String::from("the"),
+</span><span class="boring">                String::from("future"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx1.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span><span class="boring">        };
+</span><span class="boring">
+</span><span class="boring">        let rx_fut = async {
+</span><span class="boring">            while let Some(value) = rx.recv().await {
+</span><span class="boring">                println!("received '{value}'");
+</span><span class="boring">            }
+</span><span class="boring">        };
+</span><span class="boring">
+</span>        let tx_fut = async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("more"),
+</span><span class="boring">                String::from("messages"),
+</span><span class="boring">                String::from("for"),
+</span><span class="boring">                String::from("you"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        };
+
+        let futures: Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt; =
+            vec![Box::new(tx1_fut), Box::new(rx_fut), Box::new(tx_fut)];
+
+        trpl::join_all(futures).await;
+<span class="boring">    });
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-17-23">Listing 17-23</a>: انتظار برای آینده‌های یک مجموعه</figcaption>
+</figure>
+<p>هر آینده را در یک <code>Box</code> قرار می‌دهیم تا یک شیء صفت (trait object)
+بسازیم، همان‌طور که در بخش بازگرداندن خطا از <code>run</code> در فصل ۱۲ انجام
+دادیم. در فصل ۱۸ اشیای صفت را به‌تفصیل بررسی می‌کنیم. چون همهٔ
+آینده‌های بی‌نام این مثال صفت <code>Future</code> را پیاده‌سازی می‌کنند،
+اشیای صفت اجازه می‌دهند با آن‌ها مانند مقداری از یک نوع مشترک کار کنیم.</p>
+<p>شاید این نکته غافلگیرکننده باشد. همهٔ این بلوک‌های ناهمگام
+<code>Future&lt;Output = ()&gt;</code> تولید می‌کنند، اما <code>Future</code> یک صفت است و
+کامپایلر حتی برای بلوک‌هایی که نوع خروجی یکسان دارند، برای هر بلوک
+یک enum جداگانه می‌سازد. همان‌طور که نمی‌توان دو نوع struct متفاوت
+را در یک <code>Vec</code> گذاشت، این نوع‌های تولیدشده را هم نمی‌توان مستقیماً
+در یک بردار ترکیب کرد.</p>
+<p>سپس مجموعهٔ آینده‌ها را به <code>trpl::join_all</code> می‌دهیم و با <code>await</code>
+منتظر نتیجه می‌مانیم. کامپایلر بخش زیر را در پیام خطا گزارش می‌کند.</p>
 <!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-16
+cd listings/ch17-async-await/listing-17-23
 cargo build
 copy *only* the final `error` block from the errors
 -->
-<pre><code class="language-text">error[E0277]: `{async block@src/main.rs:10:23: 10:33}` cannot be unpinned
+<pre><code class="language-text">error[E0277]: `dyn Future&lt;Output = ()&gt;` cannot be unpinned
   --&gt; src/main.rs:48:33
    |
 48 |         trpl::join_all(futures).await;
-   |                                 ^^^^^ the trait `Unpin` is not implemented for `{async block@src/main.rs:10:23: 10:33}`
+   |                                 ^^^^^ the trait `Unpin` is not implemented for `dyn Future&lt;Output = ()&gt;`
    |
    = note: consider using the `pin!` macro
            consider using `Box::pin` if you need to access the pinned value outside of the current scope
-   = note: required for `Box&lt;{async block@src/main.rs:10:23: 10:33}&gt;` to implement `Future`
+   = note: required for `Box&lt;dyn Future&lt;Output = ()&gt;&gt;` to implement `Future`
 note: required by a bound in `futures_util::future::join_all::JoinAll`
   --&gt; file:///home/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.30/src/future/join_all.rs:29:8
    |
@@ -265,10 +317,14 @@ note: required by a bound in `futures_util::future::join_all::JoinAll`
 29 |     F: Future,
    |        ^^^^^^ required by this bound in `JoinAll`
 </code></pre>
-<p>این پیام خطا نه تنها به ما می‌گوید که باید مقادیر را pin کنیم، بلکه دلیل نیاز به pinning را نیز توضیح می‌دهد. تابع <code>trpl::join_all</code> یک ساختار به نام <code>JoinAll</code> بازمی‌گرداند. این ساختار به نوعی عمومی به نام <code>F</code> وابسته است که محدود به پیاده‌سازی ویژگی <code>Future</code> است. منتظر شدن مستقیم یک future با <code>await</code>، future را به‌طور ضمنی pin می‌کند. به همین دلیل نیازی نیست که از <code>pin!</code> در همه جاهایی که می‌خواهیم برای futures منتظر بمانیم، استفاده کنیم.</p>
-<p>با این حال، ما اینجا مستقیماً منتظر یک future نیستیم. در عوض، یک future جدید به نام <code>JoinAll</code> می‌سازیم با ارسال مجموعه‌ای از futures به تابع <code>join_all</code>. امضای <code>join_all</code> نیاز دارد که نوع آیتم‌های مجموعه، ویژگی <code>Future</code> را پیاده‌سازی کنند، و <code>Box&lt;T&gt;</code> فقط در صورتی ویژگی <code>Future</code> را پیاده‌سازی می‌کند که <code>T</code> که بسته‌بندی می‌کند، یک future باشد که ویژگی <code>Unpin</code> را پیاده‌سازی کرده است.</p>
-<p>این اطلاعات زیادی برای هضم کردن است! برای درک واقعی آن، بیایید کمی بیشتر به نحوه کار واقعی ویژگی <code>Future</code>، به‌ویژه در ارتباط با <em>pinning</em>، بپردازیم.</p>
-<p>دوباره به تعریف ویژگی <code>Future</code> نگاه کنید:</p>
+<p>یادداشت خطا پیشنهاد می‌کند مقادیر را با ماکروی <code>pin!</code> ثابت کنیم.
+یعنی آن‌ها را در نوع <code>Pin</code> قرار دهیم تا مقادیر در حافظه جابه‌جا نشوند.
+خطا می‌گوید <code>dyn Future&lt;Output = ()&gt;</code> باید صفت <code>Unpin</code> را
+پیاده‌سازی کند و در حال حاضر چنین نیست.</p>
+<p>تابع <code>trpl::join_all</code> یک ساختار به نام <code>JoinAll</code> بازمی‌گرداند. این ساختار به نوعی عمومی به نام <code>F</code> وابسته است که محدود به پیاده‌سازی صفت <code>Future</code> است. منتظر شدن مستقیم یک آینده با <code>await</code>، آینده را به‌طور ضمنی pin می‌کند. به همین دلیل نیازی نیست که از <code>pin!</code> در همه جاهایی که می‌خواهیم برای آینده‌ها منتظر بمانیم، استفاده کنیم.</p>
+<p>با این حال، ما اینجا مستقیماً منتظر یک آینده نیستیم. در عوض، یک آینده جدید به نام <code>JoinAll</code> می‌سازیم با ارسال مجموعه‌ای از آینده‌ها به تابع <code>join_all</code>. امضای <code>join_all</code> نیاز دارد که نوع عنصرهای مجموعه، صفت <code>Future</code> را پیاده‌سازی کنند، و <code>Box&lt;T&gt;</code> فقط در صورتی صفت <code>Future</code> را پیاده‌سازی می‌کند که <code>T</code> که بسته‌بندی می‌کند، یک آینده باشد که صفت <code>Unpin</code> را پیاده‌سازی کرده است.</p>
+<p>این اطلاعات زیادی برای هضم کردن است! برای درک واقعی آن، بیایید کمی بیشتر به سازوکار صفت <code>Future</code>، به‌ویژه در ارتباط با <em>pinning</em>، بپردازیم.</p>
+<p>دوباره به تعریف صفت <code>Future</code> نگاه کنید:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use std::pin::Pin;
@@ -277,62 +333,125 @@ use std::task::{Context, Poll};
 pub trait Future {
     type Output;
 
-    // متد مورد نیاز
+    // Required method
     fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
 }
 <span class="boring">}</span></code></pre></pre>
-<p>پارامتر <code>cx</code> و نوع آن، <code>Context</code>، کلید اصلی برای این است که یک runtime چگونه می‌داند چه زمانی یک future خاص را بررسی کند، در حالی که همچنان تنبلی (<em>lazy</em>) باقی می‌ماند. باز هم، جزئیات نحوه کار این فرآیند فراتر از محدوده این فصل است، و معمولاً تنها زمانی که بخواهید یک پیاده‌سازی سفارشی برای <code>Future</code> بنویسید، نیاز به فکر کردن به این موضوع دارید. در عوض، ما بر روی نوع <code>self</code> تمرکز می‌کنیم، زیرا این اولین باری است که یک متد با یک نوع مشخص برای <code>self</code> روبرو می‌شویم. یک نوع مشخص برای <code>self</code> مانند نوع‌های مشخص برای سایر پارامترهای تابع عمل می‌کند، اما با دو تفاوت کلیدی:</p>
+<p>پارامتر <code>cx</code> از نوع <code>Context</code> اطلاعاتی را در اختیار آینده می‌گذارد که به محیط اجرا کمک می‌کند زمان وارسی دوباره را تعیین کند. به این ترتیب، محیط اجرا لازم نیست آیندهٔ آماده‌نشده را پیوسته وارسی کند. جزئیات این سازوکار خارج از بحث فصل است و معمولاً هنگام نوشتن پیاده‌سازی سفارشی <code>Future</code> به آن نیاز دارید. اینجا بر نوع <code>self</code> تمرکز می‌کنیم. نخستین بار است که متدی با نوع صریح برای <code>self</code> می‌بینیم. تعیین نوع <code>self</code> مانند تعیین نوع پارامترهای دیگر است، با دو تفاوت:</p>
 <ul>
 <li>
-<p>به Rust می‌گوید که نوع <code>self</code> برای فراخوانی متد باید چه باشد.</p>
+<p>به راست می‌گوید که نوع <code>self</code> برای فراخوانی متد باید چه باشد.</p>
 </li>
 <li>
 <p>نمی‌تواند هر نوعی باشد. این نوع به نوعی که متد روی آن پیاده‌سازی شده است، یا یک مرجع یا اشاره‌گر هوشمند به آن نوع، یا یک <code>Pin</code> که یک مرجع به آن نوع را بسته‌بندی می‌کند، محدود است.</p>
 </li>
 </ul>
-<p>در <a href="ch18-00-oop.html">فصل ۱۸</a><!-- ignore --> بیشتر درباره این سینتکس صحبت خواهیم کرد. فعلاً کافی است بدانیم که اگر بخواهیم یک future را poll کنیم تا بررسی کنیم که آیا <code>Pending</code> یا <code>Ready(Output)</code> است، به یک مرجع متغیر بسته‌بندی‌شده در <code>Pin</code> برای آن نوع نیاز داریم.</p>
-<p><code>Pin</code> یک بسته‌بندی برای انواع اشاره‌گر مانند <code>&amp;</code>، <code>&amp;mut</code>، <code>Box</code>، و <code>Rc</code> است. (به‌طور فنی، <code>Pin</code> با نوع‌هایی کار می‌کند که ویژگی‌های <code>Deref</code> یا <code>DerefMut</code> را پیاده‌سازی می‌کنند، اما این به طور مؤثر معادل کار با اشاره‌گرها است.) <code>Pin</code> خودش یک اشاره‌گر نیست و هیچ رفتاری مانند <code>Rc</code> و <code>Arc</code> که شمارش مرجع انجام می‌دهند ندارد؛ این صرفاً یک ابزار است که کامپایلر می‌تواند برای اعمال محدودیت‌ها در استفاده از اشاره‌گرها استفاده کند.</p>
+<p>در <a href="ch18-00-oop.html">فصل ۱۸</a><!-- ignore --> بیشتر دربارهٔ این نحو صحبت خواهیم کرد. فعلاً کافی است بدانیم که اگر بخواهیم یک آینده را poll کنیم تا بررسی کنیم که آیا <code>Pending</code> یا <code>Ready(Output)</code> است، به یک مرجع متغیر بسته‌بندی‌شده در <code>Pin</code> برای آن نوع نیاز داریم.</p>
+<p><code>Pin</code> یک بسته‌بندی برای انواع اشاره‌گر مانند <code>&amp;</code>، <code>&amp;mut</code>، <code>Box</code>، و <code>Rc</code> است. (به‌طور فنی، <code>Pin</code> با نوع‌هایی کار می‌کند که صفت‌های <code>Deref</code> یا <code>DerefMut</code> را پیاده‌سازی می‌کنند، اما این به‌طور مؤثر معادل کار با اشاره‌گرها است.) <code>Pin</code> خودش یک اشاره‌گر نیست و هیچ رفتاری مانند <code>Rc</code> و <code>Arc</code> که شمارش مرجع انجام می‌دهند ندارد؛ این صرفاً یک ابزار است که کامپایلر می‌تواند برای اعمال محدودیت‌ها در استفاده از اشاره‌گرها استفاده کند.</p>
 <p>به یاد آوردن این که <code>await</code> بر اساس فراخوانی‌های <code>poll</code> پیاده‌سازی شده است، شروع به توضیح پیام خطایی که قبلاً دیدیم می‌کند، اما آن پیام در مورد <code>Unpin</code> بود، نه <code>Pin</code>. پس دقیقاً چگونه <code>Pin</code> با <code>Unpin</code> مرتبط است، و چرا <code>Future</code> نیاز دارد که <code>self</code> در یک نوع <code>Pin</code> باشد تا بتواند <code>poll</code> را فراخوانی کند؟</p>
-<p>به یاد بیاورید که در اوایل این فصل، یک سری از نقاط انتظار (<em>await points</em>) در یک future به یک ماشین حالت کامپایل می‌شوند، و کامپایلر اطمینان حاصل می‌کند که این ماشین حالت تمام قوانین معمول ایمنی Rust، از جمله قرض‌گیری و مالکیت، را دنبال می‌کند. برای اینکه این کار انجام شود، Rust بررسی می‌کند که چه داده‌ای بین یک نقطه انتظار و یا نقطه انتظار بعدی یا پایان بلوک async مورد نیاز است. سپس یک حالت متناظر در ماشین حالت کامپایل‌شده ایجاد می‌کند. هر حالت دسترسی لازم به داده‌هایی که در آن بخش از کد منبع استفاده می‌شوند را دریافت می‌کند، چه با گرفتن مالکیت آن داده‌ها یا با دریافت یک مرجع متغیر یا غیرمتغیر به آن.</p>
-<p>تا اینجا خوب است: اگر در مورد مالکیت یا مراجع در یک بلوک async خطایی داشته باشیم، borrow checker به ما اطلاع می‌دهد. اما وقتی بخواهیم futureای که به آن بلوک مربوط می‌شود را جابه‌جا کنیم—مثلاً آن را به یک ساختار داده push کنیم تا به‌عنوان یک iterator با <code>join_all</code> استفاده شود یا آن را از یک تابع بازگردانیم—مسائل پیچیده‌تر می‌شوند.</p>
-<p>وقتی یک future را جابه‌جا می‌کنیم—چه با push کردن آن به یک ساختار داده برای استفاده به‌عنوان iterator با <code>join_all</code> یا با بازگرداندن آن از یک تابع—این در واقع به معنای جابه‌جا کردن ماشین حالتی است که Rust برای ما ایجاد می‌کند. و برخلاف بیشتر انواع دیگر در Rust، futureهایی که Rust برای بلوک‌های async ایجاد می‌کند، می‌توانند در فیلدهای هر حالت معین، دارای مراجع به خودشان باشند، همان‌طور که در تصویر ساده‌شده‌ای که در شکل ۱۷-۴ نشان داده شده است.</p>
+<p>به یاد بیاورید که در اوایل این فصل، یک سری از نقاط انتظار (<em>await points</em>) در یک آینده به یک ماشین حالت کامپایل می‌شوند، و کامپایلر اطمینان حاصل می‌کند که این ماشین حالت تمام قوانین معمول ایمنی راست، از جمله قرض‌گیری و مالکیت، را دنبال می‌کند. برای اینکه این کار انجام شود، راست بررسی می‌کند که چه داده‌ای بین یک نقطه انتظار و یا نقطه انتظار بعدی یا پایان بلوک async مورد نیاز است. سپس یک حالت متناظر در ماشین حالت کامپایل‌شده ایجاد می‌کند. هر حالت دسترسی لازم به داده‌هایی که در آن بخش از کد منبع استفاده می‌شوند را دریافت می‌کند، چه با گرفتن مالکیت آن داده‌ها یا با دریافت یک مرجع متغیر یا غیرمتغیر به آن.</p>
+<p>تا اینجا خوب است: اگر در مورد مالکیت یا مرجع‌ها در یک بلوک async خطایی داشته باشیم، بررسی‌کنندهٔ قرض‌گیری به ما اطلاع می‌دهد. اما وقتی بخواهیم futureای که به آن بلوک مربوط می‌شود را جابه‌جا کنیم—مثلاً آن را به یک ساختار داده push کنیم تا به‌عنوان یک پیمایشگر با <code>join_all</code> استفاده شود یا آن را از یک تابع بازگردانیم—مسائل پیچیده‌تر می‌شوند.</p>
+<p>وقتی یک آینده را جابه‌جا می‌کنیم—چه با push کردن آن به یک ساختار داده برای استفاده به‌عنوان پیمایشگر با <code>join_all</code> یا با بازگرداندن آن از یک تابع—این در واقع به معنای جابه‌جا کردن ماشین حالتی است که راست برای ما ایجاد می‌کند. و برخلاف بیشتر انواع دیگر در راست، آینده‌هایی که راست برای بلوک‌های async ایجاد می‌کند، می‌توانند در فیلدهای هر حالت معین، دارای مرجع‌ها به خودشان باشند، همان‌طور که در تصویر ساده‌شده‌ای که در شکل ۱۷-۴ نشان داده شده است.</p>
 <figure>
 <img alt="A single-column, three-row table representing a future, fut1, which has data values 0 and 1 in the first two rows and an arrow pointing from the third row back to the second row, representing an internal reference within the future." src="img/trpl17-04.svg" class="center" />
-<figcaption>شکل 17-4: یک نوع داده خودارجاعی.</figcaption>
+<figcaption>شکل ۱۷-۴: یک نوع دادهٔ خودارجاع.</figcaption>
 </figure>
-<p>به‌طور پیش‌فرض، هر شیئی که مرجعی به خودش دارد، جابه‌جا کردن آن ناایمن است، زیرا مراجع همیشه به آدرس حافظه واقعی چیزی که به آن اشاره می‌کنند اشاره دارند (نگاه کنید به شکل ۱۷-۵). اگر خود ساختار داده را جابه‌جا کنید، آن مراجع داخلی همچنان به مکان قدیمی اشاره می‌کنند. با این حال، آن مکان حافظه اکنون نامعتبر است. از یک طرف، مقدار آن هنگام ایجاد تغییرات در ساختار داده به‌روزرسانی نمی‌شود. از طرف دیگر—و مهم‌تر—کامپیوتر اکنون می‌تواند آن مکان حافظه را برای مقاصد دیگر بازاستفاده کند! ممکن است بعداً داده‌هایی کاملاً نامرتبط بخوانید.</p>
+<p>جابه‌جایی ساختار پس از ایجاد مرجع به خودش ناایمن است. مرجع درونی همچنان به نشانی قبلی اشاره می‌کند. تغییر ساختار در محل تازه، دادهٔ محل قبلی را به‌روز نمی‌کند و رایانه ممکن است آن حافظه را برای کار دیگری به کار بگیرد. در نتیجه، شاید بعداً داده‌ای نامرتبط بخوانیم (شکل ۱۷-۵).</p>
 <figure>
 <img alt="Two tables, depicting two futures, fut1 and fut2, each of which has one column and three rows, representing the result of having moved a future out of fut1 into fut2. The first, fut1, is grayed out, with a question mark in each index, representing unknown memory. The second, fut2, has 0 and 1 in the first and second rows and an arrow pointing from its third row back to the second row of fut1, representing a pointer that is referencing the old location in memory of the future before it was moved." src="img/trpl17-05.svg" class="center" />
-<figcaption>شکل ۱۷-۵: نتیجه ناایمن جابه‌جایی یک نوع داده که به خودش ارجاع دارد</figcaption>
+<figcaption>شکل ۱۷-۵: نتیجهٔ ناایمن جابه‌جایی یک نوع داده که به خودش ارجاع دارد</figcaption>
 </figure>
-<p>از نظر تئوری، کامپایلر Rust می‌تواند سعی کند هر مرجع به یک شیء را هر زمان که جابه‌جا می‌شود، به‌روزرسانی کند، اما این کار می‌تواند سربار عملکرد زیادی ایجاد کند، به‌ویژه اگر یک شبکه کامل از مراجع نیاز به به‌روزرسانی داشته باشد. اگر بتوانیم به جای آن مطمئن شویم که ساختار داده مورد نظر <em>در حافظه جابه‌جا نمی‌شود</em>، نیازی به به‌روزرسانی مراجع نخواهیم داشت. این دقیقاً همان چیزی است که borrow checker در Rust نیاز دارد: در کد ایمن، از جابه‌جا کردن هر آیتمی که مرجع فعالی به آن دارد جلوگیری می‌کند.</p>
-<p><code>Pin</code> بر اساس این اصل عمل می‌کند و تضمین دقیقی که نیاز داریم را ارائه می‌دهد. وقتی یک مقدار را با بسته‌بندی یک اشاره‌گر به آن مقدار در <code>Pin</code> <em>pin</em> می‌کنیم، دیگر نمی‌تواند جابه‌جا شود. بنابراین، اگر <code>Pin&lt;Box&lt;SomeType&gt;&gt;</code> داشته باشید، در واقع مقدار <code>SomeType</code> را pin می‌کنید، <em>نه</em> اشاره‌گر <code>Box</code>. شکل ۱۷-۶ این فرآیند را نشان می‌دهد.</p>
+<p>از نظر تئوری، کامپایلر راست می‌تواند سعی کند هر مرجع به یک شیء را هر زمان که جابه‌جا می‌شود، به‌روزرسانی کند، اما این کار می‌تواند سربار عملکرد زیادی ایجاد کند، به‌ویژه اگر یک شبکه کامل از مرجع‌ها نیاز به به‌روزرسانی داشته باشد. اگر بتوانیم به جای آن مطمئن شویم که ساختار داده مورد نظر <em>در حافظه جابه‌جا نمی‌شود</em>، نیازی به به‌روزرسانی مرجع‌ها نخواهیم داشت. این دقیقاً همان چیزی است که بررسی‌کنندهٔ قرض‌گیری در راست نیاز دارد: در کد ایمن، از جابه‌جا کردن هر عنصری که مرجع فعالی به آن دارد جلوگیری می‌کند.</p>
+<p>با قرار دادن اشاره‌گر در <code>Pin&lt;P&gt;</code>، مقدار مورد اشاره را مقید می‌کنیم. اگر نوع آن <code>Unpin</code> نباشد، مقدار باید تا زمان پاک‌سازی در همان نشانی بماند. در <code>Pin&lt;Box&lt;SomeType&gt;&gt;</code>، این تضمین به مقدار <code>SomeType</code> روی هیپ مربوط است. شکل ۱۷-۶ این رابطه را نشان می‌دهد.</p>
 <figure>
 <img alt="Three boxes laid out side by side. The first is labeled “Pin”, the second “b1”, and the third “pinned”. Within “pinned” is a table labeled “fut”, with a single column; it represents a future with cells for each part of the data structure. Its first cell has the value “0”, its second cell has an arrow coming out of it and pointing to the fourth and final cell, which has the value “1” in it, and the third cell has dashed lines and an ellipsis to indicate there may be other parts to the data structure. All together, the “fut” table represents a future which is self-referential. An arrow leaves the box labeled “Pin”, goes through the box labeled “b1” and has terminates inside the “pinned” box at the “fut” table." src="img/trpl17-06.svg" class="center" />
-<figcaption>شکل 17-6: pin کردن یک `Box` که به یک نوع آینده خودارجاعی اشاره می‌کند.</figcaption>
+<figcaption>شکل ۱۷-۶: مقید کردن یک `Box` که به یک آیندهٔ خودارجاع اشاره می‌کند.</figcaption>
 </figure>
-<p>در واقع، اشاره‌گر (Pointer) <code>Box</code> هنوز می‌تواند به‌طور آزاد جابه‌جا شود. به یاد داشته باشید: ما به مطمئن شدن از اینکه داده‌ای که در نهایت به آن ارجاع داده می‌شود در جای خود باقی می‌ماند اهمیت می‌دهیم. اگر یک اشاره‌گر (Pointer) جابه‌جا شود اما داده‌ای که به آن اشاره می‌کند در همان مکان باقی بماند، همانطور که در شکل 17-7 نشان داده شده است، هیچ مشکلی پیش نمی‌آید. (چگونگی انجام این کار با یک <code>Pin</code> که یک <code>Box</code> را می‌پیچد فراتر از بحث این بخش خاص است، اما می‌تواند تمرین خوبی باشد! اگر به مستندات نوع‌ها و همچنین ماژول <code>std::pin</code> نگاه کنید، ممکن است بتوانید بفهمید چگونه این کار را انجام دهید.) نکته کلیدی این است که نوع خودارجاعی خود نمی‌تواند جابه‌جا شود، زیرا همچنان pin شده است.</p>
+<p>خودِ جعبه همچنان می‌تواند جابه‌جا شود. تا وقتی دادهٔ مورد اشاره در جای خود بماند، جابه‌جایی اشاره‌گر مشکلی ایجاد نمی‌کند (شکل ۱۷-۷). برای تمرین، مستندات نوع‌ها و ماژول <code>std::pin</code> را بخوانید و ببینید چطور می‌توان جعبهٔ درون <code>Pin</code> را جابه‌جا کرد و مقدار خودارجاع را در جای خود نگه داشت.</p>
 <figure>
 <img alt="Four boxes laid out in three rough columns, identical to the previous diagram with a change to the second column. Now there are two boxes in the second column, labeled “b1” and “b2”, “b1” is grayed out, and the arrow from “Pin” goes through “b2” instead of “b1”, indicating that the pointer has moved from “b1” to “b2”, but the data in “pinned” has not moved." src="img/trpl17-07.svg" class="center" />
-<figcaption>شکل 17-7: جابه‌جایی یک `Box` که به یک نوع آینده خودارجاعی اشاره می‌کند.</figcaption>
+<figcaption>شکل ۱۷-۷: جابه‌جایی یک `Box` که به یک آیندهٔ خودارجاع اشاره می‌کند.</figcaption>
 </figure>
-<p>با این حال، اکثر نوع‌ها کاملاً ایمن هستند که در حافظه جابه‌جا شوند، حتی اگر درون یک پوشش <code>Pin</code> قرار داشته باشند. ما فقط زمانی نیاز داریم به موضوع pinning فکر کنیم که آیتم‌ها دارای رفرانس‌های داخلی باشند. مقادیر اولیه‌ای مثل اعداد و Booleanها ایمن هستند، چون به‌وضوح هیچ رفرانس داخلی‌ای ندارند. بیشتر نوع‌هایی که معمولاً در Rust با آن‌ها کار می‌کنید نیز رفرانس داخلی ندارند. برای مثال، شما می‌توانید یک <code>Vec</code> را بدون نگرانی جابه‌جا کنید.</p>
-<p>با توجه به چیزهایی که تا این‌جا دیده‌ایم، اگر یک <code>Pin&lt;Vec&lt;String&gt;&gt;</code> داشته باشید، مجبورید تمام عملیات را از طریق APIهای امن اما محدودکننده‌ای که <code>Pin</code> ارائه می‌دهد انجام دهید، حتی با این‌که یک <code>Vec&lt;String&gt;</code> همیشه ایمن است که جابه‌جا شود—مشروط به این‌که رفرانس دیگری به آن وجود نداشته باشد. ما به روشی نیاز داریم تا به کامپایلر اعلام کنیم که در چنین مواردی جابه‌جایی آیتم‌ها مشکلی ندارد—و این دقیقاً جایی است که <code>Unpin</code> وارد می‌شود.</p>
-<p><code>Unpin</code> یک ویژگی علامت‌گذار (<em>marker trait</em>) است، مشابه ویژگی‌های <code>Send</code> و <code>Sync</code> که در فصل ۱۶ دیدیم، و بنابراین هیچ عملکردی از خود ندارد. ویژگی‌های علامت‌گذار فقط برای این وجود دارند که به کامپایلر بگویند استفاده از نوعی که یک ویژگی خاص را پیاده‌سازی می‌کند در یک زمینه خاص ایمن است. <code>Unpin</code> به کامپایلر اطلاع می‌دهد که یک نوع خاص <em>نیازی</em> به تضمین اینکه مقدار مربوطه به‌صورت ایمن جابه‌جا می‌شود، ندارد.</p>
+<p>جابه‌جایی مقدار بیشتر نوع‌ها در حافظه ایمن است، حتی اگر اشاره‌گر به آن مقدار درون <code>Pin</code> باشد. در این مثال، مرجع‌های درونی دلیل نیاز به مقیدسازی‌اند. جابه‌جایی مقادیر پایه، مانند اعداد و مقادیر بولی، ایمن است چون مرجع درونی ندارند. بیشتر نوع‌هایی که معمولاً در راست با آن‌ها کار می‌کنید نیز مرجع داخلی ندارند. برای مثال، شما می‌توانید یک <code>Vec</code> را بدون نگرانی جابه‌جا کنید.</p>
+<p>با توجه به چیزهایی که تا این‌جا دیده‌ایم، اگر یک <code>Pin&lt;&amp;mut Vec&lt;String&gt;&gt;</code> داشته باشید، مجبورید تمام عملیات را از طریق APIهای امن اما محدودکننده‌ای که <code>Pin</code> ارائه می‌دهد انجام دهید، حتی با این‌که جابه‌جایی <code>Vec&lt;String&gt;</code> ایمن است—مشروط به این‌که مرجع دیگری به آن وجود نداشته باشد. ما به روشی نیاز داریم تا به کامپایلر اعلام کنیم که در چنین مواردی جابه‌جایی عنصرها مشکلی ندارد—و این دقیقاً جایی است که <code>Unpin</code> وارد می‌شود.</p>
+<p><code>Unpin</code> مانند <code>Send</code> و <code>Sync</code> در فصل ۱۶ صفتی نشانگر است و متدی ندارد. این صفت به کامپایلر می‌گوید که ایمنی نوع به ثابت ماندن نشانی مقدار وابسته نیست، حتی وقتی با اشاره‌گری درون <code>Pin</code> به آن دسترسی داریم.</p>
 <p>مشابه <code>Send</code> و <code>Sync</code>، کامپایلر به‌طور خودکار <code>Unpin</code> را برای تمام انواعی که می‌تواند ثابت کند ایمن هستند، پیاده‌سازی می‌کند. یک مورد خاص، دوباره مشابه <code>Send</code> و <code>Sync</code>، این است که <code>Unpin</code> برای یک نوع <em>پیاده‌سازی نمی‌شود</em>. نشانه‌گذاری برای این حالت به شکل <code>impl !Unpin for <em>SomeType</em></code> است، که در آن <code><em>SomeType</em></code> نام نوعی است که <em>باید</em> آن تضمین‌ها را برای ایمن بودن، هر زمان که اشاره‌گری به آن نوع در یک <code>Pin</code> استفاده می‌شود، حفظ کند.</p>
-<p>به عبارت دیگر، دو نکته در مورد رابطه بین <code>Pin</code> و <code>Unpin</code> باید در نظر داشته باشید. اول، <code>Unpin</code> حالت “معمولی” است و <code>!Unpin</code> حالت خاص. دوم، اینکه آیا یک نوع ویژگی <code>Unpin</code> یا <code>!Unpin</code> را پیاده‌سازی می‌کند <em>فقط</em> زمانی اهمیت دارد که در حال استفاده از یک اشاره‌گر pin شده به آن نوع مانند <code>Pin&lt;&amp;mut <em>SomeType</em>&gt;</code> باشید.</p>
-<p>برای روشن‌تر کردن این موضوع، به یک <code>String</code> فکر کنید: این نوع دارای طول و کاراکترهای Unicode است که آن را تشکیل می‌دهند. ما می‌توانیم یک <code>String</code> را در <code>Pin</code> بسته‌بندی کنیم، همان‌طور که در شکل ۱۷-۸ دیده می‌شود. با این حال، <code>String</code> به طور خودکار ویژگی <code>Unpin</code> را پیاده‌سازی می‌کند، همان‌طور که بیشتر انواع دیگر در Rust این کار را انجام می‌دهند.</p>
+<p>به عبارت دیگر، دو نکته در مورد رابطه بین <code>Pin</code> و <code>Unpin</code> باید در نظر داشته باشید. اول، <code>Unpin</code> حالت “معمولی” است و <code>!Unpin</code> حالت خاص. دوم، اینکه آیا یک نوع صفت <code>Unpin</code> یا <code>!Unpin</code> را پیاده‌سازی می‌کند <em>فقط</em> زمانی اهمیت دارد که در حال استفاده از یک اشاره‌گر مقید به آن نوع مانند <code>Pin&lt;&amp;mut <em>SomeType</em>&gt;</code> باشید.</p>
+<p>برای روشن‌تر کردن این موضوع، به یک <code>String</code> فکر کنید: این نوع دارای طول و نویسه‌های یونیکد است که آن را تشکیل می‌دهند. ما می‌توانیم یک <code>String</code> را در <code>Pin</code> بسته‌بندی کنیم، همان‌طور که در شکل ۱۷-۸ دیده می‌شود. با این حال، <code>String</code> به‌طور خودکار صفت <code>Unpin</code> را پیاده‌سازی می‌کند، همان‌طور که بیشتر انواع دیگر در راست این کار را انجام می‌دهند.</p>
 <figure>
 <img alt="Concurrent work flow" src="img/trpl17-08.svg" class="center" />
-<figcaption>شکل ۱۷-۸: Pin کردن یک `String`؛ خط نقطه‌چین نشان می‌دهد که `String` ویژگی `Unpin` را پیاده‌سازی می‌کند و بنابراین pin نشده است.</figcaption>
+<figcaption>شکل ۱۷-۸: Pin کردن یک `String`؛ خط نقطه‌چین نشان می‌دهد که `String` صفت `Unpin` را پیاده‌سازی می‌کند و بنابراین pin نشده است.</figcaption>
 </figure>
-<p>در نتیجه، می‌توانیم کارهایی انجام دهیم که اگر <code>String</code> ویژگی <code>!Unpin</code> را پیاده‌سازی می‌کرد غیرقانونی بود، مانند جایگزین کردن یک رشته با رشته‌ای دیگر در همان مکان حافظه، همان‌طور که در شکل ۱۷-۹ نشان داده شده است. این کار قرارداد <code>Pin</code> را نقض نمی‌کند، زیرا <code>String</code> هیچ مرجع داخلی ندارد که جابه‌جایی آن را ناایمن کند! این دقیقاً دلیلی است که ویژگی <code>Unpin</code> را به جای <code>!Unpin</code> پیاده‌سازی می‌کند.</p>
+<p>در نتیجه، می‌توانیم کارهایی انجام دهیم که اگر <code>String</code> صفت <code>!Unpin</code> را پیاده‌سازی می‌کرد غیرقانونی بود، مانند جایگزین کردن یک رشته با رشته‌ای دیگر در همان مکان حافظه، همان‌طور که در شکل ۱۷-۹ نشان داده شده است. این کار قرارداد <code>Pin</code> را نقض نمی‌کند، زیرا <code>String</code> هیچ مرجع داخلی ندارد که جابه‌جایی آن را ناایمن کند! این دقیقاً دلیلی است که صفت <code>Unpin</code> را به جای <code>!Unpin</code> پیاده‌سازی می‌کند.</p>
 <figure>
 <img alt="Concurrent work flow" src="img/trpl17-09.svg" class="center" />
-<figcaption>شکل 17-9: جایگزینی یک String با یک String کاملاً متفاوت در حافظه.</figcaption>
+<figcaption>شکل ۱۷-9: جایگزینی یک String با یک String کاملاً متفاوت در حافظه.</figcaption>
 </figure>
-<p>اکنون به‌اندازه کافی می‌دانیم تا خطاهایی که برای آن فراخوانی <code>join_all</code> در فهرست 17-17 گزارش شدند را درک کنیم. ما در ابتدا سعی کردیم آینده‌های تولیدشده توسط بلوک‌های async را به یک <code>Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt;</code> منتقل کنیم، اما همان‌طور که دیدیم، این آینده‌ها ممکن است ارجاعات داخلی داشته باشند، بنابراین ویژگی <code>Unpin</code> را پیاده‌سازی نمی‌کنند. آن‌ها نیاز به pin شدن دارند، و سپس می‌توانیم نوع <code>Pin</code> را به <code>Vec</code> ارسال کنیم، با اطمینان از اینکه داده‌های زیربنایی در آینده‌ها <em>جابه‌جا نخواهند شد</em>.</p>
-<p><code>Pin</code> و <code>Unpin</code> بیشتر برای ساخت کتابخانه‌های سطح پایین یا وقتی که خودتان یک runtime می‌سازید مهم هستند، نه برای کد روزمره راست. وقتی این Traits را در پیام‌های خطا مشاهده می‌کنید، اکنون ایده بهتری از نحوه رفع کد خواهید داشت!</p>
+<p>حالا می‌توانیم خطای قطعه‌کد ۱۷-۲۳ را توضیح دهیم. عناصر بردار از نوع <code>Box&lt;dyn Future&lt;Output = ()&gt;&gt;</code> بودند و شیء صفت تضمین <code>Unpin</code> نداشت. بعضی آینده‌ها می‌توانند مرجع درونی داشته باشند و پس از مقید شدن نباید در حافظه جابه‌جا شوند. اگر اشاره‌گر مقید را در بردار بگذاریم، جابه‌جایی خود اشاره‌گر آینده را جابه‌جا نمی‌کند.</p>
+<p>در قطعه‌کد ۱۷-۲۴، ماکروی <code>pin!</code> را در محل تعریف هر سه آینده
+فرا می‌خوانیم و نوع شیء صفت را تغییر می‌دهیم.</p>
+<figure class="listing" id="listing-17-24">
+<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
+</span><span class="boring">
+</span>use std::pin::{Pin, pin};
+
+// --snip--
+
+<span class="boring">use std::time::Duration;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    trpl::block_on(async {
+</span><span class="boring">        let (tx, mut rx) = trpl::channel();
+</span><span class="boring">
+</span><span class="boring">        let tx1 = tx.clone();
+</span>        let tx1_fut = pin!(async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("hi"),
+</span><span class="boring">                String::from("from"),
+</span><span class="boring">                String::from("the"),
+</span><span class="boring">                String::from("future"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx1.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        });
+
+        let rx_fut = pin!(async {
+            // --snip--
+<span class="boring">            while let Some(value) = rx.recv().await {
+</span><span class="boring">                println!("received '{value}'");
+</span><span class="boring">            }
+</span>        });
+
+        let tx_fut = pin!(async move {
+            // --snip--
+<span class="boring">            let vals = vec![
+</span><span class="boring">                String::from("more"),
+</span><span class="boring">                String::from("messages"),
+</span><span class="boring">                String::from("for"),
+</span><span class="boring">                String::from("you"),
+</span><span class="boring">            ];
+</span><span class="boring">
+</span><span class="boring">            for val in vals {
+</span><span class="boring">                tx.send(val).unwrap();
+</span><span class="boring">                trpl::sleep(Duration::from_secs(1)).await;
+</span><span class="boring">            }
+</span>        });
+
+        let futures: Vec&lt;Pin&lt;&amp;mut dyn Future&lt;Output = ()&gt;&gt;&gt; =
+            vec![tx1_fut, rx_fut, tx_fut];
+<span class="boring">
+</span><span class="boring">        trpl::join_all(futures).await;
+</span><span class="boring">    });
+</span><span class="boring">}</span></code></pre></pre>
+<figcaption><a href="#listing-17-24">Listing 17-24</a>: ثابت کردن futureها برای انتقال آن‌ها به بردار</figcaption>
+</figure>
+<p>حالا مثال کامپایل و اجرا می‌شود. می‌توانیم در زمان اجرا آینده‌هایی
+به بردار اضافه کنیم یا از آن برداریم و سپس منتظر همهٔ آن‌ها بمانیم.</p>
+<p><code>Pin</code> و <code>Unpin</code> بیشتر برای ساخت کتابخانه‌های سطح پایین یا وقتی که خودتان یک محیط اجرا می‌سازید مهم هستند، نه برای کد روزمره راست. وقتی این صفت‌ها را در پیام‌های خطا مشاهده می‌کنید، اکنون ایده بهتری از نحوه رفع کد خواهید داشت!</p>
 <blockquote>
 <p>نکته: این ترکیب <code>Pin</code> و <code>Unpin</code> اجازه می‌دهد که یک کلاس کامل از نوع‌های پیچیده در راست ایمن باشند که در غیر این صورت به دلیل خودارجاعی بودن دشوار برای پیاده‌سازی هستند. نوع‌هایی که نیاز به <code>Pin</code> دارند <em>بیشتر</em> در راست async امروزی ظاهر می‌شوند، اما ممکن است—بسیار به‌ندرت!—در زمینه‌های دیگر نیز ببینید.</p>
 <p>جزئیات نحوه کار <code>Pin</code> و <code>Unpin</code> و قوانینی که باید رعایت کنند، به‌طور گسترده در مستندات API برای <code>std::pin</code> پوشش داده شده‌اند، بنابراین اگر می‌خواهید آن‌ها را عمیق‌تر درک کنید، این مکان خوبی برای شروع است.</p>
@@ -342,9 +461,10 @@ pub trait Future {
 <li><a href="https://rust-lang.github.io/async-book/04_pinning/01_chapter.html">Chapter 4: Pinning</a></li>
 </ul>
 </blockquote>
-<h3 id="the-stream-trait"><a class="header" href="#the-stream-trait">The Stream Trait</a></h3>
-<p>اکنون که درک عمیق‌تری از Traits‌های <code>Future</code>، <code>Pin</code>، و <code>Unpin</code> داریم، می‌توانیم توجه خود را به Trait <code>Stream</code> معطوف کنیم. همانطور که در بخش معرفی streams توضیح داده شد، streams مشابه iteratorهای ناهمگام هستند. برخلاف <code>Iterator</code> و <code>Future</code>، در زمان نگارش این متن، تعریف <code>Stream</code> در کتابخانه استاندارد وجود ندارد، اما یک تعریف بسیار رایج از crate <code>futures</code> وجود دارد که در سراسر اکوسیستم استفاده می‌شود.</p>
-<p>بیایید تعاریف Traits‌های <code>Iterator</code> و <code>Future</code> را مرور کنیم تا بتوانیم تصور کنیم یک Trait <code>Stream</code> که این دو را ترکیب می‌کند چگونه ممکن است به نظر برسد. از <code>Iterator</code>، مفهوم یک توالی را داریم: متد <code>next</code> آن یک <code>Option&lt;Self::Item&gt;</code> فراهم می‌کند. از <code>Future</code>، مفهوم آماده شدن در طول زمان را داریم: متد <code>poll</code> آن یک <code>Poll&lt;Self::Output&gt;</code> فراهم می‌کند. برای نمایش یک توالی از آیتم‌هایی که در طول زمان آماده می‌شوند، یک Trait <code>Stream</code> تعریف می‌کنیم که این ویژگی‌ها را ترکیب می‌کند:</p>
+<p><a id="the-stream-trait"></a></p>
+<h3 id="صفت-stream"><a class="header" href="#صفت-stream">صفت <code>Stream</code></a></h3>
+<p>حالا که با صفت‌های <code>Future</code> و <code>Unpin</code> و نوع <code>Pin</code> بهتر آشنا شده‌ایم، به صفت <code>Stream</code> می‌پردازیم. همان‌طور که در بخش معرفی جریان‌ها توضیح داده شد، جریان‌ها مشابه پیمایشگرهای ناهمگام هستند. برخلاف <code>Iterator</code> و <code>Future</code>، در زمان نگارش این متن، تعریف <code>Stream</code> در کتابخانه استاندارد وجود ندارد، اما یک تعریف بسیار رایج از کریت <code>futures</code> وجود دارد که در سراسر زیست‌بوم استفاده می‌شود.</p>
+<p>بیایید تعاریف صفت‌های <code>Iterator</code> و <code>Future</code> را مرور کنیم تا بتوانیم تصور کنیم یک صفت <code>Stream</code> که این دو را ترکیب می‌کند چگونه ممکن است به نظر برسد. از <code>Iterator</code>، مفهوم یک توالی را داریم: متد <code>next</code> آن یک <code>Option&lt;Self::Item&gt;</code> فراهم می‌کند. از <code>Future</code>، مفهوم آماده شدن در طول زمان را داریم: متد <code>poll</code> آن یک <code>Poll&lt;Self::Output&gt;</code> فراهم می‌کند. برای نمایش یک توالی از عنصرهایی که در طول زمان آماده می‌شوند، یک صفت <code>Stream</code> تعریف می‌کنیم که این صفت‌ها را ترکیب می‌کند:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use std::pin::Pin;
@@ -359,10 +479,10 @@ trait Stream {
     ) -&gt; Poll&lt;Option&lt;Self::Item&gt;&gt;;
 }
 <span class="boring">}</span></code></pre></pre>
-<p>Trait <code>Stream</code> یک نوع مرتبط به نام <code>Item</code> برای نوع آیتم‌هایی که توسط stream تولید می‌شوند تعریف می‌کند. این مشابه با <code>Iterator</code> است: ممکن است تعداد این آیتم‌ها صفر تا بی‌نهایت باشد، برخلاف <code>Future</code> که همیشه یک <code>Output</code> واحد دارد (حتی اگر نوع واحد <code>()</code> باشد).</p>
-<p><code>Stream</code> همچنین یک متد برای دریافت این آیتم‌ها تعریف می‌کند. ما آن را <code>poll_next</code> می‌نامیم تا واضح باشد که این متد به همان روشی که <code>Future::poll</code> بررسی می‌کند، آیتم‌ها را بررسی می‌کند و به همان روشی که <code>Iterator::next</code> یک توالی از آیتم‌ها تولید می‌کند، آیتم‌ها را تولید می‌کند. نوع بازگشتی آن <code>Poll</code> را با <code>Option</code> ترکیب می‌کند. نوع خارجی <code>Poll</code> است، زیرا باید برای آماده بودن بررسی شود، همان‌طور که یک آینده بررسی می‌شود. نوع داخلی <code>Option</code> است، زیرا باید نشان دهد که آیا پیام‌های بیشتری وجود دارد یا نه، همان‌طور که یک iterator انجام می‌دهد.</p>
-<p>چیزی بسیار مشابه با این احتمالاً در نهایت به‌عنوان بخشی از کتابخانه استاندارد راست استانداردسازی خواهد شد. در حال حاضر، این Trait بخشی از ابزار اکثر runtime‌ها است، بنابراین می‌توانید روی آن حساب کنید و همه چیزهایی که در ادامه می‌بینید عموماً قابل اعمال هستند!</p>
-<p>با این حال، در مثالی که در بخش مربوط به streams دیدیم، ما از <code>poll_next</code> یا <code>Stream</code> استفاده نکردیم، بلکه از <code>next</code> و <code>StreamExt</code> استفاده کردیم. البته می‌توانیم مستقیماً از API <code>poll_next</code> استفاده کنیم و ماشین‌های حالت <code>Stream</code> خود را با دست بنویسیم، همان‌طور که می‌توانیم مستقیماً از طریق متد <code>poll</code> با آینده‌ها کار کنیم. اما استفاده از <code>await</code> بسیار دلپذیرتر است، بنابراین Trait <code>StreamExt</code> متد <code>next</code> را فراهم می‌کند تا بتوانیم دقیقاً این کار را انجام دهیم.</p>
+<p>صفت <code>Stream</code> یک نوع مرتبط به نام <code>Item</code> برای نوع عنصرهایی که توسط stream تولید می‌شوند تعریف می‌کند. این مشابه با <code>Iterator</code> است: ممکن است تعداد این عنصرها صفر تا بی‌نهایت باشد، برخلاف <code>Future</code> که همیشه یک <code>Output</code> واحد دارد (حتی اگر نوع واحد <code>()</code> باشد).</p>
+<p>متد <code>poll_next</code> مانند <code>Future::poll</code> وضعیت آمادگی را وارسی می‌کند و مانند <code>Iterator::next</code> عنصر بعدی را می‌دهد. نوع بازگشتی <code>Poll&lt;Option&lt;Self::Item&gt;&gt;</code> این دو نقش را جدا می‌کند. <code>Poll</code> نشان می‌دهد نتیجهٔ وارسی آماده است یا خیر. در حالت آماده، <code>Some</code> عنصر بعدی و <code>None</code> پایان دنباله را نشان می‌دهد.</p>
+<p>چیزی بسیار مشابه با این احتمالاً در نهایت به‌عنوان بخشی از کتابخانه استاندارد راست استانداردسازی خواهد شد. در حال حاضر، این صفت بخشی از ابزار اکثر محیط‌های اجرا است، بنابراین می‌توانید روی آن حساب کنید و همه چیزهایی که در ادامه می‌بینید عموماً قابل اعمال هستند!</p>
+<p>با این حال، در مثال‌های بخش <a href="ch17-04-streams.html">«جریان‌ها، دنباله‌ای از نتایج ناهمگام»</a><!-- ignore -->، ما از <code>poll_next</code> یا <code>Stream</code> استفاده نکردیم، بلکه از <code>next</code> و <code>StreamExt</code> استفاده کردیم. البته می‌توانیم مستقیماً از API <code>poll_next</code> استفاده کنیم و ماشین‌های حالت <code>Stream</code> خود را با دست بنویسیم، همان‌طور که می‌توانیم مستقیماً از طریق متد <code>poll</code> با آینده‌ها کار کنیم. اما استفاده از <code>await</code> بسیار دلپذیرتر است، بنابراین صفت <code>StreamExt</code> متد <code>next</code> را فراهم می‌کند تا بتوانیم دقیقاً این کار را انجام دهیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">use std::pin::Pin;
@@ -389,13 +509,13 @@ TODO: update this if/when tokio/etc. update their MSRV and switch to using async
 in traits, since the lack thereof is the reason they do not yet have this.
 -->
 <blockquote>
-<p>نکته: تعریف واقعی که قبلاً در این فصل استفاده کردیم کمی متفاوت به نظر می‌رسد، زیرا از نسخه‌هایی از راست پشتیبانی می‌کند که هنوز از استفاده از توابع async در Traits پشتیبانی نمی‌کنند. در نتیجه، این‌گونه به نظر می‌رسد:</p>
+<p>نکته: تعریف واقعی که قبلاً در این فصل استفاده کردیم کمی متفاوت به نظر می‌رسد، زیرا از نسخه‌هایی از راست پشتیبانی می‌کند که هنوز از استفاده از توابع async در صفت‌ها پشتیبانی نمی‌کنند. در نتیجه، این‌گونه به نظر می‌رسد:</p>
 <pre><code class="language-rust ignore">fn next(&amp;mut self) -&gt; Next&lt;'_, Self&gt; where Self: Unpin;</code></pre>
 <p>نوع <code>Next</code> یک <code>struct</code> است که <code>Future</code> را پیاده‌سازی می‌کند و راهی برای نام‌گذاری طول عمر ارجاع به <code>self</code> با <code>Next&lt;'_, Self&gt;</code> فراهم می‌کند، به‌طوری که <code>await</code> بتواند با این متد کار کند!</p>
 </blockquote>
-<p>Trait <code>StreamExt</code> همچنین محل تمام متدهای جالبی است که می‌توان با streams استفاده کرد. <code>StreamExt</code> به‌طور خودکار برای هر نوعی که <code>Stream</code> را پیاده‌سازی کند، پیاده‌سازی می‌شود، اما این Traits به‌طور جداگانه تعریف شده‌اند تا جامعه بتواند به‌صورت جداگانه روی Trait بنیادی و API‌های راحتی کار کند.</p>
-<p>در نسخه <code>StreamExt</code> استفاده‌شده در crate <code>trpl</code>، این Trait نه تنها متد <code>next</code> را تعریف می‌کند، بلکه یک پیاده‌سازی از <code>next</code> ارائه می‌دهد که جزئیات فراخوانی <code>Stream::poll_next</code> را به‌درستی مدیریت می‌کند. این بدان معناست که حتی زمانی که نیاز دارید نوع داده‌های جریان خود را بنویسید، فقط کافی است <code>Stream</code> را پیاده‌سازی کنید، و سپس هرکسی که از نوع داده شما استفاده کند، می‌تواند به‌طور خودکار از <code>StreamExt</code> و متدهای آن با آن استفاده کند.</p>
-<p>این تمام چیزی است که درباره جزئیات سطح پایین این Traits پوشش خواهیم داد. برای جمع‌بندی، بیایید در نظر بگیریم که چگونه آینده‌ها (شامل streams)، تسک‌ها، و نخ‌ها همگی با هم سازگار هستند!</p>
+<p>صفت <code>StreamExt</code> همچنین محل تمام متدهای جالبی است که می‌توان با جریان‌ها استفاده کرد. <code>StreamExt</code> به‌طور خودکار برای هر نوعی که <code>Stream</code> را پیاده‌سازی کند، پیاده‌سازی می‌شود، اما این صفت‌ها به‌طور جداگانه تعریف شده‌اند تا جامعه بتواند به‌صورت جداگانه روی صفت بنیادی و API‌های راحتی کار کند.</p>
+<p>در نسخه <code>StreamExt</code> استفاده‌شده در کریت <code>trpl</code>، این صفت نه تنها متد <code>next</code> را تعریف می‌کند، بلکه یک پیاده‌سازی از <code>next</code> ارائه می‌دهد که جزئیات فراخوانی <code>Stream::poll_next</code> را به‌درستی مدیریت می‌کند. این بدان معناست که حتی زمانی که نیاز دارید نوع داده‌های جریان خود را بنویسید، فقط کافی است <code>Stream</code> را پیاده‌سازی کنید، و سپس هرکسی که از نوع داده شما استفاده کند، می‌تواند به‌طور خودکار از <code>StreamExt</code> و متدهای آن با آن استفاده کند.</p>
+<p>این تمام چیزی است که درباره جزئیات سطح پایین این صفت‌ها پوشش خواهیم داد. برای جمع‌بندی، بیایید در نظر بگیریم که چگونه آینده‌ها (شامل جریان‌ها)، تسک‌ها، و نخ‌ها همگی با هم سازگار هستند!</p>
 
                     </main>
 
@@ -426,22 +546,6 @@ in traits, since the lack thereof is the reason they do not yet have this.
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -460,7 +564,6 @@ in traits, since the lack thereof is the reason they do not yet have this.
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

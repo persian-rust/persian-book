@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,33 +160,25 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="پیادهسازی-یک-الگوی-طراحی-شیگرا"><a class="header" href="#پیادهسازی-یک-الگوی-طراحی-شیگرا">پیاده‌سازی یک الگوی طراحی شی‌گرا</a></h2>
-<p><em>الگوی وضعیت</em> یک الگوی طراحی شی‌گرا است. هسته این الگو این است که مجموعه‌ای از وضعیت‌ها را که یک مقدار می‌تواند
-به‌طور داخلی داشته باشد، تعریف کنیم. این وضعیت‌ها با مجموعه‌ای از <em>اشیای وضعیت</em> نمایش داده می‌شوند و رفتار مقدار
-بر اساس وضعیت آن تغییر می‌کند. قصد داریم مثالی از یک ساختار blog post (پست وبلاگ) را بررسی کنیم که یک فیلد برای
-نگه‌داشتن وضعیت دارد. این وضعیت یک شیء از مجموعه “پیش‌نویس” (draft)، “در حال بررسی” (review)، یا “منتشرشده”
-(published) خواهد بود.</p>
-<p>اشیای وضعیت قابلیت‌هایی را به اشتراک می‌گذارند: در Rust، البته، ما از ساختارها (structs) و صفت‌ها (traits) به جای
-اشیا و ارث‌بری استفاده می‌کنیم. هر شیء وضعیت مسئول رفتار خود و مدیریت زمانی است که باید به وضعیت دیگری تغییر کند.
-مقداری که یک شیء وضعیت را نگه می‌دارد، هیچ اطلاعی از رفتارهای مختلف وضعیت‌ها یا زمان تغییر وضعیت ندارد.</p>
-<p>مزیت استفاده از الگوی وضعیت این است که وقتی نیازهای تجاری برنامه تغییر می‌کنند، نیازی به تغییر کد مقداری که وضعیت
-را نگه می‌دارد یا کدی که از آن مقدار استفاده می‌کند، نداریم. تنها لازم است کد داخل یکی از اشیای وضعیت را برای تغییر
-قوانین آن یا شاید اضافه کردن اشیای وضعیت جدید به‌روزرسانی کنیم.</p>
-<p>ابتدا الگوی وضعیت را به روش سنتی شی‌گرایی پیاده‌سازی می‌کنیم، سپس از رویکردی که در Rust طبیعی‌تر است استفاده خواهیم
-کرد. بیایید به‌صورت مرحله‌به‌مرحله پیاده‌سازی یک فرآیند کاری پست وبلاگ با استفاده از الگوی وضعیت را بررسی کنیم.</p>
-<p>قابلیت نهایی به این شکل خواهد بود:</p>
+                        <p><a id="implementing-an-object-oriented-design-pattern"></a></p>
+<h2 id="پیادهسازی-یک-الگوی-طراحی-شیگرا"><a class="header" href="#پیادهسازی-یک-الگوی-طراحی-شیگرا">پیاده‌سازی یک الگوی طراحی شی‌گرا</a></h2>
+<p><em>الگوی وضعیت</em> (state pattern) یکی از الگوهای طراحی شی‌گراست. در این الگو مجموعه‌ای از وضعیت‌های درونی را برای یک مقدار تعریف می‌کنیم. هر وضعیت را یک <em>شیء وضعیت</em> نمایش می‌دهد و رفتار مقدار بر اساس وضعیت فعلی آن تغییر می‌کند. در این مثال، ساختاری برای نوشتهٔ وبلاگ می‌سازیم که در یکی از فیلدهایش شیئی برای وضعیت «پیش‌نویس»، «در انتظار بازبینی» یا «منتشرشده» نگه می‌دارد.</p>
+<p>اشیای وضعیت رفتار مشترکی دارند. در راست این رفتار را با ساختارها و صفت‌ها بیان می‌کنیم. هر شیء وضعیت مسئول رفتار خودش است و تعیین می‌کند چه زمانی باید به وضعیت دیگری گذر کند. مقداری که شیء وضعیت را نگه می‌دارد، از تفاوت رفتار وضعیت‌ها و زمان گذر میان آن‌ها اطلاعی ندارد.</p>
+<p>مزیت این الگو آن است که با تغییر نیازمندی‌های کسب‌وکار، لازم نیست کد مقدارِ نگه‌دارندهٔ وضعیت یا کد استفاده‌کننده از آن را تغییر دهیم. کافی است قواعد را در یکی از اشیای وضعیت تغییر دهیم یا شیء وضعیت تازه‌ای اضافه کنیم.</p>
+<p>ابتدا الگو را به شیوهٔ سنتی شی‌گرا پیاده می‌کنیم و سپس روشی را به کار می‌بریم که با سبک راست سازگارتر است. گردش کار انتشار نوشتهٔ وبلاگ را گام‌به‌گام می‌سازیم.</p>
+<p>رفتار نهایی چنین است:</p>
 <ol>
-<li>یک پست وبلاگ به‌صورت یک پیش‌نویس خالی شروع می‌شود.</li>
-<li>وقتی پیش‌نویس تمام شد، بررسی پست درخواست می‌شود.</li>
-<li>وقتی پست تأیید شد، منتشر می‌شود.</li>
-<li>تنها پست‌های وبلاگی که منتشر شده‌اند متن را برای چاپ بازمی‌گردانند، بنابراین پست‌های تأییدنشده نمی‌توانند به‌طور
-تصادفی منتشر شوند.</li>
+<li>نوشتهٔ وبلاگ با پیش‌نویسی خالی آغاز می‌شود.</li>
+<li>پس از تکمیل پیش‌نویس، برای نوشته درخواست بازبینی می‌دهیم.</li>
+<li>پس از تأیید، نوشته منتشر می‌شود.</li>
+<li>فقط نوشتهٔ منتشرشده متن را برای چاپ برمی‌گرداند تا نوشتهٔ تأییدنشده به‌اشتباه منتشر نشود.</li>
 </ol>
-<p>هر تغییر دیگری که روی یک پست تلاش شود نباید تأثیری داشته باشد. برای مثال، اگر بخواهیم یک پست وبلاگ پیش‌نویس را
-قبل از درخواست بررسی تأیید کنیم، پست باید به‌عنوان پیش‌نویس منتشرنشده باقی بماند.</p>
-<h3 id="یک-تلاش-سنتی-شیءگرایانه"><a class="header" href="#یک-تلاش-سنتی-شیءگرایانه">یک تلاش سنتی شیء‌گرایانه</a></h3>
-<p>راه‌های بی‌شماری برای ساختاردهی کد به‌منظور حل یک مسئله وجود دارد که هرکدام با معایب و مزایای متفاوتی همراه‌اند. پیاده‌سازی این بخش بیشتر به سبک سنتی شیءگرایانه نزدیک است، که در Rust قابل نوشتن است، اما از برخی نقاط قوت Rust بهره نمی‌برد. در ادامه، راه‌حل متفاوتی را نشان خواهیم داد که هنوز از الگوی طراحی شیءگرایانه استفاده می‌کند اما به‌گونه‌ای ساختار یافته که ممکن است برای برنامه‌نویسان با تجربه‌ی شیءگرایی کمتر آشنا باشد. این دو راه‌حل را با هم مقایسه خواهیم کرد تا تفاوت‌ها و معایب و مزایای طراحی کد Rust به شکلی متفاوت نسبت به زبان‌های دیگر را تجربه کنیم.</p>
-<p>لیستینگ 18-11 این روند کاری را به‌صورت کد نشان می‌دهد: این یک نمونه استفاده از API است که در کتابخانه‌ای به نام <code>blog</code> پیاده‌سازی خواهیم کرد. این کد هنوز کامپایل نمی‌شود، زیرا <code>crate</code> مربوط به <code>blog</code> را پیاده‌سازی نکرده‌ایم.</p>
+<p>هر تلاش دیگری برای تغییر وضعیت نوشته باید بی‌اثر باشد. برای نمونه، اگر پیش‌نویس را پیش از درخواست بازبینی تأیید کنیم، باید همچنان پیش‌نویسی منتشرنشده بماند.</p>
+<p><a id="a-traditional-object-oriented-attempt"></a>
+<a id="attempting-traditional-object-oriented-style"></a></p>
+<h3 id="پیادهسازی-به-سبک-سنتی-شیگرا"><a class="header" href="#پیادهسازی-به-سبک-سنتی-شیگرا">پیاده‌سازی به سبک سنتی شی‌گرا</a></h3>
+<p>برای حل یک مسئله می‌توان کد را به شیوه‌های بی‌شماری سازمان داد که هر کدام مزایا و محدودیت‌های خود را دارند. پیاده‌سازی این بخش به سبک سنتی شی‌گرا نزدیک است. می‌توان آن را در راست نوشت، هرچند از برخی نقاط قوت زبان بهره نمی‌گیرد. بعدتر روشی دیگر را نشان می‌دهیم که همان الگوی شی‌گرا را حفظ می‌کند، اما ساختارش ممکن است برای برنامه‌نویسان آشنا با شیءگرایی کمتر آشنا باشد. مقایسهٔ این دو راه‌حل، مزایا و محدودیت‌های طراحی کد به سبک راست را در برابر سبک زبان‌های دیگر روشن می‌کند.</p>
+<p>قطعه‌کد ۱۸-۱۱ این گردش کار را به‌صورت نمونه‌ای از کاربرد API نشان می‌دهد که قرار است در کریت کتابخانه‌ای <code>blog</code> پیاده کنیم. این کد هنوز کامپایل نمی‌شود، چون کریت <code>blog</code> را پیاده نکرده‌ایم.</p>
 <figure class="listing" id="listing-18-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use blog::Post;
@@ -226,23 +195,16 @@ fn main() {
     post.approve();
     assert_eq!("I ate a salad for lunch today", post.content());
 }</code></pre>
-<figcaption><a href="#listing-18-11">Listing 18-11</a>: کدی که رفتار مورد نظر ما برای crate <code>blog</code> را نشان می‌دهد</figcaption>
+<figcaption><a href="#listing-18-11">Listing 18-11</a>: نمونه‌ای از رفتار مورد انتظار کریت blog</figcaption>
 </figure>
-<p>ما می‌خواهیم به کاربر اجازه دهیم یک پست وبلاگ پیش‌نویس جدید با <code>Post::new</code> ایجاد کند. می‌خواهیم امکان اضافه کردن
-متن به پست وبلاگ را فراهم کنیم. اگر فوراً بخواهیم محتوای پست را دریافت کنیم، قبل از تأیید، نباید هیچ متنی دریافت
-کنیم، زیرا پست هنوز یک پیش‌نویس است. ما از <code>assert_eq!</code> در کد برای اهداف نمایشی استفاده کرده‌ایم. یک تست واحد عالی
-برای این مورد این است که تأیید کنیم یک پست وبلاگ پیش‌نویس یک رشته خالی از متد <code>content</code> بازمی‌گرداند، اما قصد نداریم
-برای این مثال تست بنویسیم.</p>
-<p>سپس می‌خواهیم امکان درخواست بررسی برای پست فراهم شود و می‌خواهیم <code>content</code> در حین انتظار برای بررسی یک رشته خالی
-بازگرداند. وقتی پست تأیید شود، باید منتشر شود، به این معنی که متن پست هنگام فراخوانی <code>content</code> بازگردانده خواهد شد.</p>
-<p>توجه کنید که تنها نوعی که از crate با آن تعامل داریم، نوع <code>Post</code> است. این نوع از الگوی حالت (state pattern) استفاده خواهد کرد و یک مقدار نگه می‌دارد که یکی از سه شیء حالت مختلف را نمایندگی می‌کند—حالت‌های پیش‌نویس (draft)، بازبینی (review) یا منتشر شده (published). تغییر از یک حالت به حالت دیگر به‌صورت داخلی و درون نوع <code>Post</code> مدیریت می‌شود. این حالت‌ها در پاسخ به متدهایی که کاربران کتابخانه روی نمونه‌ی <code>Post</code> فراخوانی می‌کنند تغییر می‌کنند، اما کاربران نیازی به مدیریت مستقیم تغییرات حالت ندارند. همچنین، کاربران نمی‌توانند در مدیریت حالت‌ها اشتباه کنند، مثلاً ارسال پستی قبل از بازبینی آن.</p>
-<h4 id="تعریف-post-و-ایجاد-یک-نمونهی-جدید-در-حالت-پیشنویس-draft"><a class="header" href="#تعریف-post-و-ایجاد-یک-نمونهی-جدید-در-حالت-پیشنویس-draft">تعریف <code>Post</code> و ایجاد یک نمونه‌ی جدید در حالت پیش‌نویس (Draft)</a></h4>
-<p>بیایید پیاده‌سازی کتابخانه را شروع کنیم! می‌دانیم که به یک ساختار <code>Post</code> عمومی نیاز داریم که مقداری محتوا را نگه
-می‌دارد، بنابراین با تعریف این ساختار و یک تابع مرتبط <code>new</code> عمومی برای ایجاد یک نمونه از <code>Post</code> شروع می‌کنیم. این
-تعاریف در لیستینگ 18-12 آمده‌اند. همچنین، یک صفت خصوصی <code>State</code> ایجاد خواهیم کرد که رفتاری را که تمام اشیای وضعیت
-برای <code>Post</code> باید داشته باشند تعریف می‌کند.</p>
-<p>سپس، <code>Post</code> یک شیء صفت <code>Box&lt;dyn State&gt;</code> را درون یک <code>Option&lt;T&gt;</code> در یک فیلد خصوصی به نام <code>state</code> نگه خواهد داشت تا
-شیء وضعیت را مدیریت کند. در ادامه خواهید دید که چرا <code>Option&lt;T&gt;</code> ضروری است.</p>
+<p>می‌خواهیم کاربر با <code>Post::new</code> پیش‌نویس تازه‌ای بسازد و بتواند به آن متن اضافه کند. اگر بلافاصله و پیش از تأیید، محتوای نوشته را بخواهیم، نباید متنی بگیریم، چون نوشته هنوز پیش‌نویس است. در این مثال برای نمایش رفتار از <code>assert_eq!</code> استفاده کرده‌ایم. بررسی بازگشت رشتهٔ خالی از متد <code>content</code> برای پیش‌نویس، آزمون واحد مناسبی است، هرچند برای این مثال آزمونی نمی‌نویسیم.</p>
+<p>سپس می‌خواهیم بتوانیم برای نوشته درخواست بازبینی بدهیم. تا وقتی نوشته در انتظار بازبینی است، <code>content</code> باید رشته‌ای خالی برگرداند. با تأیید نوشته، آن را منتشر می‌کنیم و از آن پس <code>content</code> متن نوشته را برمی‌گرداند.</p>
+<p><code>Post</code> تنها نوعی است که کاربر از این کریت به کار می‌گیرد. این نوع با الگوی وضعیت، یکی از سه شیء «پیش‌نویس»، «در انتظار بازبینی» و «منتشرشده» را نگه می‌دارد. گذر میان وضعیت‌ها در خود <code>Post</code> مدیریت می‌شود و در پاسخ به فراخوانی متدهای آن رخ می‌دهد. بنابراین کاربران کتابخانه لازم نیست خودشان وضعیت را عوض کنند و نمی‌توانند مثلاً نوشته‌ای را پیش از بازبینی منتشر کنند.</p>
+<p><a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
+<a id="defining-post-and-creating-a-new-instance"></a></p>
+<h4 id="تعریف-post-و-ساخت-نمونهای-تازه"><a class="header" href="#تعریف-post-و-ساخت-نمونهای-تازه">تعریف <code>Post</code> و ساخت نمونه‌ای تازه</a></h4>
+<p>پیاده‌سازی کتابخانه را با ساختار عمومی <code>Post</code> آغاز می‌کنیم که متن نوشته را نگه می‌دارد. تابع وابستهٔ عمومی <code>new</code> نمونه‌ای از این ساختار می‌سازد. همچنین صفت خصوصی <code>State</code> را تعریف می‌کنیم تا رفتار لازم برای همهٔ اشیای وضعیت <code>Post</code> را مشخص کند.</p>
+<p><code>Post</code> در فیلد خصوصی <code>state</code>، اشاره‌گر <code>Box&lt;dyn State&gt;</code> را درون یک <code>Option&lt;T&gt;</code> نگه می‌دارد. کمی جلوتر می‌بینیم چرا به <code>Option&lt;T&gt;</code> نیاز داریم.</p>
 <figure class="listing" id="listing-18-12">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub struct Post {
@@ -264,22 +226,13 @@ trait State {}
 struct Draft {}
 
 impl State for Draft {}</code></pre>
-<figcaption><a href="#listing-18-12">Listing 18-12</a>: تعریف یک ساختار <code>Post</code> و یک تابع <code>new</code> که یک نمونه جدید از <code>Post</code> ایجاد می‌کند، یک صفت <code>State</code>، و یک ساختار <code>Draft</code></figcaption>
+<figcaption><a href="#listing-18-12">Listing 18-12</a>: تعریف Post، سازندهٔ new، صفت State و ساختار Draft</figcaption>
 </figure>
-<p>صفت <code>State</code> رفتاری را که وضعیت‌های مختلف پست‌ها به اشتراک می‌گذارند تعریف می‌کند. اشیای وضعیت شامل <code>Draft</code>,
-<code>PendingReview</code> و <code>Published</code> هستند و همه آن‌ها صفت <code>State</code> را پیاده‌سازی خواهند کرد. فعلاً صفت هیچ متدی ندارد و
-ما با تعریف تنها وضعیت <code>Draft</code> شروع می‌کنیم، زیرا این وضعیت است که می‌خواهیم پست در آن شروع شود.</p>
-<p>وقتی یک <code>Post</code> جدید ایجاد می‌کنیم، فیلد <code>state</code> آن را به یک مقدار <code>Some</code> تنظیم می‌کنیم که یک <code>Box</code> را نگه می‌دارد.
-این <code>Box</code> به یک نمونه جدید از ساختار <code>Draft</code> اشاره می‌کند. این کار تضمین می‌کند که هرگاه یک نمونه جدید از <code>Post</code>
-ایجاد شود، به‌عنوان یک پیش‌نویس شروع شود. از آنجا که فیلد <code>state</code> در <code>Post</code> خصوصی است، هیچ راهی برای ایجاد یک
-<code>Post</code> در وضعیت دیگری وجود ندارد! در تابع <code>Post::new</code>، فیلد <code>content</code> را به یک <code>String</code> جدید و خالی تنظیم
-می‌کنیم.</p>
-<h3 id="ذخیره-متن-محتوای-پست"><a class="header" href="#ذخیره-متن-محتوای-پست">ذخیره متن محتوای پست</a></h3>
-<p>در لیستینگ 18-11 دیدیم که می‌خواهیم بتوانیم یک متد به نام <code>add_text</code> فراخوانی کنیم و یک <code>&amp;str</code> به آن بدهیم که به
-عنوان محتوای متنی پست وبلاگ اضافه شود. این کار را به‌صورت یک متد پیاده‌سازی می‌کنیم تا فیلد <code>content</code> را به‌جای
-تعریف آن به‌صورت <code>pub</code> کنترل کنیم و بتوانیم در آینده متدی برای کنترل چگونگی خواندن داده فیلد <code>content</code>
-پیاده‌سازی کنیم. متد <code>add_text</code> نسبتاً ساده است، بنابراین بیایید پیاده‌سازی آن را به بلوک <code>impl Post</code> در لیستینگ
-18-13 اضافه کنیم:</p>
+<p>صفت <code>State</code> رفتار مشترک وضعیت‌های نوشته را تعریف می‌کند. اشیای وضعیت از نوع‌های <code>Draft</code>، <code>PendingReview</code> و <code>Published</code> هستند و هر سه صفت <code>State</code> را پیاده خواهند کرد. فعلاً این صفت متدی ندارد و فقط <code>Draft</code> را تعریف می‌کنیم، چون نوشته باید در همین وضعیت آغاز شود.</p>
+<p>هنگام ساخت <code>Post</code>، در فیلد <code>state</code> مقدار <code>Some</code> می‌گذاریم که جعبه‌ای حاوی نمونهٔ تازه‌ای از <code>Draft</code> دارد. به این ترتیب، هر نمونهٔ تازه به‌صورت پیش‌نویس آغاز می‌شود. چون <code>state</code> خصوصی است، کد بیرونی نمی‌تواند <code>Post</code> را در وضعیت دیگری بسازد. در <code>Post::new</code> فیلد <code>content</code> را هم با <code>String</code> خالی مقداردهی می‌کنیم.</p>
+<p><a id="storing-the-text-of-the-post-content"></a></p>
+<h4 id="ذخیرهٔ-متن-نوشته"><a class="header" href="#ذخیرهٔ-متن-نوشته">ذخیرهٔ متن نوشته</a></h4>
+<p>در قطعه‌کد ۱۸-۱۱ دیدیم که می‌خواهیم متد <code>add_text</code> یک <code>&amp;str</code> بگیرد و آن را به متن نوشته بیفزاید. فیلد <code>content</code> را خصوصی نگه می‌داریم و افزودن متن را از راه متد انجام می‌دهیم تا بعداً بتوانیم شیوهٔ خواندن متن را هم کنترل کنیم. پیاده‌سازی سادهٔ قطعه‌کد ۱۸-۱۳ را به بلوک <code>impl Post</code> اضافه می‌کنیم.</p>
 <figure class="listing" id="listing-18-13">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -306,11 +259,13 @@ impl State for Draft {}</code></pre>
 </span><span class="boring">struct Draft {}
 </span><span class="boring">
 </span><span class="boring">impl State for Draft {}</span></code></pre>
-<figcaption><a href="#listing-18-13">Listing 18-13</a>: پیاده‌سازی متد <code>add_text</code> برای افزودن متن به <code>content</code> یک پست</figcaption>
+<figcaption><a href="#listing-18-13">Listing 18-13</a>: افزودن متن به content با متد add_text</figcaption>
 </figure>
-<p>متد <code>add_text</code> یک رفرنس قابل‌تغییر به <code>self</code> می‌گیرد، زیرا ما در حال تغییر نمونه‌ی <code>Post</code> هستیم که روی آن این متد را فراخوانی می‌کنیم. سپس متد <code>push_str</code> را روی رشته‌ی درون <code>content</code> فراخوانی می‌کنیم و آرگومان <code>text</code> را به آن می‌دهیم تا به محتوای ذخیره‌شده اضافه شود. این رفتار به وضعیت فعلی پست بستگی ندارد، بنابراین بخشی از الگوی حالت نیست. متد <code>add_text</code> اصلاً با فیلد <code>state</code> تعامل ندارد، اما بخشی از رفتار کلی است که می‌خواهیم پشتیبانی کنیم.</p>
-<h4 id="اطمینان-از-اینکه-محتوای-یک-پست-پیشنویس-خالی-است"><a class="header" href="#اطمینان-از-اینکه-محتوای-یک-پست-پیشنویس-خالی-است">اطمینان از اینکه محتوای یک پست پیش‌نویس خالی است</a></h4>
-<p>حتی پس از آن‌که <code>add_text</code> را فراخوانی کردیم و مقداری محتوا به پست اضافه نمودیم، همچنان می‌خواهیم متد <code>content</code> یک رشته‌ی خالی برگرداند، زیرا پست هنوز در حالت پیش‌نویس (draft) قرار دارد، همان‌طور که در خط ۷ لیستینگ 18-11 نشان داده شده است. فعلاً، متد <code>content</code> را به ساده‌ترین شکل ممکن پیاده‌سازی می‌کنیم که این نیاز را برآورده کند: همیشه یک برش رشته‌ی خالی بازگرداند. بعداً، زمانی که توانایی تغییر حالت پست برای منتشر شدن را پیاده‌سازی کنیم، این متد را تغییر خواهیم داد. تا اینجا، پست‌ها تنها می‌توانند در حالت پیش‌نویس باشند، پس محتوای پست همیشه باید خالی باشد. لیستینگ 18-14 این پیاده‌سازی جایگزین را نشان می‌دهد.</p>
+<p><code>add_text</code> مرجعی تغییرپذیر به <code>self</code> می‌گیرد، چون نمونهٔ <code>Post</code> را تغییر می‌دهد. سپس روی <code>String</code> موجود در <code>content</code> متد <code>push_str</code> را با آرگومان <code>text</code> فراخوانی می‌کند تا متن تازه به متن قبلی افزوده شود. این رفتار به وضعیت نوشته بستگی ندارد و جزئی از الگوی وضعیت نیست. <code>add_text</code> با فیلد <code>state</code> کاری ندارد، اما یکی از قابلیت‌های مورد نیاز نوشته است.</p>
+<p><a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
+<a id="ensuring-that-the-content-of-a-draft-post-is-empty"></a></p>
+<h4 id="خالی-نگه-داشتن-خروجی-محتوای-پیشنویس"><a class="header" href="#خالی-نگه-داشتن-خروجی-محتوای-پیشنویس">خالی نگه داشتن خروجی محتوای پیش‌نویس</a></h4>
+<p>حتی پس از افزودن متن با <code>add_text</code>، متد <code>content</code> باید برای نوشته‌ای که هنوز پیش‌نویس است، برش رشته‌ای خالی برگرداند. نخستین <code>assert_eq!</code> در قطعه‌کد ۱۸-۱۱ همین رفتار را بررسی می‌کند. فعلاً ساده‌ترین پیاده‌سازی را می‌نویسیم و همیشه برشی خالی برمی‌گردانیم. تا اینجا تنها وضعیت ممکن پیش‌نویس است و متن ذخیره‌شده نباید نمایش داده شود. پس از افزودن امکان تغییر وضعیت و انتشار، این متد را تغییر می‌دهیم. قطعه‌کد ۱۸-۱۴ پیاده‌سازی موقت را نشان می‌دهد.</p>
 <figure class="listing" id="listing-18-14">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -341,13 +296,14 @@ impl State for Draft {}</code></pre>
 </span><span class="boring">struct Draft {}
 </span><span class="boring">
 </span><span class="boring">impl State for Draft {}</span></code></pre>
-<figcaption><a href="#listing-18-14">Listing 18-14</a>: افزودن یک پیاده‌سازی موقت برای متد <code>content</code> در <code>Post</code> که همیشه یک برش رشته خالی بازمی‌گرداند</figcaption>
+<figcaption><a href="#listing-18-14">Listing 18-14</a>: پیاده‌سازی موقت content که همیشه برش رشته‌ای خالی برمی‌گرداند</figcaption>
 </figure>
-<p>با افزودن این متد <code>content</code>، تمام موارد تا خط 7 لیستینگ 18-11 به درستی کار می‌کنند.</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="requesting-a-review-of-the-post-changes-its-state"></a></p>
-<h4 id="درخواست-بازبینی-وضعیت-پست-را-تغییر-میدهد"><a class="header" href="#درخواست-بازبینی-وضعیت-پست-را-تغییر-میدهد">درخواست بازبینی، وضعیت پست را تغییر می‌دهد</a></h4>
-<p>در مرحله‌ی بعد، باید قابلیت درخواست بازبینی برای یک پست را اضافه کنیم، که باید وضعیت آن را از <code>Draft</code> به <code>PendingReview</code> تغییر دهد. لیستینگ 18-15 این کد را نشان می‌دهد.</p>
+<p>با افزودن <code>content</code>، قطعه‌کد ۱۸-۱۱ تا نخستین <code>assert_eq!</code> مطابق انتظار کار می‌کند.</p>
+<p><a id="requesting-a-review-of-the-post-changes-its-state"></a>
+<a id="requesting-a-review-changes-the-posts-state"></a>
+<a id="requesting-a-review-which-changes-the-posts-state"></a></p>
+<h4 id="تغییر-وضعیت-نوشته-با-درخواست-بازبینی"><a class="header" href="#تغییر-وضعیت-نوشته-با-درخواست-بازبینی">تغییر وضعیت نوشته با درخواست بازبینی</a></h4>
+<p>اکنون امکان درخواست بازبینی را اضافه می‌کنیم تا وضعیت نوشته از <code>Draft</code> به <code>PendingReview</code> تغییر کند. قطعه‌کد ۱۸-۱۵ پیاده‌سازی را نشان می‌دهد.</p>
 <figure class="listing" id="listing-18-15">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -398,35 +354,20 @@ impl State for PendingReview {
         self
     }
 }</code></pre>
-<figcaption><a href="#listing-18-15">Listing 18-15</a>: پیاده‌سازی متدهای <code>request_review</code> برای <code>Post</code> و صفت <code>State</code></figcaption>
+<figcaption><a href="#listing-18-15">Listing 18-15</a>: پیاده‌سازی request_review در Post و تعریف آن در State</figcaption>
 </figure>
-<p>ما یک متد عمومی به نام <code>request_review</code> به <code>Post</code> اضافه می‌کنیم که یک ارجاع متغیر به <code>self</code> می‌گیرد. سپس یک متد
-داخلی <code>request_review</code> را روی وضعیت فعلی <code>Post</code> فراخوانی می‌کنیم، و این متد دوم وضعیت فعلی را مصرف کرده و یک وضعیت
-جدید بازمی‌گرداند.</p>
-<p>ما متد <code>request_review</code> را به صفت <code>State</code> اضافه می‌کنیم؛ تمام انواعی که این صفت را پیاده‌سازی می‌کنند اکنون باید
-متد <code>request_review</code> را پیاده‌سازی کنند. توجه داشته باشید که به جای <code>self</code>، <code>&amp;self</code> یا <code>&amp;mut self</code> به‌عنوان اولین
-پارامتر متد، از <code>self: Box&lt;Self&gt;</code> استفاده کرده‌ایم. این نحو به این معنی است که متد فقط زمانی معتبر است که روی
-یک <code>Box</code> نگه‌دارنده نوع فراخوانی شود. این نحو مالکیت <code>Box&lt;Self&gt;</code> را می‌گیرد و وضعیت قدیمی را باطل می‌کند تا مقدار
-وضعیت <code>Post</code> بتواند به یک وضعیت جدید تبدیل شود.</p>
-<p>برای مصرف وضعیت قدیمی، متد <code>request_review</code> باید مالکیت مقدار وضعیت (<code>state</code>) را بگیرد. اینجا است که استفاده از <code>Option</code> در فیلد <code>state</code> ساختار <code>Post</code> اهمیت پیدا می‌کند: ما متد <code>take</code> را فراخوانی می‌کنیم تا مقدار <code>Some</code> را از فیلد <code>state</code> بیرون بکشیم و در عوض آن <code>None</code> قرار دهیم، زیرا Rust اجازه نمی‌دهد فیلدهای بدون مقدار (unpopulated) در ساختارها وجود داشته باشد. این کار به ما اجازه می‌دهد مقدار <code>state</code> را به‌جای قرض‌گرفتن، به بیرون منتقل کنیم (move). سپس مقدار <code>state</code> پست را به نتیجه‌ی این عملیات اختصاص می‌دهیم.</p>
-<p>باید به‌طور موقت <code>state</code> را به <code>None</code> تنظیم کنیم، نه اینکه مستقیماً آن را با کدی مانند
-<code>self.state = self.state.request_review();</code> تنظیم کنیم، تا مالکیت مقدار <code>state</code> را بدست آوریم. این کار اطمینان
-می‌دهد که <code>Post</code> نمی‌تواند از مقدار قدیمی <code>state</code> پس از تبدیل آن به یک وضعیت جدید استفاده کند.</p>
-<p>The <code>request_review</code> method on <code>Draft</code> returns a new, boxed instance of a new
-<code>PendingReview</code> struct, which represents the state when a post is waiting for a
-review. The <code>PendingReview</code> struct also implements the <code>request_review</code> method
-but doesn’t do any transformations. Rather, it returns itself because when we
-request a review on a post already in the <code>PendingReview</code> state, it should stay
-in the <code>PendingReview</code> state.</p>
-<p>اکنون می‌توانیم مزایای الگوی وضعیت را مشاهده کنیم: متد <code>request_review</code> در <code>Post</code> بدون توجه به مقدار <code>state</code> آن
-یکسان است. هر وضعیت مسئول قوانین خاص خود است.</p>
-<p>ما متد <code>content</code> در <code>Post</code> را به همان صورت باقی می‌گذاریم که یک برش رشته خالی بازمی‌گرداند. اکنون می‌توانیم
-یک <code>Post</code> در وضعیت <code>PendingReview</code> و همچنین در وضعیت <code>Draft</code> داشته باشیم، اما می‌خواهیم همان رفتار در وضعیت
-<code>PendingReview</code> نیز باشد. لیستینگ 18-11 اکنون تا خط 10 کار می‌کند!</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a></p>
-<h4 id="افزودن-متد-approve-برای-تغییر-رفتار-content"><a class="header" href="#افزودن-متد-approve-برای-تغییر-رفتار-content">افزودن متد <code>approve</code> برای تغییر رفتار <code>content</code></a></h4>
-<p>متد <code>approve</code> شبیه به متد <code>request_review</code> خواهد بود: این متد فیلد <code>state</code> را به مقداری تغییر می‌دهد که وضعیت فعلی (<code>state</code> فعلی) تعیین می‌کند که هنگام تأیید آن وضعیت، باید به آن تغییر یابد؛ همان‌طور که در لیستینگ 18-16 نشان داده شده است.</p>
+<p>متد عمومی <code>request_review</code> در <code>Post</code> مرجعی تغییرپذیر به <code>self</code> می‌گیرد. سپس متد داخلیِ هم‌نام را روی وضعیت فعلی فراخوانی می‌کند. متد داخلی وضعیت فعلی را مصرف می‌کند و وضعیت بعدی را برمی‌گرداند.</p>
+<p>با افزودن <code>request_review</code> به صفت <code>State</code>، هر نوع پیاده‌کنندهٔ صفت باید این متد را هم پیاده کند. گیرندهٔ متد به‌جای <code>self</code>، <code>&amp;self</code> یا <code>&amp;mut self</code>، به‌شکل <code>self: Box&lt;Self&gt;</code> نوشته می‌شود. یعنی متد روی جعبه‌ای که مقدار آن نوع را نگه می‌دارد فراخوانی می‌شود و مالکیت جعبه را می‌گیرد. در نتیجه، می‌تواند وضعیت پیشین را مصرف کند و وضعیت تازه‌ای برای <code>Post</code> بسازد.</p>
+<p>متد داخلی برای مصرف وضعیت پیشین به مالکیت آن نیاز دارد. به همین دلیل فیلد <code>state</code> از نوع <code>Option</code> است. با <code>take</code> مقدار <code>Some</code> را از فیلد بیرون می‌آوریم و <code>None</code> در آن می‌گذاریم، چون راست اجازه نمی‌دهد فیلد یک ساختار بدون مقدار بماند. به این ترتیب مقدار را از <code>Post</code> منتقل می‌کنیم و سپس فیلد را با وضعیت بازگشتی پر می‌کنیم.</p>
+<p>برای گرفتن مالکیت، <code>state</code> را موقتاً با <code>None</code> جایگزین می‌کنیم. دستوری مانند <code>self.state = self.state.request_review();</code> نمی‌تواند مالکیت مقدار را از فیلد یک <code>Post</code> قرض‌گرفته‌شده بیرون بکشد. پس از انتقال نیز <code>Post</code> دیگر به وضعیت پیشین دسترسی ندارد.</p>
+<p>متد <code>request_review</code> روی <code>Draft</code> نمونهٔ جعبه‌شدهٔ تازه‌ای از <code>PendingReview</code> برمی‌گرداند که وضعیت انتظار برای بازبینی را نشان می‌دهد. <code>PendingReview</code> هم این متد را پیاده می‌کند، اما خودش را برمی‌گرداند، چون درخواست دوباره نباید وضعیت نوشته‌ای را که منتظر بازبینی است تغییر دهد.</p>
+<p>اینجا یکی از مزیت‌های الگو روشن می‌شود. پیاده‌سازی <code>Post::request_review</code> برای همهٔ وضعیت‌ها یکسان است و هر وضعیت قواعد خودش را اجرا می‌کند.</p>
+<p>فعلاً <code>Post::content</code> همان برش رشته‌ای خالی را برمی‌گرداند. اکنون نوشته می‌تواند پیش‌نویس یا در انتظار بازبینی باشد و در هر دو وضعیت همین رفتار را می‌خواهیم. قطعه‌کد ۱۸-۱۱ حالا تا دومین <code>assert_eq!</code> کار می‌کند.</p>
+<p><a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
+<a id="adding-approve-to-change-the-behavior-of-content"></a>
+<a id="adding-approve-to-change-contents-behavior"></a></p>
+<h4 id="تغییر-رفتار-content-با-افزودن-approve"><a class="header" href="#تغییر-رفتار-content-با-افزودن-approve">تغییر رفتار <code>content</code> با افزودن <code>approve</code></a></h4>
+<p>متد <code>approve</code> مانند <code>request_review</code> عمل می‌کند. وضعیت تازه را از پیاده‌سازی <code>approve</code> در وضعیت فعلی می‌گیرد و در <code>state</code> می‌گذارد، چنان‌که در قطعه‌کد ۱۸-۱۶ آمده است.</p>
 <figure class="listing" id="listing-18-16">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -506,12 +447,11 @@ impl State for Published {
         self
     }
 }</code></pre>
-<figcaption><a href="#listing-18-16">Listing 18-16</a>: پیاده‌سازی متد <code>approve</code> در <code>Post</code> و صفت <code>State</code></figcaption>
+<figcaption><a href="#listing-18-16">Listing 18-16</a>: پیاده‌سازی approve برای Post و تعریف آن در State</figcaption>
 </figure>
-<p>ما متد <code>approve</code> را به صفت <code>State</code> اضافه می‌کنیم و یک ساختار جدید که صفت <code>State</code> را پیاده‌سازی می‌کند، یعنی وضعیت
-<code>Published</code>، اضافه می‌کنیم.</p>
-<p>مشابه روشی که متد <code>request_review</code> در حالت <code>PendingReview</code> کار می‌کند، اگر متد <code>approve</code> را روی حالت <code>Draft</code> فراخوانی کنیم، هیچ تأثیری نخواهد داشت زیرا <code>approve</code> در این حالت خودِ <code>self</code> را باز می‌گرداند. زمانی که متد <code>approve</code> را روی حالت <code>PendingReview</code> فراخوانی کنیم، یک نمونه‌ی جدید از ساختار <code>Published</code> را به‌صورت جعبه‌شده (boxed) باز می‌گرداند. ساختار <code>Published</code> نیز <code>trait</code> مربوط به <code>State</code> را پیاده‌سازی می‌کند، و برای هر دو متد <code>request_review</code> و <code>approve</code>، خودِ <code>self</code> را برمی‌گرداند، زیرا در این موارد پست باید در وضعیت <code>Published</code> باقی بماند.</p>
-<p>اکنون باید متد <code>content</code> را در ساختار <code>Post</code> به‌روز کنیم. ما می‌خواهیم مقداری که از <code>content</code> بازگردانده می‌شود، به وضعیت فعلیِ (<code>state</code>) پست بستگی داشته باشد. بنابراین از متد <code>content</code> تعریف‌شده در وضعیت (<code>state</code>) فعلیِ پست استفاده خواهیم کرد، همان‌طور که در لیستینگ 18-17 نشان داده شده است.</p>
+<p>متد <code>approve</code> را به <code>State</code> اضافه می‌کنیم و ساختار تازهٔ <code>Published</code> را برای وضعیت منتشرشده تعریف می‌کنیم تا این صفت را پیاده کند.</p>
+<p>همان‌طور که درخواست بازبینی دوباره وضعیت <code>PendingReview</code> را تغییر نمی‌دهد، تأیید <code>Draft</code> هم بی‌اثر است، چون <code>approve</code> در آن وضعیت <code>self</code> را برمی‌گرداند. تأیید <code>PendingReview</code> نمونهٔ جعبه‌شدهٔ تازه‌ای از <code>Published</code> می‌سازد. در <code>Published</code> هر دو متد <code>request_review</code> و <code>approve</code> خودِ شیء را برمی‌گردانند، چون نوشته باید منتشرشده بماند.</p>
+<p>حالا باید <code>content</code> را در <code>Post</code> به‌روز کنیم تا مقدار بازگشتی آن به وضعیت فعلی بستگی داشته باشد. مطابق قطعه‌کد ۱۸-۱۷، <code>Post</code> این کار را به متد <code>content</code> روی شیء وضعیت می‌سپارد.</p>
 <figure class="listing" id="listing-18-17">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">pub struct Post {
@@ -590,28 +530,12 @@ impl State for Published {
 </span><span class="boring">        self
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-18-17">Listing 18-17</a>: به‌روزرسانی متد <code>content</code> در <code>Post</code> برای ارجاع به متد <code>content</code> در <code>State</code></figcaption>
+<figcaption><a href="#listing-18-17">Listing 18-17</a>: واگذاری خواندن متن از Post به متد content در State</figcaption>
 </figure>
-<p>چون هدف این است که تمام این قوانین در داخل ساختارهایی که صفت <code>State</code> را پیاده‌سازی می‌کنند باقی بماند، ما یک متد
-<code>content</code> را روی مقدار <code>state</code> فراخوانی می‌کنیم و نمونه پست (یعنی <code>self</code>) را به‌عنوان آرگومان به آن می‌دهیم. سپس
-مقداری که از متد <code>content</code> روی مقدار <code>state</code> بازمی‌گردد را بازمی‌گردانیم.</p>
-<p>ما متد <code>as_ref</code> را روی <code>Option</code> فراخوانی می‌کنیم زیرا می‌خواهیم یک ارجاع به مقدار داخل <code>Option</code> داشته باشیم، نه
-مالکیت مقدار. چون <code>state</code> یک <code>Option&lt;Box&lt;dyn State&gt;&gt;</code> است، وقتی <code>as_ref</code> را فراخوانی می‌کنیم، یک
-<code>Option&lt;&amp;Box&lt;dyn State&gt;&gt;</code> بازمی‌گردد. اگر <code>as_ref</code> را فراخوانی نکنیم، با یک خطا مواجه می‌شویم زیرا نمی‌توانیم
-<code>state</code> را از <code>&amp;self</code> که به‌عنوان پارامتر به تابع داده شده است خارج کنیم.</p>
-<p>سپس متد <code>unwrap</code> را فراخوانی می‌کنیم که می‌دانیم هرگز وحشت (panic) نخواهد کرد، زیرا می‌دانیم متدهای <code>Post</code>
-تضمین می‌کنند که <code>state</code> همیشه یک مقدار <code>Some</code> دارد وقتی این متدها کارشان را تمام می‌کنند. این یکی از مواردی است
-که در بخش <a href="ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler">“مواردی که شما اطلاعات بیشتری نسبت به کامپایلر دارید”</a><!-- ignore --> در فصل 9
-در مورد آن صحبت کردیم، زمانی که می‌دانیم یک مقدار <code>None</code> هرگز ممکن نیست، حتی اگر کامپایلر نتواند این موضوع را
-درک کند.</p>
-<p>در این مرحله، وقتی <code>content</code> را روی <code>&amp;Box&lt;dyn State&gt;</code> فراخوانی می‌کنیم، تبدیل خودکار به نوع ارجاع (<code>deref coercion</code>)
-روی <code>&amp;</code> و <code>Box</code> اعمال می‌شود تا متد <code>content</code> در نهایت روی نوعی که صفت <code>State</code> را پیاده‌سازی می‌کند، فراخوانی شود.
-این بدان معناست که باید <code>content</code> را به تعریف صفت <code>State</code> اضافه کنیم، و اینجا جایی است که منطق مربوط به بازگرداندن
-محتوا بر اساس وضعیت فعلی قرار خواهد گرفت، همان‌طور که در لیستینگ 18-18 نشان داده شده است:
-چون هدف این است که تمام این قوانین را درون ساختارهایی که <code>State</code> را پیاده‌سازی می‌کنند نگه داریم، متد <code>content</code> را روی مقداری که در فیلد <code>state</code> است فراخوانی می‌کنیم و نمونه‌ی فعلی پست (یعنی <code>self</code>) را به‌عنوان آرگومان ارسال می‌کنیم. سپس مقدار بازگشتیِ متد <code>content</code> روی مقدارِ <code>state</code> را برمی‌گردانیم.</p>
-<p>ما متد <code>as_ref</code> را روی <code>Option</code> فراخوانی می‌کنیم، زیرا می‌خواهیم یک رفرنس به مقداری که درون <code>Option</code> قرار دارد بگیریم و نه مالکیت آن مقدار را. به‌دلیل اینکه <code>state</code> از نوع <code>Option&lt;Box&lt;dyn State&gt;&gt;</code> است، وقتی <code>as_ref</code> را فراخوانی می‌کنیم، نوع بازگشتی ما <code>Option&lt;&amp;Box&lt;dyn State&gt;&gt;</code> خواهد بود. اگر <code>as_ref</code> را فراخوانی نمی‌کردیم، دچار خطا می‌شدیم زیرا نمی‌توانیم مقدار <code>state</code> را از رفرنس قرضیِ (<code>&amp;self</code>) که به تابع داده شده بیرون بکشیم.</p>
-<p>سپس متد <code>unwrap</code> را فراخوانی می‌کنیم که می‌دانیم هرگز باعث panic نمی‌شود، زیرا متدهایی که روی <code>Post</code> تعریف کرده‌ایم تضمین می‌کنند که پس از اجرای این متدها، مقدار <code>state</code> همیشه <code>Some</code> باشد. این مورد یکی از همان حالت‌هایی است که در بخش <a href="ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler">«حالتی که شما اطلاعات بیشتری نسبت به کامپایلر دارید»</a><!-- ignore --> در فصل ۹ اشاره کردیم، یعنی زمانی که می‌دانیم مقدار <code>None</code> هرگز رخ نمی‌دهد ولی کامپایلر قادر به تشخیص آن نیست.</p>
-<p>در این مرحله، وقتی متد <code>content</code> را روی <code>&amp;Box&lt;dyn State&gt;</code> فراخوانی می‌کنیم، عمل deref coercion روی <code>&amp;</code> و <code>Box</code> اتفاق می‌افتد و در نهایت متد <code>content</code> روی نوعی که <code>trait</code> مربوط به <code>State</code> را پیاده‌سازی کرده است فراخوانی خواهد شد. این بدان معناست که باید متد <code>content</code> را به تعریف <code>trait</code> مربوط به <code>State</code> اضافه کنیم؛ و این همان جایی است که منطق بازگرداندن محتوا را، بر اساس وضعیت فعلیِ پست، قرار می‌دهیم. این موضوع در لیستینگ 18-18 نشان داده شده است.</p>
+<p>برای نگه داشتن همهٔ قواعد در ساختارهای پیاده‌کنندهٔ <code>State</code>، متد <code>content</code> را روی مقدار درون <code>state</code> فراخوانی می‌کنیم و نمونهٔ نوشته، یعنی <code>self</code>، را به آن می‌دهیم. سپس همان مقدار بازگشتی را به فراخواننده برمی‌گردانیم.</p>
+<p>با <code>as_ref</code> روی <code>Option</code> به مقدار درون آن مرجع می‌گیریم. نوع <code>state</code> برابر <code>Option&lt;Box&lt;dyn State&gt;&gt;</code> است و <code>as_ref</code> مقدار <code>Option&lt;&amp;Box&lt;dyn State&gt;&gt;</code> برمی‌گرداند. بدون آن خطا می‌گیریم، چون نمی‌توانیم <code>state</code> را از <code>&amp;self</code> قرض‌گرفته‌شده بیرون منتقل کنیم.</p>
+<p>سپس <code>unwrap</code> را فراخوانی می‌کنیم. متدهای <code>Post</code> پیش از پایان تضمین می‌کنند که <code>state</code> حاوی <code>Some</code> است، بنابراین <code>unwrap</code> پنیک نمی‌کند. این نمونه‌ای از وضعیت بخش <a href="ch09-03-to-panic-or-not-to-panic.html#cases-in-which-you-have-more-information-than-the-compiler">«وقتی اطلاعات بیشتری از کامپایلر دارید»</a><!-- ignore --> در فصل ۹ است. ما می‌دانیم در این نقطه <code>None</code> ممکن نیست، اما کامپایلر این تضمین را استنباط نمی‌کند.</p>
+<p>هنگام فراخوانی <code>content</code> روی <code>&amp;Box&lt;dyn State&gt;</code>، تبدیل ضمنی با ارجاع‌زدایی از <code>&amp;</code> و <code>Box</code> عبور می‌کند و متد روی شیء صفت فراخوانی می‌شود. گزینش پویا پیاده‌سازی مربوط به نوع واقعی وضعیت را انتخاب می‌کند. بنابراین باید <code>content</code> را به صفت <code>State</code> اضافه کنیم تا هر وضعیت تعیین کند چه متنی برگردد، مانند قطعه‌کد ۱۸-۱۸.</p>
 <figure class="listing" id="listing-18-18">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -700,48 +624,35 @@ impl State for Published {
         &amp;post.content
     }
 }</code></pre>
-<figcaption><a href="#listing-18-18">Listing 18-18</a>: افزودن متد <code>content</code> به <code>trait</code> مربوط به <code>State</code></figcaption>
+<figcaption><a href="#listing-18-18">Listing 18-18</a>: افزودن متد content به صفت State</figcaption>
 </figure>
-<p>ما یک پیاده‌سازی پیش‌فرض (default implementation) برای متد <code>content</code> اضافه می‌کنیم که یک برش رشته‌ی خالی (<code>""</code>) برمی‌گرداند. این یعنی دیگر نیازی نداریم متد <code>content</code> را برای ساختارهای <code>Draft</code> و <code>PendingReview</code> پیاده‌سازی کنیم. ساختار <code>Published</code> متد <code>content</code> را override می‌کند و مقداری که در <code>post.content</code> وجود دارد را برمی‌گرداند. گرچه این روش راحت است، اما باعث می‌شود مرز بین مسئولیت‌های <code>State</code> و مسئولیت‌های <code>Post</code> کمی مبهم شود.</p>
-<p>توجه داشته باشید که برای این متد نیاز به حاشیه‌نویسی طول عمر داریم، همان‌طور که در فصل 10 توضیح داده شد. چون یک
-ارجاع به یک <code>post</code> را به‌عنوان آرگومان می‌گیریم و یک ارجاع به بخشی از آن <code>post</code> را بازمی‌گردانیم، طول عمر ارجاع
-بازگشتی به طول عمر آرگومان <code>post</code> مرتبط است.</p>
-<p>و تمام—اکنون تمام لیستینگ 18-11 کار می‌کند! ما الگوی وضعیت را با قوانین مربوط به فرآیند کاری پست وبلاگ پیاده‌سازی
-کرده‌ایم. منطق مربوط به قوانین در اشیای وضعیت قرار دارد، نه اینکه در سراسر <code>Post</code> پراکنده باشد.</p>
+<p>پیاده‌سازی پیش‌فرض <code>content</code> برش رشته‌ای خالی برمی‌گرداند، پس <code>Draft</code> و <code>PendingReview</code> به پیاده‌سازی جداگانه نیاز ندارند. <code>Published</code> این متد را بازنویسی می‌کند و مقدار <code>post.content</code> را برمی‌گرداند. این روش راحت است، اما تعیین محتوای <code>Post</code> در <code>State</code> مرز مسئولیت این دو را کم‌رنگ می‌کند.</p>
+<p>طبق بحث فصل ۱۰ باید طول عمر را در این متد مشخص کنیم. متد مرجعی به <code>post</code> می‌گیرد و مرجعی به بخشی از همان نوشته برمی‌گرداند، پس طول عمر مرجع بازگشتی به طول عمر آرگومان <code>post</code> وابسته است.</p>
+<p>اکنون تمام قطعه‌کد ۱۸-۱۱ کار می‌کند. قواعد گردش کار را با الگوی وضعیت پیاده کردیم و منطق آن‌ها در اشیای وضعیت متمرکز است.</p>
 <section class="note" aria-role="note">
-<h3 id="چرا-از-enum-استفاده-نکردیم"><a class="header" href="#چرا-از-enum-استفاده-نکردیم">چرا از enum استفاده نکردیم؟</a></h3>
-<p>شاید برایتان این سؤال پیش آمده باشد که چرا از یک <code>enum</code> با حالت‌های ممکن مختلف پست به‌عنوان واریانت‌ها استفاده نکردیم.<br />
-قطعاً این راه‌حل نیز قابل استفاده است؛ آن را امتحان کنید و نتایج نهایی را مقایسه کنید تا ببینید کدام روش را ترجیح می‌دهید! یکی از معایب استفاده از <code>enum</code> این است که در هر جایی که نیاز دارید مقدار آن enum را بررسی کنید، مجبورید از یک عبارت <code>match</code> (یا چیزی مشابه آن) استفاده کنید تا تمام حالت‌های ممکن را مدیریت کنید. این موضوع می‌تواند در مقایسه با راه‌حل trait object که اینجا استفاده کردیم، منجر به تکرار کد بیشتری شود.</p>
+<h3 id="چرا-از-نوع-شمارشی-استفاده-نکنیم"><a class="header" href="#چرا-از-نوع-شمارشی-استفاده-نکنیم">چرا از نوع شمارشی استفاده نکنیم؟</a></h3>
+<p>تعریف هر وضعیت نوشته به‌عنوان گونه‌ای از یک نوع شمارشی هم راه‌حلی ممکن است. آن را امتحان کنید و نتیجه‌ها را مقایسه کنید. یکی از معایب این روش آن است که هرجا مقدار نوع شمارشی بررسی شود، برای رسیدگی به همهٔ گونه‌ها به <code>match</code> یا سازوکاری مشابه نیاز داریم. این کار ممکن است تکرار بیشتری از راه‌حل مبتنی بر اشیای صفت داشته باشد.</p>
 </section>
-<h4 id="معایب-و-مزایای-الگوی-حالت-state-pattern"><a class="header" href="#معایب-و-مزایای-الگوی-حالت-state-pattern">معایب و مزایای الگوی حالت (State Pattern)</a></h4>
-<p>ما نشان داده‌ایم که Rust قادر است الگوی وضعیت شی‌گرا را برای کپسوله کردن رفتارهای مختلف یک پست در هر حالت
-پیاده‌سازی کند. متدهای <code>Post</code> هیچ اطلاعی از رفتارهای مختلف ندارند. با روشی که کد را سازمان‌دهی کرده‌ایم، تنها
-باید در یک مکان به‌دنبال راه‌های مختلف رفتار یک پست منتشرشده بگردیم: پیاده‌سازی صفت <code>State</code> روی ساختار
-<code>Published</code>.</p>
-<p>اگر می‌خواستیم یک پیاده‌سازی جایگزین ایجاد کنیم که از الگوی حالت (state pattern) استفاده نکند، احتمالاً مجبور بودیم در متدهای ساختار <code>Post</code> و یا حتی در کد تابع <code>main</code>، از عبارات <code>match</code> استفاده کنیم تا وضعیت فعلی پست را بررسی کرده و رفتار مناسب را در آن‌جا انتخاب کنیم. در این حالت، برای درک تمام اثرات ناشی از قرار گرفتن پست در وضعیت منتشرشده (<code>published</code>)، باید چندین نقطه‌ی مختلف از کد را بررسی می‌کردیم.</p>
-<p>اما با استفاده از الگوی حالت، متدهای ساختار <code>Post</code> و مکان‌هایی که از <code>Post</code> استفاده می‌کنیم، نیازی به عبارات <code>match</code> ندارند. همچنین، برای افزودن یک حالت جدید تنها کافی است یک ساختار جدید ایجاد کرده و متدهای <code>trait</code> را فقط برای همان ساختار جدید و در یک محل واحد پیاده‌سازی کنیم.</p>
-<p>پیاده‌سازی با استفاده از الگوی وضعیت به‌راحتی قابلیت گسترش برای اضافه کردن عملکردهای بیشتر را دارد. برای دیدن
-سادگی نگهداری کدی که از الگوی وضعیت استفاده می‌کند، چند پیشنهاد زیر را امتحان کنید:</p>
+<p><a id="trade-offs-of-the-state-pattern"></a>
+<a id="evaluating-the-state-pattern"></a></p>
+<h4 id="ارزیابی-الگوی-وضعیت"><a class="header" href="#ارزیابی-الگوی-وضعیت">ارزیابی الگوی وضعیت</a></h4>
+<p>راست می‌تواند الگوی شی‌گرای وضعیت را پیاده کند تا رفتار نوشته در هر وضعیت کپسوله شود. متدهای <code>Post</code> از تفاوت این رفتارها اطلاعی ندارند. برای فهمیدن اینکه نوشتهٔ منتشرشده در موقعیت‌های مختلف چه می‌کند، کافی است پیاده‌سازی <code>State</code> را برای ساختار <code>Published</code> بخوانیم.</p>
+<p>در پیاده‌سازی بدون این الگو، ممکن بود در متدهای <code>Post</code> یا حتی در <code>main</code> با عبارت‌های <code>match</code> وضعیت نوشته را بررسی و رفتار را همان‌جا تعیین کنیم. در آن صورت، برای فهمیدن همهٔ پیامدهای وضعیت منتشرشده باید چند جای کد را بررسی می‌کردیم.</p>
+<p>با این الگو، متدهای <code>Post</code> و کدی که از آن استفاده می‌کند به <code>match</code> روی وضعیت‌ها نیاز ندارند. برای افزودن وضعیت تازه می‌توان ساختاری تازه تعریف کرد و متدهای صفت را برای آن در یک جا پیاده کرد.</p>
+<p>برای تمرین گسترش و نگهداری این پیاده‌سازی، چند مورد از پیشنهادهای زیر را امتحان کنید:</p>
 <ul>
-<li>یک متد <code>reject</code> اضافه کنید که وضعیت پست را از <code>PendingReview</code> به <code>Draft</code> تغییر دهد.</li>
-<li>دو فراخوانی به <code>approve</code> نیاز داشته باشید تا وضعیت به <code>Published</code> تغییر کند.</li>
-<li>اجازه دهید کاربران فقط زمانی که یک پست در حالت <code>Draft</code> است متن محتوا اضافه کنند. نکته: بگذارید شیء وضعیت
-مسئول تغییراتی باشد که ممکن است در محتوا ایجاد شود، اما مسئول اصلاح مستقیم <code>Post</code> نباشد.</li>
+<li>متد <code>reject</code> را اضافه کنید تا نوشته از <code>PendingReview</code> به <code>Draft</code> برگردد.</li>
+<li>برای گذر به <code>Published</code>، دو فراخوانی <code>approve</code> لازم باشد.</li>
+<li>افزودن متن را فقط در وضعیت <code>Draft</code> مجاز کنید. راهنمایی: تصمیم دربارهٔ تغییر مجاز متن را به شیء وضعیت بسپارید و تغییر خود <code>Post</code> را در اختیار آن نگذارید.</li>
 </ul>
-<p>یکی از معایب الگوی وضعیت این است که به دلیل اینکه وضعیت‌ها انتقال بین حالت‌ها را پیاده‌سازی می‌کنند، برخی از
-وضعیت‌ها به یکدیگر وابسته هستند. اگر یک حالت دیگر بین <code>PendingReview</code> و <code>Published</code> اضافه کنیم، مانند
-<code>Scheduled</code>، باید کد در <code>PendingReview</code> را تغییر دهیم تا به <code>Scheduled</code> منتقل شود. اگر نیازی نبود که
-<code>PendingReview</code> با اضافه شدن یک حالت جدید تغییر کند، کار کمتری می‌داشتیم، اما این به معنای تغییر به یک الگوی
-طراحی دیگر خواهد بود.</p>
-<p>نکته‌ی منفی دیگر این است که ما در اینجا منطق‌هایی را تکرار کرده‌ایم. برای حذف بخشی از این تکرارها، ممکن است تلاش کنیم پیاده‌سازی پیش‌فرضی برای متدهای <code>request_review</code> و <code>approve</code> در <code>trait</code> مربوط به <code>State</code> ایجاد کنیم که مقدار <code>self</code> را بازگردانند. اما این رویکرد جواب نمی‌دهد: وقتی از <code>State</code> به عنوان یک trait object استفاده می‌کنیم، آن trait دقیقاً نمی‌داند که نوع مشخص <code>self</code> چیست، بنابراین نوع بازگشتی در زمان کامپایل قابل تشخیص نیست. (این یکی از همان قواعد مربوط به سازگاری با <code>dyn</code> است که پیش‌تر به آن اشاره شد.)</p>
-<p>سایر موارد تکرار شامل پیاده‌سازی‌های مشابه متدهای <code>request_review</code> و <code>approve</code> در <code>Post</code> است. هر دو متد از <code>Option::take</code> با فیلد <code>state</code> از ساختار <code>Post</code> استفاده می‌کنند و اگر مقدار <code>state</code> برابر با <code>Some</code> باشد، عملیات به پیاده‌سازی همان متد در مقدار درون آن منتقل می‌شود و نتیجه‌ی آن را به فیلد <code>state</code> اختصاص می‌دهد. اگر متدهای زیادی در <code>Post</code> داشته باشیم که از این الگو تبعیت می‌کنند، ممکن است بخواهیم برای حذف تکرار، یک ماکرو تعریف کنیم (به بخش <a href="ch20-05-macros.html#macros">«ماکروها»</a><!-- ignore --> در فصل ۲۰ مراجعه کنید).</p>
-<p>با پیاده‌سازی الگوی حالت دقیقاً همان‌طور که برای زبان‌های شیءگرای سنتی تعریف شده است، ما به‌طور کامل از نقاط قوت زبان Rust استفاده نمی‌کنیم. بیایید تغییراتی را بررسی کنیم که می‌توانیم در <code>crate</code> مربوط به <code>blog</code> ایجاد کنیم تا حالت‌ها و انتقال‌های نادرست را به خطاهای زمان کامپایل تبدیل کنیم.</p>
-<h3 id="کدگذاری-حالتها-و-رفتارها-به-عنوان-نوعها-encoding-states-and-behavior-as-types"><a class="header" href="#کدگذاری-حالتها-و-رفتارها-به-عنوان-نوعها-encoding-states-and-behavior-as-types">کدگذاری حالت‌ها و رفتارها به عنوان نوع‌ها (Encoding States and Behavior as Types)</a></h3>
-<p>به شما نشان خواهیم داد که چگونه الگوی وضعیت را دوباره طراحی کنید تا مجموعه‌ای متفاوت از مزایا و معایب به دست
-آورید. به‌جای اینکه وضعیت‌ها و انتقالات را کاملاً کپسوله کنیم تا کد خارجی از آن‌ها اطلاعی نداشته باشد، وضعیت‌ها را
-به انواع مختلف کدگذاری می‌کنیم. در نتیجه، سیستم بررسی نوع Rust تلاش برای استفاده از پست‌های پیش‌نویس در جاهایی که
-فقط پست‌های منتشرشده مجاز هستند را با صدور یک خطای کامپایلر متوقف می‌کند.</p>
-<p>ابتدا قسمت اول <code>main</code> در لیستینگ 18-11 را در نظر بگیرید:</p>
+<p>یکی از معایب الگو وابستگی بعضی وضعیت‌ها به یکدیگر است، چون هر وضعیت گذرهایش را خودش پیاده می‌کند. اگر میان <code>PendingReview</code> و <code>Published</code> وضعیتی مانند <code>Scheduled</code> بگذاریم، باید کد <code>PendingReview</code> را تغییر دهیم تا به <code>Scheduled</code> برود. اگر افزودن وضعیت تازه به تغییر <code>PendingReview</code> نیاز نداشت، کار کمتر می‌شد، اما برای این کار باید الگوی طراحی دیگری انتخاب کنیم.</p>
+<p>عیب دیگر تکرار بخشی از منطق است. شاید بخواهیم برای <code>request_review</code> و <code>approve</code> در <code>State</code> پیاده‌سازی پیش‌فرضی بنویسیم که <code>self</code> را برگرداند. اما هنگام استفاده از <code>State</code> به‌عنوان شیء صفت، نوع مشخص <code>Self</code> باید بتواند برای بازگشت به <code>Box&lt;dyn State&gt;</code> تبدیل شود. تعریف عمومی صفت برای این تبدیل اطلاعات لازم دربارهٔ نوع و اندازهٔ <code>Self</code> را ندارد. محدود کردن پیاده‌سازی به <code>Self: Sized</code> هم این متدها را برای فراخوانی روی شیء صفت در دسترس نمی‌گذارد. این محدودیت به قواعد سازگاری با <code>dyn</code> مربوط است.</p>
+<p>پیاده‌سازی‌های <code>request_review</code> و <code>approve</code> در <code>Post</code> نیز شبیه هم‌اند. هر دو <code>Option::take</code> را روی فیلد <code>state</code> به کار می‌برند. اگر مقدار <code>Some</code> باشد، متد هم‌نام را روی شیء درون آن فراخوانی می‌کنند و نتیجه را در <code>state</code> می‌گذارند. اگر متدهای بسیاری از این شکل پیروی کنند، می‌توانیم تکرار را با ماکرو کم کنیم. بخش <a href="ch20-05-macros.html#macros">«ماکروها»</a><!-- ignore --> در فصل ۲۰ به این موضوع می‌پردازد.</p>
+<p>با اجرای الگوی وضعیت به همان شکل رایج در زبان‌های شی‌گرا، از همهٔ نقاط قوت راست بهره نمی‌بریم. در ادامه <code>blog</code> را طوری تغییر می‌دهیم که وضعیت‌ها و گذرهای نامعتبر به خطای زمان کامپایل تبدیل شوند.</p>
+<p><a id="encoding-states-and-behavior-as-types"></a></p>
+<h3 id="بیان-وضعیتها-و-رفتارها-با-نوعها"><a class="header" href="#بیان-وضعیتها-و-رفتارها-با-نوعها">بیان وضعیت‌ها و رفتارها با نوع‌ها</a></h3>
+<p>می‌توان الگوی وضعیت را با مزایا و محدودیت‌های متفاوتی بازطراحی کرد. وضعیت‌ها را با نوع‌های جداگانه بیان می‌کنیم تا کد بیرونی هم بتواند آن‌ها را در امضاها ببیند. در نتیجه اگر کسی پیش‌نویسی را در جایی به کار ببرد که فقط نوشتهٔ منتشرشده می‌پذیرد، نوع‌سنجی راست هنگام کامپایل خطا می‌دهد.</p>
+<p>ابتدای <code>main</code> را در قطعه‌کد ۱۸-۱۱ در نظر بگیرید:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use blog::Post;
@@ -759,8 +670,7 @@ impl State for Published {
 </span><span class="boring">    assert_eq!("I ate a salad for lunch today", post.content());
 </span>}</code></pre>
 </figure>
-<p>ما همچنان اجازه می‌دهیم که پست‌های جدید در حالت پیش‌نویس (draft) توسط متد <code>Post::new</code> ایجاد شوند و امکان اضافه کردن متن به محتوای پست را نیز خواهیم داشت. اما به جای این‌که یک متد <code>content</code> روی پست پیش‌نویس تعریف کنیم که یک رشته‌ی خالی برمی‌گرداند، کاری می‌کنیم که پست‌های پیش‌نویس اصلاً متد <code>content</code> نداشته باشند. به این ترتیب، اگر تلاش کنیم محتوای یک پست پیش‌نویس را بخوانیم، کامپایلر به ما خطا می‌دهد و اعلام می‌کند که چنین متدی وجود ندارد. در نتیجه، غیرممکن خواهد شد که به‌صورت تصادفی محتوای یک پست پیش‌نویس را در محیط نهایی (production) نمایش دهیم، زیرا اساساً چنین کدی کامپایل نمی‌شود.
-لیستینگ 18-19 تعریف ساختارهای <code>Post</code> و <code>DraftPost</code> و همچنین متدهای مربوط به هرکدام را نشان می‌دهد.</p>
+<p>همچنان می‌توان با <code>Post::new</code> پیش‌نویس تازه‌ای ساخت و به آن متن افزود. این بار پیش‌نویس اصلاً متد <code>content</code> ندارد. اگر بخواهیم محتوایش را بخوانیم، کامپایلر می‌گوید متد وجود ندارد. بنابراین کدی که اشتباهی متن پیش‌نویس را نمایش می‌دهد به محیط عملیاتی نمی‌رسد. قطعه‌کد ۱۸-۱۹ ساختارهای <code>Post</code> و <code>DraftPost</code> و متدهایشان را نشان می‌دهد.</p>
 <figure class="listing" id="listing-18-19">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub struct Post {
@@ -788,21 +698,13 @@ impl DraftPost {
         self.content.push_str(text);
     }
 }</code></pre>
-<figcaption><a href="#listing-18-19">Listing 18-19</a>: یک <code>Post</code> با یک متد <code>content</code> و یک <code>DraftPost</code> بدون متد <code>content</code></figcaption>
+<figcaption><a href="#listing-18-19">Listing 18-19</a>: Post متد content دارد و DraftPost این متد را ندارد</figcaption>
 </figure>
-<p>هر دو ساختار <code>Post</code> و <code>DraftPost</code> دارای یک فیلد خصوصی به نام <code>content</code> هستند که متن پست وبلاگ را ذخیره می‌کند. این
-ساختارها دیگر فیلد <code>state</code> ندارند زیرا کدگذاری وضعیت را به انواع ساختارها منتقل کرده‌ایم. ساختار <code>Post</code> نماینده
-یک پست منتشرشده است و دارای متد <code>content</code> است که مقدار <code>content</code> را بازمی‌گرداند.</p>
-<p>ما همچنان یک تابع <code>Post::new</code> داریم، اما به‌جای بازگرداندن نمونه‌ای از <code>Post</code>، یک نمونه از <code>DraftPost</code> بازمی‌گرداند.
-از آنجا که <code>content</code> خصوصی است و هیچ تابعی وجود ندارد که <code>Post</code> را بازگرداند، در حال حاضر امکان ایجاد نمونه‌ای از
-<code>Post</code> وجود ندارد.</p>
-<p>ساختار <code>DraftPost</code> یک متد <code>add_text</code> دارد، بنابراین می‌توانیم همانند قبل متن را به <code>content</code> اضافه کنیم، اما
-توجه کنید که <code>DraftPost</code> متد <code>content</code> تعریف‌شده ندارد! بنابراین اکنون برنامه تضمین می‌کند که تمام پست‌ها به‌صورت
-پست‌های پیش‌نویس شروع می‌شوند و پست‌های پیش‌نویس محتوای خود را برای نمایش در دسترس ندارند. هر تلاشی برای دور زدن
-این محدودیت‌ها منجر به خطای کامپایلر خواهد شد.</p>
-<!-- Old headings. Do not remove or links may break. -->
+<p>هر دو ساختار فیلد خصوصی <code>content</code> را برای نگه‌داری متن دارند. دیگر فیلد <code>state</code> نداریم، چون خود نوع ساختار وضعیت را بیان می‌کند. <code>Post</code> نمایندهٔ نوشتهٔ منتشرشده است و متد <code>content</code> مقدار فیلد را برمی‌گرداند.</p>
+<p>تابع <code>Post::new</code> همچنان وجود دارد، اما نمونه‌ای از <code>DraftPost</code> برمی‌گرداند. چون فیلد <code>content</code> خصوصی است و فعلاً تابعی وجود ندارد که <code>Post</code> برگرداند، کاربر کتابخانه در این مرحله نمی‌تواند نمونه‌ای از <code>Post</code> بسازد.</p>
+<p><code>DraftPost</code> متد <code>add_text</code> دارد، پس همچنان می‌توان متن را به <code>content</code> افزود. این نوع متد <code>content</code> ندارد. بنابراین سامانهٔ نوع تضمین می‌کند نوشته‌ها به‌صورت پیش‌نویس آغاز شوند و متن پیش‌نویس برای نمایش در دسترس نباشد. تلاش برای دور زدن این محدودیت‌ها به خطای کامپایل می‌انجامد.</p>
 <p><a id="implementing-transitions-as-transformations-into-different-types"></a></p>
-<p>حال چگونه یک پست منتشرشده خواهیم داشت؟ می‌خواهیم این قانون را اجباری کنیم که یک پستِ پیش‌نویس حتماً باید پیش از انتشار، بازبینی و تأیید شود. همچنین پستی که در وضعیت انتظار بازبینی (PendingReview) است، همچنان نباید هیچ محتوایی را نمایش دهد. بیایید این محدودیت‌ها را با اضافه کردن یک ساختار دیگر به نام <code>PendingReviewPost</code> پیاده‌سازی کنیم. سپس متد <code>request_review</code> را در ساختار <code>DraftPost</code> طوری تعریف می‌کنیم که یک <code>PendingReviewPost</code> بازگرداند و همچنین متد <code>approve</code> را در ساختار <code>PendingReviewPost</code> تعریف می‌کنیم تا یک <code>Post</code> بازگرداند. این روند در لیستینگ 18-20 نشان داده شده است.</p>
+<p>چطور به نوشتهٔ منتشرشده برسیم؟ می‌خواهیم پیش‌نویس پیش از انتشار برای بازبینی فرستاده و سپس تأیید شود. متن نوشته در انتظار بازبینی هم نباید نمایش داده شود. در قطعه‌کد ۱۸-۲۰ ساختار <code>PendingReviewPost</code> را اضافه می‌کنیم. متد <code>request_review</code> در <code>DraftPost</code> یک <code>PendingReviewPost</code> برمی‌گرداند و متد <code>approve</code> در <code>PendingReviewPost</code> یک <code>Post</code> می‌سازد.</p>
 <figure class="listing" id="listing-18-20">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct Post {
@@ -849,21 +751,10 @@ impl PendingReviewPost {
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-18-20">Listing 18-20</a>: یک <code>PendingReviewPost</code> که با فراخوانی <code>request_review</code> روی <code>DraftPost</code> ایجاد می‌شود و یک متد <code>approve</code> که یک <code>PendingReviewPost</code> را به یک <code>Post</code> منتشرشده تبدیل می‌کند</figcaption>
+<figcaption><a href="#listing-18-20">Listing 18-20</a>: request_review پیش‌نویس را به PendingReviewPost و approve آن را به Post منتشرشده تبدیل می‌کند</figcaption>
 </figure>
-<p>متدهای <code>request_review</code> و <code>approve</code> مالکیت <code>self</code> را می‌گیرند، بنابراین نمونه‌های <code>DraftPost</code> و <code>PendingReviewPost</code>
-را مصرف کرده و آن‌ها را به‌ترتیب به یک <code>PendingReviewPost</code> و یک <code>Post</code> منتشرشده تبدیل می‌کنند. به این ترتیب،
-پس از فراخوانی <code>request_review</code> روی یک <code>DraftPost</code> و به همین ترتیب، هیچ نمونه‌ای از <code>DraftPost</code> باقی نمی‌ماند.
-ساختار <code>PendingReviewPost</code> متد <code>content</code> تعریف‌شده‌ای ندارد، بنابراین تلاش برای خواندن محتوای آن منجر به خطای
-کامپایلر می‌شود، همان‌طور که در مورد <code>DraftPost</code> اتفاق می‌افتد. چون تنها راه برای گرفتن یک نمونه از <code>Post</code> منتشرشده
-که متد <code>content</code> تعریف‌شده‌ای دارد، فراخوانی متد <code>approve</code> روی یک <code>PendingReviewPost</code> است، و تنها راه برای گرفتن
-یک <code>PendingReviewPost</code> فراخوانی متد <code>request_review</code> روی یک <code>DraftPost</code> است، ما اکنون فرآیند کاری پست وبلاگ را به
-سیستم نوع کدگذاری کرده‌ایم.</p>
-<p>اما همچنین باید تغییرات کوچکی در <code>main</code> ایجاد کنیم. متدهای <code>request_review</code> و <code>approve</code> نمونه‌های جدیدی بازمی‌گردانند
-به‌جای اینکه ساختاری که روی آن فراخوانی شده‌اند را تغییر دهند، بنابراین باید تخصیص‌های مجدد با <code>let post =</code> اضافه کنیم
-تا نمونه‌های بازگشتی را ذخیره کنیم. همچنین نمی‌توانیم تأییدیه‌های مربوط به خالی بودن محتوای پست‌های پیش‌نویس و در
-انتظار بررسی را داشته باشیم، و نیازی به آن‌ها نیست: دیگر نمی‌توانیم کدی که سعی می‌کند محتوای پست‌های در این حالت‌ها را
-استفاده کند، کامپایل کنیم. کد به‌روزشده در <code>main</code> در لیستینگ 18-21 نشان داده شده است:</p>
+<p>متدهای <code>request_review</code> و <code>approve</code> مالکیت <code>self</code> را می‌گیرند. اولی نمونهٔ <code>DraftPost</code> را مصرف و <code>PendingReviewPost</code> می‌سازد. دومی نمونهٔ <code>PendingReviewPost</code> را مصرف و <code>Post</code> منتشرشده می‌سازد. بنابراین پس از درخواست بازبینی، نمونهٔ پیش‌نویس قبلی دیگر قابل استفاده نیست. <code>PendingReviewPost</code> هم مانند <code>DraftPost</code> متد <code>content</code> ندارد و تلاش برای خواندن محتوایش خطای کامپایل می‌دهد. برای رسیدن به <code>Post</code> دارای متد <code>content</code>، باید <code>approve</code> را روی <code>PendingReviewPost</code> فراخوانی کنیم و برای گرفتن <code>PendingReviewPost</code> باید <code>request_review</code> را روی <code>DraftPost</code> فراخوانی کنیم. به این ترتیب گردش کار انتشار را در سامانهٔ نوع بیان کرده‌ایم.</p>
+<p>در <code>main</code> هم چند تغییر کوچک لازم است. <code>request_review</code> و <code>approve</code> نمونهٔ تازه برمی‌گردانند، پس برای نگه داشتن آن نمونه‌ها با <code>let post =</code> نام <code>post</code> را دوباره مقید می‌کنیم. بررسی‌های خالی بودن متن پیش‌نویس و نوشتهٔ در انتظار بازبینی دیگر لازم نیستند، چون فراخوانی <code>content</code> روی این نوع‌ها کامپایل نمی‌شود. نسخهٔ تازهٔ <code>main</code> در قطعه‌کد ۱۸-۲۱ آمده است.</p>
 <figure class="listing" id="listing-18-21">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use blog::Post;
@@ -879,30 +770,15 @@ fn main() {
 
     assert_eq!("I ate a salad for lunch today", post.content());
 }</code></pre>
-<figcaption><a href="#listing-18-21">Listing 18-21</a>: تغییرات در <code>main</code> برای استفاده از پیاده‌سازی جدید فرآیند کاری پست وبلاگ</figcaption>
+<figcaption><a href="#listing-18-21">Listing 18-21</a>: به‌روزرسانی main برای گردش کار تازهٔ انتشار نوشته</figcaption>
 </figure>
-<p>تغییراتی که باید در <code>main</code> برای تخصیص مجدد <code>post</code> انجام می‌دادیم، به این معناست که این پیاده‌سازی دیگر کاملاً از
-الگوی وضعیت شی‌گرا پیروی نمی‌کند: انتقالات بین حالت‌ها دیگر به‌طور کامل در پیاده‌سازی <code>Post</code> کپسوله نشده‌اند.
-اما، مزیت ما این است که اکنون وضعیت‌های نامعتبر به دلیل سیستم نوع و بررسی نوعی که در زمان کامپایل انجام می‌شود،
-غیرممکن هستند! این تضمین می‌کند که برخی از باگ‌ها، مانند نمایش محتوای یک پست منتشرنشده، قبل از رسیدن به تولید
-کشف شوند.</p>
-<p>تکالیف پیشنهادی در ابتدای این بخش را روی crate <code>blog</code> همان‌طور که پس از لیستینگ 18-21 است امتحان کنید تا ببینید
-درباره طراحی این نسخه از کد چه نظری دارید. توجه داشته باشید که برخی از تکالیف ممکن است در این طراحی از پیش
-انجام شده باشند.</p>
-<p>دیدیم که حتی با وجود اینکه Rust قادر به پیاده‌سازی الگوهای طراحی شی‌گرا است، الگوهای دیگر، مانند کدگذاری حالت
-در سیستم نوع، نیز در Rust در دسترس هستند. این الگوها مزایا و معایب متفاوتی دارند. اگرچه ممکن است با الگوهای شی‌گرا
-بسیار آشنا باشید، بازاندیشی مسئله برای بهره‌بردن از ویژگی‌های Rust می‌تواند مزایایی مانند جلوگیری از برخی باگ‌ها
-در زمان کامپایل را فراهم کند. الگوهای شی‌گرا همیشه بهترین راه‌حل در Rust نخواهند بود، به دلیل ویژگی‌هایی مانند
-مالکیت که زبان‌های شی‌گرا ندارند.</p>
+<p>با مقید کردن دوبارهٔ <code>post</code> در <code>main</code>، این پیاده‌سازی دیگر کاملاً از الگوی شی‌گرای وضعیت پیروی نمی‌کند. گذرها به‌طور کامل در پیاده‌سازی <code>Post</code> پنهان نیستند. در عوض، سامانهٔ نوع و نوع‌سنجی هنگام کامپایل جلوی وضعیت‌ها و گذرهای نامعتبر را می‌گیرند. در نتیجه، اشکال‌هایی مانند نمایش متن نوشتهٔ منتشرنشده پیش از رسیدن به محیط عملیاتی پیدا می‌شوند.</p>
+<p>تمرین‌های ابتدای این بخش را روی نسخهٔ <code>blog</code> پس از قطعه‌کد ۱۸-۲۱ امتحان کنید و طراحی آن را بسنجید. ممکن است این طراحی بعضی از خواسته‌های تمرین‌ها را از پیش برآورده کرده باشد.</p>
+<p>راست هم الگوهای طراحی شی‌گرا را می‌پذیرد و هم امکان استفاده از شیوه‌هایی مانند بیان وضعیت در سامانهٔ نوع را فراهم می‌کند. هر روش مزایا و محدودیت‌های خودش را دارد. حتی اگر با الگوهای شی‌گرا آشنا باشید، بازنگری مسئله با توجه به قابلیت‌های راست می‌تواند مزیتی مانند جلوگیری از برخی اشکال‌ها هنگام کامپایل داشته باشد. قابلیت‌هایی مانند مالکیت در راست باعث می‌شوند الگوی شی‌گرا همیشه مناسب‌ترین راه‌حل نباشد.</p>
+<p><a id="chapter-18-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>فارغ از اینکه پس از خواندن این فصل فکر می‌کنید Rust یک زبان شی‌گرا است یا نه، اکنون می‌دانید که می‌توانید از
-اشیای صفت برای دریافت برخی ویژگی‌های شی‌گرایی در Rust استفاده کنید. تخصیص پویا (Dynamic Dispatch) می‌تواند
-انعطاف‌پذیری به کد شما بدهد، اما در ازای آن کمی از عملکرد زمان اجرا را قربانی می‌کند. می‌توانید از این انعطاف‌پذیری
-برای پیاده‌سازی الگوهای شی‌گرا که می‌توانند به نگه‌داری کد شما کمک کنند، استفاده کنید. Rust همچنین دارای ویژگی‌های
-دیگری مانند مالکیت است که زبان‌های شی‌گرا ندارند. یک الگوی شی‌گرا همیشه بهترین راه برای بهره‌بردن از نقاط قوت
-Rust نخواهد بود، اما به‌عنوان یک گزینه در دسترس است.</p>
-<p>در ادامه، به بررسی الگوها خواهیم پرداخت که یکی دیگر از ویژگی‌های Rust است که انعطاف‌پذیری زیادی را فراهم
-می‌کنند. در طول کتاب به‌طور مختصر به آن‌ها اشاره کرده‌ایم، اما هنوز به‌طور کامل توانایی آن‌ها را ندیده‌ایم. برویم!</p>
+<p>در این فصل دیدیم چگونه با اشیای صفت می‌توان برخی قابلیت‌های شیءگرایی را در راست به دست آورد. گزینش پویا در ازای اندکی هزینهٔ زمان اجرا به کد انعطاف می‌دهد. می‌توان از این انعطاف برای پیاده‌سازی الگوهای شی‌گرا و آسان‌تر کردن نگهداری کد بهره برد. راست امکاناتی مانند مالکیت هم دارد که در زبان‌های شی‌گرای متعارف به این شکل وجود ندارند. الگوی شی‌گرا یکی از گزینه‌های طراحی در راست است و ارزش آن را باید با توجه به مسئله و قابلیت‌های زبان سنجید.</p>
+<p>در فصل بعد، الگوها را بررسی می‌کنیم که در راست انعطاف زیادی به کد می‌دهند. پیش‌تر چند بار از آن‌ها استفاده کردیم و حالا با امکانات کامل‌ترشان آشنا می‌شویم.</p>
 
                     </main>
 
@@ -933,22 +809,6 @@ Rust نخواهد بود، اما به‌عنوان یک گزینه در دست�
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -967,7 +827,6 @@ Rust نخواهد بود، اما به‌عنوان یک گزینه در دست�
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

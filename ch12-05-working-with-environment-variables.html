@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,10 +160,13 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="کار-با-متغیرهای-محیطی"><a class="header" href="#کار-با-متغیرهای-محیطی">کار با متغیرهای محیطی</a></h2>
-<p>ما باینری <code>minigrep</code> را با افزودن یک ویژگی اضافی بهبود می‌دهیم: گزینه‌ای برای جستجوی حساس‌نبودن به حروف کوچک و بزرگ که کاربر می‌تواند از طریق یک متغیر محیطی آن را فعال کند. می‌توانستیم این ویژگی را به‌صورت گزینه‌ای در خط فرمان پیاده‌سازی کنیم و از کاربران بخواهیم که هر بار آن را وارد کنند، اما با استفاده از یک متغیر محیطی، به کاربران اجازه می‌دهیم که فقط یک‌بار این متغیر را تنظیم کنند و در کل آن نشست ترمینال، تمام جستجوهای آن‌ها به‌صورت حساس‌نبودن به حروف انجام شود.</p>
-<h3 id="نوشتن-یک-تست-شکستخورده-برای-تابع-search_case_insensitive"><a class="header" href="#نوشتن-یک-تست-شکستخورده-برای-تابع-search_case_insensitive">نوشتن یک تست شکست‌خورده برای تابع <code>search_case_insensitive</code></a></h3>
-<p>ابتدا تابع جدیدی به نام <code>search_case_insensitive</code> به کتابخانه <code>minigrep</code> اضافه می‌کنیم که زمانی فراخوانی می‌شود که متغیر محیطی مقدار داشته باشد. ما همچنان از فرایند توسعه آزمون‌محور (TDD) پیروی می‌کنیم، بنابراین گام اول، نوشتن یک تست شکست‌خورده است. یک تست جدید برای تابع <code>search_case_insensitive</code> اضافه می‌کنیم و نام تست قبلی‌مان را از <code>one_result</code> به <code>case_sensitive</code> تغییر می‌دهیم تا تفاوت بین این دو تست واضح‌تر شود، همان‌طور که در لیست 12-20 نشان داده شده است.</p>
+                        <p><a id="working-with-environment-variables"></a></p>
+<h2 id="کار-با-متغیرهای-محیطی"><a class="header" href="#کار-با-متغیرهای-محیطی">کار با متغیرهای محیطی</a></h2>
+<p>به برنامهٔ اجرایی <code>minigrep</code> قابلیتی اضافه می‌کنیم تا کاربر بتواند با متغیر محیطی، جست‌وجوی بدون حساسیت به بزرگی و کوچکی حروف را فعال کند. می‌توانستیم این قابلیت را گزینه‌ای در خط فرمان قرار دهیم تا کاربر هر بار که به آن نیاز دارد گزینه را بنویسد. متغیر محیطی به کاربر اجازه می‌دهد آن را یک بار تنظیم کند تا همهٔ جست‌وجوهای آن نشست پایانه بدون حساسیت به بزرگی و کوچکی حروف انجام شوند.</p>
+<p><a id="writing-a-failing-test-for-the-case-insensitive-search-function"></a>
+<a id="writing-a-failing-test-for-case-insensitive-search"></a></p>
+<h3 id="نوشتن-آزمونی-ناموفق-برای-جستوجوی-بدون-حساسیت-به-بزرگی-و-کوچکی-حروف"><a class="header" href="#نوشتن-آزمونی-ناموفق-برای-جستوجوی-بدون-حساسیت-به-بزرگی-و-کوچکی-حروف">نوشتن آزمونی ناموفق برای جست‌وجوی بدون حساسیت به بزرگی و کوچکی حروف</a></h3>
+<p>تابع <code>search_case_insensitive</code> را به کتابخانهٔ <code>minigrep</code> اضافه می‌کنیم تا در صورت تنظیم بودن متغیر محیطی فراخوانی شود. طبق روش توسعهٔ آزمون‌محور، نخست آزمونی می‌نویسیم که شکست بخورد. در قطعه‌کد ۱۲-۲۰، آزمونی برای تابع جدید اضافه می‌کنیم و نام آزمون قبلی را از <code>one_result</code> به <code>case_sensitive</code> تغییر می‌دهیم تا تفاوت دو آزمون روشن باشد.</p>
 <figure class="listing" id="listing-12-20">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -232,26 +212,13 @@ Trust me.";
         );
     }
 }</code></pre>
-<figcaption><a href="#listing-12-20">Listing 12-20</a>: افزودن یک تست شکست‌خورده جدید برای تابع غیرحساس به حروف کوچک و بزرگ که قصد داریم اضافه کنیم</figcaption>
+<figcaption><a href="#listing-12-20">Listing 12-20</a>: افزودن آزمونی ناموفق برای تابع جست‌وجوی بدون حساسیت به حروف</figcaption>
 </figure>
-<p>توجه کنید که ما متن تست قدیمی را نیز ویرایش کرده‌ایم. ما یک خط جدید با متن <code>"Duct tape."</code> با
-حرف بزرگ <em>D</em> اضافه کرده‌ایم که نباید با عبارت جستجو <code>"duct"</code> در حالت حساس به حروف کوچک و
-بزرگ مطابقت داشته باشد. تغییر دادن تست قدیمی به این صورت کمک می‌کند که مطمئن شویم عملکرد
-جستجوی حساس به حروف کوچک و بزرگ که قبلاً پیاده‌سازی کرده‌ایم به طور تصادفی شکسته نمی‌شود.
-این تست باید اکنون عبور کند و همچنان باید عبور کند در حالی که ما روی جستجوی غیرحساس به حروف
-کار می‌کنیم.</p>
-<p>تست جدید برای جستجوی غیرحساس به حروف کوچک و بزرگ از <code>"rUsT"</code> به عنوان عبارت جستجو استفاده
-می‌کند. در تابع <code>search_case_insensitive</code> که قصد داریم اضافه کنیم، عبارت جستجوی <code>"rUsT"</code>
-باید با خط حاوی <code>"Rust:"</code> با حرف بزرگ <em>R</em> و خط <code>"Trust me."</code> مطابقت داشته باشد، حتی اگر هر
-دو حالت متفاوتی نسبت به عبارت جستجو داشته باشند. این تست شکست‌خورده ما است و به دلیل اینکه
-هنوز تابع <code>search_case_insensitive</code> تعریف نشده است، کامپایل نخواهد شد. می‌توانید یک
-پیاده‌سازی موقتی که همیشه یک وکتور خالی برمی‌گرداند اضافه کنید، مشابه کاری که برای تابع
-<code>search</code> در لیستینگ 12-16 انجام دادیم تا تست کامپایل شده و شکست بخورد.</p>
+<p><code>contents</code> آزمون قبلی را هم تغییر داده‌ایم. سطر <code>"Duct tape."</code> را با <code>D</code> بزرگ اضافه کرده‌ایم که در جست‌وجوی حساس به بزرگی و کوچکی حروف نباید با <code>"duct"</code> منطبق شود. این تغییر کمک می‌کند هنگام افزودن قابلیت جدید، جست‌وجوی حساس به حروف را ناخواسته خراب نکنیم. آزمون قبلی اکنون باید موفق باشد و در طول کار هم موفق بماند.</p>
+<p>رشتهٔ جست‌وجوی آزمون تازه <code>"rUsT"</code> است. در <code>search_case_insensitive</code> این رشته باید هم با سطر حاوی <code>"Rust:"</code> با <code>R</code> بزرگ و هم با سطر <code>"Trust me."</code> منطبق شود، هرچند بزرگی و کوچکی حروفشان با رشتهٔ جست‌وجو فرق دارد. این آزمون فعلاً کامپایل نمی‌شود، چون هنوز تابع را تعریف نکرده‌ایم. می‌توانید مانند قطعه‌کد ۱۲-۱۶ بدنه‌ای اولیه بسازید که همیشه برداری خالی برگرداند تا ببینید آزمون کامپایل می‌شود و سپس شکست می‌خورد.</p>
+<p><a id="implementing-the-search_case_insensitive-function"></a></p>
 <h3 id="پیادهسازی-تابع-search_case_insensitive"><a class="header" href="#پیادهسازی-تابع-search_case_insensitive">پیاده‌سازی تابع <code>search_case_insensitive</code></a></h3>
-<p>تابع <code>search_case_insensitive</code> که در لیستینگ 12-21 نشان داده شده است، تقریباً مشابه تابع
-<code>search</code> خواهد بود. تنها تفاوت این است که ما عبارت جستجو و هر خط را کوچک‌حرف می‌کنیم تا
-صرف‌نظر از مورد ورودی‌ها، هنگام بررسی اینکه آیا خط شامل عبارت جستجو است، هر دو به یک مورد
-تبدیل شوند.</p>
+<p>تابع <code>search_case_insensitive</code> در قطعه‌کد ۱۲-۲۱ تقریباً مانند <code>search</code> است. پیش از بررسی اینکه سطر رشتهٔ جست‌وجو را دارد یا نه، حروف <code>query</code> و هر <code>line</code> را به شکل کوچک تبدیل می‌کنیم تا مقایسه مستقل از بزرگی و کوچکی حروف ورودی باشد.</p>
 <figure class="listing" id="listing-12-21">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -313,19 +280,12 @@ Trust me.";
 </span><span class="boring">        );
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-21">Listing 12-21</a>: تعریف تابع <code>search_case_insensitive</code> برای کوچک‌حرف کردن عبارت جستجو و خط قبل از مقایسه آنها</figcaption>
+<figcaption><a href="#listing-12-21">Listing 12-21</a>: تبدیل حروف رشتهٔ جست‌وجو و سطر به شکل کوچک پیش از مقایسه</figcaption>
 </figure>
-<p>ابتدا رشته <code>query</code> را به حروف کوچک تبدیل می‌کنیم و آن را در متغیر جدیدی با همان نام ذخیره می‌کنیم و مقدار اصلی <code>query</code> را شَدو (shadow) می‌کنیم. فراخوانی <code>to_lowercase</code> بر روی <code>query</code> ضروری است تا صرف‌نظر از این‌که کاربر عبارت مورد جستجوی خود را به صورت <code>"rust"</code>، <code>"RUST"</code>، <code>"Rust"</code> یا <code>"rUsT"</code> وارد کند، ما با آن گویی که <code>"rust"</code> وارد شده است برخورد کنیم و نسبت به حروف کوچک و بزرگ حساس نباشیم. هرچند <code>to_lowercase</code> نگاشت پایه‌ی Unicode را انجام می‌دهد، اما صد درصد دقیق نخواهد بود. اگر قصد نوشتن یک برنامه واقعی را داشتیم، نیاز به کار بیشتری در این بخش بود، اما از آن‌جا که این بخش در مورد متغیرهای محیطی است، نه Unicode، در همین حد باقی می‌مانیم.</p>
-<p>توجه کنید که اکنون <code>query</code> یک رشته (<code>String</code>) به جای برش رشته (<code>string slice</code>) است، زیرا
-فراخوانی <code>to_lowercase</code> داده‌های جدید ایجاد می‌کند به جای اینکه به داده‌های موجود اشاره کند.
-به عنوان مثال، بگویید عبارت جستجو <code>"rUsT"</code> است: آن رشته شامل یک <code>u</code> یا <code>t</code> کوچک نیست که بتوانیم
-استفاده کنیم، بنابراین باید یک <code>String</code> جدید شامل <code>"rust"</code> تخصیص دهیم. وقتی اکنون <code>query</code> را
-به عنوان یک آرگومان به متد <code>contains</code> منتقل می‌کنیم، نیاز داریم که یک علامت <code>&amp;</code> اضافه کنیم
-چون امضای <code>contains</code> به گونه‌ای تعریف شده است که یک برش رشته دریافت می‌کند.</p>
-<p>بعداً یک فراخوانی به <code>to_lowercase</code> بر روی هر <code>line</code> اضافه می‌کنیم تا همه کاراکترها کوچک‌حرف
-شوند. اکنون که <code>line</code> و <code>query</code> را به کوچک‌حرف تبدیل کرده‌ایم، مطمئن می‌شویم که مطابقت‌ها
-صرف‌نظر از مورد عبارت جستجو پیدا شوند.</p>
-<p>بیایید ببینیم آیا این پیاده‌سازی تست‌ها را پاس می‌کند یا خیر:</p>
+<p>ابتدا حروف رشتهٔ <code>query</code> را به شکل کوچک تبدیل می‌کنیم و نتیجه را در متغیر تازه‌ای به همان نام می‌گذاریم که متغیر قبلی را می‌پوشاند (shadowing). با <code>to_lowercase</code>، ورودی‌هایی مانند <code>"rust"</code>، <code>"RUST"</code>، <code>"Rust"</code> و <code>"rUsT"</code> همگی به <code>"rust"</code> تبدیل می‌شوند. <code>to_lowercase</code> تبدیل‌های پایهٔ یونیکد را انجام می‌دهد، اما همهٔ حالت‌های تطبیق بدون حساسیت به حروف را پوشش نمی‌دهد. در برنامه‌ای واقعی این بخش به بررسی بیشتری نیاز دارد. برای تمرین متغیرهای محیطی همین پیاده‌سازی کافی است.</p>
+<p>نوع <code>query</code> تازه <code>String</code> است، چون <code>to_lowercase</code> داده‌ای تازه می‌سازد. مثلاً برش <code>"rUsT"</code> حروف کوچک <code>u</code> و <code>t</code> را ندارد تا بتوانیم به آن‌ها ارجاع دهیم. بنابراین باید <code>String</code> تازه‌ای برای <code>"rust"</code> تخصیص دهیم. برای دادن این مقدار به <code>contains</code> به شکل برش رشته‌ای، <code>&amp;query</code> می‌نویسیم.</p>
+<p>سپس روی هر <code>line</code> هم <code>to_lowercase</code> را فراخوانی می‌کنیم. پس از تبدیل هر دو طرف، جست‌وجو برای این نمونه‌ها به بزرگی و کوچکی حروف وابسته نیست.</p>
+<p>آزمون‌های این پیاده‌سازی را اجرا می‌کنیم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
@@ -350,11 +310,8 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>عالی! تست‌ها پاس شدند. حالا بیایید تابع جدید <code>search_case_insensitive</code> را از تابع <code>run</code>
-فراخوانی کنیم. ابتدا یک گزینه پیکربندی به ساختار <code>Config</code> اضافه می‌کنیم تا بین جستجوی حساس
-به حروف کوچک و بزرگ و غیرحساس به حروف کوچک و بزرگ سوئیچ کنیم. افزودن این فیلد باعث ایجاد
-خطاهای کامپایل می‌شود زیرا هنوز این فیلد را در هیچ جا مقداردهی نکرده‌ایم:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>هر دو آزمون موفق‌اند. حالا می‌خواهیم تابع تازه را در <code>run</code> فراخوانی کنیم. ابتدا گزینه‌ای به <code>Config</code> اضافه می‌کنیم که حالت جست‌وجو را تعیین کند. تا وقتی این فیلد را مقداردهی نکرده‌ایم، کامپایلر خطا می‌دهد:</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::env;
 </span><span class="boring">use std::error::Error;
 </span><span class="boring">use std::fs;
@@ -413,10 +370,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>We added the <code>ignore_case</code> field that holds a Boolean. Next, we need the <code>run</code>
-function to check the <code>ignore_case</code> field’s value and use that to decide
-whether to call the <code>search</code> function or the <code>search_case_insensitive</code>
-function, as shown in Listing 12-22. This still won’t compile yet.</p>
+<p>فیلد <code>ignore_case</code> مقداری بولی نگه می‌دارد. در قطعه‌کد ۱۲-۲۲، <code>run</code> این فیلد را می‌خواند تا بین <code>search</code> و <code>search_case_insensitive</code> انتخاب کند. کد هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-12-22">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::env;
@@ -477,9 +431,9 @@ function, as shown in Listing 12-22. This still won’t compile yet.</p>
 
     Ok(())
 }</code></pre>
-<figcaption><a href="#listing-12-22">Listing 12-22</a>: Calling either <code>search</code> or <code>search_case_insensitive</code> based on the value in <code>config.ignore_case</code></figcaption>
+<figcaption><a href="#listing-12-22">Listing 12-22</a>: انتخاب تابع جست‌وجو بر اساس config.ignore_case</figcaption>
 </figure>
-<p>در نهایت، باید بررسی کنیم که آیا متغیر محیطی تنظیم شده است یا خیر. توابع مربوط به کار با متغیرهای محیطی در ماژول <code>env</code> از کتابخانه استاندارد قرار دارند که در بالای فایل <em>src/main.rs</em> از قبل در scope قرار دارد. برای بررسی اینکه آیا متغیر محیطی‌ای به نام <code>IGNORE_CASE</code> مقداری دارد یا نه، از تابع <code>var</code> در ماژول <code>env</code> استفاده می‌کنیم، همان‌طور که در لیست 12-23 نشان داده شده است.</p>
+<p>حالا باید متغیر محیطی را بررسی کنیم. توابع مربوط به متغیرهای محیطی در ماژول <code>env</code> کتابخانهٔ استاندارد قرار دارند که پیش‌تر آن را در ابتدای <em>src/main.rs</em> وارد حوزه کرده‌ایم. در قطعه‌کد ۱۲-۲۳ با تابع <code>var</code> بررسی می‌کنیم آیا برای <code>IGNORE_CASE</code> مقداری تنظیم شده است:</p>
 <figure class="listing" id="listing-12-23">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore noplayground"><span class="boring">use std::env;
@@ -543,55 +497,37 @@ function, as shown in Listing 12-22. This still won’t compile yet.</p>
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-23">Listing 12-23</a>: بررسی وجود مقدار در متغیر محیطی با نام <code>IGNORE_CASE</code></figcaption>
+<figcaption><a href="#listing-12-23">Listing 12-23</a>: بررسی تنظیم بودن متغیر محیطی IGNORE_CASE</figcaption>
 </figure>
-<p>اینجا یک متغیر جدید به نام <code>ignore_case</code> ایجاد می‌کنیم. برای مقداردهی آن، تابع <code>env::var</code> را
-فراخوانی کرده و نام متغیر محیطی <code>IGNORE_CASE</code> را به آن می‌دهیم. تابع <code>env::var</code> یک <code>Result</code>
-برمی‌گرداند که در صورت تنظیم بودن متغیر محیطی به هر مقداری، مقدار <code>Ok</code> با مقدار متغیر محیطی را
-دارد. اگر متغیر محیطی تنظیم نشده باشد، مقدار <code>Err</code> برگردانده می‌شود.</p>
-<p>ما از متد <code>is_ok</code> روی <code>Result</code> استفاده می‌کنیم تا بررسی کنیم که آیا متغیر محیطی تنظیم شده است،
-که نشان می‌دهد برنامه باید جستجو را به صورت غیرحساس به حروف کوچک و بزرگ انجام دهد. اگر متغیر
-محیطی <code>IGNORE_CASE</code> به هیچ مقداری تنظیم نشده باشد، <code>is_ok</code> مقدار <code>false</code> برمی‌گرداند و برنامه
-جستجو را به صورت حساس به حروف کوچک و بزرگ انجام می‌دهد. ما به مقدار متغیر محیطی نیازی نداریم، فقط
-می‌خواهیم بررسی کنیم که آیا تنظیم شده است یا نه. بنابراین از <code>is_ok</code> به جای متدهایی مانند
-<code>unwrap</code>، <code>expect</code> یا دیگر متدهای مرتبط با <code>Result</code> استفاده می‌کنیم.</p>
-<p>ما مقدار متغیر <code>ignore_case</code> را به نمونه <code>Config</code> منتقل می‌کنیم تا تابع <code>run</code> بتواند این مقدار
-را بخواند و تصمیم بگیرد که آیا باید تابع <code>search_case_insensitive</code> یا <code>search</code> را فراخوانی کند.</p>
-<h3 id="امتحان-کردن-برنامه"><a class="header" href="#امتحان-کردن-برنامه">امتحان کردن برنامه</a></h3>
-<p>حالا بیایید برنامه را امتحان کنیم! ابتدا برنامه را بدون تنظیم متغیر محیطی و با عبارت جستجوی
-<code>to</code> اجرا می‌کنیم. این عبارت باید با هر خطی که شامل کلمه <em>to</em> به صورت تمام حروف کوچک باشد،
-مطابقت داشته باشد:</p>
+<p>متغیر تازهٔ <code>ignore_case</code> را می‌سازیم و نام <code>IGNORE_CASE</code> را به <code>env::var</code> می‌دهیم. این تابع <code>Result</code> برمی‌گرداند. اگر متغیر تنظیم شده باشد و مقدارش یونیکد معتبر باشد، تابع آن مقدار را در <code>Ok</code> می‌گذارد. اگر متغیر تنظیم نشده باشد یا مقدار آن یونیکد معتبر نباشد، تابع <code>Err</code> برمی‌گرداند.</p>
+<p>با متد <code>is_ok</code> فقط بررسی می‌کنیم که خواندن متغیر موفق بوده است. در این صورت برنامه بدون حساسیت به بزرگی و کوچکی حروف جست‌وجو می‌کند. اگر <code>IGNORE_CASE</code> تنظیم نشده باشد، <code>is_ok</code> مقدار <code>false</code> می‌دهد و جست‌وجو به بزرگی و کوچکی حروف حساس می‌ماند. خود متن مقدار اهمیتی ندارد و حتی رشتهٔ خالی هم خواندن موفق به شمار می‌آید. بنابراین به بیرون آوردن آن با <code>unwrap</code> یا <code>expect</code> نیازی نداریم.</p>
+<p>مقدار <code>ignore_case</code> را در نمونهٔ <code>Config</code> می‌گذاریم تا <code>run</code> بتواند مانند قطعه‌کد ۱۲-۲۲ تابع جست‌وجوی مناسب را انتخاب کند.</p>
+<p>ابتدا برنامه را با رشتهٔ <code>to</code> و بدون تنظیم متغیر محیطی اجرا می‌کنیم. باید سطرهای حاوی <em>to</em> با حروف کوچک را ببینیم:</p>
 <pre><code class="language-console">$ cargo run -- to poem.txt
+   Compiling minigrep v0.1.0 (file:///projects/minigrep)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
+     Running `target/debug/minigrep to poem.txt`
+Are you nobody, too?
+How dreary to be somebody!
 </code></pre>
-<p>برنامه همچنان باید به درستی کار کند و تنها خطوطی که کاملاً با عبارت مطابقت دارند را برگرداند.
-حالا برنامه را با متغیر محیطی <code>IGNORE_CASE</code> که به مقدار <code>1</code> تنظیم شده است اجرا می‌کنیم و
-همان عبارت جستجو <em>to</em> را امتحان می‌کنیم:</p>
+<p>حالا همان جست‌وجو را با <code>IGNORE_CASE</code> برابر با <code>1</code> اجرا می‌کنیم:</p>
 <pre><code class="language-console">$ IGNORE_CASE=1 cargo run -- to poem.txt
 </code></pre>
-<p>در صورت استفاده از PowerShell، نیاز است که متغیر محیطی را تنظیم کنید و سپس برنامه را به صورت
-دستورات جداگانه اجرا کنید:</p>
+<p>در پاورشل، تنظیم متغیر و اجرای برنامه دو فرمان جداگانه‌اند:</p>
 <pre><code class="language-console">PS&gt; $Env:IGNORE_CASE=1; cargo run -- to poem.txt
 </code></pre>
-<p>این دستور باعث می‌شود که <code>IGNORE_CASE</code> برای مدت زمان نشست ترمینال شما تنظیم باقی بماند. می‌توانید
-آن را با دستور <code>Remove-Item</code> حذف کنید:</p>
+<p><code>IGNORE_CASE</code> تا پایان نشست پوسته باقی می‌ماند. برای حذف آن می‌توانیم از فرمان <code>Remove-Item</code> استفاده کنیم:</p>
 <pre><code class="language-console">PS&gt; Remove-Item Env:IGNORE_CASE
 </code></pre>
-<p>برنامه باید خطوطی که شامل <em>to</em> هستند و ممکن است حروف بزرگ داشته باشند را برگرداند:</p>
+<p>حالا باید سطرهایی را هم ببینیم که حروف <em>to</em> در آن‌ها ممکن است بزرگ باشند:</p>
 <pre><code class="language-console">Are you nobody, too?
 How dreary to be somebody!
 To tell your name the livelong day
 To an admiring bog!
 </code></pre>
-<p>عالی! حالا برنامه <code>minigrep</code> ما می‌تواند جستجوهای غیرحساس به حروف کوچک و بزرگ را انجام دهد که
-با یک متغیر محیطی کنترل می‌شود. حالا شما می‌دانید چگونه گزینه‌هایی را که از طریق آرگومان‌های
-خط فرمان یا متغیرهای محیطی تنظیم می‌شوند مدیریت کنید.</p>
-<p>برخی برنامه‌ها اجازه می‌دهند که آرگومان‌ها و متغیرهای محیطی برای یک پیکربندی واحد استفاده شوند.
-در این موارد، برنامه‌ها تصمیم می‌گیرند که یکی از آن‌ها اولویت داشته باشد. برای تمرین بیشتر،
-سعی کنید حساسیت به حروف کوچک و بزرگ را از طریق یک آرگومان خط فرمان یا یک متغیر محیطی کنترل کنید.
-تصمیم بگیرید که در صورت تنظیم یکی به حساس و دیگری به غیرحساس بودن، آرگومان خط فرمان یا متغیر
-محیطی باید اولویت داشته باشد.</p>
-<p>ماژول <code>std::env</code> ویژگی‌های مفید بسیاری برای کار با متغیرهای محیطی دارد: مستندات آن را بررسی کنید
-تا ببینید چه امکاناتی در دسترس است.</p>
+<p>این بار سطرهای حاوی <em>To</em> را هم گرفتیم. اکنون می‌توانیم حالت جست‌وجوی <code>minigrep</code> را با متغیر محیطی کنترل کنیم. با این مثال، تنظیم گزینه‌های برنامه از راه آرگومان‌های خط فرمان و متغیرهای محیطی را دیدیم.</p>
+<p>بعضی برنامه‌ها برای یک تنظیم هم آرگومان خط فرمان می‌پذیرند و هم متغیر محیطی. در این حالت برنامه تعیین می‌کند کدام‌یک اولویت دارد. برای تمرین، امکان کنترل حساسیت به بزرگی و کوچکی حروف را از هر دو راه فراهم کنید. تصمیم بگیرید وقتی یکی جست‌وجوی حساس به حروف را فعال می‌کند و دیگری آن را غیرفعال می‌کند، کدام تنظیم اولویت داشته باشد.</p>
+<p>ماژول <code>std::env</code> امکانات دیگری هم برای کار با متغیرهای محیطی دارد. برای آشنایی با آن‌ها مستندات ماژول را بخوانید.</p>
 
                     </main>
 
@@ -622,22 +558,6 @@ To an admiring bog!
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -656,7 +576,6 @@ To an admiring bog!
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

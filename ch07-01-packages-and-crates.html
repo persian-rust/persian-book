@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,37 +160,47 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="بستهها-و-جعبهها-crates"><a class="header" href="#بستهها-و-جعبهها-crates">بسته‌ها و جعبه‌ها (crates)</a></h2>
-<p>اولین بخش‌هایی که در سیستم ماژول بررسی خواهیم کرد، بسته‌ها و جعبه‌ها (crates) هستند.</p>
-<p>یک <em>crate</em> کوچک‌ترین واحدی از کد است که کامپایلر Rust در هر لحظه به آن توجه می‌کند.
-حتی اگر به جای استفاده از <code>cargo</code>، مستقیماً <code>rustc</code> را اجرا کنید و تنها یک فایل کد منبع را (همان‌طور که در فصل اول در بخش «نوشتن و اجرای یک برنامه Rust» انجام دادیم) به آن بدهید،
-کامپایلر آن فایل را به عنوان یک crate در نظر می‌گیرد.
-crateها می‌توانند شامل ماژول‌هایی باشند، و این ماژول‌ها ممکن است در فایل‌های دیگری تعریف شده باشند
-که هنگام کامپایل، همراه با crate پردازش می‌شوند، همان‌طور که در بخش‌های بعدی خواهیم دید.</p>
-<p>یک crate می‌تواند یکی از دو نوع زیر باشد: crate دودویی (binary) یا crate کتابخانه‌ای (library).
-<em>crateهای دودویی</em> برنامه‌هایی هستند که می‌توانید آن‌ها را به فایل اجرایی کامپایل کرده و اجرا کنید،
-مانند یک برنامه‌ی خط فرمان یا یک سرور. هر crate دودویی باید تابعی به نام <code>main</code> داشته باشد
-که مشخص می‌کند هنگام اجرای فایل اجرایی، چه اتفاقی می‌افتد.
-تمام crateهایی که تا این‌جا ایجاد کرده‌ایم، crateهای دودویی بوده‌اند.</p>
-<p><em>crateهای کتابخانه‌ای</em> تابع <code>main</code> ندارند و به فایل اجرایی کامپایل نمی‌شوند.
-در عوض، آن‌ها قابلیت‌هایی را تعریف می‌کنند که برای اشتراک‌گذاری میان پروژه‌های مختلف در نظر گرفته شده‌اند.
-برای مثال، crate <code>rand</code> که در <a href="ch02-00-guessing-game-tutorial.html#generating-a-random-number">فصل ۲</a><!-- ignore --> از آن استفاده کردیم، قابلیت‌هایی برای تولید اعداد تصادفی فراهم می‌کند.
-در اغلب موارد، زمانی که Rustaceanها از واژه‌ی “crate” استفاده می‌کنند، منظورشان crate کتابخانه‌ای است
-و این واژه را به‌طور معادل با مفهوم عمومی «کتابخانه» در برنامه‌نویسی به کار می‌برند.</p>
-<p><em>ریشه‌ی crate</em> (crate root) فایلی از کد منبع است که کامپایلر Rust از آن شروع می‌کند
-و ماژول ریشه‌ی crate را تشکیل می‌دهد (ماژول‌ها را در بخش <a href="ch07-02-defining-modules-to-control-scope-and-privacy.html">“تعریف ماژول‌ها برای کنترل حوزه و سطح دسترسی”</a><!-- ignore --> با جزئیات توضیح خواهیم داد).</p>
-<p>یک <em>package</em> مجموعه‌ای از یک یا چند crate است که مجموعه‌ای از قابلیت‌ها را ارائه می‌دهد.
-یک package شامل یک فایل <em>Cargo.toml</em> است که مشخص می‌کند چگونه crateها باید ساخته شوند.
-خود Cargo در واقع یک package است که شامل یک crate دودویی برای ابزار خط فرمانی است
-که تاکنون از آن برای ساخت کد خود استفاده کرده‌اید.
-پکیج Cargo همچنین شامل یک crate کتابخانه‌ای است که crate دودویی به آن وابسته است.
-سایر پروژه‌ها می‌توانند به crate کتابخانه‌ای Cargo وابسته شوند تا از همان منطق استفاده کنند
-که ابزار خط فرمان Cargo از آن بهره می‌برد.</p>
-<p>یک package می‌تواند هر تعداد crate دودویی داشته باشد،
-اما در بیشترین حالت، تنها یک crate کتابخانه‌ای می‌تواند داشته باشد.
-هر package باید دست‌کم شامل یک crate باشد،
-چه crate کتابخانه‌ای و چه crate دودویی.</p>
-<p>بیایید ببینیم وقتی یک بسته ایجاد می‌کنیم چه اتفاقی می‌افتد. ابتدا دستور <code>cargo new my-project</code> را وارد می‌کنیم:</p>
+                        <p><a id="packages-and-crates"></a>
+<a id="بستهها-و-جعبهها-crates"></a></p>
+<h2 id="بستهها-و-crateها"><a class="header" href="#بستهها-و-crateها">بسته‌ها و crateها</a></h2>
+<p>بررسی سامانهٔ ماژول‌ها را با بسته‌ها و crateها آغاز می‌کنیم.</p>
+<p><em>crate</em> کوچک‌ترین واحد کدی است که کامپایلر Rust یک‌جا بررسی
+می‌کند. حتی اگر مانند
+<a href="ch01-02-hello-world.html#rust-program-basics">«مبانی نوشتن و اجرای برنامه در Rust»</a><!-- ignore -->
+در فصل ۱، به‌جای <code>cargo</code> مستقیماً <code>rustc</code> را اجرا کنید و
+یک فایل منبع به آن بدهید، کامپایلر آن را یک crate در نظر
+می‌گیرد. crate می‌تواند ماژول داشته باشد. ماژول‌ها ممکن است در
+فایل‌های دیگری تعریف شوند که همراه crate کامپایل می‌شوند.
+در بخش‌های بعد این رفتار را می‌بینیم.</p>
+<p>crate دو شکل دارد: دودویی یا کتابخانه‌ای. <em>crate دودویی</em>
+برنامه‌ای است که می‌توانید آن را به فایل اجرایی کامپایل کنید،
+مانند برنامهٔ خط فرمان یا سرور. هر crate دودویی باید تابع
+<code>main</code> داشته باشد که رفتار برنامه را هنگام اجرا مشخص کند.
+همهٔ crateهایی که تا اینجا ساختیم دودویی بودند.</p>
+<p><em>crate کتابخانه‌ای</em> تابع <code>main</code> ندارد و به فایل اجرایی
+تبدیل نمی‌شود. قابلیت‌هایی را فراهم می‌کند که چند پروژه
+می‌توانند استفاده کنند. مثلاً <code>rand</code> که در
+<a href="ch02-00-guessing-game-tutorial.html#generating-a-random-number">فصل ۲</a><!-- ignore --> به کار بردیم، قابلیت تولید عدد
+تصادفی دارد. برنامه‌نویسان Rust اغلب از واژهٔ «crate» برای
+crate کتابخانه‌ای استفاده می‌کنند و آن را هم‌معنی «کتابخانه»
+در معنای عمومی برنامه‌نویسی به کار می‌برند.</p>
+<p><em>ریشهٔ crate</em> (crate root) فایل منبعی است که کامپایلر Rust
+از آن شروع می‌کند و ماژول ریشه را تشکیل می‌دهد. در بخش
+<a href="ch07-02-defining-modules-to-control-scope-and-privacy.html">«کنترل دامنه و سطح دسترسی با ماژول‌ها»</a><!-- ignore -->
+ماژول‌ها را دقیق‌تر بررسی می‌کنیم.</p>
+<p><em>بسته</em> (package) مجموعه‌ای از یک یا چند crate است که
+قابلیت‌هایی را فراهم می‌کند. فایل <em>Cargo.toml</em> بسته تعیین
+می‌کند که crateهای آن چگونه ساخته شوند. خود Cargo بسته‌ای
+است که crate دودوییِ ابزار خط فرمانی را دارد که تا اینجا
+برای ساخت کد به کار برده‌اید. این بسته یک crate کتابخانه‌ای
+هم دارد که crate دودویی به آن وابسته است. پروژه‌های دیگر هم
+می‌توانند به کتابخانهٔ Cargo وابسته شوند و از همان منطق
+ابزار خط فرمان استفاده کنند.</p>
+<p>یک بسته می‌تواند هر تعداد crate دودویی داشته باشد، اما
+حداکثر یک crate کتابخانه‌ای دارد. بسته باید دست‌کم یک
+crate داشته باشد، چه دودویی و چه کتابخانه‌ای.</p>
+<p>ببینیم هنگام ساخت بسته چه می‌شود. ابتدا دستور
+<code>cargo new my-project</code> را وارد می‌کنیم.</p>
 <pre><code class="language-console">$ cargo new my-project
      Created binary (application) `my-project` package
 $ ls my-project
@@ -222,8 +209,23 @@ src
 $ ls my-project/src
 main.rs
 </code></pre>
-<p>بعد از اجرای <code>cargo new my-project</code>، از دستور <code>ls</code> استفاده می‌کنیم تا ببینیم Cargo چه چیزی ایجاد کرده است. در دایرکتوری پروژه، یک فایل <em>Cargo.toml</em> وجود دارد که به ما یک بسته می‌دهد. همچنین یک دایرکتوری <em>src</em> وجود دارد که شامل فایل <em>main.rs</em> است. فایل <em>Cargo.toml</em> را در ویرایشگر متن خود باز کنید و توجه کنید که هیچ اشاره‌ای به <em>src/main.rs</em> نشده است. Cargo از یک قرارداد پیروی می‌کند که <em>src/main.rs</em> ریشه جعبه (crate) یک جعبه (crate) باینری با همان نام بسته است. به همین ترتیب، Cargo می‌داند که اگر دایرکتوری بسته شامل <em>src/lib.rs</em> باشد، بسته شامل یک جعبه (crate) کتابخانه‌ای با همان نام بسته است و <em>src/lib.rs</em> ریشه جعبه (crate) آن است. Cargo فایل‌های ریشه جعبه (crate) را به <code>rustc</code> ارسال می‌کند تا کتابخانه یا فایل اجرایی ساخته شود.</p>
-<p>در اینجا، ما یک بسته داریم که تنها شامل <em>src/main.rs</em> است، به این معنی که تنها یک جعبه (crate) باینری به نام <code>my-project</code> دارد. اگر یک بسته شامل <em>src/main.rs</em> و <em>src/lib.rs</em> باشد، آن بسته دو جعبه (crate) خواهد داشت: یک جعبه (crate) باینری و یک کتابخانه، هر دو با همان نام بسته. یک بسته می‌تواند چندین جعبه (crate) باینری داشته باشد با قرار دادن فایل‌ها در دایرکتوری <em>src/bin</em>: هر فایل یک جعبه (crate) باینری جداگانه خواهد بود.</p>
+<p>پس از <code>cargo new my-project</code>، با <code>ls</code> می‌بینیم Cargo
+چه ساخته است. در پوشهٔ <em>my-project</em>، فایل <em>Cargo.toml</em>
+بسته را مشخص می‌کند و فایل <em>main.rs</em> در پوشهٔ <em>src</em> است.
+<em>Cargo.toml</em> را در ویرایشگر باز کنید. اشاره‌ای به
+<em>src/main.rs</em> در آن نیست. طبق قرارداد Cargo، <em>src/main.rs</em>
+ریشهٔ crate دودویی‌ای است که نامش با بسته یکی است. به همین
+ترتیب، اگر بسته <em>src/lib.rs</em> داشته باشد، Cargo می‌داند که
+یک crate کتابخانه‌ای هم‌نام با بسته دارد و ریشهٔ آن
+<em>src/lib.rs</em> است. Cargo فایل ریشه را به <code>rustc</code> می‌دهد تا
+کتابخانه یا فایل اجرایی را بسازد.</p>
+<p>اینجا بسته در پوشهٔ <em>src</em> فقط <em>main.rs</em> را دارد، پس تنها
+یک crate دودویی به نام <code>my-project</code> دارد. اگر بسته هم
+<em>src/main.rs</em> و هم <em>src/lib.rs</em> داشته باشد، دو crate دارد:
+یکی دودویی و دیگری کتابخانه‌ای، هر دو هم‌نام با بسته. با
+قرار دادن فایل‌ها در <em>src/bin</em> هم می‌توانید در یک بسته چند
+crate دودویی داشته باشید. هر فایل در آن پوشه یک crate
+دودویی جداگانه خواهد بود.</p>
 
                     </main>
 
@@ -254,22 +256,6 @@ main.rs
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -288,7 +274,6 @@ main.rs
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

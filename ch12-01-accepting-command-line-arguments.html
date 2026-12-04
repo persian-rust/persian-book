@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,19 +160,21 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="پذیرش-آرگومانهای-خط-فرمان"><a class="header" href="#پذیرش-آرگومانهای-خط-فرمان">پذیرش آرگومان‌های خط فرمان</a></h2>
-<p>بیایید با استفاده از <code>cargo new</code> یک پروژه جدید ایجاد کنیم. پروژه خود را <code>minigrep</code> می‌نامیم تا آن را از ابزار <code>grep</code> که ممکن است در سیستم شما وجود داشته باشد متمایز کنیم.</p>
+                        <p><a id="accepting-command-line-arguments"></a></p>
+<h2 id="دریافت-آرگومانهای-خط-فرمان"><a class="header" href="#دریافت-آرگومانهای-خط-فرمان">دریافت آرگومان‌های خط فرمان</a></h2>
+<p>طبق معمول، پروژه‌ای تازه با <code>cargo new</code> می‌سازیم. نام آن را <code>minigrep</code> می‌گذاریم تا با ابزار <code>grep</code> که شاید از قبل روی سیستم نصب باشد اشتباه نشود:</p>
 <pre><code class="language-console">$ cargo new minigrep
      Created binary (application) `minigrep` project
 $ cd minigrep
 </code></pre>
-<p>اولین کار این است که <code>minigrep</code> آرگومان‌های خط فرمان خود، شامل مسیر فایل و رشته‌ای برای جستجو، را بپذیرد. به عبارت دیگر، می‌خواهیم بتوانیم برنامه خود را با <code>cargo run</code>، دو خط تیره برای نشان دادن اینکه آرگومان‌های بعدی برای برنامه ما هستند و نه برای <code>cargo</code>، یک رشته برای جستجو و یک مسیر فایل برای جستجو اجرا کنیم، مانند زیر:</p>
+<p>کار نخست این است که <code>minigrep</code> دو آرگومان خط فرمان را بپذیرد: رشته‌ای برای جست‌وجو و مسیر فایلی که باید در آن جست‌وجو کند. می‌خواهیم برنامه را با <code>cargo run</code> اجرا کنیم و پس از جداکنندهٔ <code>--</code> رشته و مسیر فایل را بنویسیم. این جداکننده مشخص می‌کند آرگومان‌های بعدی به برنامهٔ ما داده می‌شوند:</p>
 <pre><code class="language-console">$ cargo run -- searchstring example-filename.txt
 </code></pre>
-<p>در حال حاضر، برنامه‌ای که توسط <code>cargo new</code> تولید شده است نمی‌تواند آرگومان‌هایی که به آن می‌دهیم را پردازش کند. برخی کتابخانه‌های موجود در <a href="https://crates.io/">crates.io</a> می‌توانند برای نوشتن برنامه‌ای که آرگومان‌های خط فرمان را بپذیرد کمک کنند، اما چون شما تازه با این مفهوم آشنا می‌شوید، بیایید این قابلیت را خودمان پیاده‌سازی کنیم.</p>
+<p>برنامه‌ای که <code>cargo new</code> ساخته هنوز آرگومان‌ها را پردازش نمی‌کند. در <a href="https://crates.io/">crates.io</a> کتابخانه‌هایی برای دریافت آرگومان‌های خط فرمان وجود دارند. برای آشنایی با سازوکار این کار، خودمان آن را پیاده‌سازی می‌کنیم.</p>
+<p><a id="reading-the-argument-values"></a></p>
 <h3 id="خواندن-مقادیر-آرگومانها"><a class="header" href="#خواندن-مقادیر-آرگومانها">خواندن مقادیر آرگومان‌ها</a></h3>
-<p>برای اینکه <code>minigrep</code> بتواند مقادیر آرگومان‌های خط فرمان را که به آن می‌دهیم بخواند، به تابع <code>std::env::args</code> که در کتابخانه استاندارد Rust ارائه شده است نیاز خواهیم داشت. این تابع یک iterator از آرگومان‌های خط فرمانی که به <code>minigrep</code> داده شده است بازمی‌گرداند. ما در <a href="ch13-00-functional-features.html">فصل ۱۳</a><!-- ignore --> به طور کامل iteratorها را پوشش خواهیم داد. در حال حاضر، فقط باید دو نکته درباره iteratorها بدانید: iteratorها یک سری مقادیر تولید می‌کنند و ما می‌توانیم تابع <code>collect</code> را روی یک iterator فراخوانی کنیم تا آن را به یک collection، مانند یک بردار، که شامل تمام عناصر تولیدشده توسط iterator است، تبدیل کنیم.</p>
-<p>کد موجود در لیست ۱۲-۱ به برنامه <code>minigrep</code> شما اجازه می‌دهد تا هر آرگومان خط فرمانی که به آن داده شده را بخواند و سپس مقادیر را به یک بردار جمع‌آوری کند.</p>
+<p>برای خواندن آرگومان‌های خط فرمان <code>minigrep</code> از تابع <code>std::env::args</code> در کتابخانهٔ استاندارد راست استفاده می‌کنیم. این تابع پیمایشگری روی آرگومان‌های خط فرمان برمی‌گرداند. در <a href="ch13-00-functional-features.html">فصل ۱۳</a><!-- ignore --> پیمایشگرها را مفصل بررسی می‌کنیم. فعلاً کافی است بدانید که پیمایشگر دنباله‌ای از مقادیر تولید می‌کند و متد <code>collect</code> همهٔ آن مقادیر را در مجموعه‌ای مانند بردار گرد می‌آورد.</p>
+<p>در قطعه‌کد ۱۲-۱، <code>minigrep</code> آرگومان‌های دریافتی را می‌خواند و مقدارهایشان را در یک بردار جمع می‌کند.</p>
 <figure class="listing" id="listing-12-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::env;
@@ -204,15 +183,15 @@ fn main() {
     let args: Vec&lt;String&gt; = env::args().collect();
     dbg!(args);
 }</code></pre></pre>
-<figcaption><a href="#listing-12-1">Listing 12-1</a>: جمع‌آوری آرگومان‌های خط فرمان به یک بردار و چاپ آن‌ها</figcaption>
+<figcaption><a href="#listing-12-1">Listing 12-1</a>: گردآوری آرگومان‌های خط فرمان در یک بردار و چاپ آن‌ها</figcaption>
 </figure>
-<p>ابتدا ماژول <code>std::env</code> را با یک دستور <code>use</code> به دامنه وارد می‌کنیم تا بتوانیم از تابع <code>args</code> آن استفاده کنیم. توجه کنید که تابع <code>std::env::args</code> در دو سطح ماژول تو در تو قرار دارد. همانطور که در <a href="ch07-04-bringing-paths-into-scope-with-the-use-keyword.html#creating-idiomatic-use-paths">فصل ۷</a><!-- ignore --> بحث کردیم، در مواردی که تابع موردنظر در بیش از یک ماژول تو در تو قرار دارد، ترجیح می‌دهیم ماژول والد را به دامنه وارد کنیم نه تابع. با این کار، می‌توانیم به راحتی از توابع دیگر <code>std::env</code> استفاده کنیم. همچنین این روش کمتر مبهم است نسبت به اضافه کردن <code>use std::env::args</code> و سپس فراخوانی تابع با فقط <code>args</code>، چون <code>args</code> ممکن است به راحتی با یک تابع تعریف‌شده در ماژول جاری اشتباه گرفته شود.</p>
+<p>ابتدا ماژول <code>std::env</code> را با <code>use</code> وارد حوزه می‌کنیم تا بتوانیم تابع <code>args</code> را فراخوانی کنیم. مسیر <code>std::env::args</code> دو سطح ماژول دارد. طبق روشی که در <a href="ch07-04-bringing-paths-into-scope-with-the-use-keyword.html#creating-idiomatic-use-paths">فصل ۷</a><!-- ignore --> دیدیم، برای تابعی که در ماژول‌های تودرتو قرار دارد، ماژول والد را وارد حوزه می‌کنیم. به این ترتیب به توابع دیگر <code>std::env</code> هم دسترسی داریم. فراخوانی <code>env::args</code> مبدأ تابع را روشن می‌کند. اگر با <code>use std::env::args</code> خود تابع را وارد حوزه می‌کردیم و فقط <code>args</code> می‌نوشتیم، ممکن بود آن را با تابعی در ماژول فعلی اشتباه بگیریم.</p>
 <section class="note" aria-role="note">
 <h3 id="تابع-args-و-یونیکد-نامعتبر"><a class="header" href="#تابع-args-و-یونیکد-نامعتبر">تابع <code>args</code> و یونیکد نامعتبر</a></h3>
-<p>توجه داشته باشید که <code>std::env::args</code> اگر هر آرگومانی شامل یونیکد نامعتبر باشد، پانیک خواهد کرد. اگر برنامه شما نیاز به پذیرش آرگومان‌هایی با یونیکد نامعتبر دارد، به جای آن از <code>std::env::args_os</code> استفاده کنید. این تابع یک iterator بازمی‌گرداند که مقادیر <code>OsString</code> به جای <code>String</code> تولید می‌کند. ما برای سادگی <code>std::env::args</code> را اینجا انتخاب کرده‌ایم زیرا مقادیر <code>OsString</code> بسته به پلتفرم متفاوت هستند و کار با آن‌ها پیچیده‌تر از مقادیر <code>String</code> است.</p>
+<p>اگر هنگام پیمایش آرگومان‌های <code>std::env::args</code> به آرگومانی با یونیکد نامعتبر برسیم، برنامه پنیک می‌کند. اگر برنامه باید چنین آرگومان‌هایی را هم بپذیرد، از <code>std::env::args_os</code> استفاده کنید. پیمایشگر این تابع مقادیری از نوع <code>OsString</code> تولید می‌کند، در حالی که <code>args</code> مقادیری از نوع <code>String</code> تولید می‌کند. برای ساده ماندن مثال، از <code>std::env::args</code> استفاده می‌کنیم، چون نمایش <code>OsString</code> به سکو بستگی دارد و کار با آن پیچیده‌تر است.</p>
 </section>
-<p>در اولین خط از تابع <code>main</code>، ما تابع <code>env::args</code> را فراخوانی می‌کنیم و بلافاصله از تابع <code>collect</code> استفاده می‌کنیم تا iterator را به یک بردار که شامل تمام مقادیر تولید‌شده توسط iterator است، تبدیل کنیم. می‌توانیم از تابع <code>collect</code> برای ایجاد انواع مختلفی از collectionها استفاده کنیم، بنابراین نوع <code>args</code> را به طور صریح با ذکر می‌کنیم که می‌خواهیم یک بردار از رشته‌ها داشته باشیم. با اینکه به ندرت نیاز به ذکر نوع‌ها در Rust دارید، تابع <code>collect</code> یکی از تابع‌هایی است که اغلب باید نوع آن را ذکر کنید، زیرا Rust نمی‌تواند نوع collection مورد نظر شما را استنباط کند.</p>
-<p>در نهایت، بردار را با استفاده از ماکروی debug چاپ می‌کنیم. بیایید ابتدا کد را بدون آرگومان اجرا کنیم و سپس با دو آرگومان:</p>
+<p>در نخستین سطر <code>main</code>، تابع <code>env::args</code> را فراخوانی می‌کنیم و بلافاصله با <code>collect</code> همهٔ مقادیر پیمایشگر را در برداری قرار می‌دهیم. <code>collect</code> می‌تواند انواع مختلفی از مجموعه‌ها بسازد، پس نوع <code>args</code> را صریح می‌نویسیم تا معلوم باشد برداری از رشته‌ها می‌خواهیم. در راست به‌ندرت لازم است نوع را صریح بنویسید، اما در کاربرد <code>collect</code> اغلب باید این کار را انجام دهید، چون کامپایلر همیشه نمی‌تواند نوع مجموعهٔ مورد نظر را استنباط کند.</p>
+<p>در پایان بردار را با ماکروی <code>dbg!</code> چاپ می‌کنیم. ابتدا برنامه را بدون آرگومان و بعد با دو آرگومان اجرا می‌کنیم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
@@ -231,9 +210,10 @@ fn main() {
     "haystack",
 ]
 </code></pre>
-<p>توجه کنید که اولین مقدار در بردار <code>"target/debug/minigrep"</code> است، که نام باینری ما است. این رفتار با لیست آرگومان‌ها در زبان C مطابقت دارد و به برنامه‌ها اجازه می‌دهد از نامی که با آن اجرا شده‌اند، در اجرای خود استفاده کنند. دسترسی به نام برنامه اغلب مفید است، مثلاً برای چاپ آن در پیام‌ها یا تغییر رفتار برنامه بر اساس نام مستعار خط فرمانی که برای اجرای برنامه استفاده شده است. اما برای اهداف این فصل، آن را نادیده می‌گیریم و فقط دو آرگومان مورد نیاز را ذخیره می‌کنیم.</p>
-<h3 id="ذخیره-مقادیر-آرگومانها-در-متغیرها"><a class="header" href="#ذخیره-مقادیر-آرگومانها-در-متغیرها">ذخیره مقادیر آرگومان‌ها در متغیرها</a></h3>
-<p>در حال حاضر، برنامه قادر به دسترسی به مقادیر مشخص‌شده به عنوان آرگومان‌های خط فرمان است. اکنون نیاز داریم مقادیر دو آرگومان را در متغیرهایی ذخیره کنیم تا بتوانیم از آن‌ها در بقیه برنامه استفاده کنیم. این کار را در لیست ۱۲-۲ انجام می‌دهیم.</p>
+<p>نخستین مقدار بردار <code>"target/debug/minigrep"</code> است، یعنی مسیری که برنامه با آن اجرا شده است. این قرارداد مانند فهرست آرگومان‌ها در C است و به برنامه اجازه می‌دهد نامی را که با آن فراخوانی شده است به کار ببرد. مثلاً می‌تواند آن نام را در پیام‌ها چاپ کند یا رفتارش را بر اساس نام مستعار خط فرمان تغییر دهد. در این فصل از این مقدار می‌گذریم و فقط دو آرگومان مورد نیاز را نگه می‌داریم.</p>
+<p><a id="saving-the-argument-values-in-variables"></a></p>
+<h3 id="ذخیرهٔ-مقادیر-آرگومانها-در-متغیرها"><a class="header" href="#ذخیرهٔ-مقادیر-آرگومانها-در-متغیرها">ذخیرهٔ مقادیر آرگومان‌ها در متغیرها</a></h3>
+<p>برنامه اکنون می‌تواند به آرگومان‌های خط فرمان دسترسی پیدا کند. در قطعه‌کد ۱۲-۲ مقدار دو آرگومان را در متغیرهایی نگه می‌داریم تا در ادامهٔ برنامه از آن‌ها استفاده کنیم.</p>
 <figure class="listing" id="listing-12-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust should_panic noplayground">use std::env;
@@ -247,10 +227,10 @@ fn main() {
     println!("Searching for {query}");
     println!("In file {file_path}");
 }</code></pre>
-<figcaption><a href="#listing-12-2">Listing 12-2</a>: ایجاد متغیرها برای نگه‌داری آرگومان جستجو و مسیر فایل</figcaption>
+<figcaption><a href="#listing-12-2">Listing 12-2</a>: متغیرهایی برای رشتهٔ جست‌وجو و مسیر فایل</figcaption>
 </figure>
-<p>همانطور که هنگام چاپ بردار مشاهده کردیم، نام برنامه اولین مقدار در بردار را در <code>args[0]</code> اشغال می‌کند، بنابراین آرگومان‌ها را از اندیس (index)۱ شروع می‌کنیم. اولین آرگومان که <code>minigrep</code> دریافت می‌کند، رشته‌ای است که می‌خواهیم جستجو کنیم، بنابراین یک مرجع به اولین آرگومان را در متغیر <code>query</code> قرار می‌دهیم. آرگومان دوم مسیر فایل خواهد بود، بنابراین یک مرجع به آرگومان دوم را در متغیر <code>file_path</code> قرار می‌دهیم.</p>
-<p>ما به طور موقت مقادیر این متغیرها را چاپ می‌کنیم تا اثبات کنیم که کد همانطور که می‌خواهیم کار می‌کند. بیایید دوباره این برنامه را با آرگومان‌های <code>test</code> و <code>sample.txt</code> اجرا کنیم:</p>
+<p>همان‌طور که در خروجی دیدیم، نام برنامه در <code>args[0]</code> قرار دارد. بنابراین خواندن آرگومان‌های ورودی را از اندیس ۱ آغاز می‌کنیم. آرگومان اول رشته‌ای است که <code>minigrep</code> باید پیدا کند، پس مرجعی به آن را در <code>query</code> می‌گذاریم. آرگومان دوم مسیر فایل است و مرجعی به آن را در <code>file_path</code> می‌گذاریم.</p>
+<p>برای بررسی رفتار برنامه، موقتاً مقادیر این متغیرها را چاپ می‌کنیم. برنامه را با آرگومان‌های <code>test</code> و <code>sample.txt</code> اجرا می‌کنیم:</p>
 <pre><code class="language-console">$ cargo run -- test sample.txt
    Compiling minigrep v0.1.0 (file:///projects/minigrep)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
@@ -258,7 +238,7 @@ fn main() {
 Searching for test
 In file sample.txt
 </code></pre>
-<p>عالی است، برنامه کار می‌کند! مقادیر آرگومان‌های مورد نیاز ما در متغیرهای درست ذخیره می‌شوند. بعداً برخی از خطاها را مدیریت خواهیم کرد، مثل وقتی که کاربر هیچ آرگومانی ارائه نمی‌دهد؛ فعلاً، آن شرایط را نادیده می‌گیریم و روی افزودن قابلیت خواندن فایل تمرکز می‌کنیم.</p>
+<p>خروجی نشان می‌دهد هر آرگومان در متغیر درست قرار گرفته است. بعداً حالت‌های خطا، مانند اجرا بدون آرگومان، را مدیریت می‌کنیم. فعلاً قابلیت خواندن فایل را اضافه می‌کنیم.</p>
 
                     </main>
 
@@ -289,22 +269,6 @@ In file sample.txt
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -323,7 +287,6 @@ In file sample.txt
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

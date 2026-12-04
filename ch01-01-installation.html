@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,81 +160,137 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="نصب"><a class="header" href="#نصب">نصب</a></h2>
-<p>اولین قدم نصب راست است. ما راست را از طریق <code>rustup</code> دانلود می‌کنیم، ابزاری خط فرمان برای مدیریت نسخه‌های راست و ابزارهای مربوطه. برای دانلود به اتصال اینترنتی نیاز دارید.</p>
+                        <p><a id="installation"></a></p>
+<h2 id="نصب"><a class="header" href="#نصب">نصب</a></h2>
+<p>نخست Rust را نصب می‌کنیم. برای دریافت Rust از <code>rustup</code> استفاده می‌کنیم،
+ابزاری خط فرمان برای مدیریت نسخه‌های Rust و ابزارهای مرتبط. برای دریافت
+آن به اتصال اینترنت نیاز دارید.</p>
 <blockquote>
-<p>توجه: اگر به هر دلیلی ترجیح می‌دهید از <code>rustup</code> استفاده نکنید، لطفاً صفحه <a href="https://forge.rust-lang.org/infra/other-installation-methods.html">روش‌های نصب دیگر راست</a> را برای گزینه‌های بیشتر مشاهده کنید.</p>
+<p>نکته: اگر به هر دلیلی ترجیح می‌دهید از <code>rustup</code> استفاده نکنید، گزینه‌های
+دیگر در صفحهٔ <a href="https://forge.rust-lang.org/infra/other-installation-methods.html">روش‌های دیگر نصب Rust</a> آمده‌اند.</p>
 </blockquote>
-<p>مراحل زیر نسخه پایدار جدیدترین کامپایلر راست را نصب می‌کنند. تضمین‌های پایداری راست اطمینان می‌دهند که تمام مثال‌های کتاب که کامپایل می‌شوند، با نسخه‌های جدیدتر راست نیز کامپایل خواهند شد. خروجی ممکن است کمی متفاوت باشد، زیرا راست به طور مرتب پیغام‌های خطا و هشدارها را بهبود می‌بخشد. به عبارت دیگر، هر نسخه پایدار جدیدی که با این مراحل نصب کنید، باید با محتوای این کتاب به درستی کار کند.</p>
+<p>با طی کردن مراحل زیر، تازه‌ترین نسخهٔ پایدار کامپایلر Rust را نصب می‌کنید.
+تضمین‌های پایداری Rust به این معناست که مثال‌های قابل‌کامپایل این کتاب در
+نسخه‌های جدیدتر نیز کامپایل می‌شوند. خروجی ممکن است میان نسخه‌ها کمی متفاوت
+باشد، زیرا Rust مرتب پیام‌های خطا و هشدارها را بهبود می‌دهد. بنابراین هر نسخهٔ
+پایدار جدیدتری که با این مراحل نصب کنید، باید با محتوای این کتاب مطابق
+انتظار کار کند.</p>
+<p><a id="یادداشت-دستورات-خط-فرمان"></a></p>
 <section class="note" aria-role="note">
-<h3 id="یادداشت-دستورات-خط-فرمان"><a class="header" href="#یادداشت-دستورات-خط-فرمان">یادداشت دستورات خط فرمان</a></h3>
-<p>در این فصل و throughout the book، ما برخی از دستورات استفاده شده در ترمینال را نمایش خواهیم داد. خطوطی که باید در ترمینال وارد کنید، همگی با <code>$</code> شروع می‌شوند. شما نیازی به وارد کردن نماد <code>$</code> ندارید؛ این نماد نشان‌دهنده شروع هر دستور است. خطوطی که با <code>$</code> شروع نمی‌شوند معمولاً خروجی دستور قبلی را نشان می‌دهند. علاوه بر این، مثال‌های خاص PowerShell از <code>&gt;</code> به جای <code>$</code> استفاده می‌کنند.</p>
+<h3 id="شیوهٔ-نمایش-دستورهای-خط-فرمان"><a class="header" href="#شیوهٔ-نمایش-دستورهای-خط-فرمان">شیوهٔ نمایش دستورهای خط فرمان</a></h3>
+<p>در این فصل و سراسر کتاب، دستورهایی را می‌بینید که در ترمینال اجرا می‌شوند.
+خط‌هایی که باید در ترمینال وارد کنید با <code>$</code> آغاز می‌شوند. خود <code>$</code> را
+تایپ نکنید. این نماد اعلان خط فرمان است و آغاز هر دستور را نشان می‌دهد.
+خط‌هایی که با <code>$</code> آغاز نمی‌شوند معمولاً خروجی دستور قبلی‌اند. در
+مثال‌های مخصوص PowerShell، اعلان خط فرمان <code>&gt;</code> است.</p>
 </section>
 <h3 id="نصب-rustup-در-لینوکس-یا-macos"><a class="header" href="#نصب-rustup-در-لینوکس-یا-macos">نصب <code>rustup</code> در لینوکس یا macOS</a></h3>
-<p>اگر از لینوکس یا macOS استفاده می‌کنید، یک ترمینال باز کرده و دستور زیر را وارد کنید:</p>
+<p>اگر از لینوکس یا macOS استفاده می‌کنید، ترمینال را باز کنید و دستور زیر را
+وارد کنید.</p>
 <pre><code class="language-console">$ curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
 </code></pre>
-<p>این دستور یک اسکریپت دانلود کرده و نصب ابزار <code>rustup</code> را آغاز می‌کند که نسخه پایدار جدید راست را نصب می‌کند. ممکن است از شما خواسته شود تا رمز عبور خود را وارد کنید. اگر نصب موفقیت‌آمیز بود، خط زیر ظاهر می‌شود:</p>
+<p>این دستور اسکریپتی را دریافت می‌کند و نصب <code>rustup</code> را آغاز می‌کند.
+<code>rustup</code> تازه‌ترین نسخهٔ پایدار Rust را نصب می‌کند. ممکن است در جریان
+نصب از شما رمز عبور بخواهد. اگر نصب موفق باشد، خط زیر ظاهر می‌شود.</p>
 <pre><code class="language-text">Rust is installed now. Great!
 </code></pre>
-<p>همچنین به یک <em>لینکر</em> نیاز خواهید داشت که برنامه‌ای است که راست از آن برای ترکیب خروجی‌های کامپایل شده خود به یک فایل استفاده می‌کند. احتمالاً شما یک لینکر دارید. اگر با ارورهای لینکر روبه‌رو شدید، باید یک کامپایلر C نصب کنید که معمولاً لینکر را نیز شامل می‌شود. یک کامپایلر C همچنین مفید است زیرا برخی از پکیج‌های رایج راست به کد C وابسته‌اند و به یک کامپایلر C نیاز دارند.</p>
-<p>برای نصب کامپایلر C در macOS، دستور زیر را اجرا کنید:</p>
+<p>به یک <em>پیونددهنده</em> (linker) هم نیاز دارید. Rust با این برنامه خروجی‌های
+کامپایل‌شده را در یک فایل گرد می‌آورد. احتمالاً روی سامانهٔ شما
+پیونددهنده‌ای نصب شده است. اگر خطای پیونددهنده دریافت کردید، یک کامپایلر C
+نصب کنید که معمولاً پیونددهنده هم همراه آن است. کامپایلر C از این جهت نیز
+مفید است که برخی بسته‌های رایج Rust به کد C وابسته‌اند و برای ساخت به
+کامپایلر C نیاز دارند.</p>
+<p>در macOS، با اجرای دستور زیر می‌توانید کامپایلر C را نصب کنید.</p>
 <pre><code class="language-console">$ xcode-select --install
 </code></pre>
-<p>کاربران لینوکس معمولاً باید GCC یا Clang را طبق مستندات توزیع خود نصب کنند. برای مثال، اگر از اوبونتو استفاده می‌کنید، می‌توانید پکیج <code>build-essential</code> را نصب کنید.</p>
+<p>کاربران لینوکس معمولاً باید مطابق مستندات توزیع خود GCC یا Clang را نصب
+کنند. برای مثال، اگر از اوبونتو استفاده می‌کنید، می‌توانید بستهٔ
+<code>build-essential</code> را نصب کنید.</p>
 <h3 id="نصب-rustup-در-ویندوز"><a class="header" href="#نصب-rustup-در-ویندوز">نصب <code>rustup</code> در ویندوز</a></h3>
-<p>در ویندوز، به <a href="https://www.rust-lang.org/tools/install">https://www.rust-lang.org/tools/install</a> بروید و دستورالعمل‌های نصب راست را دنبال کنید. در یک مرحله از نصب، از شما خواسته می‌شود تا Visual Studio را نصب کنید. این ابزار یک لینکر و کتابخانه‌های بومی لازم برای کامپایل برنامه‌ها را فراهم می‌کند. اگر به کمک بیشتری نیاز دارید، این صفحه را مشاهده کنید <a href="https://rust-lang.github.io/rustup/installation/windows-msvc.html">https://rust-lang.github.io/rustup/installation/windows-msvc.html</a></p>
-<p>بقیه کتاب از دستورات استفاده شده در <em>cmd.exe</em> و PowerShell استفاده می‌کند. اگر تفاوت‌های خاصی وجود داشته باشد، توضیح خواهیم داد که کدام را باید استفاده کنید.</p>
+<p>در ویندوز، به <a href="https://www.rust-lang.org/tools/install">https://www.rust-lang.org/tools/install</a><!-- ignore
+--> بروید و دستورالعمل نصب Rust را دنبال کنید. در یکی از مراحل از شما
+خواسته می‌شود Visual Studio را نصب کنید. Visual Studio پیونددهنده و
+کتابخانه‌های بومی لازم برای کامپایل برنامه‌ها را فراهم می‌کند. برای راهنمایی
+بیشتر دربارهٔ این مرحله، به
+<a href="https://rust-lang.github.io/rustup/installation/windows-msvc.html">https://rust-lang.github.io/rustup/installation/windows-msvc.html</a><!--
+ignore --> مراجعه کنید.</p>
+<p>در ادامهٔ کتاب از دستورهایی استفاده می‌کنیم که هم در <em>cmd.exe</em> و هم در
+PowerShell کار می‌کنند. اگر در موردی تفاوتی وجود داشته باشد، توضیح
+می‌دهیم که از کدام دستور استفاده کنید.</p>
+<p><a id="troubleshooting"></a></p>
 <h3 id="عیبیابی"><a class="header" href="#عیبیابی">عیب‌یابی</a></h3>
-<p>برای بررسی اینکه راست به درستی نصب شده است یا خیر، یک شل باز کرده و این دستور را وارد کنید:</p>
+<p>برای اطمینان از نصب درست Rust، یک پوسته (shell) باز کنید و دستور زیر را
+وارد کنید.</p>
 <pre><code class="language-console">$ rustc --version
 </code></pre>
-<p>باید شماره نسخه، هش کمیّت و تاریخ کمیّت برای جدیدترین نسخه پایدار منتشر شده را به صورت زیر ببینید:</p>
+<p>باید شمارهٔ نسخه، هش کامیت (commit) و تاریخ کامیت تازه‌ترین نسخهٔ پایدار
+منتشرشده را با این قالب ببینید.</p>
 <pre><code class="language-text">rustc x.y.z (abcabcabc yyyy-mm-dd)
 </code></pre>
-<p>اگر این اطلاعات را مشاهده کردید، راست به درستی نصب شده است! اگر این اطلاعات را مشاهده نکردید، بررسی کنید که راست در متغیر سیستم <code>%PATH%</code> شما قرار دارد.</p>
-<p>در CMD ویندوز، از دستور زیر استفاده کنید:</p>
+<p>اگر این اطلاعات را می‌بینید، Rust با موفقیت نصب شده است. در غیر این صورت،
+با دستور متناسب با محیط خود بررسی کنید که مسیر Rust در متغیر محیطی
+<code>%PATH%</code> باشد.</p>
+<p>در CMD ویندوز این دستور را اجرا کنید.</p>
 <pre><code class="language-console">&gt; echo %PATH%
 </code></pre>
-<p>در PowerShell، از دستور زیر استفاده کنید:</p>
+<p>در PowerShell این دستور را اجرا کنید.</p>
 <pre><code class="language-powershell">&gt; echo $env:Path
 </code></pre>
-<p>در لینوکس و macOS، از دستور زیر استفاده کنید:</p>
+<p>در لینوکس و macOS این دستور را اجرا کنید.</p>
 <pre><code class="language-console">$ echo $PATH
 </code></pre>
-<p>اگر همه چیز درست باشد و راست همچنان کار نکند، منابع زیادی برای کمک وجود دارد. برای تماس با سایر راست‌نویسان (لقب خنده‌داری که خودمان به کار می‌بریم)، به صفحه <a href="https://www.rust-lang.org/community">اجتماع</a> مراجعه کنید.</p>
-<h3 id="بروزرسانی-و-حذف-نصب"><a class="header" href="#بروزرسانی-و-حذف-نصب">بروزرسانی و حذف نصب</a></h3>
-<p>بعد از نصب راست از طریق <code>rustup</code>، بروزرسانی به نسخه جدید بسیار آسان است. از شل خود دستور زیر را اجرا کنید:</p>
+<p>اگر مسیر درست است و Rust همچنان کار نمی‌کند، از چند راه می‌توانید کمک
+بگیرید. در <a href="https://www.rust-lang.org/community">صفحهٔ جامعهٔ Rust</a> می‌توانید راه‌های ارتباط با دیگر
+Rustaceanها را پیدا کنید. این نام بامزه‌ای است که کاربران Rust برای خود
+به کار می‌برند.</p>
+<p><a id="بروزرسانی-و-حذف-نصب"></a></p>
+<h3 id="بهروزرسانی-و-حذف-نصب"><a class="header" href="#بهروزرسانی-و-حذف-نصب">به‌روزرسانی و حذف نصب</a></h3>
+<p>پس از نصب Rust با <code>rustup</code>، به‌روزرسانی به نسخه‌ای که تازه منتشر شده
+آسان است. برای به‌روزرسانی، دستور زیر را در پوسته اجرا کنید.</p>
 <pre><code class="language-console">$ rustup update
 </code></pre>
-<p>برای حذف نصب راست و <code>rustup</code>، اسکریپت حذف زیر را از شل خود اجرا کنید:</p>
+<p>برای حذف Rust و <code>rustup</code>، دستور زیر را در پوسته اجرا کنید.</p>
 <pre><code class="language-console">$ rustup self uninstall
 </code></pre>
-<h3 id="مستندات-محلی"><a class="header" href="#مستندات-محلی">مستندات محلی</a></h3>
-<p>نصب راست همچنین شامل یک نسخه محلی از مستندات است تا بتوانید آن را به صورت آفلاین مطالعه کنید. برای باز کردن مستندات محلی در مرورگر خود، دستور <code>rustup doc</code> را اجرا کنید.</p>
-<p>هر زمان که از یک نوع یا تابع ارائه‌شده توسط کتابخانه استاندارد استفاده می‌کنید و مطمئن نیستید که چه کار می‌کند یا چگونه از آن استفاده کنید، از مستندات رابط برنامه‌نویسی (API) برای یافتن آن استفاده کنید!</p>
-<h3 id="ویرایشگرهای-متن-و-محیطهای-توسعه-یکپارچه"><a class="header" href="#ویرایشگرهای-متن-و-محیطهای-توسعه-یکپارچه">ویرایشگرهای متن و محیط‌های توسعه یکپارچه</a></h3>
-<p>این کتاب هیچ فرضی درباره ابزارهایی که برای نوشتن کد راست استفاده می‌کنید، ندارد. تقریباً هر ویرایشگر متنی کار را انجام می‌دهد! با این حال، بسیاری از ویرایشگرها و محیط‌های توسعه یکپارچه (IDE) پشتیبانی داخلی برای راست دارند. همیشه می‌توانید فهرست نسبتاً جدیدی از بسیاری از ویرایشگرها و IDEها را در <a href="https://www.rust-lang.org/tools">صفحه ابزارها</a> در وب‌سایت راست پیدا کنید.</p>
+<p><a id="local-documentation"></a>
+<a id="reading-the-local-documentation"></a>
+<a id="مستندات-محلی"></a></p>
+<h3 id="مطالعهٔ-مستندات-محلی"><a class="header" href="#مطالعهٔ-مستندات-محلی">مطالعهٔ مستندات محلی</a></h3>
+<p>با نصب Rust، نسخه‌ای از مستندات هم روی سامانهٔ شما قرار می‌گیرد که
+می‌توانید آفلاین بخوانید. دستور <code>rustup doc</code> مستندات محلی را در مرورگر
+باز می‌کند.</p>
+<p>اگر نمی‌دانید نوع یا تابعی از کتابخانهٔ استاندارد چه کاری انجام می‌دهد یا
+چگونه باید از آن استفاده کنید، به مستندات رابط برنامه‌نویسی کاربردی
+(API) مراجعه کنید.</p>
+<p><a id="text-editors-and-integrated-development-environments"></a>
+<a id="using-text-editors-and-ides"></a>
+<a id="ویرایشگرهای-متن-و-محیطهای-توسعه-یکپارچه"></a></p>
+<h3 id="استفاده-از-ویرایشگرهای-متن-و-محیطهای-توسعهٔ-یکپارچه"><a class="header" href="#استفاده-از-ویرایشگرهای-متن-و-محیطهای-توسعهٔ-یکپارچه">استفاده از ویرایشگرهای متن و محیط‌های توسعهٔ یکپارچه</a></h3>
+<p>برای نوشتن کد Rust در این کتاب به ابزار خاصی نیاز ندارید. تقریباً هر
+ویرایشگر متنی کافی است. با این حال، بسیاری از ویرایشگرها و محیط‌های توسعهٔ
+یکپارچه (IDE) امکاناتی داخلی برای کار با Rust دارند. در <a href="https://www.rust-lang.org/tools">صفحهٔ
+ابزارها</a> در وبگاه Rust، فهرستی نسبتاً به‌روز از بسیاری از این
+ویرایشگرها و محیط‌ها پیدا می‌کنید.</p>
 <h3 id="کار-با-این-کتاب-بهصورت-آفلاین"><a class="header" href="#کار-با-این-کتاب-بهصورت-آفلاین">کار با این کتاب به‌صورت آفلاین</a></h3>
-<p>در چندین مثال، از پکیج‌هایی در Rust استفاده خواهیم کرد
-که فراتر از کتابخانه استاندارد هستند. برای اجرای این
-مثال‌ها، یا باید به اینترنت متصل باشید یا اینکه
-پیشاپیش این وابستگی‌ها را دانلود کرده باشید.
-برای دانلود پیشاپیش این وابستگی‌ها، می‌توانید
-دستورات زیر را اجرا کنید. (در ادامه، <code>cargo</code> و
-عملکرد هرکدام از این دستورات را به‌طور کامل توضیح خواهیم داد.)</p>
+<p>در چند مثال از بسته‌هایی استفاده می‌کنیم که بخشی از کتابخانهٔ استاندارد
+Rust نیستند. برای انجام این مثال‌ها یا باید به اینترنت دسترسی داشته باشید
+یا وابستگی‌ها را از قبل دریافت کرده باشید. برای دریافت آن‌ها از پیش،
+دستورهای زیر را اجرا کنید. بعداً به‌تفصیل توضیح می‌دهیم <code>cargo</code> چیست و
+هر یک از این دستورها چه کاری انجام می‌دهد.</p>
+<!-- هنگام به‌روزرسانی نسخهٔ rand، نسخهٔ آن را در این فایل‌ها هم به‌روزرسانی کنید:
+* ch02-00-guessing-game-tutorial.md
+* ch07-04-bringing-paths-into-scope-with-the-use-keyword.md
+* ch14-03-cargo-workspaces.md
+-->
 <pre><code class="language-console">$ cargo new get-dependencies
 $ cd get-dependencies
-$ cargo add rand@0.8.5 trpl@0.2.0
+$ cargo add rand@0.10.1 trpl@0.2.0
 </code></pre>
-<p>این کار نسخه‌های دانلودشده‌ی این پکیج‌ها را در کش
-ذخیره می‌کند تا در آینده نیازی به دانلود مجدد نباشد.
-پس از اجرای این دستورات، نیازی به نگه‌داشتن
-پوشه‌ی <code>get-dependencies</code> ندارید. اگر این دستورات
-را اجرا کرده باشید، می‌توانید در باقی قسمت‌های
-این کتاب از فلگ <code>--offline</code> همراه با تمام دستورات
-<code>cargo</code> استفاده کنید تا به‌جای اتصال به شبکه،
-از نسخه‌های کش‌شده بهره ببرید.</p>
+<p>با این کار، بسته‌های دریافت‌شده در حافظهٔ نهان Cargo ذخیره می‌شوند و بعداً
+نیازی به دریافت دوبارهٔ آن‌ها نیست. پس از اجرای این دستورها، دیگر لازم نیست
+پوشهٔ <code>get-dependencies</code> را نگه دارید. از این پس می‌توانید در همهٔ
+دستورهای <code>cargo</code> در ادامهٔ کتاب گزینهٔ <code>--offline</code> را به کار ببرید تا
+Cargo به‌جای اتصال به شبکه از نسخه‌های ذخیره‌شده استفاده کند.</p>
 
                     </main>
 
@@ -288,22 +321,6 @@ $ cargo add rand@0.8.5 trpl@0.2.0
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -322,7 +339,6 @@ $ cargo add rand@0.8.5 trpl@0.2.0
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,9 +160,16 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="یک-برنامه-نمونه-با-استفاده-از-structها"><a class="header" href="#یک-برنامه-نمونه-با-استفاده-از-structها">یک برنامه نمونه با استفاده از Structها</a></h2>
-<p>برای درک بهتر زمانی که ممکن است بخواهیم از ساختارها استفاده کنیم، بیایید یک برنامه بنویسیم که مساحت یک مستطیل را محاسبه کند. ما ابتدا با استفاده از متغیرهای جداگانه شروع می‌کنیم و سپس برنامه را بازنویسی می‌کنیم تا از ساختارها استفاده کند.</p>
-<p>بیایید یک پروژه باینری جدید با Cargo به نام <em>rectangles</em> ایجاد کنیم که عرض و ارتفاع یک مستطیل را بر حسب پیکسل مشخص کرده و مساحت آن را محاسبه کند. لیست ۵-۸ یک برنامه کوتاه نشان می‌دهد که دقیقاً همین کار را در فایل <em>src/main.rs</em> پروژه ما انجام می‌دهد.</p>
+                        <p><a id="an-example-program-using-structs"></a></p>
+<h2 id="برنامهای-نمونه-با-ساختارها"><a class="header" href="#برنامهای-نمونه-با-ساختارها">برنامه‌ای نمونه با ساختارها</a></h2>
+<p>برای اینکه بدانیم ساختار کجا به کار می‌آید، برنامه‌ای می‌نویسیم
+که مساحت مستطیل را حساب کند. ابتدا از متغیرهای جداگانه
+استفاده می‌کنیم و سپس برنامه را بازآرایی می‌کنیم تا از ساختار
+استفاده کند.</p>
+<p>با Cargo پروژهٔ دودویی تازه‌ای به نام <em>rectangles</em> بسازید.
+برنامه عرض و ارتفاع مستطیل را بر حسب پیکسل می‌گیرد و مساحت
+آن را حساب می‌کند. مثال ۵-۸ یک راه انجام این کار را در فایل
+<em>src/main.rs</em> پروژه نشان می‌دهد.</p>
 <figure class="listing" id="listing-5-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -201,17 +185,18 @@
 fn area(width: u32, height: u32) -&gt; u32 {
     width * height
 }</code></pre></pre>
-<figcaption><a href="#listing-5-8">Listing 5-8</a>: محاسبه مساحت یک مستطیل که با متغیرهای عرض و ارتفاع جداگانه مشخص شده است</figcaption>
+<figcaption><a href="#listing-5-8">Listing 5-8</a>: محاسبهٔ مساحت مستطیل با متغیرهای جداگانهٔ عرض و ارتفاع</figcaption>
 </figure>
-<p>اکنون، این برنامه را با استفاده از دستور <code>cargo run</code> اجرا کنید:</p>
+<p>برنامه را با <code>cargo run</code> اجرا کنید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
      Running `target/debug/rectangles`
 The area of the rectangle is 1500 square pixels.
 </code></pre>
-<p>این کد با فراخوانی تابع <code>area</code> با هر یک از ابعاد موفق به محاسبه مساحت مستطیل می‌شود، اما می‌توانیم این کد را خواناتر و قابل درک‌تر کنیم.</p>
-<p>مشکل این کد در امضای تابع <code>area</code> مشخص است:</p>
+<p>تابع <code>area</code> هر دو بُعد را می‌گیرد و مساحت را حساب می‌کند، اما
+می‌توانیم کد را روشن‌تر و خواناتر کنیم.</p>
+<p>مشکل در امضای <code>area</code> پیداست.</p>
 <pre><code class="language-rust ignore"><span class="boring">fn main() {
 </span><span class="boring">    let width1 = 30;
 </span><span class="boring">    let height1 = 50;
@@ -225,9 +210,14 @@ The area of the rectangle is 1500 square pixels.
 </span>fn area(width: u32, height: u32) -&gt; u32 {
 <span class="boring">    width * height
 </span><span class="boring">}</span></code></pre>
-<p>تابع <code>area</code> قرار است مساحت یک مستطیل را محاسبه کند، اما تابعی که نوشتیم دو پارامتر دارد و هیچ‌کجا در برنامه مشخص نیست که این پارامترها به هم مرتبط هستند. بهتر است عرض و ارتفاع را به صورت گروهی تعریف کنیم تا خوانایی و مدیریت کد بهتر شود. یکی از روش‌هایی که قبلاً در بخش <a href="ch03-02-data-types.html#the-tuple-type">«نوع Tuple»</a><!-- ignore --> فصل ۳ بحث کردیم این است که از تاپل‌ها استفاده کنیم.</p>
-<h3 id="بازنویسی-با-استفاده-از-tupleها"><a class="header" href="#بازنویسی-با-استفاده-از-tupleها">بازنویسی با استفاده از Tupleها</a></h3>
-<p>لیست ۵-۹ نسخه دیگری از برنامه ما را نشان می‌دهد که از تاپل‌ها استفاده می‌کند.</p>
+<p>این تابع مساحت یک مستطیل را حساب می‌کند، اما دو پارامتر
+دارد و هیچ جای برنامه ارتباط آن دو را نشان نمی‌دهد. اگر عرض
+و ارتفاع را کنار هم بگذاریم، خواندن و نگه‌داری کد آسان‌تر
+می‌شود. یک راه انجام این کار در <a href="ch03-02-data-types.html#the-tuple-type">بخش چندتایی‌ها</a><!-- ignore -->
+از فصل ۳ آمده است.</p>
+<p><a id="refactoring-with-tuples"></a></p>
+<h3 id="بازآرایی-با-چندتاییها"><a class="header" href="#بازآرایی-با-چندتاییها">بازآرایی با چندتایی‌ها</a></h3>
+<p>مثال ۵-۹ نسخهٔ دیگری از برنامه است که از چندتایی استفاده می‌کند.</p>
 <figure class="listing" id="listing-5-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -242,12 +232,23 @@ The area of the rectangle is 1500 square pixels.
 fn area(dimensions: (u32, u32)) -&gt; u32 {
     dimensions.0 * dimensions.1
 }</code></pre></pre>
-<figcaption><a href="#listing-5-9">Listing 5-9</a>: مشخص کردن عرض و ارتفاع مستطیل با یک Tuple</figcaption>
+<figcaption><a href="#listing-5-9">Listing 5-9</a>: مشخص کردن عرض و ارتفاع مستطیل با یک چندتایی</figcaption>
 </figure>
-<p>از یک منظر، این برنامه بهتر است. تاپل‌ها کمی ساختار اضافه می‌کنند و اکنون ما فقط یک آرگومان ارسال می‌کنیم. اما از منظر دیگر، این نسخه کمتر واضح است: تاپل‌ها اجزای خود را نام‌گذاری نمی‌کنند، بنابراین باید به بخش‌های تاپل با استفاده از ایندکس‌ها دسترسی پیدا کنیم که محاسبات ما را کمتر شفاف می‌کند.</p>
-<p>اگر بخواهیم مستطیل را روی صفحه نمایش بکشیم، جابه‌جایی عرض و ارتفاع اهمیتی ندارد، اما برای رسم آن اهمیت پیدا می‌کند! ما باید به خاطر داشته باشیم که <code>width</code> ایندکس <code>0</code> تاپل و <code>height</code> ایندکس <code>1</code> تاپل است. این کار حتی برای کسی که از کد ما استفاده می‌کند سخت‌تر خواهد بود و به اشتباهات بیشتری منجر می‌شود. چون معنای داده‌های ما در کد مشخص نشده است، احتمال خطا بیشتر می‌شود.</p>
-<h3 id="بازنویسی-با-استفاده-از-structها-افزودن-معنای-بیشتر"><a class="header" href="#بازنویسی-با-استفاده-از-structها-افزودن-معنای-بیشتر">بازنویسی با استفاده از Structها: افزودن معنای بیشتر</a></h3>
-<p>ما از ساختارها استفاده می‌کنیم تا با نام‌گذاری داده‌ها، معنای بیشتری به آن‌ها بدهیم. می‌توانیم تاپلی که استفاده می‌کنیم را به یک ساختار تبدیل کنیم که برای کل داده‌ها یک نام و همچنین برای بخش‌های مختلف آن نام‌هایی مشخص کنیم، همان‌طور که در لیست ۵-۱۰ نشان داده شده است.</p>
+<p>چندتایی به داده‌ها ساختار می‌دهد و حالا فقط یک آرگومان می‌دهیم.
+از سوی دیگر، عناصر چندتایی نام ندارند و باید با اندیس به آن‌ها
+دسترسی پیدا کنیم. این کار فهم محاسبه را دشوارتر می‌کند.</p>
+<p>جابه‌جا شدن عرض و ارتفاع در محاسبهٔ مساحت اثری ندارد، اما هنگام
+رسم مستطیل روی صفحه مهم است. باید به یاد داشته باشیم که عرض
+در اندیس <code>0</code> و ارتفاع در اندیس <code>1</code> قرار دارد. برای کسی که
+بعداً از کد استفاده می‌کند، فهمیدن و به خاطر سپردن این ترتیب
+دشوارتر است. چون کد معنای داده‌ها را روشن نمی‌کند، احتمال
+اشتباه بیشتر می‌شود.</p>
+<p><a id="refactoring-with-structs-adding-more-meaning"></a>
+<a id="refactoring-with-structs"></a></p>
+<h3 id="بازآرایی-با-ساختارها"><a class="header" href="#بازآرایی-با-ساختارها">بازآرایی با ساختارها</a></h3>
+<p>ساختار به ما امکان می‌دهد با نام‌گذاری داده‌ها معنای آن‌ها را
+روشن کنیم. در مثال ۵-۱۰، چندتایی را به ساختاری تبدیل می‌کنیم
+که هم خودش نام دارد و هم هر جزء آن.</p>
 <figure class="listing" id="listing-5-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Rectangle {
@@ -270,16 +271,32 @@ fn main() {
 fn area(rectangle: &amp;Rectangle) -&gt; u32 {
     rectangle.width * rectangle.height
 }</code></pre></pre>
-<figcaption><a href="#listing-5-10">Listing 5-10</a>: تعریف یک ساختار <code>Rectangle</code></figcaption>
+<figcaption><a href="#listing-5-10">Listing 5-10</a>: تعریف ساختار <code>Rectangle</code></figcaption>
 </figure>
-<p>در این‌جا یک <code>struct</code> تعریف کرده‌ایم و نام آن را <code>Rectangle</code> گذاشته‌ایم.<br />
-درون آکولادها، فیلدهایی با نام‌های <code>width</code> و <code>height</code> تعریف کرده‌ایم<br />
-که هر دو دارای نوع <code>u32</code> هستند. سپس، در تابع <code>main</code>، یک نمونه خاص از <code>Rectangle</code> ایجاد کرده‌ایم<br />
-که <code>width</code> آن برابر با <code>30</code> و <code>height</code> آن برابر با <code>50</code> است.</p>
-<p>تابع <code>area</code> ما اکنون با یک پارامتر تعریف شده است که آن را <code>rectangle</code> نامیده‌ایم و نوع آن یک ارجاع غیرقابل تغییر به یک نمونه از ساختار <code>Rectangle</code> است. همان‌طور که در فصل ۴ اشاره شد، ما می‌خواهیم ساختار را قرض بگیریم نه اینکه مالکیت آن را بگیریم. به این ترتیب، <code>main</code> مالکیت خود را حفظ می‌کند و می‌تواند همچنان از <code>rect1</code> استفاده کند. به همین دلیل است که از <code>&amp;</code> در امضای تابع و در جایی که تابع را فراخوانی می‌کنیم استفاده می‌کنیم.</p>
-<p>تابع <code>area</code> به فیلدهای <code>width</code> و <code>height</code> در نمونه <code>Rectangle</code> دسترسی پیدا می‌کند (توجه داشته باشید که دسترسی به فیلدهای یک نمونه قرض‌گرفته‌شده باعث انتقال مقادیر فیلدها نمی‌شود، به همین دلیل است که اغلب قرض‌گیری ساختارها را مشاهده می‌کنید). امضای تابع <code>area</code> ما اکنون دقیقاً همان چیزی را می‌گوید که منظور ماست: مساحت <code>Rectangle</code> را با استفاده از فیلدهای <code>width</code> و <code>height</code> آن محاسبه کن. این کار نشان می‌دهد که عرض و ارتفاع به یکدیگر مرتبط هستند و نام‌های توصیفی به مقادیر می‌دهد، به جای استفاده از مقادیر ایندکس تاپل‌ها مانند <code>0</code> و <code>1</code>. این یک پیروزی برای شفافیت است.</p>
-<h3 id="افزودن-قابلیتهای-مفید-با-traits-مشتقشده"><a class="header" href="#افزودن-قابلیتهای-مفید-با-traits-مشتقشده">افزودن قابلیت‌های مفید با Traits مشتق‌شده</a></h3>
-<p>زمانی که در حال اشکال‌زدایی برنامه خود هستیم، مفید است که بتوانیم نمونه‌ای از <code>Rectangle</code> را چاپ کرده و مقادیر تمام فیلدهای آن را ببینیم. لیست ۵-۱۱ تلاش می‌کند با استفاده از ماکروی <a href="https://doc.rust-lang.org/std/macro.println.html"><code>println!</code></a><!-- ignore --> که در فصل‌های قبلی استفاده کرده‌ایم، این کار را انجام دهد. با این حال، این کار موفق نخواهد بود.</p>
+<p>ساختاری به نام <code>Rectangle</code> تعریف کرده‌ایم. میان آکولادها،
+دو فیلد <code>width</code> و <code>height</code> را از نوع <code>u32</code> تعریف می‌کنیم.
+سپس در <code>main</code>، نمونه‌ای از <code>Rectangle</code> با عرض <code>30</code> و
+ارتفاع <code>50</code> می‌سازیم.</p>
+<p>تابع <code>area</code> اکنون یک پارامتر به نام <code>rectangle</code> دارد
+که ارجاعی تغییرناپذیر به نمونه‌ای از <code>Rectangle</code> است.
+همان‌طور که در فصل ۴ دیدیم، می‌خواهیم ساختار را قرض بگیریم
+تا <code>main</code> مالک بماند و همچنان بتواند از <code>rect1</code> استفاده
+کند. به همین دلیل در امضای تابع و در محل فراخوانی از <code>&amp;</code>
+استفاده می‌کنیم.</p>
+<p><code>area</code> فیلدهای <code>width</code> و <code>height</code> را از نمونهٔ
+<code>Rectangle</code> می‌خواند. این دسترسی از طریق ارجاع مالکیت
+فیلدها را منتقل نمی‌کند. برای همین، قرض گرفتن ساختارها
+رایج است. امضای تابع اکنون مقصودمان را روشن می‌کند:
+محاسبهٔ مساحت <code>Rectangle</code> با عرض و ارتفاعش. نام فیلدها
+هم ارتباط دو بُعد و هم معنای هر یک را بهتر از اندیس‌های
+<code>0</code> و <code>1</code> نشان می‌دهند.</p>
+<p><a id="adding-useful-functionality-with-derived-traits"></a>
+<a id="adding-functionality-with-derived-traits"></a></p>
+<h3 id="افزودن-قابلیت-با-صفتهای-مشتقشده"><a class="header" href="#افزودن-قابلیت-با-صفتهای-مشتقشده">افزودن قابلیت با صفت‌های مشتق‌شده</a></h3>
+<p>هنگام اشکال‌زدایی، دیدن مقدار همهٔ فیلدهای یک نمونهٔ
+<code>Rectangle</code> مفید است. در مثال ۵-۱۱ همان ماکروی
+<a href="https://doc.rust-lang.org/std/macro.println.html"><code>println!</code></a><!-- ignore --> فصل‌های پیشین را
+امتحان می‌کنیم. این کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-5-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">struct Rectangle {
@@ -295,25 +312,40 @@ fn main() {
 
     println!("rect1 is {rect1}");
 }</code></pre>
-<figcaption><a href="#listing-5-11">Listing 5-11</a>: تلاش برای چاپ یک نمونه از <code>Rectangle</code></figcaption>
+<figcaption><a href="#listing-5-11">Listing 5-11</a>: تلاش برای چاپ نمونه‌ای از <code>Rectangle</code></figcaption>
 </figure>
-<p>وقتی این کد را کامپایل می‌کنیم، با خطایی مواجه می‌شویم که پیام اصلی آن به این صورت است:</p>
+<p>پیام اصلی خطای کامپایل چنین است.</p>
 <pre><code class="language-text">error[E0277]: `Rectangle` doesn't implement `std::fmt::Display`
 </code></pre>
-<p>ماکروی <code>println!</code> می‌تواند بسیاری از انواع فرمت‌بندی را انجام دهد، و به صورت پیش‌فرض، آکولادها به <code>println!</code> می‌گویند که از فرمت‌بندی‌ای که به نام <code>Display</code> شناخته می‌شود استفاده کند: خروجی‌ای که برای مصرف مستقیم کاربر نهایی در نظر گرفته شده است. انواع ابتدایی که تاکنون دیده‌ایم به صورت پیش‌فرض ویژگی <code>Display</code> را پیاده‌سازی می‌کنند زیرا تنها یک روش برای نمایش یک مقدار مانند <code>1</code> یا هر نوع ابتدایی دیگری به کاربر وجود دارد. اما با ساختارها، روش فرمت‌بندی خروجی کمتر واضح است زیرا امکانات بیشتری برای نمایش وجود دارد: آیا می‌خواهید از ویرگول استفاده شود یا خیر؟ آیا می‌خواهید آکولادها چاپ شوند؟ آیا تمام فیلدها باید نشان داده شوند؟ به دلیل این ابهام، Rust سعی نمی‌کند حدس بزند که ما چه می‌خواهیم، و ساختارها پیاده‌سازی‌ای برای <code>Display</code> ندارند که بتوان با <code>println!</code> و جایگزین <code>{}</code> استفاده کرد.</p>
-<p>اگر به خواندن خطاها ادامه دهیم، به این یادداشت مفید خواهیم رسید:</p>
-<pre><code class="language-text">   = help: the trait `std::fmt::Display` is not implemented for `Rectangle`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
+<p>ماکروی <code>println!</code> می‌تواند خروجی را به روش‌های مختلف قالب‌بندی
+کند. جای‌نگهدار معمولی <code>{}</code> از قالب <code>Display</code> استفاده می‌کند
+که برای نمایش مستقیم به کاربر است. نوع‌های پایه‌ای که تا اینجا
+دیده‌ایم <code>Display</code> را پیاده‌سازی می‌کنند، چون نمایش معمول
+مقداری مانند <code>1</code> روشن است. برای ساختارها انتخاب‌های بیشتری داریم.
+آیا فیلدها با ویرگول جدا شوند؟ آیا آکولادها هم چاپ شوند؟ آیا
+همهٔ فیلدها نمایش داده شوند؟ Rust انتخاب ما را حدس نمی‌زند،
+پس ساختارها پیاده‌سازی پیش‌فرض <code>Display</code> برای استفاده در
+<code>println!</code> با <code>{}</code> ندارند.</p>
+<p>در ادامهٔ پیام خطا این راهنمایی را می‌بینیم.</p>
+<pre><code class="language-text">help: the trait `std::fmt::Display` is not implemented for `Rectangle`
+  --&gt; src/main.rs:1:1
 </code></pre>
-<p>بیایید آن را امتحان کنیم! اکنون فراخوانی ماکروی <code>println!</code> به صورت <code>println!("rect1 is {rect1:?}");</code> خواهد بود. قرار دادن مشخص‌کننده <code>:?</code> داخل آکولادها به <code>println!</code> می‌گوید که می‌خواهیم از یک فرمت خروجی به نام <code>Debug</code> استفاده کنیم. ویژگی <code>Debug</code> به ما اجازه می‌دهد تا ساختار خود را به روشی که برای توسعه‌دهندگان مفید است چاپ کنیم تا مقدار آن را هنگام اشکال‌زدایی کد خود ببینیم.</p>
-<p>کد را با این تغییر کامپایل کنید. خب، باز هم یک خطا دریافت می‌کنیم:</p>
+<p>آن را امتحان می‌کنیم. فراخوانی ماکرو به شکل
+<code>println!("rect1 is {rect1:?}");</code> درمی‌آید. مشخص‌کنندهٔ <code>:?</code>
+درون آکولادها، قالب <code>Debug</code> را انتخاب می‌کند. صفت <code>Debug</code>
+امکان چاپ ساختار به شکلی مناسب برای توسعه‌دهندگان را می‌دهد
+تا هنگام اشکال‌زدایی مقدار آن را ببینند.</p>
+<p>با این تغییر هم کامپایل هنوز خطا می‌دهد.</p>
 <pre><code class="language-text">error[E0277]: `Rectangle` doesn't implement `Debug`
 </code></pre>
-<p>اما باز هم کامپایلر یادداشتی مفید به ما می‌دهد:</p>
-<pre><code class="language-text">   = help: the trait `Debug` is not implemented for `Rectangle`
-   = note: add `#[derive(Debug)]` to `Rectangle` or manually `impl Debug for Rectangle`
+<p>این بار هم کامپایلر راهنمایی می‌کند.</p>
+<pre><code class="language-text">   |                        required by this formatting parameter
+   |
 </code></pre>
-<p>Rust <em>در واقع</em> قابلیت چاپ اطلاعات اشکال‌زدایی را دارد، اما باید به صورت صریح این قابلیت را برای ساختار خود فعال کنیم. برای انجام این کار، ویژگی بیرونی <code>#[derive(Debug)]</code> را دقیقاً قبل از تعریف ساختار اضافه می‌کنیم، همان‌طور که در لیست ۵-۱۲ نشان داده شده است.</p>
+<p>Rust امکانات چاپ اطلاعات اشکال‌زدایی را دارد، اما برای
+ساختارمان باید صریحاً آن را فعال کنیم. در مثال ۵-۱۲،
+<em>نشانهٔ بیرونی</em> (outer attribute) <code>#[derive(Debug)]</code> را درست پیش از تعریف ساختار
+می‌گذاریم.</p>
 <figure class="listing" id="listing-5-12">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -330,16 +362,20 @@ fn main() {
 
     println!("rect1 is {rect1:?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-5-12">Listing 5-12</a>: افزودن ویژگی برای مشتق کردن <code>Debug</code> و چاپ نمونه <code>Rectangle</code> با استفاده از فرمت اشکال‌زدایی</figcaption>
+<figcaption><a href="#listing-5-12">Listing 5-12</a>: مشتق کردن <code>Debug</code> و چاپ نمونهٔ <code>Rectangle</code> با قالب اشکال‌زدایی</figcaption>
 </figure>
-<p>اکنون وقتی برنامه را اجرا می‌کنیم، هیچ خطایی دریافت نخواهیم کرد و خروجی زیر را خواهیم دید:</p>
+<p>برنامه حالا بدون خطا اجرا می‌شود و این خروجی را می‌دهد.</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
      Running `target/debug/rectangles`
 rect1 is Rectangle { width: 30, height: 50 }
 </code></pre>
-<p>عالی! این خروجی ممکن است زیباترین نباشد، اما مقادیر تمام فیلدها را برای این نمونه نشان می‌دهد که قطعاً در هنگام اشکال‌زدایی کمک می‌کند. زمانی که ساختارهای بزرگ‌تری داریم، مفید است که خروجی کمی آسان‌تر خوانده شود؛ در چنین مواردی می‌توانیم به جای <code>{:?}</code> از <code>{:#?}</code> در رشته <code>println!</code> استفاده کنیم. در این مثال، استفاده از سبک <code>{:#?}</code> خروجی زیر را ایجاد خواهد کرد:</p>
+<p>خروجی ساده است، اما مقدار همهٔ فیلدهای نمونه را نشان می‌دهد
+و در اشکال‌زدایی به کار می‌آید. برای ساختارهای بزرگ‌تر، شکل
+خواناتری هم داریم. کافی است در رشتهٔ قالب <code>println!</code>
+به‌جای <code>{:?}</code> از <code>{:#?}</code> استفاده کنیم. در این نمونه، نتیجه
+چنین است.</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
@@ -349,9 +385,19 @@ rect1 is Rectangle {
     height: 50,
 }
 </code></pre>
-<p>روش دیگر برای چاپ مقدار با استفاده از فرمت <code>Debug</code>، استفاده از ماکروی <a href="https://doc.rust-lang.org/std/macro.dbg.html"><code>dbg!</code></a><!-- ignore --> است که مالکیت یک عبارت را می‌گیرد (برخلاف <code>println!</code>، که ارجاع می‌گیرد)، فایل و شماره خطی که فراخوانی <code>dbg!</code> در آن اتفاق می‌افتد همراه با مقدار حاصل از آن عبارت را چاپ می‌کند و مالکیت مقدار را بازمی‌گرداند.</p>
-<p>Here is the continuation of the translation for <strong>“ch05-02-example-structs.md”</strong> into Persian:</p>
-<p>در اینجا مثالی آورده شده است که در آن ما به مقدار اختصاص داده شده به فیلد <code>width</code> و همچنین مقدار کل ساختار در <code>rect1</code> علاقه‌مند هستیم:</p>
+<p>راه دیگری برای چاپ مقدار با قالب <code>Debug</code> ماکروی
+<a href="https://doc.rust-lang.org/std/macro.dbg.html"><code>dbg!</code></a><!-- ignore --> است. این ماکرو مالکیت حاصل
+عبارت را می‌گیرد، در حالی که <code>println!</code> از ارجاع استفاده
+می‌کند. <code>dbg!</code> نام فایل، شمارهٔ خط فراخوانی و مقدار حاصل
+را چاپ می‌کند و سپس مالکیت آن مقدار را برمی‌گرداند.</p>
+<blockquote>
+<p>نکته: <code>dbg!</code> در جریان خطای استاندارد (<code>stderr</code>) می‌نویسد
+و <code>println!</code> در جریان خروجی استاندارد (<code>stdout</code>).
+در بخش <a href="ch12-06-writing-to-stderr-instead-of-stdout.html">«هدایت خطاها به خطای استاندارد» از فصل ۱۲</a><!-- ignore -->
+این دو جریان را دقیق‌تر بررسی می‌کنیم.</p>
+</blockquote>
+<p>در نمونهٔ زیر، هم مقدار فیلد <code>width</code> و هم مقدار کل ساختار
+در <code>rect1</code> را می‌خواهیم ببینیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
 struct Rectangle {
     width: u32,
@@ -367,7 +413,11 @@ fn main() {
 
     dbg!(&amp;rect1);
 }</code></pre></pre>
-<p>ما می‌توانیم <code>dbg!</code> را در اطراف عبارت <code>30 * scale</code> قرار دهیم و چون <code>dbg!</code> مالکیت مقدار عبارت را بازمی‌گرداند، فیلد <code>width</code> همان مقداری را خواهد داشت که اگر فراخوانی <code>dbg!</code> در آنجا وجود نداشت. ما نمی‌خواهیم <code>dbg!</code> مالکیت <code>rect1</code> را بگیرد، بنابراین از یک ارجاع به <code>rect1</code> در فراخوانی بعدی استفاده می‌کنیم. در اینجا خروجی این مثال آورده شده است:</p>
+<p>می‌توانیم عبارت <code>30 * scale</code> را به <code>dbg!</code> بدهیم. چون ماکرو
+مالکیت حاصل را پس می‌دهد، فیلد <code>width</code> همان مقداری را می‌گیرد
+که بدون <code>dbg!</code> می‌گرفت. در فراخوانی بعدی نمی‌خواهیم مالکیت
+<code>rect1</code> را به ماکرو بدهیم، پس به آن ارجاع می‌دهیم. خروجی
+نمونه چنین است.</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
@@ -378,9 +428,22 @@ fn main() {
     height: 50,
 }
 </code></pre>
-<p>می‌توانیم ببینیم که اولین بخش خروجی از خط ۱۰ در <em>src/main.rs</em> آمده است، جایی که ما در حال اشکال‌زدایی عبارت <code>30 * scale</code> هستیم، و مقدار حاصل آن <code>60</code> است (فرمت‌بندی <code>Debug</code> که برای اعداد صحیح پیاده‌سازی شده است فقط مقدار آن‌ها را چاپ می‌کند). فراخوانی <code>dbg!</code> در خط ۱۴ از <em>src/main.rs</em> مقدار <code>&amp;rect1</code> را چاپ می‌کند که ساختار <code>Rectangle</code> است. این خروجی از فرمت‌بندی زیبا و مفید <code>Debug</code> برای نوع <code>Rectangle</code> استفاده می‌کند. ماکروی <code>dbg!</code> می‌تواند در هنگام تلاش برای درک رفتار کدتان بسیار مفید باشد!</p>
-<p>علاوه بر ویژگی <code>Debug</code>، Rust تعدادی ویژگی برای ما فراهم کرده است که می‌توانیم با استفاده از ویژگی <code>derive</code> آن‌ها را به نوع‌های سفارشی خود اضافه کنیم و رفتار مفیدی ارائه دهند. این ویژگی‌ها و رفتار آن‌ها در <a href="appendix-03-derivable-traits.html">ضمیمه ج</a><!-- ignore --> فهرست شده‌اند. ما در فصل ۱۰ به نحوه پیاده‌سازی این ویژگی‌ها با رفتار سفارشی و همچنین نحوه ایجاد ویژگی‌های خود می‌پردازیم. همچنین بسیاری از ویژگی‌های دیگر به غیر از <code>derive</code> وجود دارند؛ برای اطلاعات بیشتر، به <a href="../reference/attributes.html">بخش «ویژگی‌ها» در مرجع Rust</a> مراجعه کنید.</p>
-<p>تابع <code>area</code> ما بسیار خاص است: فقط مساحت مستطیل‌ها را محاسبه می‌کند. مفید خواهد بود اگر این رفتار را به صورت نزدیک‌تر با ساختار <code>Rectangle</code> مرتبط کنیم، زیرا این تابع با هیچ نوع دیگری کار نخواهد کرد. بیایید ببینیم که چگونه می‌توانیم با تبدیل تابع <code>area</code> به یک <em>متد</em> که برای نوع <code>Rectangle</code> تعریف شده است، این کد را بازنویسی کنیم.</p>
+<p>بخش نخست خروجی از خط ۱۰ فایل <em>src/main.rs</em> می‌آید که در آن
+حاصل <code>30 * scale</code>، یعنی <code>60</code>، را بررسی می‌کنیم. قالب
+<code>Debug</code> برای اعداد صحیح فقط خود مقدار را چاپ می‌کند. فراخوانی
+خط ۱۴ مقدار <code>&amp;rect1</code> را با قالب خوانای <code>Debug</code> برای نوع
+<code>Rectangle</code> نشان می‌دهد. <code>dbg!</code> برای فهمیدن رفتار کد
+بسیار مفید است.</p>
+<p>Rust صفت‌های دیگری هم دارد که می‌توان با نشانهٔ <code>derive</code>
+برای نوع‌های سفارشی پیاده‌سازی کرد. فهرست این صفت‌ها و رفتارشان
+در <a href="appendix-03-derivable-traits.html">ضمیمهٔ ج</a><!-- ignore --> آمده است. در فصل ۱۰ می‌بینیم
+چگونه آن‌ها را با رفتار دلخواه پیاده‌سازی کنیم و چگونه صفتی تازه
+بسازیم. برای دیگر نشانه‌ها به
+<a href="https://doc.rust-lang.org/reference/attributes.html">بخش «نشانه‌ها» در مرجع Rust</a> مراجعه کنید.</p>
+<p>تابع <code>area</code> فقط مساحت مستطیل را حساب می‌کند. چون با هیچ نوع
+دیگری کار نمی‌کند، بهتر است این رفتار را مستقیماً به
+<code>Rectangle</code> پیوند دهیم. در بخش بعد، تابع را به متد <code>area</code>
+برای نوع <code>Rectangle</code> تبدیل می‌کنیم.</p>
 
                     </main>
 
@@ -411,22 +474,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -445,7 +492,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

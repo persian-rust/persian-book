@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,18 +160,19 @@
 
                 <div id="content" class="content">
                     <main>
-                        <!-- Old heading. Do not remove or links may break. -->
-<p><a id="closures-anonymous-functions-that-can-capture-their-environment"></a></p>
-<h2 id="closureها-توابع-ناشناسی-که-محیط-خود-را-میگیرند"><a class="header" href="#closureها-توابع-ناشناسی-که-محیط-خود-را-میگیرند"> closureها: توابع ناشناسی که محیط خود را می‌گیرند</a></h2>
-</div>
-<p>closureهای Rust توابع ناشناسی هستند که می‌توانید آن‌ها را در یک متغیر ذخیره کنید یا به عنوان آرگومان به توابع دیگر ارسال کنید. شما می‌توانید closure را در یک مکان ایجاد کنید و سپس آن را در جای دیگری فراخوانی کنید تا در یک زمینه متفاوت ارزیابی شود. برخلاف توابع، closureها می‌توانند مقادیر را از محیطی که در آن تعریف شده‌اند، بگیرند. ما نشان خواهیم داد که چگونه این ویژگی‌های closure امکان استفاده مجدد از کد و سفارشی‌سازی رفتار را فراهم می‌کند.</p>
-<!-- عناوین قدیمی. حذف نکنید تا لینک‌ها خراب نشوند. -->
+                        <p><a id="closures-anonymous-functions-that-can-capture-their-environment"></a>
+<a id="closures-anonymous-functions-that-capture-their-environment"></a>
+<a id="closures"></a></p>
+<h2 id="بستارها"><a class="header" href="#بستارها">بستارها</a></h2>
+<p><em>بستار</em> (closure) در راست تابعی بی‌نام است که می‌توانید آن را در متغیری ذخیره کنید یا به‌عنوان آرگومان به تابعی دیگر بدهید. می‌توانید بستار را در یک جا بسازید و جای دیگری آن را فراخوانی کنید. برخلاف توابع تعریف‌شده با <code>fn</code>، بستارها می‌توانند مقادیر را از حوزه‌ای که در آن تعریف شده‌اند در اختیار بگیرند. با مثال می‌بینیم چگونه این قابلیت‌ها به استفادهٔ دوباره از کد و تغییر رفتار کمک می‌کنند.</p>
 <p><a id="creating-an-abstraction-of-behavior-with-closures"></a>
 <a id="refactoring-using-functions"></a>
-<a id="refactoring-with-closures-to-store-code"></a></p>
-<h3 id="گرفتن-محیط-با-closureها"><a class="header" href="#گرفتن-محیط-با-closureها">گرفتن محیط با closureها</a></h3>
-<p>در ابتدا بررسی می‌کنیم که چگونه می‌توانیم از closureها برای گرفتن مقادیر از محیطی که در آن تعریف شده‌اند جهت استفاده در آینده استفاده کنیم. سناریو به این صورت است: هر از چندگاهی، شرکت تی‌شرت ما یک تی‌شرت خاص و نسخه محدود را به عنوان تبلیغ به یکی از افراد موجود در لیست ایمیل هدیه می‌دهد. افراد موجود در لیست ایمیل می‌توانند به‌صورت اختیاری رنگ مورد علاقه خود را به پروفایلشان اضافه کنند. اگر فردی که برای دریافت تی‌شرت رایگان انتخاب شده، رنگ مورد علاقه‌ای مشخص کرده باشد، همان رنگ را دریافت خواهد کرد. اگر رنگی انتخاب نکرده باشد، رنگی را دریافت خواهد کرد که شرکت در حال حاضر بیشترین موجودی از آن را دارد.</p>
-<p>راه‌های زیادی برای پیاده‌سازی این سناریو وجود دارد. در این مثال، از یک <code>enum</code> به نام <code>ShirtColor</code> استفاده می‌کنیم که شامل دو حالت <code>Red</code> و <code>Blue</code> است (برای سادگی، تعداد رنگ‌ها را محدود کرده‌ایم). موجودی شرکت با یک <code>struct</code> به نام <code>Inventory</code> نمایش داده می‌شود که دارای فیلدی به نام <code>shirts</code> است و یک <code>Vec&lt;ShirtColor&gt;</code> شامل رنگ‌های تی‌شرت موجود در انبار را نگهداری می‌کند. متد <code>giveaway</code> که روی <code>Inventory</code> تعریف شده، رنگ دلخواه (اختیاری) فرد برنده تی‌شرت رایگان را دریافت می‌کند و رنگ تی‌شرتی که قرار است به او داده شود را بازمی‌گرداند. این ساختار در لیست 13-1 نشان داده شده است.</p>
+<a id="refactoring-with-closures-to-store-code"></a>
+<a id="capturing-the-environment-with-closures"></a>
+<a id="capturing-the-environment"></a></p>
+<h3 id="گرفتن-مقادیر-از-محیط"><a class="header" href="#گرفتن-مقادیر-از-محیط">گرفتن مقادیر از محیط</a></h3>
+<p>ابتدا می‌بینیم چگونه بستار می‌تواند مقادیری از محیط تعریفش بگیرد تا بعداً از آن‌ها استفاده کند. فرض کنید شرکت تولید تی‌شرت ما هر از گاهی برای تبلیغ، تی‌شرتی ویژه با شمارگان محدود به یکی از اعضای فهرست ایمیلی‌اش هدیه می‌دهد. اعضا می‌توانند رنگ دلخواهشان را در نمایهٔ خود ثبت کنند. اگر برنده رنگی انتخاب کرده باشد، تی‌شرتی به همان رنگ می‌گیرد. در غیر این صورت، رنگی را می‌گیرد که در آن زمان بیشترین موجودی را دارد.</p>
+<p>برای پیاده‌سازی این رفتار چند راه داریم. در این مثال از نوع شمارشی <code>ShirtColor</code> با دو گونهٔ <code>Red</code> و <code>Blue</code> استفاده می‌کنیم تا مثال ساده بماند. ساختار <code>Inventory</code> موجودی شرکت را نشان می‌دهد. فیلد <code>shirts</code> در آن یک <code>Vec&lt;ShirtColor&gt;</code> است که رنگ تی‌شرت‌های موجود را نگه می‌دارد. متد <code>giveaway</code> روی <code>Inventory</code> رنگ دلخواه برنده را به‌صورت اختیاری می‌گیرد و رنگ تی‌شرتی را که به او می‌رسد برمی‌گرداند. قطعه‌کد ۱۳-۱ این ساختار را نشان می‌دهد.</p>
 <figure class="listing" id="listing-13-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust noplayground">#[derive(Debug, PartialEq, Copy, Clone)]
@@ -249,13 +227,12 @@ fn main() {
         user_pref2, giveaway2
     );
 }</code></pre>
-<figcaption><a href="#listing-13-1">Listing 13-1</a>: سناریوی هدیه شرکت تی‌شرت</figcaption>
+<figcaption><a href="#listing-13-1">Listing 13-1</a>: انتخاب رنگ تی‌شرت برای هدیهٔ تبلیغاتی</figcaption>
 </figure>
-<p>در این کد، <code>store</code> تعریف‌شده در <code>main</code> دو تی‌شرت آبی و یک تی‌شرت قرمز باقی‌مانده برای توزیع در این تبلیغ نسخه محدود دارد. ما متد <code>giveaway</code> را برای یک کاربر با ترجیح یک تی‌شرت قرمز و یک کاربر بدون هیچ ترجیحی فراخوانی می‌کنیم.</p>
-<p>دوباره تأکید می‌کنیم که این کد را می‌توان به روش‌های مختلفی پیاده‌سازی کرد. در اینجا، برای تمرکز بر closureها، به مفاهیمی که قبلاً آموخته‌اید پایبند مانده‌ایم، به جز بخش بدنه متد <code>giveaway</code> که از یک closure استفاده می‌کند. در متد <code>giveaway</code>، ما اولویت کاربر را به عنوان یک آرگومان از نوع <code>Option&lt;ShirtColor&gt;</code> دریافت می‌کنیم و متد <code>unwrap_or_else</code> را روی <code>user_preference</code> فراخوانی می‌کنیم.</p>
-<p>متد <a href="https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or_else"><code>unwrap_or_else</code> روی <code>Option&lt;T&gt;</code></a><!-- ignore --> توسط کتابخانه استاندارد تعریف شده است. این متد یک آرگومان می‌گیرد: یک closure بدون هیچ آرگومانی که یک مقدار <code>T</code> را بازمی‌گرداند (همان نوعی که در متغیر <code>Some</code> از <code>Option&lt;T&gt;</code> ذخیره شده است، در این مورد <code>ShirtColor</code>). اگر <code>Option&lt;T&gt;</code> مقدار <code>Some</code> داشته باشد، <code>unwrap_or_else</code> مقدار داخل <code>Some</code> را بازمی‌گرداند. اگر <code>Option&lt;T&gt;</code> مقدار <code>None</code> باشد، <code>unwrap_or_else</code> closure را فراخوانی کرده و مقداری که closure بازمی‌گرداند را بازمی‌گرداند.</p>
-<p>ما عبارت closure <code>|| self.most_stocked()</code> را به عنوان آرگومان به <code>unwrap_or_else</code> ارسال می‌کنیم. این یک closure است که خود هیچ آرگومانی نمی‌گیرد (اگر closure آرگومان‌هایی داشت، آن‌ها بین دو خط عمودی قرار می‌گرفتند). بدنه closure متد <code>self.most_stocked()</code> را فراخوانی می‌کند. ما closure را اینجا تعریف می‌کنیم و پیاده‌سازی <code>unwrap_or_else</code> در صورت نیاز، closure را ارزیابی می‌کند.</p>
-<p>اجرای این کد موارد زیر را چاپ می‌کند:</p>
+<p>موجودی <code>store</code> در <code>main</code> برای این هدیه دو تی‌شرت آبی و یک تی‌شرت قرمز دارد. <code>giveaway</code> را یک بار برای کاربری که تی‌شرت قرمز می‌خواهد و بار دیگر برای کاربری که رنگی انتخاب نکرده است فراخوانی می‌کنیم.</p>
+<p>برای تمرکز بر بستارها، این مثال از مفاهیمی استفاده می‌کند که پیش‌تر دیده‌اید. بخش تازه، بستار در بدنهٔ <code>giveaway</code> است. متد رنگ دلخواه کاربر را به‌صورت پارامتر <code>Option&lt;ShirtColor&gt;</code> می‌گیرد و <code>unwrap_or_else</code> را روی <code>user_preference</code> فراخوانی می‌کند. <a href="https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or_else">متد <code>unwrap_or_else</code> برای <code>Option&lt;T&gt;</code></a><!-- ignore --> در کتابخانهٔ استاندارد یک آرگومان می‌گیرد. این آرگومان بستاری بدون پارامتر است که مقداری از نوع <code>T</code>، یعنی نوع مقدار درون <code>Some</code>، برمی‌گرداند. در اینجا <code>T</code> همان <code>ShirtColor</code> است. اگر <code>Option&lt;T&gt;</code> از گونهٔ <code>Some</code> باشد، متد مقدار درونی را برمی‌گرداند. اگر <code>None</code> باشد، متد بستار را فراخوانی می‌کند و نتیجهٔ آن را برمی‌گرداند.</p>
+<p>عبارت بستار <code>|| self.most_stocked()</code> را به <code>unwrap_or_else</code> می‌دهیم. میان دو خط عمودی جایی برای پارامترهای بستار است که در این مثال خالی است. بدنهٔ بستار <code>self.most_stocked()</code> را فراخوانی می‌کند. بستار را همین‌جا تعریف می‌کنیم و <code>unwrap_or_else</code> فقط در صورت نیاز آن را اجرا می‌کند.</p>
+<p>برنامه این خروجی را چاپ می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling shirt-company v0.1.0 (file:///projects/shirt-company)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
@@ -263,14 +240,16 @@ fn main() {
 The user with preference Some(Red) gets Red
 The user with preference None gets Blue
 </code></pre>
-<p>یکی از جنبه‌های جالب در اینجا این است که ما یک closure ارسال کرده‌ایم که متد <code>self.most_stocked()</code> را روی نمونه فعلی <code>Inventory</code> فراخوانی می‌کند. کتابخانه استاندارد نیازی به دانستن چیزی درباره انواع <code>Inventory</code> یا <code>ShirtColor</code> که تعریف کرده‌ایم یا منطقی که می‌خواهیم در این سناریو استفاده کنیم، ندارد. closure یک ارجاع غیرقابل تغییر به نمونه <code>self</code> از <code>Inventory</code> را می‌گیرد و آن را همراه با کدی که مشخص کرده‌ایم به متد <code>unwrap_or_else</code> ارسال می‌کند. از طرف دیگر، توابع قادر به گرفتن محیط خود به این صورت نیستند.</p>
-<h3 id="استنباط-نوع-closure-و-حاشیهنویسی"><a class="header" href="#استنباط-نوع-closure-و-حاشیهنویسی">استنباط نوع closure و حاشیه‌نویسی</a></h3>
-<p>تفاوت‌های بیشتری بین توابع و closureها وجود دارد. closureها معمولاً نیازی به حاشیه‌نویسی انواع آرگومان‌ها یا مقدار بازگشتی ندارند، برخلاف توابع <code>fn</code> که به این حاشیه‌نویسی نیاز دارند. حاشیه‌نویسی انواع در توابع ضروری است زیرا این انواع بخشی از رابط کاربری صریحی هستند که برای کاربران شما ارائه می‌شود. تعریف این رابط به صورت سختگیرانه برای اطمینان از توافق همه در مورد انواع مقادیر استفاده شده و بازگشتی یک تابع مهم است. از طرف دیگر، closureها به این صورت در یک رابط کاربری صریح استفاده نمی‌شوند: آن‌ها در متغیرها ذخیره می‌شوند و بدون نام‌گذاری و افشای آن‌ها به کاربران کتابخانه ما استفاده می‌شوند.</p>
+<p>بستاری که به متد داده‌ایم، <code>self.most_stocked()</code> را روی نمونهٔ فعلی <code>Inventory</code> فراخوانی می‌کند. کتابخانهٔ استاندارد نیازی ندارد نوع‌های <code>Inventory</code> و <code>ShirtColor</code> یا منطق انتخاب رنگ را بشناسد. بستار مرجعی تغییرناپذیر به نمونهٔ <code>Inventory</code> یعنی <code>self</code> می‌گیرد و این مرجع را همراه با کد خود در اختیار <code>unwrap_or_else</code> می‌گذارد. توابع تعریف‌شده با <code>fn</code> نمی‌توانند محیط خود را به این شکل بگیرند.</p>
+<p><a id="closure-type-inference-and-annotation"></a>
+<a id="inferring-and-annotating-closure-types"></a></p>
+<h3 id="استنباط-و-نشانهگذاری-نوع-بستار"><a class="header" href="#استنباط-و-نشانهگذاری-نوع-بستار">استنباط و نشانه‌گذاری نوع بستار</a></h3>
+<p>بستارها تفاوت‌های دیگری هم با توابع دارند. در توابع <code>fn</code> نوع پارامترها و مقدار بازگشتی بخشی از رابط صریح تابع با استفاده‌کنندگان آن است. مشخص بودن این رابط تضمین می‌کند همه دربارهٔ نوع ورودی و خروجی توافق دارند. در بستارها معمولاً لازم نیست این نوع‌ها را بنویسیم. بستار را می‌توان در متغیری نگه داشت یا مستقیماً به کار برد، بدون آنکه خود بستار را به‌عنوان بخشی نام‌دار از رابط کتابخانه در اختیار کاربران گذاشت.</p>
 <div dir="rtl">
-closureها معمولاً کوتاه هستند و فقط در یک زمینه محدود مرتبط هستند، نه در هر سناریوی دلخواه. در این زمینه‌های محدود، کامپایلر می‌تواند انواع پارامترها و مقدار بازگشتی را استنباط کند، مشابه آنچه که می‌تواند انواع اکثر متغیرها را استنباط کند (موارد نادری وجود دارند که کامپایلر به حاشیه‌نویسی نوع closure نیز نیاز دارد).
+بستارها معمولاً کوتاه‌اند و در زمینه‌ای محدود به کار می‌روند. در این زمینه، کامپایلر اغلب نوع پارامترها و مقدار بازگشتی را همان‌طور استنباط می‌کند که نوع بیشتر متغیرها را تشخیص می‌دهد. در موارد نادری، نوع بستار را هم باید صریح نوشت.
 </div>
 <br>
-همانند متغیرها، ما می‌توانیم حاشیه‌نویسی نوع اضافه کنیم اگر بخواهیم وضوح و شفافیت را افزایش دهیم، به قیمت پرحرف‌تر شدن از آنچه که به طور دقیق ضروری است. افزودن حاشیه‌نویسی نوع برای یک closure به این صورت است که در لیستینگ 13-2 نشان داده شده است. در این مثال، ما یک closure تعریف کرده و آن را در یک متغیر ذخیره می‌کنیم، به جای اینکه closure را در مکانی که به عنوان آرگومان ارسال می‌کنیم تعریف کنیم، همانطور که در لیستینگ 13-1 انجام دادیم.
+<p>مانند متغیرها، برای روشن‌تر شدن کد می‌توانیم نوع‌ها را صریح بنویسیم، هرچند کد کمی طولانی‌تر می‌شود. قطعه‌کد ۱۳-۲ نحو این کار را نشان می‌دهد. این بار بستار را در متغیری ذخیره می‌کنیم. در قطعه‌کد ۱۳-۱ آن را همان‌جایی تعریف کردیم که به‌عنوان آرگومان به کار رفت.</p>
 <figure class="listing" id="listing-13-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">use std::thread;
@@ -304,15 +283,15 @@ closureها معمولاً کوتاه هستند و فقط در یک زمینه 
 </span><span class="boring">
 </span><span class="boring">    generate_workout(simulated_user_specified_value, simulated_random_number);
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-13-2">Listing 13-2</a>: افزودن حاشیه‌نویسی‌های اختیاری برای انواع آرگومان‌ها و مقدار بازگشتی در closure</figcaption>
+<figcaption><a href="#listing-13-2">Listing 13-2</a>: نشانه‌گذاری اختیاری نوع پارامتر و مقدار بازگشتی بستار</figcaption>
 </figure>
-<p>با اضافه کردن حاشیه‌نویسی نوع، نحوه نوشتن closureها بیشتر شبیه به نوشتن توابع می‌شود. در اینجا، ما یک تابع تعریف کرده‌ایم که 1 به آرگومان خود اضافه می‌کند و یک closure که همان رفتار را دارد، برای مقایسه. ما فضاهایی اضافه کرده‌ایم تا بخش‌های مرتبط را هم‌ردیف کنیم. این نشان می‌دهد که نحو closure چقدر شبیه به نحو توابع است، به جز استفاده از خطوط عمودی و میزان نحوی که اختیاری است.</p>
+<p>با نوشتن نوع‌ها، نحو بستار به نحو تابع شبیه‌تر می‌شود. برای مقایسه، تابع و بستاری را می‌نویسیم که هر دو ۱ به پارامترشان اضافه می‌کنند. فاصله‌های اضافه بخش‌های متناظر را هم‌ردیف می‌کنند تا تفاوت خط‌های عمودی و بخش‌های اختیاری نحو روشن‌تر شود:</p>
 <pre><code class="language-rust ignore">fn  add_one_v1   (x: u32) -&gt; u32 { x + 1 }
 let add_one_v2 = |x: u32| -&gt; u32 { x + 1 };
 let add_one_v3 = |x|             { x + 1 };
 let add_one_v4 = |x|               x + 1  ;</code></pre>
-<p>خط اول تعریف یک تابع را نشان می‌دهد، و خط دوم تعریف یک closure با حاشیه‌نویسی کامل را نمایش می‌دهد. در خط سوم، حاشیه‌نویسی انواع از تعریف closure حذف شده است. در خط چهارم، براکت‌ها را حذف می‌کنیم، که اختیاری هستند زیرا بدنه closure فقط یک عبارت دارد. همه این‌ها تعاریف معتبری هستند که هنگام فراخوانی رفتار یکسانی تولید می‌کنند. خطوط <code>add_one_v3</code> و <code>add_one_v4</code> نیاز دارند که closureها ارزیابی شوند تا کامپایل شوند زیرا انواع از نحوه استفاده آن‌ها استنباط خواهند شد. این مشابه با <code>let v = Vec::new();</code> است که نیاز دارد یا حاشیه‌نویسی نوع داشته باشد یا مقادیر از نوعی در <code>Vec</code> وارد شوند تا Rust بتواند نوع را استنباط کند.</p>
-<p>برای تعریف closureها، کامپایلر یک نوع مشخص برای هر یک از پارامترها و مقدار بازگشتی آن‌ها استنباط می‌کند. برای مثال، لیستینگ 13-3 تعریف یک closure کوتاه را نشان می‌دهد که فقط مقداری که به عنوان پارامتر دریافت می‌کند را بازمی‌گرداند. این closure برای اهداف این مثال استفاده چندانی ندارد. توجه کنید که هیچ حاشیه‌نویسی نوعی به تعریف اضافه نکرده‌ایم. چون هیچ حاشیه‌نویسی وجود ندارد، می‌توانیم closure را با هر نوعی فراخوانی کنیم، همان‌طور که اولین بار این کار را با <code>String</code> انجام دادیم. اگر سپس سعی کنیم <code>example_closure</code> را با یک عدد صحیح فراخوانی کنیم، خطایی دریافت خواهیم کرد.</p>
+<p>سطر اول تعریف تابع و سطر دوم بستار با نشانه‌گذاری کامل است. در سطر سوم نوع‌ها را حذف کرده‌ایم. در سطر چهارم آکولادها را هم حذف کرده‌ایم، چون بدنه فقط یک عبارت دارد. هر چهار تعریف معتبرند و هنگام فراخوانی رفتار یکسانی دارند. برای <code>add_one_v3</code> و <code>add_one_v4</code> باید نحوهٔ استفادهٔ بستار اطلاعات کافی برای استنباط نوع به کامپایلر بدهد. این شبیه <code>let v = Vec::new();</code> است که یا نوع عناصرش را صریح می‌نویسیم یا مقادیری در بردار می‌گذاریم تا راست نوع را استنباط کند.</p>
+<p>کامپایلر برای هر پارامتر بستار و مقدار بازگشتی آن یک نوع مشخص استنباط می‌کند. قطعه‌کد ۱۳-۳ بستار ساده‌ای را نشان می‌دهد که فقط ورودی خود را برمی‌گرداند. این بستار را برای توضیح استنباط نوع نوشته‌ایم و نوعی را در تعریفش مشخص نکرده‌ایم. نخست آن را با یک <code>String</code> فراخوانی می‌کنیم. اگر سپس همان <code>example_closure</code> را با عدد صحیح فراخوانی کنیم، خطا می‌گیریم.</p>
 <figure class="listing" id="listing-13-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
@@ -321,18 +300,17 @@ let add_one_v4 = |x|               x + 1  ;</code></pre>
     let s = example_closure(String::from("hello"));
     let n = example_closure(5);
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-3">Listing 13-3</a>: تلاش برای فراخوانی یک closure که انواع آن با استفاده از دو نوع مختلف استنباط شده است</figcaption>
+<figcaption><a href="#listing-13-3">Listing 13-3</a>: تلاش برای فراخوانی یک بستار با دو نوع متفاوت</figcaption>
 </figure>
-<p>کامپایلر این خطا را می‌دهد:</p>
+<p>کامپایلر این خطا را گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling closure-example v0.1.0 (file:///projects/closure-example)
 error[E0308]: mismatched types
  --&gt; src/main.rs:5:29
   |
 5 |     let n = example_closure(5);
-  |             --------------- ^- help: try using a conversion method: `.to_string()`
-  |             |               |
-  |             |               expected `String`, found integer
+  |             --------------- ^ expected `String`, found integer
+  |             |
   |             arguments to this function are incorrect
   |
 note: expected because the closure was earlier called with an argument of type `String`
@@ -347,14 +325,19 @@ note: closure parameter defined here
   |
 2 |     let example_closure = |x| x;
   |                            ^
+help: try using a conversion method
+  |
+5 |     let n = example_closure(5.to_string());
+  |                              ++++++++++++
 
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `closure-example` (bin "closure-example") due to 1 previous error
 </code></pre>
-<p>اولین باری که <code>example_closure</code> را با مقدار <code>String</code> فراخوانی می‌کنیم، کامپایلر نوع <code>x</code> و مقدار بازگشتی closure را به عنوان <code>String</code> استنباط می‌کند. سپس این انواع در closure <code>example_closure</code> قفل می‌شوند و هنگام تلاش برای استفاده از یک نوع دیگر با همان closure، یک خطای نوع دریافت می‌کنیم.</p>
-<h3 id="گرفتن-ارجاعات-یا-انتقال-مالکیت"><a class="header" href="#گرفتن-ارجاعات-یا-انتقال-مالکیت">گرفتن ارجاعات یا انتقال مالکیت</a></h3>
-<p>closureها می‌توانند مقادیر را از محیط خود به سه روش بگیرند که مستقیماً به سه روشی که یک تابع می‌تواند یک پارامتر بگیرد، نگاشت می‌شوند: قرض‌گیری غیرقابل تغییر، قرض‌گیری قابل تغییر، و گرفتن مالکیت. closure تصمیم می‌گیرد که کدام یک از این‌ها را بر اساس کاری که بدنه تابع با مقادیر گرفته شده انجام می‌دهد، استفاده کند.</p>
-<p>در لیستینگ 13-4، یک closure تعریف می‌کنیم که یک ارجاع غیرقابل تغییر به بردار با نام <code>list</code> را می‌گیرد زیرا فقط به یک ارجاع غیرقابل تغییر نیاز دارد تا مقدار را چاپ کند:</p>
+<p>در نخستین فراخوانی <code>example_closure</code>، مقدار <code>String</code> به کامپایلر امکان می‌دهد نوع <code>x</code> و نوع بازگشتی را <code>String</code> استنباط کند. این نوع‌ها برای همان بستار ثابت می‌مانند، پس فراخوانی بعدی با نوع متفاوت به خطای ناسازگاری نوع می‌انجامد.</p>
+<p><a id="capturing-references-or-moving-ownership"></a></p>
+<h3 id="گرفتن-مرجع-یا-انتقال-مالکیت"><a class="header" href="#گرفتن-مرجع-یا-انتقال-مالکیت">گرفتن مرجع یا انتقال مالکیت</a></h3>
+<p>بستار به سه شیوه می‌تواند مقادیر محیطش را بگیرد، درست مانند سه شیوه‌ای که تابع می‌تواند ورودی بگیرد: قرض‌گیری تغییرناپذیر، قرض‌گیری تغییرپذیر و گرفتن مالکیت. کامپایلر بر اساس نحوهٔ استفاده از مقدار در بدنهٔ بستار شیوهٔ گرفتن آن را تعیین می‌کند.</p>
+<p>در قطعه‌کد ۱۳-۴، بستار مرجعی تغییرناپذیر به بردار <code>list</code> می‌گیرد، چون برای چاپ مقدار همین مرجع کافی است.</p>
 <figure class="listing" id="listing-13-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -367,10 +350,10 @@ error: could not compile `closure-example` (bin "closure-example") due to 1 prev
     only_borrows();
     println!("After calling closure: {list:?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-13-4">Listing 13-4</a>: تعریف و فراخوانی یک closure که یک ارجاع غیرقابل تغییر می‌گیرد</figcaption>
+<figcaption><a href="#listing-13-4">Listing 13-4</a>: تعریف و فراخوانی بستاری که مرجع تغییرناپذیر می‌گیرد</figcaption>
 </figure>
-<p>این مثال همچنین نشان می‌دهد که یک متغیر می‌تواند به تعریف یک closure متصل شود و بعداً می‌توان closure را با استفاده از نام متغیر و پرانتزها فراخوانی کرد، گویی که نام متغیر یک نام تابع است.</p>
-<p>از آنجا که می‌توانیم چندین ارجاع غیرقابل تغییر به <code>list</code> به طور همزمان داشته باشیم، <code>list</code> همچنان از کدی که قبل از تعریف closure، بعد از تعریف closure اما قبل از فراخوانی closure و بعد از فراخوانی closure وجود دارد، قابل دسترسی است. این کد کامپایل شده، اجرا می‌شود و نتیجه زیر را چاپ می‌کند:</p>
+<p>این مثال همچنین نشان می‌دهد که می‌توان بستار را به متغیری مقید کرد و سپس آن را با نام متغیر و پرانتز، مانند فراخوانی تابع، اجرا کرد.</p>
+<p>چون می‌توانیم هم‌زمان چند مرجع تغییرناپذیر به <code>list</code> داشته باشیم، پیش از تعریف بستار، میان تعریف و فراخوانی و پس از فراخوانی به <code>list</code> دسترسی داریم. کد کامپایل می‌شود و این خروجی را می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling closure-example v0.1.0 (file:///projects/closure-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
@@ -380,7 +363,7 @@ Before calling closure: [1, 2, 3]
 From closure: [1, 2, 3]
 After calling closure: [1, 2, 3]
 </code></pre>
-<p>در ادامه، در لیستینگ 13-5، بدنه closure را تغییر می‌دهیم تا یک عنصر به بردار <code>list</code> اضافه کند. closure اکنون یک ارجاع قابل تغییر می‌گیرد:</p>
+<p>در قطعه‌کد ۱۳-۵ بدنهٔ بستار را طوری تغییر می‌دهیم که عضوی به بردار <code>list</code> اضافه کند. بستار اکنون مرجعی تغییرپذیر می‌گیرد.</p>
 <figure class="listing" id="listing-13-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -392,9 +375,9 @@ After calling closure: [1, 2, 3]
     borrows_mutably();
     println!("After calling closure: {list:?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-13-5">Listing 13-5</a>: تعریف و فراخوانی یک closure که یک ارجاع قابل تغییر می‌گیرد</figcaption>
+<figcaption><a href="#listing-13-5">Listing 13-5</a>: تعریف و فراخوانی بستاری که مرجع تغییرپذیر می‌گیرد</figcaption>
 </figure>
-<p>این کد کامپایل شده، اجرا می‌شود و نتیجه زیر را چاپ می‌کند:</p>
+<p>کد کامپایل می‌شود و این خروجی را می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling closure-example v0.1.0 (file:///projects/closure-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
@@ -402,9 +385,9 @@ After calling closure: [1, 2, 3]
 Before defining closure: [1, 2, 3]
 After calling closure: [1, 2, 3, 7]
 </code></pre>
-<p>توجه داشته باشید که دیگر <code>println!</code> بین تعریف و فراخوانی closure <code>borrows_mutably</code> وجود ندارد: زمانی که <code>borrows_mutably</code> تعریف می‌شود، یک ارجاع قابل تغییر به <code>list</code> می‌گیرد. ما بعد از فراخوانی closure دوباره از آن استفاده نمی‌کنیم، بنابراین قرض‌گیری قابل تغییر پایان می‌یابد. بین تعریف closure و فراخوانی آن، قرض‌گیری غیرقابل تغییر برای چاپ مجاز نیست، زیرا هیچ قرض دیگری هنگام وجود یک قرض قابل تغییر مجاز نیست. سعی کنید یک <code>println!</code> در آنجا اضافه کنید تا ببینید چه پیام خطایی دریافت می‌کنید!</p>
-<p>اگر بخواهید closure را مجبور کنید که مالکیت مقادیر استفاده‌شده در محیط را بگیرد، حتی اگر بدنه closure به طور دقیق به مالکیت نیاز نداشته باشد، می‌توانید از کلیدواژه <code>move</code> قبل از لیست پارامترها استفاده کنید.</p>
-<p>این تکنیک بیشتر زمانی مفید است که یک closure را به یک نخ جدید ارسال می‌کنید تا داده‌ها به گونه‌ای انتقال داده شوند که توسط نخ جدید مالکیت پیدا کنند. ما موضوع نخ‌ها و دلایلی که ممکن است بخواهید از آن‌ها استفاده کنید را به تفصیل در فصل 16 زمانی که در مورد هم‌زمانی صحبت می‌کنیم، بررسی خواهیم کرد. اما برای حالا، بیایید به صورت مختصر ایجاد یک نخ جدید با استفاده از یک closure که به کلیدواژه <code>move</code> نیاز دارد را بررسی کنیم. لیستینگ 13-6 لیستینگ 13-4 را اصلاح می‌کند تا بردار را در یک نخ جدید چاپ کند به جای اینکه در نخ اصلی این کار را انجام دهد:</p>
+<p>دیگر بین تعریف و فراخوانی <code>borrows_mutably</code>، فرمان <code>println!</code> نداریم. بستار هنگام تعریف مرجعی تغییرپذیر به <code>list</code> می‌گیرد. پس از فراخوانی دیگر از بستار استفاده نمی‌کنیم، بنابراین قرض‌گیری تغییرپذیر پایان می‌یابد. میان تعریف و فراخوانی، نمی‌توان برای چاپ <code>list</code> آن را به‌شکل تغییرناپذیر قرض گرفت، چون تا وقتی قرض‌گیری تغییرپذیر برقرار است، قرض‌گیری دیگری مجاز نیست. در آن نقطه یک <code>println!</code> اضافه کنید و پیام کامپایلر را ببینید.</p>
+<p>اگر می‌خواهید بستار مقادیر محیط را با مالکیت بگیرد، حتی وقتی بدنه به مالکیت نیاز ندارد، کلیدواژهٔ <code>move</code> را پیش از فهرست پارامترها بنویسید.</p>
+<p>این روش به‌ویژه هنگام سپردن بستار به ریسه‌ای تازه کاربرد دارد، چون داده همراه بستار به ریسهٔ تازه منتقل می‌شود. در فصل ۱۶، هنگام بررسی هم‌روندی، دربارهٔ ریسه‌ها و کاربردشان بیشتر می‌خوانید. فعلاً به قطعه‌کد ۱۳-۶ نگاه کنید که نمونهٔ ۱۳-۴ را طوری تغییر می‌دهد که بردار در ریسه‌ای تازه چاپ شود.</p>
 <figure class="listing" id="listing-13-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::thread;
@@ -417,43 +400,24 @@ fn main() {
         .join()
         .unwrap();
 }</code></pre></pre>
-<figcaption><a href="#listing-13-6">Listing 13-6</a>: استفاده از <code>move</code> برای مجبور کردن closure به گرفتن مالکیت <code>list</code> برای نخ</figcaption>
+<figcaption><a href="#listing-13-6">Listing 13-6</a>: انتقال مالکیت list به بستار ریسه با move</figcaption>
 </figure>
-<p>ما یک نخ (thread) جدید ایجاد می‌کنیم و به آن یک closure برای اجرا به‌عنوان آرگومان می‌دهیم. بدنه‌ی closure لیست را چاپ می‌کند. در لیستینگ 13-4، closure فقط با استفاده از یک رفرنس تغییرناپذیر (<code>immutable reference</code>) به <code>list</code> دسترسی دارد، زیرا این کمترین میزان دسترسی موردنیاز برای چاپ لیست است.<br />
-در این مثال، با اینکه بدنه‌ی closure هنوز فقط به یک رفرنس تغییرناپذیر نیاز دارد، ما باید مشخص کنیم که <code>list</code> باید به درون closure منتقل شود. برای این کار، از کلمه‌ی کلیدی <code>move</code> در ابتدای تعریف closure استفاده می‌کنیم.</p>
-<p>اگر نخ اصلی (main thread) قبل از فراخوانی <code>join</code> عملیات بیشتری انجام دهد، ممکن است نخ جدید زودتر از نخ اصلی تمام شود، یا بالعکس، نخ اصلی زودتر خاتمه یابد. اگر نخ اصلی مالکیت <code>list</code> را حفظ کرده باشد ولی قبل از پایان نخ جدید خاتمه یابد و <code>list</code> را آزاد کند، رفرنسی که نخ جدید استفاده می‌کند نامعتبر خواهد شد.</p>
-<p>بنابراین، کامپایلر الزام می‌کند که <code>list</code> به درون closure داده‌شده به نخ جدید منتقل شود تا رفرنس معتبر باقی بماند.</p>
-<p>سعی کنید کلمه‌ی کلیدی <code>move</code> را حذف کنید یا از <code>list</code> در نخ اصلی پس از تعریف closure استفاده کنید تا ببینید چه خطاهایی از سوی کامپایلر دریافت می‌کنید!</p>
-<p>نخ جدید ممکن است قبل از تکمیل نخ اصلی تمام شود، یا نخ اصلی ممکن است زودتر تمام شود. اگر نخ اصلی مالکیت <code>list</code> را حفظ می‌کرد اما قبل از نخ جدید به پایان می‌رسید و <code>list</code> را حذف می‌کرد، ارجاع غیرقابل تغییر در نخ دیگر معتبر نبود. بنابراین، کامپایلر نیاز دارد که <code>list</code> به داخل closure داده‌شده به نخ جدید منتقل شود تا ارجاع معتبر باقی بماند. سعی کنید کلمه کلیدی <code>move</code> را حذف کنید یا از <code>list</code> در نخ اصلی پس از تعریف closure استفاده کنید تا ببینید چه خطاهای کامپایلری دریافت می‌کنید!</p>
-<!-- عناوین قدیمی. حذف نکنید تا لینک‌ها خراب نشوند. -->
+<p>هنگام ایجاد ریسهٔ تازه، بستاری را به آن می‌دهیم تا بردار را چاپ کند. در قطعه‌کد ۱۳-۴ مرجع تغییرناپذیر کمترین دسترسی لازم برای چاپ <code>list</code> بود. اینجا هم بدنه فقط به مرجع تغییرناپذیر نیاز دارد، اما با <code>move</code> در ابتدای تعریف، خودِ بردار را به بستار منتقل می‌کنیم. اگر ریسهٔ اصلی پیش از فراخوانی <code>join</code> کار دیگری انجام دهد، ترتیب پایان دو ریسه قطعی نیست. اگر مالکیت <code>list</code> در ریسهٔ اصلی می‌ماند و آن ریسه ابتدا پایان می‌یافت و <code>list</code> را آزاد می‌کرد، مرجع در ریسهٔ تازه نامعتبر می‌شد. انتقال بردار به بستاری که به ریسهٔ تازه می‌دهیم، اعتبار مرجع هنگام چاپ را تضمین می‌کند. یک بار <code>move</code> را حذف کنید و بار دیگر بکوشید پس از تعریف بستار از <code>list</code> در ریسهٔ اصلی استفاده کنید تا خطاهای کامپایلر را ببینید.</p>
 <p><a id="storing-closures-using-generic-parameters-and-the-fn-traits"></a>
 <a id="limitations-of-the-cacher-implementation"></a>
-<a id="moving-captured-values-out-of-the-closure-and-the-fn-traits"></a></p>
-<h3 id="انتقال-مقادیر-گرفتهشده-به-خارج-از-closureها-و-صفات-fn"><a class="header" href="#انتقال-مقادیر-گرفتهشده-به-خارج-از-closureها-و-صفات-fn">انتقال مقادیر گرفته‌شده به خارج از closureها و صفات <code>Fn</code></a></h3>
-<p>زمانی که یک closure رفرنس یا مالکیت یک مقدار را از محیطی که در آن تعریف شده، <strong>گرفته باشد</strong> (که مشخص می‌کند چه چیزی — در صورت وجود — به <strong>درون</strong> closure منتقل می‌شود)، کدی که در بدنه‌ی closure قرار دارد تعیین می‌کند که چه اتفاقی برای آن رفرنس‌ها یا مقادیر در زمان اجرای closure می‌افتد (که مشخص می‌کند چه چیزی — در صورت وجود — از closure به <strong>بیرون</strong> منتقل می‌شود).</p>
-<p>بدنه‌ی یک closure می‌تواند هر یک از موارد زیر را انجام دهد:</p>
+<a id="moving-captured-values-out-of-the-closure-and-the-fn-traits"></a>
+<a id="moving-captured-values-out-of-closures-and-the-fn-traits"></a>
+<a id="moving-captured-values-out-of-closures"></a></p>
+<h3 id="انتقال-مقادیر-گرفتهشده-به-بیرون-از-بستار"><a class="header" href="#انتقال-مقادیر-گرفتهشده-به-بیرون-از-بستار">انتقال مقادیر گرفته‌شده به بیرون از بستار</a></h3>
+<p>بستار هنگام تعریف می‌تواند مرجع یا مالکیت مقداری را از محیطش بگیرد. این تعیین می‌کند چه چیزی به <em>درون</em> بستار منتقل شود. هنگام فراخوانی، کد بدنه تعیین می‌کند چه اتفاقی برای مرجع‌ها یا مقادیر گرفته‌شده بیفتد و آیا چیزی به <em>بیرون</em> بستار منتقل شود.</p>
+<p>بدنه می‌تواند مقداری گرفته‌شده را به بیرون منتقل کند، آن را تغییر دهد یا فقط از آن استفاده کند. بستار می‌تواند اصلاً مقداری از محیط نگیرد.</p>
+<p>شیوهٔ گرفتن و استفاده از مقادیر محیط تعیین می‌کند که بستار کدام صفت‌ها را پیاده‌سازی کند. توابع و ساختارها با این صفت‌ها مشخص می‌کنند چه بستارهایی را می‌پذیرند. بسته به رفتار بدنه، بستار به‌طور خودکار یک، دو یا هر سه صفت زیر را پیاده‌سازی می‌کند:</p>
 <ul>
-<li>یک مقدار گرفته‌شده را به بیرون از closure منتقل کند (move)</li>
-<li>مقدار گرفته‌شده را تغییر دهد (mutate)</li>
-<li>نه مقداری را منتقل کند و نه تغییری ایجاد کند</li>
-<li>هیچ چیزی از محیط را در ابتدا نگرفته باشد</li>
+<li>همهٔ بستارها دست‌کم <code>FnOnce</code> را پیاده‌سازی می‌کنند، چون همگی دست‌کم یک بار قابل فراخوانی‌اند. بستاری که هنگام فراخوانی مالکیت مقداری گرفته‌شده را به بیرون منتقل می‌کند، فقط <code>FnOnce</code> را پیاده‌سازی می‌کند و بیش از یک بار قابل فراخوانی نیست.</li>
+<li>بستاری که مقدار گرفته‌شده را به بیرون منتقل نمی‌کند، ولی ممکن است آن را تغییر دهد، <code>FnMut</code> را هم پیاده‌سازی می‌کند و می‌توان آن را چند بار فراخوانی کرد.</li>
+<li>بستاری که مقادیر گرفته‌شده را تغییر نمی‌دهد و به بیرون منتقل نمی‌کند، یا چیزی از محیط نمی‌گیرد، <code>Fn</code> را هم پیاده‌سازی می‌کند. چنین بستاری را می‌توان چند بار بدون تغییر محیط فراخوانی کرد. این ویژگی برای کاربردهایی مانند فراخوانی هم‌زمان بستار اهمیت دارد.</li>
 </ul>
-<p>نحوه گرفتن و مدیریت مقادیر توسط closure از محیط مشخص می‌کند که closure کدام صفات را پیاده‌سازی می‌کند. صفات روشی هستند که توابع و ساختارها می‌توانند مشخص کنند از چه نوع closureهایی می‌توانند استفاده کنند. closureها به صورت خودکار یکی، دو یا هر سه این صفات <code>Fn</code> را پیاده‌سازی می‌کنند، به صورت افزایشی، بسته به نحوه مدیریت مقادیر توسط بدنه closure:</p>
-<ul>
-<li><code>FnOnce</code> applies to closures that can be called once. All closures implement
-at least this trait because all closures can be called. A closure that moves
-captured values out of its body will only implement <code>FnOnce</code> and none of the
-other <code>Fn</code> traits because it can only be called once.</li>
-<li><code>FnMut</code> applies to closures that don’t move captured values out of their
-body, but that might mutate the captured values. These closures can be
-called more than once.</li>
-<li><code>Fn</code> applies to closures that don’t move captured values out of their body
-and that don’t mutate captured values, as well as closures that capture
-nothing from their environment. These closures can be called more than once
-without mutating their environment, which is important in cases such as
-calling a closure multiple times concurrently.</li>
-</ul>
-<p>بیایید تعریف متد <code>unwrap_or_else</code> در <code>Option&lt;T&gt;</code> را که در لیستینگ 13-1 استفاده کردیم بررسی کنیم:</p>
+<p>تعریف متد <code>unwrap_or_else</code> برای <code>Option&lt;T&gt;</code> را که در قطعه‌کد ۱۳-۱ به کار بردیم بررسی کنیم:</p>
 <pre><code class="language-rust ignore">impl&lt;T&gt; Option&lt;T&gt; {
     pub fn unwrap_or_else&lt;F&gt;(self, f: F) -&gt; T
     where
@@ -465,16 +429,13 @@ calling a closure multiple times concurrently.</li>
         }
     }
 }</code></pre>
-<p>به یاد داشته باشید که <code>T</code> نوع جنریک است که نوع مقدار موجود در واریانت <code>Some</code> از <code>Option</code> را نشان می‌دهد. این نوع <code>T</code> همچنین نوع بازگشتی تابع <code>unwrap_or_else</code> است: به عنوان مثال، کدی که <code>unwrap_or_else</code> را روی یک <code>Option&lt;String&gt;</code> فراخوانی می‌کند، یک <code>String</code> دریافت خواهد کرد.</p>
-<p>بعدی، توجه داشته باشید که تابع <code>unwrap_or_else</code> پارامتر نوع جنریک اضافی <code>F</code> را دارد. نوع <code>F</code> نوع پارامتر نام‌گذاری‌شده <code>f</code> است، که closureی است که هنگام فراخوانی <code>unwrap_or_else</code> ارائه می‌دهیم.</p>
-<p>محدودیت صفت مشخص‌شده روی نوع جنریک <code>F</code>، <code>FnOnce() -&gt; T</code> است، که به این معناست که <code>F</code> باید بتواند یک بار فراخوانی شود، هیچ آرگومانی نگیرد و یک <code>T</code> بازگرداند. استفاده از <code>FnOnce</code> در محدودیت صفت، محدودیت این موضوع را بیان می‌کند که <code>unwrap_or_else</code> حداکثر یک بار <code>f</code> را فراخوانی خواهد کرد. در بدنه <code>unwrap_or_else</code>، می‌بینیم که اگر <code>Option</code> برابر با <code>Some</code> باشد، <code>f</code> فراخوانی نمی‌شود. اگر <code>Option</code> برابر با <code>None</code> باشد، <code>f</code> یک بار فراخوانی خواهد شد. از آنجایی که تمام closureها <code>FnOnce</code> را پیاده‌سازی می‌کنند، <code>unwrap_or_else</code> همه انواع سه‌گانه closureها را می‌پذیرد و به اندازه کافی انعطاف‌پذیر است.</p>
+<p><code>T</code> نوع جنریکِ مقدار درون گونهٔ <code>Some</code> است. نوع بازگشتی <code>unwrap_or_else</code> هم <code>T</code> است. برای نمونه، فراخوانی این متد روی <code>Option&lt;String&gt;</code> یک <code>String</code> برمی‌گرداند.</p>
+<p>پارامتر نوع جنریک دیگری هم داریم، یعنی <code>F</code>، که نوع پارامتر <code>f</code> است. هنگام فراخوانی <code>unwrap_or_else</code> بستار را به‌عنوان همین آرگومان می‌دهیم.</p>
+<p>قید <code>FnOnce() -&gt; T</code> می‌گوید <code>F</code> باید بدون آرگومان قابل فراخوانی باشد و مقداری از نوع <code>T</code> برگرداند. قید <code>FnOnce</code> به متد اجازه می‌دهد <code>f</code> را حداکثر یک بار فراخوانی کند. در شاخهٔ <code>Some</code>، متد <code>f</code> را فراخوانی نمی‌کند. در شاخهٔ <code>None</code> آن را یک بار فراخوانی می‌کند. چون همهٔ بستارها <code>FnOnce</code> را پیاده‌سازی می‌کنند، متد با هر سه دسته سازگار است.</p>
 <blockquote>
-<p>نکته: اگر کاری که می‌خواهیم انجام دهیم نیازی به گرفتن مقدار از محیط نداشته باشد، می‌توانیم به‌جای یک closure، از نام یک تابع استفاده کنیم؛ در جایی که نیاز به چیزی داریم که یکی از traitهای <code>Fn</code> را پیاده‌سازی کند.
-برای مثال، روی یک مقدار از نوع <code>Option&lt;Vec&lt;T&gt;&gt;</code> می‌توانیم <code>unwrap_or_else(Vec::new)</code> را فراخوانی کنیم تا در صورتی که مقدار <code>None</code> بود، یک <code>vector</code> جدید و خالی دریافت کنیم.
-کامپایلر به‌طور خودکار هرکدام از traitهای <code>Fn</code> که برای تعریف یک تابع مناسب باشند را پیاده‌سازی می‌کند.</p>
+<p>یادداشت: اگر برای کاری نیازی به گرفتن مقدار از محیط نباشد، می‌توانیم در جایگاهی که یکی از صفت‌های خانوادهٔ <code>Fn</code> لازم است، نام تابعی را بدهیم. برای نمونه، روی <code>Option&lt;Vec&lt;T&gt;&gt;</code> می‌توانیم <code>unwrap_or_else(Vec::new)</code> را فراخوانی کنیم تا در حالت <code>None</code> برداری خالی بسازد. کامپایلر صفت‌های قابل‌اعمالِ خانوادهٔ <code>Fn</code> را برای تعریف تابع به‌طور خودکار پیاده‌سازی می‌کند.</p>
 </blockquote>
-<p>حال بیایید به متد <code>sort_by_key</code> از کتابخانه استاندارد که روی sliceها تعریف شده است نگاهی بیندازیم تا ببینیم چه تفاوتی با <code>unwrap_or_else</code> دارد و چرا <code>sort_by_key</code> به جای <code>FnOnce</code> از <code>FnMut</code> به‌عنوان محدودیت trait استفاده می‌کند. این closure یک آرگومان دریافت می‌کند که به‌صورت رفرنسی به آیتم جاری در slice است، و مقداری از نوع <code>K</code> برمی‌گرداند که قابل مرتب‌سازی باشد. این تابع زمانی مفید است که بخواهید یک slice را بر اساس ویژگی خاصی از هر آیتم مرتب کنید. در لیستینگ 13-7، ما یک لیست از نمونه‌های <code>Rectangle</code> داریم و از <code>sort_by_key</code> برای مرتب‌سازی آن‌ها بر اساس ویژگی <code>width</code> از کم به زیاد استفاده می‌کنیم.</p>
-<p>اکنون بیایید به متد استاندارد کتابخانه <code>sort_by_key</code> که روی برش‌ها (slices) تعریف شده است نگاهی بیندازیم تا ببینیم چگونه با <code>unwrap_or_else</code> متفاوت است و چرا <code>sort_by_key</code> به جای <code>FnOnce</code> از <code>FnMut</code> برای محدودیت صفت استفاده می‌کند. closure یک آرگومان به شکل یک ارجاع به آیتم جاری در برشی که در نظر گرفته می‌شود می‌گیرد و یک مقدار از نوع <code>K</code> را که قابل مرتب‌سازی است بازمی‌گرداند. این تابع زمانی مفید است که بخواهید یک برش را بر اساس ویژگی خاصی از هر آیتم مرتب کنید. در لیست 13-7، ما لیستی از نمونه‌های <code>Rectangle</code> داریم و از <code>sort_by_key</code> برای مرتب کردن آن‌ها بر اساس ویژگی <code>width</code> از کم به زیاد استفاده می‌کنیم:</p>
+<p>متد <code>sort_by_key</code> در کتابخانهٔ استاندارد برای برش‌ها تعریف شده است و قید <code>FnMut</code> دارد. بستار مرجعی به عضو فعلی برش می‌گیرد و کلیدی از نوع ترتیب‌پذیر <code>K</code> برمی‌گرداند. وقتی می‌خواهیم برش را بر اساس ویژگی معینی از اعضایش مرتب کنیم، این متد به کار می‌آید. در قطعه‌کد ۱۳-۷، نمونه‌های <code>Rectangle</code> را بر اساس فیلد <code>width</code> از کوچک به بزرگ مرتب می‌کنیم.</p>
 <figure class="listing" id="listing-13-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -493,9 +454,9 @@ fn main() {
     list.sort_by_key(|r| r.width);
     println!("{list:#?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-13-7">Listing 13-7</a>: استفاده از <code>sort_by_key</code> برای مرتب‌سازی مستطیل‌ها بر اساس عرض</figcaption>
+<figcaption><a href="#listing-13-7">Listing 13-7</a>: مرتب کردن مستطیل‌ها بر اساس عرض با sort_by_key</figcaption>
 </figure>
-<p>این کد خروجی زیر را چاپ می‌کند:</p>
+<p>کد چنین خروجی‌ای دارد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
@@ -515,8 +476,8 @@ fn main() {
     },
 ]
 </code></pre>
-<p>دلیل اینکه <code>sort_by_key</code> به گونه‌ای تعریف شده که یک closure <code>FnMut</code> بگیرد این است که closure را چندین بار فراخوانی می‌کند: یک بار برای هر آیتم در برش. closure <code>|r| r.width</code> چیزی را از محیط خود نمی‌گیرد، تغییر نمی‌دهد یا منتقل نمی‌کند، بنابراین با الزامات محدودیت صفت مطابقت دارد.</p>
-<p>در مقابل، لیست 13-8 مثالی از closureی را نشان می‌دهد که فقط صفت <code>FnOnce</code> را پیاده‌سازی می‌کند، زیرا مقداری را از محیط منتقل می‌کند. کامپایلر اجازه نمی‌دهد از این closure با <code>sort_by_key</code> استفاده کنیم:</p>
+<p><code>sort_by_key</code> ممکن است بستار را چند بار فراخوانی کند تا کلید اعضای برش را به دست آورد، پس به <code>FnMut</code> نیاز دارد. بستار <code>|r| r.width</code> چیزی از محیط نمی‌گیرد و قید صفت را برآورده می‌کند.</p>
+<p>در قطعه‌کد ۱۳-۸ بستاری داریم که مالکیت مقداری گرفته‌شده را به بیرون منتقل می‌کند و فقط <code>FnOnce</code> را پیاده‌سازی می‌کند. کامپایلر اجازه نمی‌دهد آن را به <code>sort_by_key</code> بدهیم.</p>
 <figure class="listing" id="listing-13-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">#[derive(Debug)]
@@ -541,22 +502,26 @@ fn main() {
     });
     println!("{list:#?}");
 }</code></pre>
-<figcaption><a href="#listing-13-8">Listing 13-8</a>: تلاش برای استفاده از closure <code>FnOnce</code> با <code>sort_by_key</code></figcaption>
+<figcaption><a href="#listing-13-8">Listing 13-8</a>: تلاش برای استفاده از بستار FnOnce در sort_by_key</figcaption>
 </figure>
-<p>این یک روش مصنوعی و پیچیده (که کار نمی‌کند) برای تلاش در شمارش تعداد دفعاتی است که <code>sort_by_key</code> closure را هنگام مرتب کردن <code>list</code> فراخوانی می‌کند. این کد سعی می‌کند این شمارش را با افزودن <code>value</code>—یک <code>String</code> از محیط closure—به وکتور <code>sort_operations</code> انجام دهد. closure، <code>value</code> را می‌گیرد و سپس با انتقال مالکیت <code>value</code> به وکتور <code>sort_operations</code>، <code>value</code> را از closure منتقل می‌کند. این closure فقط یک بار می‌تواند فراخوانی شود؛ تلاش برای فراخوانی آن برای بار دوم کار نمی‌کند زیرا <code>value</code> دیگر در محیط وجود ندارد که دوباره به <code>sort_operations</code> اضافه شود! بنابراین، این closure فقط صفت <code>FnOnce</code> را پیاده‌سازی می‌کند. وقتی سعی می‌کنیم این کد را کامپایل کنیم، این خطا دریافت می‌شود که <code>value</code> نمی‌تواند از closure منتقل شود، زیرا closure باید <code>FnMut</code> را پیاده‌سازی کند:</p>
+<p>این مثال عمداً راهی پیچیده و ناموفق را برای شمردن دفعات فراخوانی بستار هنگام مرتب کردن <code>list</code> نشان می‌دهد. کد می‌خواهد در هر فراخوانی مقدار <code>value</code> از نوع <code>String</code> را به بردار <code>sort_operations</code> بیفزاید. بستار <code>value</code> را از محیط می‌گیرد و سپس مالکیت آن را به بردار منتقل می‌کند. بنابراین تنها یک بار می‌توان بستار را فراخوانی کرد. در فراخوانی دوم دیگر <code>value</code> در اختیار بستار نیست تا دوباره به بردار اضافه شود. این بستار فقط <code>FnOnce</code> را پیاده‌سازی می‌کند. کامپایلر گزارش می‌دهد که نمی‌توان <code>value</code> را از بستاری که باید <code>FnMut</code> باشد به بیرون منتقل کرد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling rectangles v0.1.0 (file:///projects/rectangles)
 error[E0507]: cannot move out of `value`, a captured variable in an `FnMut` closure
   --&gt; src/main.rs:18:30
    |
 15 |     let value = String::from("closure called");
-   |         ----- captured outer variable
+   |         -----   ------------------------------ move occurs because `value` has type `String`, which does not implement the `Copy` trait
+   |         |
+   |         captured outer variable
 16 |
 17 |     list.sort_by_key(|r| {
    |                      --- captured by this `FnMut` closure
 18 |         sort_operations.push(value);
-   |                              ^^^^^ move occurs because `value` has type `String`, which does not implement the `Copy` trait
+   |                              ^^^^^ `value` is moved here
    |
+help: `Fn` and `FnMut` closures require captured values to be able to be consumed multiple times, but `FnOnce` closures may consume them only once
+  --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/slice.rs:249:11
 help: consider cloning the value if the performance cost is acceptable
    |
 18 |         sort_operations.push(value.clone());
@@ -565,7 +530,7 @@ help: consider cloning the value if the performance cost is acceptable
 For more information about this error, try `rustc --explain E0507`.
 error: could not compile `rectangles` (bin "rectangles") due to 1 previous error
 </code></pre>
-<p>این خطا به خطی در بدنه closure اشاره می‌کند که <code>value</code> را از محیط منتقل می‌کند. برای رفع این مشکل، باید بدنه closure را تغییر دهیم تا مقادیر را از محیط منتقل نکند. برای شمارش تعداد دفعاتی که closure فراخوانی می‌شود، نگه داشتن یک شمارنده در محیط و افزایش مقدار آن در بدنه closure روشی ساده‌تر برای محاسبه آن است. closure در لیست 13-9 با <code>sort_by_key</code> کار می‌کند زیرا فقط یک ارجاع قابل تغییر به شمارنده <code>num_sort_operations</code> را می‌گیرد و بنابراین می‌تواند بیش از یک بار فراخوانی شود:</p>
+<p>خطا سطری را مشخص می‌کند که مالکیت <code>value</code> را به بیرون منتقل می‌کند. برای رفع خطا باید بدنه را طوری بنویسیم که مقداری از بستار بیرون منتقل نشود. راه ساده‌تر برای شمردن فراخوانی‌ها این است که شمارنده‌ای در محیط نگه داریم و آن را در بدنه افزایش دهیم. در قطعه‌کد ۱۳-۹، بستار فقط مرجعی تغییرپذیر به شمارندهٔ <code>num_sort_operations</code> می‌گیرد. بنابراین می‌توان آن را چند بار فراخوانی کرد و با <code>sort_by_key</code> سازگار است.</p>
 <figure class="listing" id="listing-13-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -588,9 +553,9 @@ fn main() {
     });
     println!("{list:#?}, sorted in {num_sort_operations} operations");
 }</code></pre></pre>
-<figcaption><a href="#listing-13-9">Listing 13-9</a>: استفاده از یک closure <code>FnMut</code> با <code>sort_by_key</code> مجاز است</figcaption>
+<figcaption><a href="#listing-13-9">Listing 13-9</a>: استفاده از بستار FnMut در sort_by_key</figcaption>
 </figure>
-<p>صفات <code>Fn</code> هنگام تعریف یا استفاده از توابع یا انواعی که از closureها استفاده می‌کنند، مهم هستند. در بخش بعدی، ما درباره iteratorها بحث خواهیم کرد. بسیاری از متدهای iterator آرگومان‌های closure می‌گیرند، بنابراین این جزئیات closure را هنگام ادامه مطالعه در نظر داشته باشید!</p>
+<p>صفت‌های خانوادهٔ <code>Fn</code> هنگام تعریف یا استفاده از توابع و نوع‌هایی که بستار می‌پذیرند اهمیت دارند. در بخش بعد به پیمایشگرها می‌پردازیم. بسیاری از متدهای پیمایشگر بستار می‌گیرند، پس این نکته‌ها را در ادامه در نظر داشته باشید.</p>
 
                     </main>
 
@@ -621,22 +586,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -655,7 +604,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

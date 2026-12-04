@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>ج - صفت‌های قابل اشتقاق - The Rust Programming Language</title>
+        <title>ج - تریت‌های قابل‌اشتقاق - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,96 +160,60 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ضمیمه-ج-ویژگیهای-قابل-اشتقاق"><a class="header" href="#ضمیمه-ج-ویژگیهای-قابل-اشتقاق">ضمیمه ج: ویژگی‌های قابل اشتقاق</a></h2>
-<p>در بخش‌های مختلف کتاب، ما درباره ویژگی <code>derive</code> صحبت کردیم که می‌توانید آن را به تعریف یک struct یا enum اعمال کنید. ویژگی <code>derive</code> کدی تولید می‌کند که یک ویژگی را با پیاده‌سازی پیش‌فرض خود روی نوعی که با سینتکس <code>derive</code> حاشیه‌نویسی کرده‌اید، پیاده‌سازی می‌کند.</p>
-<p>در این ضمیمه، مرجعی از تمام ویژگی‌های موجود در کتابخانه استاندارد که می‌توانید با <code>derive</code> استفاده کنید ارائه می‌شود. هر بخش شامل موارد زیر است:</p>
+                        <p><a id="appendix-c-derivable-traits"></a></p>
+<h2 id="ضمیمهٔ-ج-تریتهای-قابلاشتقاق"><a class="header" href="#ضمیمهٔ-ج-تریتهای-قابلاشتقاق">ضمیمهٔ ج: تریت‌های قابل‌اشتقاق</a></h2>
+<p>در بخش‌های مختلف کتاب با صفت <code>derive</code> آشنا شدیم که می‌توان آن را روی تعریف ساختار یا نوع شمارشی گذاشت. این صفت کدی تولید می‌کند که پیاده‌سازی خودکار تریت را برای نوع مشخص‌شده فراهم می‌کند.</p>
+<p>این ضمیمه مرجع تریت‌های کتابخانهٔ استاندارد است که می‌توان آن‌ها را با <code>derive</code> پیاده کرد. در هر بخش می‌بینیم:</p>
 <ul>
-<li>چه عملگرها و متدهایی با مشتق‌سازی این ویژگی فعال می‌شوند</li>
-<li>پیاده‌سازی ویژگی که توسط <code>derive</code> ارائه می‌شود چه می‌کند</li>
-<li>پیاده‌سازی ویژگی چه مفهومی درباره نوع دارد</li>
-<li>شرایطی که در آن اجازه یا عدم اجازه پیاده‌سازی ویژگی داده می‌شود</li>
-<li>مثال‌هایی از عملیات‌هایی که به این ویژگی نیاز دارند</li>
+<li>اشتقاق تریت چه عملگرها و متدهایی را در دسترس می‌گذارد.</li>
+<li>پیاده‌سازی تولیدشده با <code>derive</code> چه رفتاری دارد.</li>
+<li>پیاده‌سازی تریت چه ویژگی‌ای را دربارهٔ نوع بیان می‌کند.</li>
+<li>در چه شرایطی می‌توان یا نمی‌توان تریت را پیاده کرد.</li>
+<li>چه عملیات‌هایی به تریت نیاز دارند.</li>
 </ul>
-<p>اگر رفتاری متفاوت از آنچه ویژگی <code>derive</code> ارائه می‌دهد
-می‌خواهید، به <a href="https://doc.rust-lang.org/std/index.html">مستندات کتابخانه استاندارد</a>
-برای هر trait مراجعه کنید تا جزئیات نحوه‌ی پیاده‌سازی
-دستی آن‌ها را ببینید.</p>
-<p>traitهایی که در این‌جا فهرست شده‌اند، تنها traitهایی
-هستند که توسط کتابخانه استاندارد تعریف شده‌اند
-و می‌توان آن‌ها را با استفاده از <code>derive</code> روی نوع‌های
-خود پیاده‌سازی کرد. سایر traitهای موجود در کتابخانه
-استاندارد رفتاری پیش‌فرض و معنادار ندارند، بنابراین
-پیاده‌سازی آن‌ها به‌صورتی که با هدف شما سازگار باشد
-برعهده‌ی خودتان است.</p>
-<p>مثالی از یک ویژگی که نمی‌تواند مشتق شود، <code>Display</code> است که فرمت‌دهی برای کاربران نهایی را مدیریت می‌کند. شما باید همیشه راه مناسب برای نمایش یک نوع به کاربر نهایی را در نظر بگیرید. چه بخش‌هایی از نوع باید به کاربر نهایی نشان داده شود؟ چه بخش‌هایی برای او مرتبط است؟ چه فرمتی از داده برای او بیشترین اهمیت را دارد؟ کامپایلر Rust این بینش را ندارد، بنابراین نمی‌تواند رفتار پیش‌فرض مناسب را برای شما فراهم کند.</p>
-<p>لیست ویژگی‌های قابل اشتقاق ارائه‌شده در این ضمیمه جامع نیست: کتابخانه‌ها می‌توانند <code>derive</code> را برای ویژگی‌های خود پیاده‌سازی کنند و لیست ویژگی‌هایی که می‌توانید با <code>derive</code> استفاده کنید را به‌طور واقعی باز بگذارند. پیاده‌سازی <code>derive</code> شامل استفاده از یک ماکروی فرآیندی است که در بخش <a href="ch20-05-macros.html#macros">“ماکروها”</a><!-- ignore --> از فصل 20 پوشش داده شده است.</p>
-<h3 id="debug-برای-خروجی-برنامهنویسی"><a class="header" href="#debug-برای-خروجی-برنامهنویسی"><code>Debug</code> برای خروجی برنامه‌نویسی</a></h3>
-<p>ویژگی <code>Debug</code> فرمت‌دهی دیباگ را در رشته‌های فرمت فعال می‌کند که با افزودن <code>:?</code> درون نگه‌دارنده‌های <code>{}</code> مشخص می‌کنید.</p>
-<p>ویژگی <code>Debug</code> به شما اجازه می‌دهد نمونه‌هایی از یک نوع را برای مقاصد دیباگ چاپ کنید، به‌طوری‌که شما و سایر برنامه‌نویسانی که از نوع شما استفاده می‌کنند بتوانید نمونه‌ای را در یک نقطه خاص از اجرای برنامه بررسی کنید.</p>
-<p>برای مثال، trait <code>Debug</code> در استفاده از ماکروی
-<code>assert_eq!</code> الزامی است. این ماکرو در صورتی
-که بررسی تساوی با شکست مواجه شود، مقادیر
-نمونه‌هایی را که به‌عنوان آرگومان دریافت کرده
-است چاپ می‌کند تا برنامه‌نویس بتواند دلیل نابرابری
-دو نمونه را مشاهده کند.</p>
-<h3 id="partialeq-و-eq-برای-مقایسه-برابری"><a class="header" href="#partialeq-و-eq-برای-مقایسه-برابری"><code>PartialEq</code> و <code>Eq</code> برای مقایسه برابری</a></h3>
-<p>ویژگی <code>PartialEq</code> به شما اجازه می‌دهد نمونه‌های یک نوع را برای بررسی برابری مقایسه کنید و استفاده از عملگرهای <code>==</code> و <code>!=</code> را ممکن می‌سازد.</p>
-<p>مشتق‌سازی <code>PartialEq</code> متد <code>eq</code> را پیاده‌سازی می‌کند. وقتی <code>PartialEq</code> روی struct‌ها مشتق می‌شود، دو نمونه فقط زمانی برابر هستند که <em>تمام</em> فیلدها برابر باشند و نمونه‌ها برابر نیستند اگر هر یک از فیلدها برابر نباشند. وقتی روی enum‌ها مشتق می‌شود، هر واریانت با خودش برابر است و با سایر واریانت‌ها برابر نیست.</p>
-<p>ویژگی <code>PartialEq</code>، برای مثال، با استفاده از ماکروی <code>assert_eq!</code> مورد نیاز است که باید بتواند دو نمونه از یک نوع را برای برابری مقایسه کند.</p>
-<p>ویژگی <code>Eq</code> هیچ متدی ندارد. هدف آن این است که نشان دهد برای هر مقدار از نوع حاشیه‌نویسی‌شده، مقدار با خودش برابر است. ویژگی <code>Eq</code> فقط می‌تواند به نوع‌هایی اعمال شود که همچنین <code>PartialEq</code> را پیاده‌سازی کرده باشند، اگرچه همه نوع‌هایی که <code>PartialEq</code> را پیاده‌سازی کرده‌اند نمی‌توانند <code>Eq</code> را پیاده‌سازی کنند. مثالی از این مورد نوع‌های عدد ممیز شناور هستند: پیاده‌سازی اعداد ممیز شناور بیان می‌کند که دو نمونه از مقدار غیرعدد (<code>NaN</code>) برابر نیستند.</p>
-<p>مثالی از زمانی که <code>Eq</code> مورد نیاز است، برای کلیدها در <code>HashMap&lt;K, V&gt;</code> است تا <code>HashMap&lt;K, V&gt;</code> بتواند تعیین کند که آیا دو کلید یکسان هستند یا نه.</p>
-<h3 id="partialord-و-ord-برای-مقایسه-مرتبسازی"><a class="header" href="#partialord-و-ord-برای-مقایسه-مرتبسازی"><code>PartialOrd</code> و <code>Ord</code> برای مقایسه مرتب‌سازی</a></h3>
-<p>مشتق‌گیری از <code>PartialOrd</code> باعث پیاده‌سازی
-متد <code>partial_cmp</code> می‌شود، که یک <code>Option&lt;Ordering&gt;</code>
-بازمی‌گرداند؛ این مقدار در صورتی <code>None</code> خواهد بود
-که مقادیر داده‌شده نتوانند ترتیب مشخصی تولید کنند.
-مثالی از مقداری که ترتیب‌پذیر نیست، هرچند بیشتر
-مقادیر آن نوع قابل مقایسه‌اند، مقدار <code>NaN</code> در
-اعداد اعشاری (floating point) است. فراخوانی
-<code>partial_cmp</code> با هر عدد اعشاری و مقدار <code>NaN</code>
-منجر به بازگشت <code>None</code> می‌شود.</p>
-<p>مشتق‌سازی <code>PartialOrd</code> متد <code>partial_cmp</code> را پیاده‌سازی می‌کند، که یک <code>Option&lt;Ordering&gt;</code> را برمی‌گرداند که در صورتی که مقادیر داده‌شده ترتیب‌بندی تولید نکنند، <code>None</code> خواهد بود. مثالی از مقداری که ترتیب‌بندی تولید نمی‌کند، حتی اگر بیشتر مقادیر آن نوع قابل مقایسه باشند، مقدار نقطه شناور غیرعدد (<code>NaN</code>) است. فراخوانی <code>partial_cmp</code> با هر عدد شناور و مقدار <code>NaN</code> نقطه شناور <code>None</code> را برمی‌گرداند.</p>
-<p>وقتی روی struct‌ها مشتق می‌شود، <code>PartialOrd</code> دو نمونه را با مقایسه مقدار هر فیلد به ترتیب ظاهر شدن فیلدها در تعریف struct مقایسه می‌کند. وقتی روی enum‌ها مشتق می‌شود، واریانت‌های enum که زودتر در تعریف enum اعلام شده‌اند، کمتر از واریانت‌هایی در نظر گرفته می‌شوند که بعداً فهرست شده‌اند.</p>
-<p>ویژگی <code>PartialOrd</code>، برای مثال، برای متد <code>gen_range</code> از crate <code>rand</code> مورد نیاز است که یک مقدار تصادفی در محدوده مشخص‌شده توسط یک عبارت محدوده تولید می‌کند.</p>
-<p>ویژگی <code>Ord</code> به شما امکان می‌دهد بدانید که برای هر دو مقدار از نوع حاشیه‌نویسی‌شده، یک ترتیب‌بندی معتبر وجود خواهد داشت. ویژگی <code>Ord</code> متد <code>cmp</code> را پیاده‌سازی می‌کند، که به جای <code>Option&lt;Ordering&gt;</code>، یک <code>Ordering</code> را برمی‌گرداند زیرا یک ترتیب‌بندی معتبر همیشه ممکن خواهد بود. شما فقط می‌توانید ویژگی <code>Ord</code> را به نوع‌هایی اعمال کنید که همچنین <code>PartialOrd</code> و <code>Eq</code> را پیاده‌سازی کرده باشند (و <code>Eq</code> نیازمند <code>PartialEq</code> است). وقتی روی struct‌ها و enum‌ها مشتق می‌شود، <code>cmp</code> به همان شکلی عمل می‌کند که پیاده‌سازی مشتق‌شده برای <code>partial_cmp</code> در <code>PartialOrd</code> عمل می‌کند.</p>
-<p>مثالی از زمانی که <code>Ord</code> مورد نیاز است، هنگام ذخیره مقادیر در <code>BTreeSet&lt;T&gt;</code> است، یک ساختار داده که داده‌ها را بر اساس ترتیب مرتب‌سازی مقادیر ذخیره می‌کند.</p>
-<p>trait <code>Clone</code> به شما امکان می‌دهد که به‌صورت
-صریح یک کپی عمیق از یک مقدار ایجاد کنید،
-و این فرایند تکثیر ممکن است شامل اجرای کد دلخواه
-و کپی‌کردن داده‌ها از حافظه heap باشد. برای اطلاعات
-بیشتر درباره‌ی <code>Clone</code> به بخش <a href="ch04-01-what-is-ownership.html#variables-and-data-interacting-with-clone">«متغیرها و داده‌ها در تعامل با Clone»</a>
-در فصل ۴ مراجعه کنید.</p>
-<p>مثالی از جایی که <code>Clone</code> مورد نیاز است، هنگام
-فراخوانی متد <code>to_vec</code> روی یک slice می‌باشد.
-slice مالک نمونه‌های نوعی که در خود دارد نیست،
-اما برداری که از <code>to_vec</code> بازمی‌گردد باید مالک
-این نمونه‌ها باشد، بنابراین <code>to_vec</code> روی هر آیتم
-تابع <code>clone</code> را فراخوانی می‌کند. از این رو، نوعی
-که درون slice ذخیره شده باید trait <code>Clone</code> را
-پیاده‌سازی کرده باشد.</p>
-<p>trait <code>Copy</code> به شما اجازه می‌دهد که یک مقدار را
-تنها با کپی‌کردن بیت‌های ذخیره‌شده در stack
-تکثیر کنید؛ هیچ کد دلخواهی اجرا نمی‌شود.
-برای اطلاعات بیشتر درباره‌ی <code>Copy</code> به بخش
-<a href="ch04-01-what-is-ownership.html#stack-only-data-copy">«داده‌های فقط-روی-استک: Copy»</a>
-در فصل ۴ مراجعه کنید.</p>
-<p>ویژگی <code>Copy</code> به شما امکان می‌دهد یک مقدار را با کپی کردن بیت‌های ذخیره‌شده روی stack تکثیر کنید؛ هیچ کد دلخواهی لازم نیست. برای اطلاعات بیشتر درباره <code>Copy</code>، به بخش <a href="ch04-01-what-is-ownership.html#stack-only-data-copy">“داده‌های فقط stack: Copy”</a><!-- ignore --> در فصل 4 مراجعه کنید.</p>
-<p>ویژگی <code>Copy</code> هیچ متدی را تعریف نمی‌کند تا از اضافه‌بارگذاری آن متدها توسط برنامه‌نویسان و نقض فرضی که هیچ کد دلخواهی اجرا نمی‌شود جلوگیری کند. به این ترتیب، تمام برنامه‌نویسان می‌توانند فرض کنند که کپی کردن یک مقدار بسیار سریع خواهد بود.</p>
-<p>شما می‌توانید <code>Copy</code> را روی هر نوعی مشتق کنید که تمام اجزای آن <code>Copy</code> را پیاده‌سازی می‌کنند. نوعی که <code>Copy</code> را پیاده‌سازی می‌کند باید همچنین <code>Clone</code> را پیاده‌سازی کند، زیرا نوعی که <code>Copy</code> را پیاده‌سازی می‌کند دارای پیاده‌سازی ساده‌ای از <code>Clone</code> است که همان وظیفه را به عنوان <code>Copy</code> انجام می‌دهد.</p>
-<p>ویژگی <code>Copy</code> به ندرت مورد نیاز است؛ نوع‌هایی که <code>Copy</code> را پیاده‌سازی می‌کنند بهینه‌سازی‌هایی در دسترس دارند، به این معنا که شما نیازی به فراخوانی <code>clone</code> ندارید، که کد را مختصرتر می‌کند.</p>
-<p>هر چیزی که با <code>Copy</code> ممکن است را می‌توانید با <code>Clone</code> نیز انجام دهید، اما کد ممکن است کندتر باشد یا نیاز به استفاده از <code>clone</code> در مکان‌های مختلف داشته باشد.</p>
-<h3 id="hash-برای-نگاشت-مقدار-به-مقدار-با-اندازه-ثابت"><a class="header" href="#hash-برای-نگاشت-مقدار-به-مقدار-با-اندازه-ثابت"><code>Hash</code> برای نگاشت مقدار به مقدار با اندازه ثابت</a></h3>
-<p>ویژگی <code>Hash</code> به شما امکان می‌دهد یک نمونه از نوعی با اندازه دلخواه بگیرید و آن نمونه را با استفاده از یک تابع هش به مقدار با اندازه ثابت نگاشت کنید. مشتق‌سازی <code>Hash</code> متد <code>hash</code> را پیاده‌سازی می‌کند. پیاده‌سازی مشتق‌شده متد <code>hash</code> نتیجه فراخوانی <code>hash</code> روی هر یک از بخش‌های نوع را ترکیب می‌کند، به این معنی که تمام فیلدها یا مقادیر نیز باید <code>Hash</code> را پیاده‌سازی کنند تا <code>Hash</code> مشتق شود.</p>
-<p>مثالی از زمانی که <code>Hash</code> مورد نیاز است، هنگام ذخیره کلیدها در <code>HashMap&lt;K, V&gt;</code> برای ذخیره داده‌ها به صورت کارآمد است.</p>
-<p>تابع <code>Default::default</code> معمولاً همراه با نگارش
-به‌روزرسانی ساختار (struct update syntax) که در
-بخش <a href="ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax">«ایجاد نمونه‌هایی از نمونه‌های دیگر با استفاده از نگارش به‌روزرسانی ساختار»</a>
-در فصل ۵ توضیح داده شده، استفاده می‌شود.
-می‌توانید تنها چند فیلد از یک ساختار را شخصی‌سازی کنید
-و سپس برای فیلدهای باقی‌مانده از مقدار پیش‌فرض
-با استفاده از <code>..Default::default()</code> بهره ببرید.</p>
-<p>تابع <code>Default::default</code> معمولاً به همراه سینتکس به‌روزرسانی ساختار که در بخش <a href="ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax">“ایجاد نمونه‌ها از نمونه‌های دیگر با سینتکس به‌روزرسانی ساختار”</a><!-- ignore --> در فصل 5 مورد بحث قرار گرفته است، استفاده می‌شود. می‌توانید چند فیلد از یک ساختار را سفارشی کنید و سپس یک مقدار پیش‌فرض برای بقیه فیلدها با استفاده از <code>..Default::default()</code> تنظیم و استفاده کنید.</p>
-<p>ویژگی <code>Default</code>، برای مثال، زمانی مورد نیاز است که از متد <code>unwrap_or_default</code> روی نمونه‌های <code>Option&lt;T&gt;</code> استفاده می‌کنید. اگر <code>Option&lt;T&gt;</code> برابر با <code>None</code> باشد، متد <code>unwrap_or_default</code> نتیجه <code>Default::default</code> را برای نوع <code>T</code> ذخیره‌شده در <code>Option&lt;T&gt;</code> برمی‌گرداند.</p>
+<p>اگر به رفتاری متفاوت از پیاده‌سازی خودکار نیاز دارید، برای اطلاع از شیوهٔ پیاده‌سازی دستی هر تریت به <a href="https://doc.rust-lang.org/std/">مستندات کتابخانهٔ استاندارد</a> مراجعه کنید.</p>
+<p>از میان تریت‌های تعریف‌شده در کتابخانهٔ استاندارد، همین تریت‌های فهرست را می‌توانید با <code>derive</code> برای نوع‌های خود پیاده کنید. برای تریت‌های دیگر رفتار پیش‌فرضی که در همهٔ موارد معنادار باشد وجود ندارد. باید آن‌ها را به شکلی پیاده کنید که برای کارتان مناسب باشد.</p>
+<p><code>Display</code> نمونه‌ای از تریت‌هایی است که قابل‌اشتقاق نیست. این تریت قالب نمایش داده به کاربر نهایی را تعیین می‌کند. باید فکر کنید کاربر کدام بخش‌های نوع را باید ببیند، کدام بخش‌ها برایش مهم‌اند و چه قالبی برای نمایش آن اطلاعات مناسب‌تر است. کامپایلر راست این زمینه را نمی‌داند و نمی‌تواند رفتاری پیش‌فرض و مناسب انتخاب کند.</p>
+<p>فهرست این ضمیمه محدود به کتابخانهٔ استاندارد است. کتابخانه‌های دیگر می‌توانند برای تریت‌های خود هم <code>derive</code> فراهم کنند، پس مجموعهٔ تریت‌های قابل‌اشتقاق محدود به این فهرست نیست. برای فراهم کردن این امکان از ماکروی رویه‌ای استفاده می‌کنیم که در بخش <a href="ch20-05-macros.html#custom-derive-macros">«ماکروهای سفارشی derive»</a> فصل ۲۰ توضیح داده‌ایم.</p>
+<p><a id="debug-for-programmer-output"></a></p>
+<h3 id="debug-برای-خروجی-مخصوص-توسعهدهنده"><a class="header" href="#debug-برای-خروجی-مخصوص-توسعهدهنده"><code>Debug</code> برای خروجی مخصوص توسعه‌دهنده</a></h3>
+<p>تریت <code>Debug</code> قالب‌بندی اشکال‌زدایی را در رشته‌های قالب فعال می‌کند. برای درخواست این قالب، <code>:?</code> را داخل جای‌نگه‌دار <code>{}</code> می‌نویسید.</p>
+<p>با <code>Debug</code> می‌توانید نمونه‌های یک نوع را برای اشکال‌زدایی چاپ کنید. به این ترتیب، شما و دیگر توسعه‌دهندگانی که از نوع استفاده می‌کنند می‌توانید وضعیت نمونه را در نقطهٔ مشخصی از اجرای برنامه بررسی کنید.</p>
+<p>برای نمونه، ماکروی <code>assert_eq!</code> به <code>Debug</code> نیاز دارد. اگر آزمون برابری شکست بخورد، ماکرو مقدار آرگومان‌ها را چاپ می‌کند تا بتوانید علت برابر نبودن آن‌ها را بررسی کنید.</p>
+<p><a id="partialeq-and-eq-for-equality-comparisons"></a></p>
+<h3 id="partialeq-و-eq-برای-مقایسهٔ-برابری"><a class="header" href="#partialeq-و-eq-برای-مقایسهٔ-برابری"><code>PartialEq</code> و <code>Eq</code> برای مقایسهٔ برابری</a></h3>
+<p>تریت <code>PartialEq</code> مقایسهٔ برابری دو نمونهٔ یک نوع را ممکن می‌کند و اجازه می‌دهد از عملگرهای <code>==</code> و <code>!=</code> استفاده کنید.</p>
+<p>اشتقاق <code>PartialEq</code> متد <code>eq</code> را پیاده می‌کند. برای ساختارها، دو نمونه وقتی برابرند که <em>همهٔ</em> فیلدهای متناظرشان برابر باشند. نابرابری حتی یک جفت فیلد برای نابرابری دو نمونه کافی است. در نوع شمارشی، نمونه‌های دو گونهٔ متفاوت برابر نیستند. اگر گونه یکسان باشد، داده‌های همراه آن هم باید برابر باشند.</p>
+<p>برای نمونه، ماکروی <code>assert_eq!</code> به <code>PartialEq</code> نیاز دارد تا بتواند دو نمونه را از نظر برابری مقایسه کند.</p>
+<p>تریت <code>Eq</code> متدی ندارد و نشان می‌دهد هر مقدار از نوع با خودش برابر است. فقط نوعی که <code>PartialEq</code> را پیاده می‌کند می‌تواند <code>Eq</code> داشته باشد، اما عکس این گزاره برقرار نیست. نوع‌های ممیز شناور نمونه‌ای از این وضعیت‌اند. مقدار «عدد نیست» (<code>NaN</code>) حتی با خودش هم برابر نیست.</p>
+<p>کلیدهای <code>HashMap&lt;K, V&gt;</code> برای تشخیص برابری دو کلید به <code>Eq</code> نیاز دارند.</p>
+<p><a id="partialord-and-ord-for-ordering-comparisons"></a></p>
+<h3 id="partialord-و-ord-برای-مقایسهٔ-ترتیب"><a class="header" href="#partialord-و-ord-برای-مقایسهٔ-ترتیب"><code>PartialOrd</code> و <code>Ord</code> برای مقایسهٔ ترتیب</a></h3>
+<p>تریت <code>PartialOrd</code> مقایسهٔ نمونه‌ها را از نظر ترتیب ممکن می‌کند. برای نوعی که آن را پیاده می‌کند می‌توانید از عملگرهای <code>&lt;</code>، <code>&gt;</code>، <code>&lt;=</code> و <code>&gt;=</code> استفاده کنید. پیاده‌سازی <code>PartialOrd</code> به <code>PartialEq</code> نیاز دارد.</p>
+<p>اشتقاق <code>PartialOrd</code> متد <code>partial_cmp</code> را پیاده می‌کند که یک <code>Option&lt;Ordering&gt;</code> برمی‌گرداند. اگر مقایسه ترتیب معینی نداشته باشد، نتیجه <code>None</code> است. برای مثال، بیشتر مقدارهای ممیز شناور با یکدیگر قابل مقایسه‌اند، اما <code>partial_cmp</code> در مقایسهٔ هر مقدار ممیز شناور با <code>NaN</code>، مقدار <code>None</code> برمی‌گرداند.</p>
+<p>برای ساختارها، پیاده‌سازی مشتق‌شده فیلدهای متناظر را به‌ترتیب تعریفشان مقایسه می‌کند و نتیجهٔ نخستین مقایسه‌ای را که برابری نشان ندهد برمی‌گرداند. برای نوع شمارشی، گونه‌ها ابتدا بر پایهٔ مقدار ممیز مقایسه می‌شوند. اگر ممیز صریحی تعیین نشده باشد، گونه‌ای که زودتر تعریف شده کوچک‌تر است. برای دو نمونه از یک گونه، مقایسه به فیلدهای آن گونه می‌رسد.</p>
+<p>برای نمونه، متد <code>random_range</code> در کریت <code>rand</code> برای تولید عدد تصادفی در بازه از بازه‌ای استفاده می‌کند که تعیین خالی بودن آن با مقایسهٔ کران‌ها انجام می‌شود.</p>
+<p>تریت <code>Ord</code> تضمین می‌کند که برای هر دو مقدار از نوع، ترتیب معتبری وجود دارد. متد <code>cmp</code> مستقیماً <code>Ordering</code> برمی‌گرداند، چون ترتیب همیشه مشخص است. پیاده‌سازی <code>Ord</code> نیازمند <code>PartialOrd</code> و <code>Eq</code> است و <code>Eq</code> هم <code>PartialEq</code> می‌خواهد. <code>cmp</code> مشتق‌شده برای ساختارها و نوع‌های شمارشی از همان ترتیب مقایسه‌ای پیروی می‌کند که <code>partial_cmp</code> مشتق‌شده به کار می‌برد.</p>
+<p>یکی از کاربردهای <code>Ord</code> ذخیرهٔ مقدارها در <code>BTreeSet&lt;T&gt;</code> است، ساختار داده‌ای که مقدارها را بر اساس ترتیبشان نگه می‌دارد.</p>
+<p><a id="clone-and-copy-for-duplicating-values"></a></p>
+<h3 id="clone-و-copy-برای-تکثیر-مقدارها"><a class="header" href="#clone-و-copy-برای-تکثیر-مقدارها"><code>Clone</code> و <code>Copy</code> برای تکثیر مقدارها</a></h3>
+<p>تریت <code>Clone</code> اجازه می‌دهد مقدار را صریحاً تکثیر کنید. شیوهٔ تکثیر به پیاده‌سازی بستگی دارد و می‌تواند شامل اجرای کد، کپی عمیق یا کپی داده‌های هیپ باشد. برای نمونه‌های بیشتر به بخش <a href="ch04-01-what-is-ownership.html#ways-variables-and-data-interact-clone">«تعامل متغیرها و داده‌ها با Clone»</a> در فصل ۴ مراجعه کنید.</p>
+<p>اشتقاق <code>Clone</code> متد <code>clone</code> را پیاده می‌کند. پیاده‌سازی مشتق‌شده برای تکثیر کل مقدار، روی هر جزء آن <code>clone</code> را فراخوانی می‌کند. برای همین، همهٔ فیلدها باید <code>Clone</code> داشته باشند.</p>
+<p>برای نمونه، متد <code>to_vec</code> روی یک برش به <code>Clone</code> نیاز دارد. برش مالک عناصرش نیست، اما بردار خروجی باید مالک عناصر خودش باشد. <code>to_vec</code> برای هر عنصر <code>clone</code> را فراخوانی می‌کند، بنابراین نوع عنصرهای برش باید <code>Clone</code> را پیاده کند.</p>
+<p>تریت <code>Copy</code> اجازه می‌دهد مقدار با کپی کردن بیت‌های خودِ مقدار تکثیر شود. این کار به فراخوانی کد دلخواه نیاز ندارد و به محل ذخیرهٔ مقدار محدود نیست. بخش <a href="ch04-01-what-is-ownership.html#stack-only-data-copy">«داده‌های فقط روی پشته و Copy»</a> فصل ۴ این رفتار را در مثال‌های ساده‌تر توضیح می‌دهد.</p>
+<p>تریت <code>Copy</code> متدی تعریف نمی‌کند که برنامه‌نویس با پیاده‌سازی آن رفتاری سفارشی برای کپی بسازد. به این ترتیب اجرای کد دلخواه جزئی از عملیات کپی نیست.</p>
+<p>اگر همهٔ اجزای نوع <code>Copy</code> را پیاده کنند، می‌توانید <code>Copy</code> را برای کل نوع مشتق کنید. هر نوع <code>Copy</code> باید <code>Clone</code> هم داشته باشد. پیاده‌سازی <code>Clone</code> برای چنین نوعی باید همان نتیجهٔ کپی را بدهد.</p>
+<p><code>Copy</code> به‌ندرت به‌عنوان قید لازم است. برای نوع‌های <code>Copy</code>، در مواردی مانند انتساب می‌توانید بدون فراخوانی <code>clone</code> مقدار را تکثیر کنید و کد کوتاه‌تری بنویسید.</p>
+<p>با <code>Clone</code> نیز می‌توانید مقدار را تکثیر کنید، اما ممکن است لازم باشد <code>clone</code> را صریحاً فراخوانی کنید یا عملیات هزینهٔ بیشتری داشته باشد.</p>
+<p><a id="hash-for-mapping-a-value-to-a-value-of-fixed-size"></a></p>
+<h3 id="hash-برای-نگاشت-مقدار-به-نتیجهای-با-اندازهٔ-ثابت"><a class="header" href="#hash-برای-نگاشت-مقدار-به-نتیجهای-با-اندازهٔ-ثابت"><code>Hash</code> برای نگاشت مقدار به نتیجه‌ای با اندازهٔ ثابت</a></h3>
+<p>تریت <code>Hash</code> اجازه می‌دهد داده‌های نمونه‌ای با اندازهٔ دلخواه را به تابع درهم‌سازی بدهید تا نتیجه‌ای با اندازهٔ ثابت به دست آید. اشتقاق <code>Hash</code> متد <code>hash</code> را پیاده می‌کند. این پیاده‌سازی اجزای مقدار را یکی‌یکی به همان درهم‌ساز می‌دهد. بنابراین همهٔ فیلدها باید <code>Hash</code> را پیاده کنند.</p>
+<p>برای نمونه، کلیدهای <code>HashMap&lt;K, V&gt;</code> باید <code>Hash</code> را پیاده کنند تا نگاشت بتواند داده‌ها را کارآمد ذخیره و بازیابی کند.</p>
+<p><a id="default-for-default-values"></a></p>
+<h3 id="default-برای-مقدارهای-پیشفرض"><a class="header" href="#default-برای-مقدارهای-پیشفرض"><code>Default</code> برای مقدارهای پیش‌فرض</a></h3>
+<p>تریت <code>Default</code> امکان ساخت مقدار پیش‌فرض برای یک نوع را فراهم می‌کند. اشتقاق آن تابع <code>default</code> را پیاده می‌کند. برای یک ساختار، این تابع <code>default</code> را روی هر فیلد فراخوانی می‌کند. بنابراین همهٔ فیلدهای ساختار باید <code>Default</code> را پیاده کنند. برای نوع شمارشی، می‌توانید یک گونهٔ بدون داده را با <code>#[default]</code> مشخص کنید.</p>
+<p>تابع <code>Default::default</code> را اغلب همراه با نحو به‌روزرسانی ساختار به کار می‌بریم که در بخش <a href="ch05-01-defining-structs.html#creating-instances-from-other-instances-with-struct-update-syntax">«ساخت نمونه با نحو به‌روزرسانی ساختار»</a> فصل ۵ دیدیم. می‌توانید چند فیلد را خودتان مقداردهی کنید و با <code>..Default::default()</code> مقدارهای پیش‌فرض را برای فیلدهای باقی‌مانده بگیرید.</p>
+<p>برای نمونه، متد <code>unwrap_or_default</code> روی <code>Option&lt;T&gt;</code> به <code>Default</code> نیاز دارد. اگر مقدار <code>None</code> باشد، متد نتیجهٔ <code>Default::default</code> را برای نوع <code>T</code> برمی‌گرداند.</p>
 
                     </main>
 
@@ -303,22 +244,6 @@ slice مالک نمونه‌های نوعی که در خود دارد نیست،
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -337,7 +262,6 @@ slice مالک نمونه‌های نوعی که در خود دارد نیست،
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

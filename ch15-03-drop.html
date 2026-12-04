@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,18 +160,13 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="اجرای-کد-هنگام-پاکسازی-با-ویژگی-drop"><a class="header" href="#اجرای-کد-هنگام-پاکسازی-با-ویژگی-drop">اجرای کد هنگام پاکسازی با ویژگی <code>Drop</code></a></h2>
-<p>ویژگی دوم که برای الگوی اشاره‌گر (Pointer) هوشمند مهم است، <code>Drop</code> است که به شما امکان می‌دهد سفارشی کنید که وقتی یک مقدار
-قرار است از دامنه خارج شود، چه اتفاقی بیفتد. می‌توانید یک پیاده‌سازی برای ویژگی <code>Drop</code> روی هر نوعی ارائه دهید و
-این کد می‌تواند برای آزادسازی منابعی مانند فایل‌ها یا اتصالات شبکه استفاده شود.</p>
-<p>ما ویژگی <code>Drop</code> را در زمینه اشاره‌گر (Pointer)های هوشمند معرفی می‌کنیم زیرا عملکرد ویژگی <code>Drop</code> تقریباً همیشه هنگام
-پیاده‌سازی یک اشاره‌گر (Pointer) هوشمند استفاده می‌شود. برای مثال، وقتی یک <code>Box&lt;T&gt;</code> حذف می‌شود، فضای موجود روی پشته‌ای
-که باکس به آن اشاره می‌کند، آزاد خواهد شد.</p>
-<p>در برخی زبان‌ها، برای برخی نوع‌ها، برنامه‌نویس باید هر بار که استفاده از یک نمونه از آن نوع‌ها تمام می‌شود، کدی را برای آزادسازی حافظه یا منابع اجرا کند. نمونه‌هایی از این نوع شامل فایل هندل‌ها، سوکت‌ها و لاک‌ها هستند. اگر برنامه‌نویس این کار را فراموش کند، ممکن است سیستم دچار بار اضافی شده و از کار بیفتد. در Rust، می‌توانید مشخص کنید که قطعه کد خاصی هنگام خارج شدن یک مقدار از حوزه‌ی دید (scope) اجرا شود، و کامپایلر این کد را به‌صورت خودکار درج خواهد کرد. در نتیجه، نیازی نیست نگران این باشید که در تمام بخش‌های برنامه، کد پاک‌سازی (cleanup) را درج کنید؛ حتی با این وجود نیز دچار نشت منابع نخواهید شد!</p>
-<p>شما کدی که باید هنگام خروج مقدار از دامنه اجرا شود را با پیاده‌سازی ویژگی <code>Drop</code> مشخص می‌کنید. ویژگی <code>Drop</code>
-نیازمند این است که یک متد به نام <code>drop</code> را پیاده‌سازی کنید که یک مرجع متغیر به <code>self</code> می‌گیرد. برای دیدن زمانی
-که Rust فراخوانی <code>drop</code> را انجام می‌دهد، بیایید <code>drop</code> را با جملات <code>println!</code> برای اکنون پیاده‌سازی کنیم.</p>
-<p>لیستینگ 15-14 یک <code>struct</code> به‌نام <code>CustomSmartPointer</code> را نشان می‌دهد که تنها عملکرد سفارشی آن این است که هنگام خارج شدن نمونه از حوزه‌ی دید (scope)، پیام <code>Dropping CustomSmartPointer!</code> را چاپ می‌کند تا نشان دهد چه زمانی Rust متد <code>drop</code> را اجرا می‌کند.</p>
+                        <p><a id="running-code-on-cleanup-with-the-drop-trait"></a></p>
+<h2 id="اجرای-کد-هنگام-پاکسازی-با-صفت-drop"><a class="header" href="#اجرای-کد-هنگام-پاکسازی-با-صفت-drop">اجرای کد هنگام پاک‌سازی با صفت <code>Drop</code></a></h2>
+<p>صفت مهم دیگر برای اشاره‌گرهای هوشمند <code>Drop</code> است. با این صفت تعیین می‌کنید وقتی مقداری در آستانهٔ خروج از حوزه است چه کاری انجام شود. می‌توانید <code>Drop</code> را برای هر نوعی پیاده‌سازی کنید و با آن منابعی مانند فایل‌ها یا اتصال‌های شبکه را آزاد کنید.</p>
+<p><code>Drop</code> را در بحث اشاره‌گرهای هوشمند معرفی می‌کنیم، چون تقریباً همیشه در پیاده‌سازی آن‌ها به سازوکاری برای پاک‌سازی نیاز داریم. مثلاً هنگام پاک‌سازی <code>Box&lt;T&gt;</code>، فضایی که جعبه روی هیپ به آن اشاره می‌کند آزاد می‌شود.</p>
+<p>در بعضی زبان‌ها، برای برخی نوع‌ها، برنامه‌نویس باید هر بار که کارش با نمونه‌ای تمام می‌شود خودش کد آزادسازی حافظه یا منابع را فراخوانی کند. دستگیرهٔ فایل، سوکت و قفل نمونه‌هایی از این منابع‌اند. فراموش کردن پاک‌سازی ممکن است منابع سامانه را تحلیل ببرد و باعث از کار افتادن آن شود. در راست می‌توانید کدی را برای زمان خروج مقدار از حوزه تعیین کنید تا کامپایلر آن را خودکار درج کند. به این ترتیب لازم نیست در هر نقطه‌ای که کار با نمونه تمام می‌شود کد پاک‌سازی جداگانه‌ای بنویسید و منبع به‌دلیل جا افتادن چنین فراخوانی‌ای نشت نمی‌کند.</p>
+<p>با پیاده‌سازی صفت <code>Drop</code> کدی را تعیین می‌کنید که هنگام خروج مقدار از حوزه اجرا شود. این صفت به متد <code>drop</code> نیاز دارد که مرجعی تغییرپذیر به <code>self</code> می‌گیرد. برای دیدن زمان فراخوانی آن، فعلاً در بدنهٔ <code>drop</code> از <code>println!</code> استفاده می‌کنیم.</p>
+<p>قطعه‌کد ۱۵-۱۴ ساختار <code>CustomSmartPointer</code> را نشان می‌دهد. هنگام خروج هر نمونه از حوزه، این ساختار پیامی با عبارت <code>Dropping CustomSmartPointer</code> چاپ می‌کند تا زمان اجرای <code>drop</code> را ببینیم.</p>
 <figure class="listing" id="listing-15-14">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct CustomSmartPointer {
@@ -214,33 +186,25 @@ fn main() {
     let d = CustomSmartPointer {
         data: String::from("other stuff"),
     };
-    println!("CustomSmartPointers created.");
+    println!("CustomSmartPointers created");
 }</code></pre></pre>
-<figcaption><a href="#listing-15-14">Listing 15-14</a>: ساختار <code>CustomSmartPointer</code> که ویژگی <code>Drop</code> را پیاده‌سازی می‌کند و در آن کد پاکسازی خود را قرار می‌دهیم</figcaption>
+<figcaption><a href="#listing-15-14">Listing 15-14</a>: پیاده‌سازی Drop برای CustomSmartPointer و تعیین محل کد پاک‌سازی</figcaption>
 </figure>
-<p><code>trait</code> مربوط به <code>Drop</code> در prelude زبان Rust گنجانده شده است، بنابراین نیازی نیست آن را به‌طور جداگانه به حوزه‌ی دید (scope) وارد کنیم. ما <code>trait</code> <code>Drop</code> را برای <code>CustomSmartPointer</code> پیاده‌سازی کرده‌ایم و برای متد <code>drop</code> یک پیاده‌سازی ارائه داده‌ایم که در آن از <code>println!</code> استفاده می‌شود. بدنه‌ی متد <code>drop</code> جایی است که می‌توانید هر منطقی را که می‌خواهید هنگام خارج شدن یک نمونه از نوع‌تان از scope اجرا شود، قرار دهید. ما در این‌جا صرفاً با چاپ یک متن، به‌صورت بصری نشان می‌دهیم که Rust چه زمانی متد <code>drop</code> را فراخوانی می‌کند.</p>
-<p>در تابع <code>main</code>، دو نمونه از <code>CustomSmartPointer</code> ایجاد می‌کنیم و سپس <code>CustomSmartPointers created</code> را چاپ
-می‌کنیم. در پایان <code>main</code>، نمونه‌های ما از <code>CustomSmartPointer</code> از دامنه خارج خواهند شد و Rust کدی که در متد
-<code>drop</code> قرار داده‌ایم را فراخوانی خواهد کرد و پیام نهایی ما را چاپ می‌کند. توجه کنید که نیازی به فراخوانی صریح متد
-<code>drop</code> نداشتیم.</p>
-<p>وقتی این برنامه را اجرا می‌کنیم، خروجی زیر را مشاهده خواهیم کرد:</p>
+<p>صفت <code>Drop</code> در پیش‌درآمد (prelude) قرار دارد، بنابراین لازم نیست آن را به حوزه وارد کنیم. آن را برای <code>CustomSmartPointer</code> پیاده‌سازی می‌کنیم و در متد <code>drop</code>، ماکروی <code>println!</code> را فراخوانی می‌کنیم. منطق مورد نیاز هنگام خروج نمونه از حوزه را در بدنهٔ همین متد می‌نویسیم. اینجا پیام چاپ می‌کنیم تا زمان فراخوانی متد روشن باشد.</p>
+<p>در <code>main</code> دو نمونه از <code>CustomSmartPointer</code> می‌سازیم و پیام ایجاد آن‌ها را چاپ می‌کنیم. در انتهای <code>main</code>، نمونه‌ها از حوزه خارج می‌شوند و راست کدی را که در متد <code>drop</code> نوشتیم اجرا می‌کند. نیازی به فراخوانی صریح متد نداریم.</p>
+<p>با اجرای برنامه این خروجی را می‌بینیم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling drop-example v0.1.0 (file:///projects/drop-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
      Running `target/debug/drop-example`
-CustomSmartPointers created.
+CustomSmartPointers created
 Dropping CustomSmartPointer with data `other stuff`!
 Dropping CustomSmartPointer with data `my stuff`!
 </code></pre>
-<p>Rust به صورت خودکار <code>drop</code> را برای ما فراخوانی کرد وقتی که نمونه‌های ما از دامنه خارج شدند و کدی که مشخص کرده بودیم
-را اجرا کرد. متغیرها به ترتیب معکوس ایجادشان حذف می‌شوند، بنابراین <code>d</code> قبل از <code>c</code> حذف شد. هدف این مثال این است
-که یک راهنمای بصری برای نحوه کارکرد متد <code>drop</code> به شما بدهد؛ معمولاً شما کد پاکسازی که نوع شما نیاز دارد را مشخص
-می‌کنید نه یک پیام چاپ.</p>
-<!-- Old link, do not remove -->
+<p>راست هنگام خروج نمونه‌ها از حوزه، <code>drop</code> و کد درون آن را خودکار اجرا کرد. متغیرهای محلی این حوزه به ترتیب عکس ایجادشان پاک‌سازی می‌شوند، پس <code>d</code> پیش از <code>c</code> پاک‌سازی شد. پیام‌های چاپ‌شده فقط برای نشان دادن این ترتیب‌اند. در عمل، کد پاک‌سازی مورد نیاز نوع را در این متد می‌نویسید.</p>
 <p><a id="dropping-a-value-early-with-std-mem-drop"></a></p>
-<p>متأسفانه غیرفعال‌کردن عملکرد خودکار <code>drop</code> کار ساده‌ای نیست. در اغلب موارد نیز نیازی به غیرفعال‌کردن آن نیست؛ تمام هدف <code>trait</code> مربوط به <code>Drop</code> این است که فرآیند پاک‌سازی به‌طور خودکار مدیریت شود. با این حال، گاهی ممکن است بخواهید یک مقدار را زودتر از زمان معمول پاک‌سازی کنید. یکی از نمونه‌ها زمانی است که از smart pointerهایی استفاده می‌کنید که قفل‌ها (locks) را مدیریت می‌کنند: ممکن است بخواهید متد <code>drop</code> که قفل را آزاد می‌کند را به‌صورت دستی فراخوانی کنید تا سایر کدهای همان scope بتوانند قفل را در اختیار بگیرند.
-Rust اجازه نمی‌دهد متد <code>drop</code> مربوط به <code>trait</code> <code>Drop</code> را به‌صورت دستی فراخوانی کنید؛ در عوض، اگر می‌خواهید یک مقدار را قبل از پایان حوزه‌ی دیدش پاک‌سازی کنید، باید از تابع <code>std::mem::drop</code> که در کتابخانه‌ی استاندارد فراهم شده استفاده کنید.</p>
-<p>اگر تلاش کنیم تا متد <code>drop</code> مربوط به <code>trait</code> <code>Drop</code> را به‌صورت دستی فراخوانی کنیم و تابع <code>main</code> موجود در لیستینگ 15-14 را تغییر دهیم، همان‌طور که در لیستینگ 15-15 نشان داده شده است، با خطای کامپایل مواجه خواهیم شد.</p>
+<p>غیرفعال کردن اجرای خودکار <code>drop</code> ساده نیست و معمولاً نیازی هم به آن نداریم، چون هدف صفت <code>Drop</code> همین پاک‌سازی خودکار است. گاهی می‌خواهید مقداری زودتر پاک‌سازی شود. مثلاً شاید بخواهید اشاره‌گر هوشمندی که قفل را نگه می‌دارد زودتر پاک‌سازی شود تا کد دیگری در همان حوزه بتواند قفل را بگیرد. برای پاک‌سازی پیش از پایان حوزه، راست تابع <code>std::mem::drop</code> را در کتابخانهٔ استاندارد فراهم می‌کند. فراخوانی مستقیم متد <code>Drop::drop</code> مجاز نیست.</p>
+<p>قطعه‌کد ۱۵-۱۵ نشان می‌دهد اگر <code>main</code> را طوری تغییر دهیم که متد <code>drop</code> را مستقیم فراخوانی کند، کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-15-15">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">struct CustomSmartPointer {
@@ -257,13 +221,13 @@ Rust اجازه نمی‌دهد متد <code>drop</code> مربوط به <code>t
     let c = CustomSmartPointer {
         data: String::from("some data"),
     };
-    println!("CustomSmartPointer created.");
+    println!("CustomSmartPointer created");
     c.drop();
-    println!("CustomSmartPointer dropped before the end of main.");
+    println!("CustomSmartPointer dropped before the end of main");
 }</code></pre>
-<figcaption><a href="#listing-15-15">Listing 15-15</a>: تلاش برای فراخوانی دستی متد <code>drop</code> از ویژگی <code>Drop</code> برای پاکسازی زودهنگام</figcaption>
+<figcaption><a href="#listing-15-15">Listing 15-15</a>: تلاش برای فراخوانی مستقیم متد Drop::drop برای پاک‌سازی زودهنگام</figcaption>
 </figure>
-<p>وقتی سعی کنیم این کد را کامپایل کنیم، با این خطا مواجه می‌شویم:</p>
+<p>کامپایلر این خطا را می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling drop-example v0.1.0 (file:///projects/drop-example)
 error[E0040]: explicit use of destructor method
@@ -274,22 +238,17 @@ error[E0040]: explicit use of destructor method
    |
 help: consider using `drop` function
    |
-16 |     drop(c);
-   |     +++++ ~
+16 -     c.drop();
+16 +     drop(c);
+   |
 
 For more information about this error, try `rustc --explain E0040`.
 error: could not compile `drop-example` (bin "drop-example") due to 1 previous error
 </code></pre>
-<p>این پیام خطا نشان می‌دهد که ما اجازه نداریم به‌طور صریح <code>drop</code> را فراخوانی کنیم. پیام خطا از اصطلاح <em>تخریب‌گر</em>
-(Destructor) استفاده می‌کند که اصطلاحی کلی برای تابعی است که یک نمونه را تمیز می‌کند. یک تخریب‌گر مشابه یک
-<em>سازنده</em> (Constructor) است که یک نمونه را ایجاد می‌کند. تابع <code>drop</code> در Rust یک تخریب‌گر خاص است.</p>
-<p>Rust به ما اجازه نمی‌دهد <code>drop</code> را به صورت صریح فراخوانی کنیم زیرا Rust به‌طور خودکار <code>drop</code> را در انتهای تابع
-<code>main</code> فراخوانی می‌کند. این موضوع می‌تواند باعث خطای <em>آزادسازی دوگانه</em> شود زیرا Rust سعی می‌کند همان مقدار را دو بار
-تمیز کند.</p>
-<p>ما نمی‌توانیم قرار دادن خودکار <code>drop</code> را هنگام خروج یک مقدار از حوزه غیرفعال کنیم و همچنین نمی‌توانیم متد <code>drop</code>
-را به صورت صریح فراخوانی کنیم. بنابراین، اگر نیاز به حذف زودهنگام یک مقدار داشته باشیم، باید از تابع <code>std::mem::drop</code>
-استفاده کنیم.</p>
-<p>تابع <code>std::mem::drop</code> با متد <code>drop</code> در <code>trait</code> <code>Drop</code> متفاوت است. این تابع را با ارسال مقداری که می‌خواهیم به‌صورت اجباری drop شود، فراخوانی می‌کنیم. این تابع در prelude قرار دارد، بنابراین می‌توانیم تابع <code>main</code> در لیستینگ 15-15 را تغییر دهیم تا به‌جای فراخوانی مستقیم متد <code>drop</code>، تابع <code>drop</code> را فراخوانی کند؛ همان‌طور که در لیستینگ 15-16 نشان داده شده است.</p>
+<p>پیام، فراخوانی صریح متد را ممنوع می‌داند و از اصطلاح <em>مخرب</em> (destructor) استفاده می‌کند. در برنامه‌نویسی، مخرب تابعی است که نمونه را پاک‌سازی می‌کند. در مقابل، <em>سازنده</em> (constructor) نمونه را می‌سازد. متد <code>Drop::drop</code> بخشی از سازوکار تخریب مقدار در راست است.</p>
+<p>اگر فراخوانی مستقیم متد مجاز بود، راست همچنان در پایان <code>main</code> آن را خودکار اجرا می‌کرد. در آن صورت برای یک مقدار دو بار پاک‌سازی انجام می‌شد و ممکن بود حافظه دوبار آزاد شود.</p>
+<p>برای پاک‌سازی زودهنگام، مقدار را به تابع <code>std::mem::drop</code> می‌دهیم. اجرای خودکار در پایان حوزه را تغییر نمی‌دهیم و متد صفت را هم صریح فراخوانی نمی‌کنیم.</p>
+<p>تابع <code>std::mem::drop</code> با متد صفت <code>Drop</code> فرق دارد. تابع مالکیت مقداری را که می‌خواهیم زودتر پاک‌سازی شود می‌گیرد. این تابع در پیش‌درآمد است، پس می‌توانیم در <code>main</code> مانند قطعه‌کد ۱۵-۱۶ آن را با نام <code>drop</code> فراخوانی کنیم.</p>
 <figure class="listing" id="listing-15-16">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct CustomSmartPointer {
@@ -306,32 +265,25 @@ error: could not compile `drop-example` (bin "drop-example") due to 1 previous e
     let c = CustomSmartPointer {
         data: String::from("some data"),
     };
-    println!("CustomSmartPointer created.");
+    println!("CustomSmartPointer created");
     drop(c);
-    println!("CustomSmartPointer dropped before the end of main.");
+    println!("CustomSmartPointer dropped before the end of main");
 }</code></pre></pre>
-<figcaption><a href="#listing-15-16">Listing 15-16</a>: فراخوانی <code>std::mem::drop</code> برای حذف صریح یک مقدار قبل از خروج آن از حوزه</figcaption>
+<figcaption><a href="#listing-15-16">Listing 15-16</a>: پاک‌سازی زودهنگام مقدار با std::mem::drop</figcaption>
 </figure>
-<p>اجرای این کد خروجی زیر را چاپ خواهد کرد:</p>
+<p>اجرای این کد چنین خروجی‌ای دارد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling drop-example v0.1.0 (file:///projects/drop-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s
      Running `target/debug/drop-example`
-CustomSmartPointer created.
+CustomSmartPointer created
 Dropping CustomSmartPointer with data `some data`!
-CustomSmartPointer dropped before the end of main.
+CustomSmartPointer dropped before the end of main
 </code></pre>
-<p>متن <code>Dropping CustomSmartPointer with data 'some data'!</code> بین متون <code>CustomSmartPointer created.</code> و
-<code>CustomSmartPointer dropped before the end of main.</code> چاپ می‌شود و نشان می‌دهد که کد متد <code>drop</code> برای حذف
-<code>c</code> در آن نقطه فراخوانی شده است.</p>
-<p>شما می‌توانید از کدی که در پیاده‌سازی ویژگی <code>Drop</code> مشخص کرده‌اید، به روش‌های مختلفی برای ساده و امن کردن عملیات
-پاکسازی استفاده کنید: برای مثال، می‌توانید از آن برای ایجاد تخصیص‌دهنده حافظه خودتان استفاده کنید! با ویژگی <code>Drop</code> و
-سیستم مالکیت Rust، نیازی به یادآوری پاکسازی ندارید، زیرا Rust این کار را به‌طور خودکار انجام می‌دهد.</p>
-<p>همچنین نیازی به نگرانی در مورد مشکلات ناشی از پاکسازی اشتباهی مقادیری که هنوز در حال استفاده هستند، ندارید: سیستم مالکیت
-که اطمینان می‌دهد ارجاعات همیشه معتبر هستند، همچنین تضمین می‌کند که <code>drop</code> فقط یک بار و زمانی که مقدار دیگر استفاده نمی‌شود،
-فراخوانی شود.</p>
-<p>اکنون که <code>Box&lt;T&gt;</code> و برخی از ویژگی‌های اشاره‌گر (Pointer)های هوشمند را بررسی کردیم، بیایید به چند اشاره‌گر (Pointer) هوشمند دیگر که در کتابخانه
-استاندارد تعریف شده‌اند، نگاهی بیندازیم.</p>
+<p>پیام پاک‌سازیِ حاوی <code>some data</code> پس از پیام ساخت اشاره‌گر و پیش از پیام پایان زودهنگام عمر آن چاپ می‌شود. این ترتیب نشان می‌دهد متد <code>drop</code> برای <code>c</code> در همان نقطه اجرا شده است.</p>
+<p>می‌توان از پیاده‌سازی <code>Drop</code> به شیوه‌های گوناگون برای پاک‌سازی آسان و ایمن استفاده کرد. مثلاً می‌توانید با آن تخصیص‌دهندهٔ حافظهٔ خودتان را بسازید. با <code>Drop</code> و سامانهٔ مالکیت راست، پاک‌سازی خودکار انجام می‌شود و لازم نیست آن را به خاطر بسپارید.</p>
+<p>همان قواعد مالکیت که اعتبار مرجع‌ها را تضمین می‌کنند، مانع پاک‌سازی ناخواستهٔ مقدار در حال استفاده هم می‌شوند. برای مقداری که به‌طور عادی پاک‌سازی می‌شود، متد <code>drop</code> فقط یک بار و پس از پایان استفاده اجرا می‌شود.</p>
+<p>حالا که <code>Box&lt;T&gt;</code> و چند ویژگی اشاره‌گرهای هوشمند را بررسی کردیم، سراغ چند اشاره‌گر دیگر در کتابخانهٔ استاندارد می‌رویم.</p>
 
                     </main>
 
@@ -362,22 +314,6 @@ CustomSmartPointer dropped before the end of main.
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -396,7 +332,6 @@ CustomSmartPointer dropped before the end of main.
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

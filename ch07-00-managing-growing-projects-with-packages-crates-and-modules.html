@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,26 +160,50 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="مدیریت-پروژههای-بزرگ-با-بستهها-جعبهها-crates-و-ماژولها"><a class="header" href="#مدیریت-پروژههای-بزرگ-با-بستهها-جعبهها-crates-و-ماژولها">مدیریت پروژه‌های بزرگ با بسته‌ها، جعبه‌ها (crates) و ماژول‌ها</a></h1>
-<p>با نوشتن برنامه‌های بزرگ‌تر، سازماندهی کد شما اهمیت بیشتری پیدا می‌کند. با گروه‌بندی قابلیت‌های مرتبط و جدا کردن کدی که ویژگی‌های متمایزی دارد، می‌توانید مشخص کنید که کد یک ویژگی خاص در کجا پیاده‌سازی شده و کجا می‌توان آن را تغییر داد.</p>
-<p>برنامه‌هایی که تا این‌جا نوشته‌ایم، همگی در یک ماژول و در یک فایل بوده‌اند.
-با رشد یک پروژه، باید کد را با تقسیم آن به چند ماژول و سپس چند فایل، سازمان‌دهی کنید.
-یک پکیج می‌تواند شامل چندین crate دودویی باشد و به‌صورت اختیاری یک crate کتابخانه‌ای نیز داشته باشد.
-با گسترش یک پکیج، می‌توانید بخش‌هایی از آن را به crateهای جداگانه استخراج کنید
-که به وابستگی‌های خارجی تبدیل می‌شوند. این فصل تمام این تکنیک‌ها را پوشش می‌دهد.
-برای پروژه‌های بسیار بزرگی که از مجموعه‌ای از پکیج‌های مرتبط به‌هم تشکیل شده‌اند
-و با هم رشد می‌کنند، Cargo قابلیتی به نام <em>workspaces</em> ارائه می‌دهد
-که آن را در فصل ۱۴ با عنوان <a href="ch14-03-cargo-workspaces.html">“Cargo Workspaces”</a><!-- ignore --> بررسی خواهیم کرد.</p>
-<p>همچنین درباره جزئیات پیاده‌سازی که به شما امکان می‌دهد کد را در سطح بالاتری بازاستفاده کنید صحبت خواهیم کرد: وقتی یک عملیات را پیاده‌سازی کرده‌اید، سایر کدها می‌توانند از طریق رابط عمومی کد شما آن را فراخوانی کنند بدون این که لازم باشد بدانند چگونه پیاده‌سازی شده است. نحوه نوشتن کد شما مشخص می‌کند که کدام بخش‌ها برای سایر کدها عمومی و قابل استفاده هستند و کدام بخش‌ها جزئیات پیاده‌سازی خصوصی هستند که می‌توانید هر زمان بخواهید تغییر دهید. این رویکرد یکی دیگر از روش‌هایی است که مقدار جزئیاتی که باید به خاطر بسپارید را محدود می‌کند.</p>
-<p>یک مفهوم مرتبط، محدوده (scope) است: زمینه‌ای که در آن کد نوشته شده است و مجموعه‌ای از نام‌ها که به عنوان «در محدوده» تعریف می‌شوند. هنگام خواندن، نوشتن و کامپایل کد، برنامه‌نویسان و کامپایلرها باید بدانند که آیا یک نام خاص در یک مکان خاص به متغیر، تابع، ساختار، enum، ماژول، ثابت یا مورد دیگری اشاره دارد و معنای آن مورد چیست. شما می‌توانید محدوده‌ها ایجاد کنید و مشخص کنید که کدام نام‌ها در محدوده هستند یا خارج از آن. نمی‌توانید دو مورد با نام یکسان در یک محدوده داشته باشید؛ ابزارهایی برای رفع تعارض نام‌ها در دسترس هستند.</p>
-<p>Rust مجموعه‌ای از ویژگی‌ها دارد که به شما امکان می‌دهد سازماندهی کد خود را مدیریت کنید، از جمله جزئیاتی که آشکار می‌شوند، جزئیاتی که خصوصی هستند، و نام‌هایی که در هر محدوده در برنامه‌های شما قرار دارند. این ویژگی‌ها که گاهی به صورت جمعی <em>سیستم ماژول</em> نامیده می‌شوند شامل موارد زیر هستند:</p>
+                        <p><a id="managing-growing-projects-with-packages-crates-and-modules"></a></p>
+<h1 id="بستهها-crateها-و-ماژولها"><a class="header" href="#بستهها-crateها-و-ماژولها">بسته‌ها، crateها و ماژول‌ها</a></h1>
+<p>هرچه برنامه بزرگ‌تر شود، سازمان‌دهی کد اهمیت بیشتری پیدا می‌کند.
+اگر قابلیت‌های مرتبط را کنار هم بگذارید و کد بخش‌هایی با کارکرد
+متفاوت را جدا کنید، پیدا کردن محل پیاده‌سازی هر قابلیت و تغییر
+رفتار آن آسان‌تر می‌شود.</p>
+<p>برنامه‌هایی که تا اینجا نوشتیم، همگی یک ماژول در یک فایل داشتند.
+با بزرگ‌تر شدن پروژه، بهتر است کد را ابتدا به چند ماژول و سپس به
+چند فایل تقسیم کنید. هر بسته می‌تواند چند crate دودویی و در صورت
+نیاز یک crate کتابخانه‌ای داشته باشد. با رشد بسته، می‌توانید
+بخش‌هایی از آن را به crateهای جداگانه تبدیل کنید که بسته به آن‌ها
+به‌عنوان وابستگی بیرونی نیاز دارد. در این فصل همهٔ این روش‌ها را
+بررسی می‌کنیم. برای پروژه‌های بسیار بزرگ که از چند بستهٔ مرتبط
+تشکیل شده‌اند و با هم تغییر می‌کنند، Cargo <em>فضای کاری</em> (workspace)
+دارد. در بخش <a href="ch14-03-cargo-workspaces.html">«فضاهای کاری Cargo»</a><!-- ignore -->
+از فصل ۱۴ به آن می‌پردازیم.</p>
+<p>پنهان کردن جزئیات پیاده‌سازی هم به استفادهٔ دوباره از کد در سطحی
+بالاتر کمک می‌کند. پس از پیاده‌سازی یک عملیات، بخش‌های دیگر برنامه
+می‌توانند آن را از راه رابط عمومی فرا بخوانند، بی‌آنکه بدانند
+درون آن چه می‌گذرد. شیوهٔ نوشتن کد تعیین می‌کند چه چیزهایی برای
+استفادهٔ دیگران عمومی‌اند و چه چیزهایی جزئیات خصوصی پیاده‌سازی‌اند
+که اختیار تغییرشان با شماست. به این ترتیب، جزئیات کمتری را باید
+هم‌زمان در نظر داشته باشید.</p>
+<p>مفهوم مرتبط دیگر <em>دامنه</em> (scope) است. هر بخش تودرتوی کد مجموعه‌ای
+از نام‌ها دارد که «در دامنه» هستند. هنگام خواندن، نوشتن یا کامپایل
+کد باید معلوم باشد نامی در یک نقطه به متغیر، تابع، ساختار، نوع
+شمارشی، ماژول، ثابت یا جزء دیگری اشاره می‌کند و معنای آن جزء چیست.
+می‌توانید دامنه‌های تازه بسازید و نام‌های در دسترس هر دامنه را
+تغییر دهید. دو جزء هم‌نام نمی‌توانند در یک دامنه باشند و برای
+رفع تداخل نام‌ها ابزارهایی داریم.</p>
+<p>Rust چند امکان برای سازمان‌دهی کد دارد تا مشخص کنیم چه چیزهایی
+عمومی‌اند، چه چیزهایی خصوصی می‌مانند و چه نام‌هایی در هر دامنه
+در دسترس‌اند. این امکانات را گاهی در مجموع <em>سامانهٔ ماژول‌ها</em>
+می‌نامیم:</p>
 <ul>
-<li><strong>Packages</strong>: یکی از قابلیت‌های Cargo که به شما اجازه می‌دهد crateها را بسازید، تست کنید و به اشتراک بگذارید</li>
-<li><strong>Crates</strong>: یک درخت از ماژول‌ها که یک کتابخانه یا فایل اجرایی تولید می‌کند</li>
-<li><strong>Modules و use</strong>: به شما امکان می‌دهد سازمان‌دهی، حوزه (scope)، و سطح دسترسی مسیرها را کنترل کنید</li>
-<li><strong>Paths</strong>: روشی برای نام‌گذاری یک آیتم، مانند یک <code>struct</code>، تابع، یا ماژول</li>
+<li><strong>بسته‌ها</strong> از امکانات Cargo برای ساخت، آزمودن و اشتراک‌گذاری crateها هستند.</li>
+<li><strong>crateها</strong> درختی از ماژول‌ها هستند که به کتابخانه یا فایل اجرایی تبدیل می‌شوند.</li>
+<li><strong>ماژول‌ها و <code>use</code></strong> سازمان‌دهی، دامنه و سطح دسترسی مسیرها را مشخص می‌کنند.</li>
+<li><strong>مسیرها</strong> روشی برای نام بردن از یک جزء، مانند ساختار، تابع یا ماژول‌اند.</li>
 </ul>
-<p>در این فصل، تمام این ویژگی‌ها را پوشش خواهیم داد، نحوه تعامل آن‌ها را توضیح می‌دهیم و نحوه استفاده از آن‌ها برای مدیریت محدوده را بررسی می‌کنیم. تا پایان، باید درک جامعی از سیستم ماژول داشته باشید و بتوانید با محدوده‌ها مانند یک حرفه‌ای کار کنید!</p>
+<p>در این فصل این امکانات را بررسی می‌کنیم، ارتباطشان را می‌بینیم
+و یاد می‌گیریم چگونه با آن‌ها دامنه را مدیریت کنیم. در پایان،
+سازوکار ماژول‌ها را خواهید شناخت و می‌توانید با اطمینان با
+دامنه‌ها کار کنید.</p>
 
                     </main>
 
@@ -233,22 +234,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -267,7 +252,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

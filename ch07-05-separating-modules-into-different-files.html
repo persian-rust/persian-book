@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,10 +160,22 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="جدا-کردن-ماژولها-به-فایلهای-مختلف"><a class="header" href="#جدا-کردن-ماژولها-به-فایلهای-مختلف">جدا کردن ماژول‌ها به فایل‌های مختلف</a></h2>
-<p>تا به اینجا، تمام مثال‌های این فصل چندین ماژول را در یک فایل تعریف کرده‌اند. هنگامی که ماژول‌ها بزرگ می‌شوند، ممکن است بخواهید تعریف‌های آن‌ها را به یک فایل جداگانه منتقل کنید تا کد آسان‌تر خوانده و مدیریت شود.</p>
-<p>برای مثال، بیایید از کد موجود در لیستینگ 7-17 شروع کنیم که شامل چندین ماژول مرتبط با رستوران بود. ما این ماژول‌ها را به جای تعریف در فایل ریشه جعبه (crate)، به فایل‌های جداگانه منتقل می‌کنیم. در این مثال، فایل ریشه جعبه (crate) <em>src/lib.rs</em> است، اما این روش برای جعبه‌ها (crates)ی باینری که فایل ریشه آن‌ها <em>src/main.rs</em> است نیز کار می‌کند.</p>
-<p>ابتدا ماژول <code>front_of_house</code> را به فایل خودش منتقل می‌کنیم. کدی که داخل آکولادهای ماژول <code>front_of_house</code> است را حذف کرده و فقط اعلان <code>mod front_of_house;</code> را باقی می‌گذاریم. نتیجه کد در <em>src/lib.rs</em> مانند لیستینگ 7-21 خواهد بود. توجه داشته باشید که این کد تا زمانی که فایل <em>src/front_of_house.rs</em> مطابق لیستینگ 7-22 ایجاد نشود کامپایل نخواهد شد.</p>
+                        <p><a id="separating-modules-into-different-files"></a>
+<a id="جدا-کردن-ماژولها-به-فایلهای-مختلف"></a></p>
+<h2 id="جدا-کردن-ماژولها-در-فایلهای-مختلف"><a class="header" href="#جدا-کردن-ماژولها-در-فایلهای-مختلف">جدا کردن ماژول‌ها در فایل‌های مختلف</a></h2>
+<p>تا اینجا در همهٔ مثال‌های فصل، چند ماژول را در یک فایل
+تعریف کردیم. وقتی ماژول‌ها بزرگ می‌شوند، می‌توانید تعریفشان
+را به فایل‌های جداگانه منتقل کنید تا پیدا کردن کد آسان‌تر شود.</p>
+<p>از مثال ۷-۱۷ شروع می‌کنیم که چند ماژول برای رستوران داشت.
+به‌جای اینکه همهٔ آن‌ها در فایل ریشهٔ crate تعریف شوند،
+هر ماژول را به فایل خودش می‌بریم. اینجا فایل ریشه
+<em>src/lib.rs</em> است، اما همین روش برای crate دودویی با
+ریشهٔ <em>src/main.rs</em> هم کار می‌کند.</p>
+<p>ابتدا <code>front_of_house</code> را جدا می‌کنیم. محتوای آکولادهای
+آن را بردارید و فقط اعلان <code>mod front_of_house;</code> را باقی
+بگذارید تا <em>src/lib.rs</em> مانند مثال ۷-۲۱ شود. این کد تا
+پیش از ساخت فایل <em>src/front_of_house.rs</em> در مثال ۷-۲۲
+کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-7-21">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile">mod front_of_house;
@@ -196,49 +185,88 @@ pub use crate::front_of_house::hosting;
 pub fn eat_at_restaurant() {
     hosting::add_to_waitlist();
 }</code></pre>
-<figcaption><a href="#listing-7-21">Listing 7-21</a>: اعلان ماژول <code>front_of_house</code> که بدنه آن در <em>src/front_of_house.rs</em> خواهد بود</figcaption>
+<figcaption><a href="#listing-7-21">Listing 7-21</a>: اعلان ماژول <code>front_of_house</code> با بدنه‌ای در <em>src/front_of_house.rs</em></figcaption>
 </figure>
-<p>سپس، کدی که داخل آکولادهای ماژول <code>front_of_house</code> بود را به یک فایل جدید به نام <em>src/front_of_house.rs</em> منتقل می‌کنیم، همان‌طور که در لیستینگ 7-22 نشان داده شده است. کامپایلر می‌داند که باید این فایل را بررسی کند زیرا در فایل ریشه جعبه (crate) با نام <code>front_of_house</code> اعلان ماژول را دیده است.</p>
+<p>سپس مانند مثال ۷-۲۲، کدی را که میان آکولادها بود در فایل
+تازهٔ <em>src/front_of_house.rs</em> بگذارید. کامپایلر می‌داند باید
+این فایل را بررسی کند، چون اعلان ماژول <code>front_of_house</code>
+را در ریشهٔ crate دیده است.</p>
 <figure class="listing" id="listing-7-22">
 <span class="file-name">Filename: src/front_of_house.rs</span>
 <pre><code class="language-rust ignore">pub mod hosting {
     pub fn add_to_waitlist() {}
 }</code></pre>
-<figcaption><a href="#listing-7-22">Listing 7-22</a>: تعریف‌های داخل ماژول <code>front_of_house</code> در <em>src/front_of_house.rs</em></figcaption>
+<figcaption><a href="#listing-7-22">Listing 7-22</a>: تعریف‌های ماژول <code>front_of_house</code> در <em>src/front_of_house.rs</em></figcaption>
 </figure>
-<p>توجه داشته باشید که شما فقط یک بار نیاز دارید تا یک فایل را با استفاده از دستور <code>mod</code> در درخت ماژول خود بارگذاری کنید. وقتی کامپایلر می‌فهمد که فایل بخشی از پروژه است (و می‌فهمد که کد در کجای درخت ماژول قرار دارد به خاطر جایی که دستور <code>mod</code> را قرار داده‌اید)، سایر فایل‌های پروژه شما باید با استفاده از مسیری که به محل اعلان فایل اشاره می‌کند به کد بارگذاری شده ارجاع دهند، همان‌طور که در بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">«مسیرها برای اشاره به یک آیتم در درخت ماژول»</a> توضیح داده شد. به عبارت دیگر، <code>mod</code> یک عملیات “شامل کردن” (include) نیست که ممکن است در زبان‌های برنامه‌نویسی دیگر دیده باشید.</p>
-<p>در مرحله بعد، ماژول <code>hosting</code> را به فایل خودش منتقل می‌کنیم. این فرآیند کمی متفاوت است زیرا <code>hosting</code> یک زیرماژول از <code>front_of_house</code> است، نه از ماژول ریشه. فایل مربوط به <code>hosting</code> را در یک دایرکتوری جدید قرار می‌دهیم که به نام والدین آن در درخت ماژول نام‌گذاری شده است، که در اینجا <em>src/front_of_house</em> است.</p>
-<p>برای شروع انتقال <code>hosting</code>، فایل <em>src/front_of_house.rs</em> را تغییر می‌دهیم تا فقط شامل اعلان ماژول <code>hosting</code> باشد:</p>
+<p>فایل را با اعلان <code>mod</code> فقط <em>یک بار</em> در درخت ماژول وارد
+می‌کنید. از محل اعلان، کامپایلر می‌فهمد فایل جزئی از پروژه
+است و کد آن در کدام بخش درخت قرار دارد. فایل‌های دیگر باید
+با مسیر همان محل اعلان به کد ارجاع دهند، همان‌طور که در
+<a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">بخش مسیرهای ارجاع در درخت ماژول‌ها</a><!-- ignore -->
+دیدیم. <code>mod</code> ماژول اعلان می‌کند و کار درج محتوای فایل،
+مانند عمل <code>include</code> در بعضی زبان‌ها، را انجام نمی‌دهد.</p>
+<p>حالا <code>hosting</code> را به فایل خودش منتقل می‌کنیم. چون فرزند
+<code>front_of_house</code> است، فایلش را در پوشه‌ای می‌گذاریم که
+مسیر والدهایش در درخت را بازتاب دهد. اینجا پوشهٔ
+<em>src/front_of_house</em> است.</p>
+<p>ابتدا <em>src/front_of_house.rs</em> را تغییر می‌دهیم تا فقط
+اعلان ماژول <code>hosting</code> در آن بماند.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/front_of_house.rs</span>
 <pre><code class="language-rust ignore">pub mod hosting;</code></pre>
 </figure>
-<p>سپس یک دایرکتوری به نام <em>src/front_of_house</em> و یک فایل <em>hosting.rs</em> ایجاد می‌کنیم تا تعریف‌هایی که در ماژول <code>hosting</code> انجام شده‌اند را در آن قرار دهیم:</p>
+<p>پوشهٔ <em>src/front_of_house</em> و فایل <em>hosting.rs</em> را درون
+آن بسازید و تعریف‌های <code>hosting</code> را در آن فایل قرار دهید.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/front_of_house/hosting.rs</span>
 <pre><code class="language-rust ignore">pub fn add_to_waitlist() {}</code></pre>
 </figure>
-<p>اگر به جای آن فایل <em>hosting.rs</em> را در دایرکتوری <em>src</em> قرار دهیم، کامپایلر انتظار خواهد داشت که کد <em>hosting.rs</em> در یک ماژول <code>hosting</code> که در ریشه جعبه (crate) اعلان شده باشد قرار داشته باشد، نه به عنوان یک زیرماژول از ماژول <code>front_of_house</code>. قوانین کامپایلر برای مشخص کردن این که کدام فایل‌ها برای کدام ماژول‌ها بررسی شوند، به این معناست که دایرکتوری‌ها و فایل‌ها با درخت ماژول مطابقت بیشتری دارند.</p>
+<p>اگر <em>hosting.rs</em> را مستقیم در <em>src</em> بگذاریم، جایگاهش
+با ماژولی به نام <code>hosting</code> که در ریشهٔ crate اعلان
+شده سازگار است، نه زیرماژول <code>front_of_house</code>. قواعد
+جست‌وجوی کامپایلر باعث می‌شوند ساختار فایل‌ها و پوشه‌ها
+بازتاب درخت ماژول‌ها باشد.</p>
+<p><a id="alternate-file-paths"></a></p>
 <section class="note" aria-role="note">
-<h3 id="مسیرهای-فایل-جایگزین"><a class="header" href="#مسیرهای-فایل-جایگزین">مسیرهای فایل جایگزین</a></h3>
-<p>تاکنون مسیرهای فایل ایدیوماتیک را که کامپایلر Rust استفاده می‌کند پوشش داده‌ایم، اما Rust از یک سبک قدیمی‌تر از مسیر فایل نیز پشتیبانی می‌کند. برای یک ماژول به نام <code>front_of_house</code> که در ریشه جعبه (crate) اعلان شده است، کامپایلر کد ماژول را در مکان‌های زیر جستجو می‌کند:</p>
+<h3 id="مسیرهای-جایگزین-فایل"><a class="header" href="#مسیرهای-جایگزین-فایل">مسیرهای جایگزین فایل</a></h3>
+<p>تا اینجا شیوهٔ رایج نام‌گذاری فایل‌های ماژول را دیدیم.
+Rust شیوهٔ قدیمی‌تری را هم پشتیبانی می‌کند. برای
+<code>front_of_house</code> که در ریشهٔ crate اعلان شده، کامپایلر
+در این مسیرها به دنبال کد می‌گردد:</p>
 <ul>
-<li><em>src/front_of_house.rs</em> (روشی که پوشش داده شد)</li>
-<li><em>src/front_of_house/mod.rs</em> (مسیر قدیمی‌تر، همچنان پشتیبانی‌شده)</li>
+<li><em>src/front_of_house.rs</em>، مسیری که دیدیم.</li>
+<li><em>src/front_of_house/mod.rs</em>، مسیر قدیمی که همچنان پشتیبانی می‌شود.</li>
 </ul>
-<p>برای یک ماژول به نام <code>hosting</code> که زیرماژولی از <code>front_of_house</code> است، کامپایلر کد ماژول را در مکان‌های زیر جستجو می‌کند:</p>
+<p>برای زیرماژول <code>hosting</code> در <code>front_of_house</code> نیز مسیرها چنین‌اند:</p>
 <ul>
-<li><em>src/front_of_house/hosting.rs</em> (روشی که پوشش داده شد)</li>
-<li><em>src/front_of_house/hosting/mod.rs</em> (مسیر قدیمی‌تر، همچنان پشتیبانی‌شده)</li>
+<li><em>src/front_of_house/hosting.rs</em>، مسیری که دیدیم.</li>
+<li><em>src/front_of_house/hosting/mod.rs</em>، مسیر قدیمی که همچنان پشتیبانی می‌شود.</li>
 </ul>
-<p>اگر هر دو سبک را برای یک ماژول استفاده کنید، یک خطای کامپایلر دریافت خواهید کرد. استفاده از ترکیبی از هر دو سبک برای ماژول‌های مختلف در یک پروژه مجاز است، اما ممکن است برای کسانی که پروژه شما را مرور می‌کنند گیج‌کننده باشد.</p>
-<p>نکته منفی اصلی سبک استفاده از فایل‌هایی با نام <em>mod.rs</em> این است که پروژه شما ممکن است تعداد زیادی فایل با نام <em>mod.rs</em> داشته باشد، که می‌تواند هنگام باز بودن همزمان این فایل‌ها در ویرایشگر شما گیج‌کننده باشد.</p>
+<p>اگر هر دو شیوه را برای یک ماژول به کار ببرید، کامپایلر خطا
+می‌دهد. می‌توان برای ماژول‌های مختلف یک پروژه شیوه‌های
+متفاوتی به کار برد، اما دنبال کردن ساختار پروژه ممکن است
+برای خواننده دشوار شود.</p>
+<p>ایراد اصلی شیوهٔ <em>mod.rs</em> این است که ممکن است فایل‌های
+هم‌نام زیادی داشته باشید و وقتی چندتایشان در ویرایشگر
+باز است، تشخیصشان سخت شود.</p>
 </section>
-<p>ما کد هر ماژول را به یک فایل جداگانه منتقل کرده‌ایم و درخت ماژول به همان شکل باقی مانده است. فراخوانی توابع در <code>eat_at_restaurant</code> بدون هیچ تغییری کار خواهد کرد، حتی اگر تعریف‌ها در فایل‌های مختلف قرار داشته باشند. این تکنیک به شما امکان می‌دهد ماژول‌ها را به فایل‌های جدید منتقل کنید زیرا اندازه آن‌ها افزایش می‌یابد.</p>
-<p>توجه داشته باشید که دستور <code>pub use crate::front_of_house::hosting</code> در <em>src/lib.rs</em> نیز تغییری نکرده است، و همچنین <code>use</code> هیچ تأثیری بر اینکه چه فایل‌هایی به عنوان بخشی از جعبه (crate) کامپایل شوند ندارد. کلمه کلیدی <code>mod</code> ماژول‌ها را اعلان می‌کند و Rust در فایلی با همان نام ماژول به دنبال کدی می‌گردد که وارد آن ماژول شود.</p>
+<p>کد هر ماژول را به فایل جداگانه بردیم و درخت ماژول‌ها همان
+است. فراخوانی‌های <code>eat_at_restaurant</code> بدون تغییر کار
+می‌کنند، هرچند تعریف‌ها در فایل‌های متفاوت‌اند. با این روش
+می‌توانید هر ماژول را وقتی بزرگ شد به فایل خودش ببرید.</p>
+<p>دستور <code>pub use crate::front_of_house::hosting</code> در <em>src/lib.rs</em>
+همان است. <code>use</code> تعیین نمی‌کند چه فایل‌هایی با crate کامپایل
+شوند. <code>mod</code> ماژول را اعلان می‌کند و Rust کد آن را در فایل
+متناسب با نام و جایگاه ماژول می‌جوید.</p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>Rust به شما اجازه می‌دهد یک بسته را به چندین جعبه (crate) و یک جعبه (crate) را به ماژول‌ها تقسیم کنید تا بتوانید به آیتم‌هایی که در یک ماژول تعریف شده‌اند از ماژول دیگری ارجاع دهید. می‌توانید این کار را با مشخص کردن مسیرهای مطلق یا نسبی انجام دهید. این مسیرها می‌توانند با یک دستور <code>use</code> به محدوده وارد شوند تا بتوانید از یک مسیر کوتاه‌تر برای استفاده‌های متعدد از آن آیتم در آن محدوده استفاده کنید. کد ماژول به صورت پیش‌فرض خصوصی است، اما می‌توانید با افزودن کلمه کلیدی <code>pub</code> تعریف‌ها را عمومی کنید.</p>
-<p>در فصل بعدی، به برخی از ساختارهای داده‌ای مجموعه در کتابخانه استاندارد خواهیم پرداخت که می‌توانید در کد مرتب و سازماندهی‌شده خود از آن‌ها استفاده کنید.</p>
+<p>می‌توانید بسته را به چند crate و هر crate را به چند ماژول
+تقسیم کنید. برای ارجاع از ماژولی به اجزای ماژول دیگر، مسیر
+مطلق یا نسبی می‌نویسید. با <code>use</code> می‌توانید مسیر را به
+دامنه بیاورید تا برای استفاده‌های بعدی نام کوتاه‌تری داشته
+باشید. کد ماژول به‌طور پیش‌فرض خصوصی است و با <code>pub</code>
+می‌توانید تعریف‌ها را عمومی کنید.</p>
+<p>در فصل بعد، چند ساختار دادهٔ مجموعه‌ای در کتابخانهٔ استاندارد
+را بررسی می‌کنیم که می‌توانید در کد سازمان‌یافتهٔ خود به کار ببرید.</p>
 
                     </main>
 
@@ -269,22 +297,6 @@ pub fn eat_at_restaurant() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -303,7 +315,6 @@ pub fn eat_at_restaurant() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

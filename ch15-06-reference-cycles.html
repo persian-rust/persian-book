@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,16 +160,12 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="چرخههای-ارجاعی-میتوانند-منجر-به-نشت-حافظه-شوند"><a class="header" href="#چرخههای-ارجاعی-میتوانند-منجر-به-نشت-حافظه-شوند">چرخه‌های ارجاعی می‌توانند منجر به نشت حافظه شوند</a></h2>
-<p>تضمین‌های ایمنی حافظه راست ایجاد حافظه‌ای که هرگز پاک نمی‌شود (که به عنوان <em>نشت حافظه</em>
-شناخته می‌شود) را دشوار می‌کنند، اما غیرممکن نمی‌کنند. جلوگیری کامل از نشت حافظه
-یکی از تضمین‌های راست نیست، به این معنی که نشت حافظه در راست ایمن است. ما می‌توانیم
-ببینیم که راست اجازه نشت حافظه را می‌دهد با استفاده از <code>Rc&lt;T&gt;</code> و <code>RefCell&lt;T&gt;</code>:
-امکان ایجاد ارجاع‌هایی وجود دارد که آیتم‌ها در آن به یکدیگر در یک چرخه ارجاع می‌دهند.
-این باعث نشت حافظه می‌شود، زیرا شمارش ارجاع هر آیتم در چرخه هرگز به 0 نمی‌رسد و
-مقادیر هرگز حذف نمی‌شوند.</p>
-<h3 id="ایجاد-یک-چرخه-ارجاعی"><a class="header" href="#ایجاد-یک-چرخه-ارجاعی">ایجاد یک چرخه ارجاعی</a></h3>
-<p>بیایید بررسی کنیم که چگونه ممکن است یک چرخه‌ی رفرنس (reference cycle) به‌وجود بیاید و چگونه می‌توان از آن جلوگیری کرد. این بررسی را با تعریف <code>enum</code>ی به نام <code>List</code> و متدی به نام <code>tail</code> در لیستینگ 15-25 آغاز می‌کنیم.</p>
+                        <p><a id="reference-cycles-can-leak-memory"></a></p>
+<h2 id="چرخههای-مرجع-میتوانند-باعث-نشت-حافظه-شوند"><a class="header" href="#چرخههای-مرجع-میتوانند-باعث-نشت-حافظه-شوند">چرخه‌های مرجع می‌توانند باعث نشت حافظه شوند</a></h2>
+<p>تضمین‌های ایمنی حافظهٔ راست ایجاد تصادفی حافظه‌ای را که هیچ‌وقت آزاد نمی‌شود دشوار می‌کنند. بااین‌حال، چنین وضعیتی ممکن است و به آن <em>نشت حافظه</em> (memory leak) می‌گوییم. راست جلوگیری کامل از نشت را تضمین نمی‌کند. نشت به‌خودی‌خود تضمین ایمنی حافظه را نقض نمی‌کند. با ترکیب <code>Rc&lt;T&gt;</code> و <code>RefCell&lt;T&gt;</code> می‌توان ارجاع‌هایی ساخت که به‌صورت چرخه به هم اشاره کنند. اگر همهٔ پیوندهای چرخه مالک باشند، شمار مرجع‌های قوی هیچ‌یک از اعضای چرخه به صفر نمی‌رسد و مقدارها پاک‌سازی نمی‌شوند.</p>
+<p><a id="creating-a-reference-cycle"></a></p>
+<h3 id="ساخت-چرخهٔ-مرجع"><a class="header" href="#ساخت-چرخهٔ-مرجع">ساخت چرخهٔ مرجع</a></h3>
+<p>برای دیدن اینکه چرخه چگونه شکل می‌گیرد و چگونه می‌توان از آن جلوگیری کرد، از تعریف نوع شمارشی <code>List</code> و متد <code>tail</code> در قطعه‌کد ۱۵-۲۵ شروع می‌کنیم.</p>
 <figure class="listing" id="listing-15-25">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use crate::List::{Cons, Nil};
@@ -213,20 +186,12 @@ impl List {
         }
     }
 }
-
-fn main() {}</code></pre></pre>
-<figcaption><a href="#listing-15-25">Listing 15-25</a>: تعریف یک لیست cons که یک <code>RefCell&lt;T&gt;</code> نگه می‌دارد تا بتوانیم آنچه که یک متغیر <code>Cons</code> به آن اشاره می‌کند را تغییر دهیم</figcaption>
+<span class="boring">
+</span><span class="boring">fn main() {}</span></code></pre></pre>
+<figcaption><a href="#listing-15-25">Listing 15-25</a>: تعریف فهرست cons با RefCell برای تغییر مقصد اشاره‌گر در گونهٔ Cons</figcaption>
 </figure>
-<p>ما از یک نسخه دیگر از تعریف <code>List</code> که در فهرست 15-5 آمده بود استفاده می‌کنیم.
-عنصر دوم در متغیر <code>Cons</code> اکنون <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> است، به این معنی که به جای
-توانایی تغییر مقدار <code>i32</code> که در فهرست 15-24 داشتیم، می‌خواهیم مقدار <code>List</code> را که
-یک متغیر <code>Cons</code> به آن اشاره می‌کند، تغییر دهیم. همچنین، یک متد <code>tail</code> اضافه
-می‌کنیم تا دسترسی به آیتم دوم را در صورتی که یک متغیر <code>Cons</code> داریم، راحت‌تر کنیم.</p>
-<p>در فهرست 15-26، یک تابع <code>main</code> اضافه می‌کنیم که از تعاریف فهرست 15-25 استفاده می‌کند.
-این کد لیستی در <code>a</code> و لیستی در <code>b</code> ایجاد می‌کند که به لیست <code>a</code> اشاره می‌کند.
-سپس لیست در <code>a</code> را تغییر می‌دهد تا به <code>b</code> اشاره کند و یک چرخه ارجاعی ایجاد کند.
-در طول این فرآیند، اظهارات <code>println!</code> وجود دارند که نشان می‌دهند شمارش ارجاع
-در نقاط مختلف چه مقدار است.</p>
+<p>این تعریف گونه‌ای دیگر از <code>List</code> در قطعه‌کد ۱۵-۵ است. عضو دوم <code>Cons</code> اکنون <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> است. در قطعه‌کد ۱۵-۲۴ مقدار <code>i32</code> را تغییر می‌دادیم، اما اینجا می‌خواهیم فهرستی را که <code>Cons</code> به آن اشاره می‌کند تغییر دهیم. متد <code>tail</code> دسترسی به عضو دوم را در گونهٔ <code>Cons</code> آسان می‌کند.</p>
+<p>در قطعه‌کد ۱۵-۲۶، تابع <code>main</code> را به تعریف‌های قطعه‌کد ۱۵-۲۵ اضافه می‌کنیم. برنامه ابتدا فهرست <code>a</code> را می‌سازد و سپس فهرست <code>b</code> را که به <code>a</code> اشاره می‌کند. بعد <code>a</code> را تغییر می‌دهد تا به <code>b</code> اشاره کند و چرخه شکل بگیرد. فراخوانی‌های <code>println!</code> شمار مرجع‌ها را در مراحل مختلف نشان می‌دهند.</p>
 <figure class="listing" id="listing-15-26">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">use crate::List::{Cons, Nil};
@@ -271,15 +236,11 @@ fn main() {}</code></pre></pre>
     // it will overflow the stack.
     // println!("a next item = {:?}", a.tail());
 }</code></pre></pre>
-<figcaption><a href="#listing-15-26">Listing 15-26</a>: ایجاد یک چرخه ارجاعی از دو مقدار <code>List</code> که به یکدیگر اشاره می‌کنند</figcaption>
+<figcaption><a href="#listing-15-26">Listing 15-26</a>: ساخت چرخه‌ای میان دو فهرست که به یکدیگر اشاره می‌کنند</figcaption>
 </figure>
-<p>ما یک نمونه‌ی <code>Rc&lt;List&gt;</code> ایجاد می‌کنیم که یک مقدار از نوع <code>List</code> را در متغیر <code>a</code> نگه می‌دارد و لیست اولیه‌ای به شکل <code>5, Nil</code> دارد. سپس یک نمونه‌ی دیگر از <code>Rc&lt;List&gt;</code> در متغیر <code>b</code> می‌سازیم که مقداری برابر با <code>10</code> دارد و به لیست موجود در <code>a</code> اشاره می‌کند.</p>
-<p>ما <code>a</code> را تغییر می‌دهیم تا به جای <code>Nil</code> به <code>b</code> اشاره کند، و یک چرخه ایجاد می‌کنیم.
-این کار را با استفاده از متد <code>tail</code> انجام می‌دهیم تا یک ارجاع به <code>RefCell&lt;Rc&lt;List&gt;&gt;</code>
-در <code>a</code> بگیریم، که آن را در متغیر <code>link</code> قرار می‌دهیم. سپس از متد <code>borrow_mut</code>
-روی <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> استفاده می‌کنیم تا مقدار داخلی را از یک <code>Rc&lt;List&gt;</code> که
-مقدار <code>Nil</code> را نگه می‌دارد به <code>Rc&lt;List&gt;</code> در <code>b</code> تغییر دهیم.</p>
-<p>وقتی این کد را اجرا می‌کنیم و <code>println!</code> آخر را به طور موقت کامنت می‌کنیم، خروجی زیر را دریافت می‌کنیم:</p>
+<p>در <code>a</code> یک <code>Rc&lt;List&gt;</code> می‌گذاریم که فهرست اولیهٔ <code>5, Nil</code> را نگه می‌دارد. سپس در <code>b</code> یک <code>Rc&lt;List&gt;</code> دیگر می‌گذاریم که مقدار <code>10</code> را دارد و به فهرست <code>a</code> اشاره می‌کند.</p>
+<p>برای ساخت چرخه، مقصد اشاره‌گرِ <code>a</code> را از <code>Nil</code> به <code>b</code> تغییر می‌دهیم. با <code>tail</code> مرجعی به <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> درون <code>a</code> می‌گیریم و آن را در <code>link</code> می‌گذاریم. سپس با <code>borrow_mut</code> اشاره‌گرِ مالک <code>Nil</code> را با یک کپی از اشاره‌گر <code>Rc&lt;List&gt;</code> در <code>b</code> که با <code>Rc::clone</code> گرفته‌ایم جایگزین می‌کنیم.</p>
+<p>اگر آخرین <code>println!</code> را در حالت توضیح بگذاریم، خروجی چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling cons-list v0.1.0 (file:///projects/cons-list)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
@@ -292,29 +253,25 @@ b next item = Some(RefCell { value: Cons(5, RefCell { value: Nil }) })
 b rc count after changing a = 2
 a rc count after changing a = 2
 </code></pre>
-<p>تعداد رفرنس‌های نمونه‌های <code>Rc&lt;List&gt;</code> در هر دو متغیر <code>a</code> و <code>b</code> پس از آن‌که لیست در <code>a</code> را طوری تغییر می‌دهیم که به <code>b</code> اشاره کند، برابر با ۲ خواهد شد. در پایان تابع <code>main</code>، Rust متغیر <code>b</code> را حذف می‌کند، که شمارنده‌ی رفرنس نمونه‌ی <code>Rc&lt;List&gt;</code> مربوط به <code>b</code> را از ۲ به ۱ کاهش می‌دهد. حافظه‌ای که <code>Rc&lt;List&gt;</code> در heap نگه می‌دارد در این لحظه آزاد نخواهد شد، چون شمارنده‌ی رفرنس آن هنوز ۱ است، نه صفر. سپس Rust متغیر <code>a</code> را حذف می‌کند، که شمارنده‌ی رفرنس نمونه‌ی <code>Rc&lt;List&gt;</code> مربوط به <code>a</code> را نیز از ۲ به ۱ کاهش می‌دهد. حافظه‌ی این نمونه نیز نمی‌تواند آزاد شود، زیرا نمونه‌ی دیگر از <code>Rc&lt;List&gt;</code> هنوز به آن اشاره دارد. در نتیجه، حافظه‌ای که به این لیست اختصاص داده شده است، برای همیشه آزاد نخواهد شد.</p>
-<p>برای تصویرسازی این چرخه‌ی رفرنس، دیاگرام زیر را در شکل 15-4 ایجاد کرده‌ایم:</p>
-<img alt="مستطیلی با برچسب 'a' که به مستطیلی شامل عدد صحیح 5 اشاره می‌کند. مستطیلی با برچسب 'b' که به مستطیلی شامل عدد صحیح 10 اشاره می‌کند. مستطیل حاوی عدد 5 به مستطیل حاوی عدد 10 اشاره دارد، و مستطیل حاوی عدد 10 دوباره به مستطیل حاوی عدد 5 اشاره دارد، و این یک چرخه ایجاد می‌کند" src="img/trpl15-04.svg" class="center" />
-<p><span class="caption">شکل 15-4: یک چرخه ارجاعی از لیست‌های <code>a</code> و <code>b</code> که به یکدیگر اشاره می‌کنند</span></p>
-<p>اگر آخرین <code>println!</code> را از حالت کامنت خارج کرده و برنامه را اجرا کنید، Rust تلاش خواهد کرد این چرخه را چاپ کند؛ چرخه‌ای که در آن <code>a</code> به <code>b</code> اشاره می‌کند، <code>b</code> به <code>a</code> و دوباره <code>a</code> به <code>b</code> و همین‌طور ادامه پیدا می‌کند تا جایی که پشته (stack) پر شده و <em>stack overflow</em> رخ می‌دهد.</p>
-<p>در مقایسه با یک برنامه واقعی، عواقب ایجاد چرخه ارجاعی در این مثال چندان وخیم نیست: درست بعد از اینکه چرخه ارجاعی ایجاد می‌شود، برنامه پایان می‌یابد. با این حال، اگر یک برنامه پیچیده‌تر مقدار زیادی حافظه در یک چرخه تخصیص دهد و برای مدت طولانی آن را نگه دارد، برنامه بیشتر از حافظه‌ای که نیاز دارد استفاده خواهد کرد و ممکن است سیستم را از حافظه موجود تخلیه کند.</p>
-<p>ایجاد چرخه‌های ارجاعی کار آسانی نیست، اما غیرممکن هم نیست. اگر مقادیر <code>RefCell&lt;T&gt;</code> داشته باشید که مقادیر <code>Rc&lt;T&gt;</code> یا ترکیبات مشابهی از انواع با تغییرپذیری داخلی و شمارش ارجاع را در خود جای دهند، باید مطمئن شوید که چرخه‌ای ایجاد نمی‌کنید؛ نمی‌توانید به راست اعتماد کنید که آن‌ها را شناسایی کند. ایجاد چرخه ارجاعی یک اشکال منطقی در برنامه شما خواهد بود که باید با استفاده از تست‌های خودکار، بررسی کد، و دیگر شیوه‌های توسعه نرم‌افزار، آن را به حداقل برسانید.</p>
-<p>یک راه‌حل دیگر برای جلوگیری از چرخه‌های ارجاعی، بازسازی ساختار داده‌هایتان است به‌طوری که برخی ارجاعات بیانگر مالکیت باشند و برخی نباشند. به این ترتیب، می‌توانید چرخه‌هایی داشته باشید که شامل برخی روابط مالکیت و برخی روابط غیرمالکیت هستند، و تنها روابط مالکیت تعیین می‌کنند که آیا یک مقدار می‌تواند حذف شود یا خیر. در فهرست 15-25، ما همیشه می‌خواهیم که متغیرهای <code>Cons</code> مالک لیست‌هایشان باشند، بنابراین بازسازی ساختار داده امکان‌پذیر نیست. بیایید به یک مثال با استفاده از گراف‌ها که شامل گره‌های والد و فرزند هستند نگاه کنیم تا ببینیم چه زمانی روابط غیرمالکیت یک راه مناسب برای جلوگیری از چرخه‌های ارجاعی هستند.</p>
-<!-- Old link, do not remove -->
-<p><a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a></p>
-<h3 id="جلوگیری-از-چرخههای-رفرنس-با-استفاده-از-weakt"><a class="header" href="#جلوگیری-از-چرخههای-رفرنس-با-استفاده-از-weakt">جلوگیری از چرخه‌های رفرنس با استفاده از <code>Weak&lt;T&gt;</code></a></h3>
-<p>تا این‌جا نشان دادیم که فراخوانی <code>Rc::clone</code> شمارنده‌ی <code>strong_count</code> یک نمونه‌ی <code>Rc&lt;T&gt;</code> را افزایش می‌دهد، و یک نمونه‌ی <code>Rc&lt;T&gt;</code> تنها زمانی پاک‌سازی می‌شود که مقدار <code>strong_count</code> آن برابر با صفر باشد. همچنین می‌توانید با فراخوانی <code>Rc::downgrade</code> و ارسال یک رفرنس به <code>Rc&lt;T&gt;</code>، یک <em>رفرنس ضعیف</em> (weak reference) به مقدار درون یک نمونه‌ی <code>Rc&lt;T&gt;</code> ایجاد کنید.</p>
-<p><em>رفرنس‌های قوی</em> (strong references) روشی برای به‌اشتراک‌گذاری مالکیت یک نمونه‌ی <code>Rc&lt;T&gt;</code> هستند. در مقابل، <em>رفرنس‌های ضعیف</em> رابطه‌ی مالکیتی ایجاد نمی‌کنند، و شمارش آن‌ها (weak count) هیچ تأثیری در زمان پاک‌سازی یک نمونه‌ی <code>Rc&lt;T&gt;</code> ندارد. آن‌ها باعث ایجاد چرخه‌ی رفرنس نمی‌شوند، زیرا هر چرخه‌ای که شامل برخی <code>weak reference</code> باشد، زمانی شکسته می‌شود که شمارنده‌ی قوی (<code>strong_count</code>) مقادیر درگیر در آن چرخه به صفر برسد.</p>
-<p>وقتی <code>Rc::downgrade</code> را فراخوانی می‌کنید، یک اسمارت پوینتر از نوع <code>Weak&lt;T&gt;</code> دریافت می‌کنید. به جای افزایش شمارش <code>strong_count</code> در نمونه <code>Rc&lt;T&gt;</code> به مقدار 1، فراخوانی <code>Rc::downgrade</code> شمارش <code>weak_count</code> را به مقدار 1 افزایش می‌دهد. نوع <code>Rc&lt;T&gt;</code> از <code>weak_count</code> برای پیگیری تعداد ارجاعات <code>Weak&lt;T&gt;</code> موجود استفاده می‌کند، مشابه <code>strong_count</code>. تفاوت این است که شمارش <code>weak_count</code> نیازی به 0 بودن برای پاک‌سازی نمونه <code>Rc&lt;T&gt;</code> ندارد.</p>
-<p>از آن‌جا که مقداری که یک <code>Weak&lt;T&gt;</code> به آن اشاره می‌کند ممکن است پیش از این پاک شده باشد، برای انجام هر کاری با آن مقدار ابتدا باید مطمئن شوید که هنوز وجود دارد. برای این کار، متد <code>upgrade</code> را روی یک نمونه‌ی <code>Weak&lt;T&gt;</code> فراخوانی می‌کنید؛ این متد یک <code>Option&lt;Rc&lt;T&gt;&gt;</code> بازمی‌گرداند. اگر مقدار <code>Rc&lt;T&gt;</code> هنوز پاک نشده باشد، نتیجه‌ی <code>Some</code> دریافت خواهید کرد؛ و اگر مقدار <code>Rc&lt;T&gt;</code> قبلاً پاک شده باشد، نتیجه‌ی <code>None</code> خواهد بود.
-از آن‌جا که <code>upgrade</code> یک <code>Option&lt;Rc&lt;T&gt;&gt;</code> برمی‌گرداند، Rust شما را ملزم می‌کند که هر دو حالت <code>Some</code> و <code>None</code> را مدیریت کنید، و در نتیجه از بروز اشاره‌گر نامعتبر جلوگیری می‌شود.</p>
-<p>برای مثال، به جای استفاده از یک لیست که آیتم‌های آن فقط درباره آیتم بعدی اطلاع دارند،
-ما یک درخت ایجاد خواهیم کرد که آیتم‌های آن درباره آیتم‌های فرزند <em>و</em> والد خود اطلاع دارند.</p>
-<h4 id="ایجاد-یک-ساختار-دادهی-درختی-یک-node-با-گرههای-فرزند-child-nodes"><a class="header" href="#ایجاد-یک-ساختار-دادهی-درختی-یک-node-با-گرههای-فرزند-child-nodes">ایجاد یک ساختار داده‌ی درختی: یک <code>Node</code> با گره‌های فرزند (Child Nodes)</a></h4>
-<p>برای شروع، ما یک درخت با گره‌هایی ایجاد خواهیم کرد که درباره گره‌های فرزند خود اطلاع
-دارند. ما یک ساختار به نام <code>Node</code> ایجاد خواهیم کرد که مقدار <code>i32</code> خود را نگه می‌دارد
-و همچنین به گره‌های فرزند خود ارجاع می‌دهد:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>پس از اتصال <code>a</code> به <code>b</code>، شمار مرجع‌های قویِ هر دو فهرست ۲ است. در پایان <code>main</code>، راست ابتدا متغیر <code>b</code> را پاک‌سازی می‌کند و شمار مالکان دادهٔ آن از ۲ به ۱ می‌رسد. چون هنوز یک مالک باقی مانده، دادهٔ روی هیپ آزاد نمی‌شود. سپس <code>a</code> پاک‌سازی و شمار مالکان دادهٔ آن هم از ۲ به ۱ کم می‌شود. این داده نیز آزاد نمی‌شود، چون فهرست دیگر هنوز مالک آن است. بنابراین فضای تخصیص‌یافته به فهرست‌ها آزاد نمی‌شود. شکل ۱۵-۴ چرخه را نشان می‌دهد.</p>
+<img alt="فهرست a به گرهٔ ۵ و فهرست b به گرهٔ ۱۰ اشاره می‌کند. گرهٔ ۵ به گرهٔ ۱۰ و گرهٔ ۱۰ دوباره به گرهٔ ۵ اشاره می‌کند و چرخه می‌سازد." src="img/trpl15-04.svg" class="center" />
+<p><span class="caption">شکل ۱۵-۴: چرخهٔ مرجع میان فهرست‌های a و b</span></p>
+<p>اگر آخرین <code>println!</code> را از حالت توضیح خارج کنید، چاپ از <code>a</code> به <code>b</code> و دوباره به <code>a</code> می‌رسد و این مسیر تا سرریز پشته ادامه می‌یابد.</p>
+<p>در این مثال، برنامه بلافاصله پس از ساخت چرخه پایان می‌یابد، پس پیامد نشت چندان جدی نیست. اما اگر برنامه‌ای پیچیده‌تر حجم زیادی از حافظه را در چرخه‌ای برای مدتی طولانی نگه دارد، بیش از نیازش حافظه مصرف می‌کند و ممکن است حافظهٔ در دسترس سامانه تمام شود.</p>
+<p>ساخت چرخهٔ مرجع به‌آسانی رخ نمی‌دهد، اما ممکن است. اگر <code>RefCell&lt;T&gt;</code> حاوی <code>Rc&lt;T&gt;</code> یا ترکیب تودرتوی مشابهی از تغییرپذیری درونی و شمارش مرجع‌ها دارید، باید خودتان مراقب شکل‌گیری چرخه باشید. راست آن را تشخیص نمی‌دهد. چنین چرخه‌ای اشکالی منطقی است و آزمون خودکار، بازبینی کد و دیگر روش‌های توسعه به کاهش احتمال آن کمک می‌کنند.</p>
+<p>راه دیگر این است که ساختار داده را طوری سازمان دهیم که بعضی پیوندها مالکیت داشته باشند و بعضی فقط ارجاع باشند. در این حالت، حتی اگر مسیر پیوندها حلقه بزند، فقط پیوندهای مالک تعیین می‌کنند چه وقت مقدار پاک‌سازی شود. در قطعه‌کد ۱۵-۲۵ می‌خواهیم همهٔ گونه‌های <code>Cons</code> مالک ادامهٔ فهرست باشند، پس این راه در آن مثال مناسب نیست. حالا با گره‌های والد و فرزند می‌بینیم چه زمانی پیوند بدون مالکیت از چرخهٔ مالکیت جلوگیری می‌کند.</p>
+<p><a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a>
+<a id="preventing-reference-cycles-using-weakt"></a></p>
+<h3 id="جلوگیری-از-چرخهٔ-مرجع-با-weakt"><a class="header" href="#جلوگیری-از-چرخهٔ-مرجع-با-weakt">جلوگیری از چرخهٔ مرجع با <code>Weak&lt;T&gt;</code></a></h3>
+<p>دیدیم که <code>Rc::clone</code> شمار مرجع‌های قوی (<code>strong_count</code>) را زیاد می‌کند. مقدار درون <code>Rc&lt;T&gt;</code> فقط وقتی پاک‌سازی می‌شود که این شمار صفر شود. برای ساخت مرجعی ضعیف به همان مقدار، مرجعی به <code>Rc&lt;T&gt;</code> را به <code>Rc::downgrade</code> بدهید. <em>مرجع قوی</em> مالکیت مقدار را شریک می‌شود و <em>مرجع ضعیف</em> مالک مقدار نیست. چرخه‌ای که یک پیوند ضعیف دارد، به‌خودی‌خود مقدارها را زنده نگه نمی‌دارد. با از بین رفتن آخرین مالکِ یکی از گره‌ها، پاک‌سازی آن گره می‌تواند چرخه را بشکند.</p>
+<p><code>Rc::downgrade</code> اشاره‌گر هوشمندی از نوع <code>Weak&lt;T&gt;</code> برمی‌گرداند و به‌جای <code>strong_count</code>، شمار مرجع‌های ضعیف (<code>weak_count</code>) را یک واحد زیاد می‌کند. برای پاک‌سازی <em>مقدار</em> لازم نیست شمار ضعیف‌ها صفر شود. وجود یک <code>Weak&lt;T&gt;</code> فقط تخصیص پشتیبان را نگه می‌دارد تا پس از پاک‌سازی مقدار هم بتوان اعتبار اشاره‌گر را بررسی کرد.</p>
+<p>پیش از دسترسی به مقدار از راه <code>Weak&lt;T&gt;</code>، باید معلوم شود که مقدار هنوز وجود دارد. متد <code>upgrade()</code> یک <code>Option&lt;Rc&lt;T&gt;&gt;</code> برمی‌گرداند. اگر مقدار هنوز زنده باشد، نتیجه <code>Some</code> حاوی یک اشاره‌گر قوی تازه است. اگر مقدار پاک‌سازی شده باشد یا اشاره‌گر ضعیف از ابتدا خالی باشد، نتیجه <code>None</code> است. با این نوع بازگشتی باید احتمال نبود مقدار را در نظر بگیریم و از طریق اشاره‌گری نامعتبر به آن دسترسی نخواهیم داشت.</p>
+<p>به‌جای فهرستی که هر عضو آن فقط عضو بعدی را می‌شناسد، درختی می‌سازیم که گره‌هایش هم فرزندان و هم والد خود را می‌شناسند.</p>
+<p><a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a>
+<a id="creating-a-tree-data-structure"></a></p>
+<h4 id="ساخت-ساختار-دادهٔ-درختی"><a class="header" href="#ساخت-ساختار-دادهٔ-درختی">ساخت ساختار دادهٔ درختی</a></h4>
+<p>ابتدا درختی می‌سازیم که گره‌هایش فرزندان خود را می‌شناسند. ساختار <code>Node</code> هم مقدار <code>i32</code> گره و هم اشاره‌گرهای فرزندان آن را نگه می‌دارد:</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -335,12 +292,8 @@ struct Node {
 </span><span class="boring">        children: RefCell::new(vec![Rc::clone(&amp;leaf)]),
 </span><span class="boring">    });
 </span><span class="boring">}</span></code></pre></pre>
-<p>ما می‌خواهیم که یک <code>Node</code> مالک فرزندان خود باشد و همچنین می‌خواهیم که این مالکیت با
-متغیرها به اشتراک گذاشته شود تا بتوانیم مستقیماً به هر <code>Node</code> در درخت دسترسی داشته
-باشیم. برای انجام این کار، آیتم‌های <code>Vec&lt;T&gt;</code> را به عنوان مقادیری از نوع <code>Rc&lt;Node&gt;</code>
-تعریف می‌کنیم. همچنین می‌خواهیم تغییر دهیم که کدام گره‌ها فرزندان یک گره دیگر باشند،
-بنابراین در <code>children</code> یک <code>RefCell&lt;T&gt;</code> در اطراف <code>Vec&lt;Rc&lt;Node&gt;&gt;</code> قرار می‌دهیم.</p>
-<p>در ادامه، از تعریف <code>struct</code> خود استفاده می‌کنیم و یک نمونه از <code>Node</code> با نام <code>leaf</code> ایجاد می‌کنیم که مقدار آن <code>3</code> است و هیچ فرزندی ندارد، و یک نمونه‌ی دیگر با نام <code>branch</code> می‌سازیم که مقدار آن <code>5</code> است و <code>leaf</code> را به‌عنوان یکی از فرزندان خود دارد؛ همان‌طور که در لیستینگ 15-27 نشان داده شده است.</p>
+<p>می‌خواهیم هر گره مالک فرزندانش باشد و متغیرها هم بتوانند در این مالکیت شریک شوند تا مستقیم به گره‌های درخت دسترسی داشته باشیم. بنابراین عناصر بردار از نوع <code>Rc&lt;Node&gt;</code> هستند. چون می‌خواهیم بتوانیم فرزندان هر گره را عوض کنیم، در فیلد <code>children</code> یک <code>RefCell</code> دور <code>Vec&lt;Rc&lt;Node&gt;&gt;</code> می‌گذاریم.</p>
+<p>در قطعه‌کد ۱۵-۲۷، نمونهٔ <code>leaf</code> را با مقدار <code>3</code> و بدون فرزند و نمونهٔ <code>branch</code> را با مقدار <code>5</code> و با <code>leaf</code> به‌عنوان یکی از فرزندان آن می‌سازیم.</p>
 <figure class="listing" id="listing-15-27">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">use std::cell::RefCell;
@@ -363,19 +316,15 @@ struct Node {
         children: RefCell::new(vec![Rc::clone(&amp;leaf)]),
     });
 }</code></pre></pre>
-<figcaption><a href="#listing-15-27">Listing 15-27</a>: ایجاد یک گره <code>leaf</code> بدون فرزند و یک گره <code>branch</code> با <code>leaf</code> به عنوان یکی از فرزندان آن</figcaption>
+<figcaption><a href="#listing-15-27">Listing 15-27</a>: ساخت leaf بدون فرزند و branch با فرزند leaf</figcaption>
 </figure>
-<p>ما <code>Rc&lt;Node&gt;</code> را در <code>leaf</code> کلون می‌کنیم و آن را در <code>branch</code> ذخیره می‌کنیم، به این
-معنی که <code>Node</code> در <code>leaf</code> اکنون دو مالک دارد: <code>leaf</code> و <code>branch</code>. ما می‌توانیم از
-<code>branch</code> به <code>leaf</code> از طریق <code>branch.children</code> برسیم، اما هیچ راهی برای رفتن از
-<code>leaf</code> به <code>branch</code> وجود ندارد. دلیل این است که <code>leaf</code> هیچ ارجاعی به <code>branch</code>
-ندارد و نمی‌داند که آن‌ها مرتبط هستند. ما می‌خواهیم که <code>leaf</code> بداند که <code>branch</code>
-والد آن است. این کار را در مرحله بعد انجام خواهیم داد.</p>
-<h4 id="افزودن-یک-ارجاع-از-فرزند-به-والد"><a class="header" href="#افزودن-یک-ارجاع-از-فرزند-به-والد">افزودن یک ارجاع از فرزند به والد</a></h4>
-<p>برای آگاه کردن گره فرزند از والدش، باید یک فیلد <code>parent</code> به تعریف ساختار <code>Node</code> خود اضافه کنیم. مشکل در تصمیم‌گیری در مورد نوع <code>parent</code> است. می‌دانیم که نمی‌تواند شامل یک <code>Rc&lt;T&gt;</code> باشد، زیرا این امر باعث ایجاد چرخه ارجاعی می‌شود که در آن <code>leaf.parent</code> به <code>branch</code> اشاره می‌کند و <code>branch.children</code> به <code>leaf</code>، که باعث می‌شود مقادیر <code>strong_count</code> آن‌ها هرگز به 0 نرسد.</p>
-<p>با در نظر گرفتن روابط از دیدگاهی دیگر، یک گره والد باید مالک فرزندان خود باشد: اگر یک گره والد حذف شود، گره‌های فرزند آن نیز باید حذف شوند. اما، یک فرزند نباید مالک والدش باشد: اگر یک گره فرزند حذف شود، والد باید همچنان وجود داشته باشد. این مورد برای استفاده از ارجاعات ضعیف (weak references) مناسب است!</p>
-<p>بنابراین، به جای <code>Rc&lt;T&gt;</code>، نوع <code>parent</code> را از نوع <code>Weak&lt;T&gt;</code> انتخاب می‌کنیم، به طور خاص یک <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code>. اکنون تعریف ساختار <code>Node</code> ما به این شکل است:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>از <code>Rc&lt;Node&gt;</code> در <code>leaf</code> یک اشاره‌گر قوی دیگر می‌سازیم و آن را در <code>branch</code> می‌گذاریم. اکنون گرهٔ <code>leaf</code> دو مالک دارد. از راه <code>branch.children</code> می‌توان از <code>branch</code> به <code>leaf</code> رسید. مسیر برگشت وجود ندارد، چون <code>leaf</code> مرجعی به <code>branch</code> ندارد. در گام بعد این رابطهٔ والد و فرزند را ثبت می‌کنیم.</p>
+<p><a id="adding-a-reference-from-a-child-to-its-parent"></a></p>
+<h4 id="افزودن-مرجع-از-فرزند-به-والد"><a class="header" href="#افزودن-مرجع-از-فرزند-به-والد">افزودن مرجع از فرزند به والد</a></h4>
+<p>برای اینکه گرهٔ فرزند والدش را بشناسد، فیلد <code>parent</code> را به ساختار <code>Node</code> اضافه می‌کنیم. اگر این فیلد حاوی <code>Rc&lt;T&gt;</code> باشد، <code>leaf.parent</code> مالک <code>branch</code> و <code>branch.children</code> مالک <code>leaf</code> می‌شود. چرخهٔ حاصل نمی‌گذارد شمار مرجع‌های قوی هیچ‌یک به صفر برسد.</p>
+<p>والد باید مالک فرزندانش باشد. وقتی والد پاک‌سازی شود، سهمش در مالکیت فرزندان از بین می‌رود و فرزندی که مالک دیگری ندارد پاک‌سازی می‌شود. فرزند هم باید بتواند به والد اشاره کند، اما وجودش نباید عمر والد را طولانی کند. اینجا پیوند ضعیف مناسب است.</p>
+<p>پس فیلد <code>parent</code> را از نوع <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code> تعریف می‌کنیم:</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -405,8 +354,7 @@ struct Node {
 </span><span class="boring">
 </span><span class="boring">    println!("leaf parent = {:?}", leaf.parent.borrow().upgrade());
 </span><span class="boring">}</span></code></pre></pre>
-<p>یک گره باید بتواند به گره والد خود اشاره کند، اما مالک آن نباشد.
-در لیستینگ 15-28، تابع <code>main</code> را به‌روزرسانی می‌کنیم تا از این تعریف جدید استفاده کند و گره <code>leaf</code> بتواند به گره والد خود، یعنی <code>branch</code>، اشاره کند.</p>
+<p>گره از این راه به والدش ارجاع می‌دهد، بی‌آنکه مالک آن شود. قطعه‌کد ۱۵-۲۸ تابع <code>main</code> را مطابق تعریف تازه تغییر می‌دهد تا <code>leaf</code> بتواند به والدش، <code>branch</code>، اشاره کند.</p>
 <figure class="listing" id="listing-15-28">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">use std::cell::RefCell;
@@ -438,28 +386,22 @@ struct Node {
 
     println!("leaf parent = {:?}", leaf.parent.borrow().upgrade());
 }</code></pre></pre>
-<figcaption><a href="#listing-15-28">Listing 15-28</a>: یک گره <code>leaf</code> با یک رفرنس ضعیف به گره والدش، <code>branch</code></figcaption>
+<figcaption><a href="#listing-15-28">Listing 15-28</a>: گرهٔ leaf با مرجعی ضعیف به والدش branch</figcaption>
 </figure>
-<p>ایجاد گره <code>leaf</code> مشابه فهرست 15-27 است با این تفاوت که فیلد <code>parent</code>: <code>leaf</code> ابتدا بدون والد شروع می‌شود، بنابراین یک نمونه جدید و خالی از ارجاع <code>Weak&lt;Node&gt;</code> ایجاد می‌کنیم.</p>
-<p>در این مرحله، وقتی سعی می‌کنیم با استفاده از متد <code>upgrade</code> به والد گره <code>leaf</code> دسترسی پیدا کنیم، یک مقدار <code>None</code> دریافت می‌کنیم. این مورد را در خروجی اولین دستور <code>println!</code> مشاهده می‌کنیم:</p>
+<p>ساخت <code>leaf</code> مانند قطعه‌کد ۱۵-۲۷ است، با این تفاوت که فیلد <code>parent</code> هم دارد. چون <code>leaf</code> در ابتدا والدی ندارد، یک <code>Weak&lt;Node&gt;</code> خالی می‌سازیم.</p>
+<p>اگر اکنون با <code>upgrade</code> والد <code>leaf</code> را بخواهیم، نتیجه <code>None</code> است. نخستین <code>println!</code> چنین چاپ می‌کند:</p>
 <pre><code class="language-text">leaf parent = None
 </code></pre>
-<p>زمانی که گره <code>branch</code> را ایجاد می‌کنیم، این گره در فیلد <code>parent</code> خود دارای یک رفرنس جدید از نوع <code>Weak&lt;Node&gt;</code> خواهد بود، زیرا <code>branch</code> هیچ گره والد ندارد. همچنان <code>leaf</code> یکی از فرزندان <code>branch</code> است. پس از آن‌که نمونه‌ی <code>Node</code> را در <code>branch</code> ساختیم، می‌توانیم گره <code>leaf</code> را طوری تغییر دهیم که یک رفرنس <code>Weak&lt;Node&gt;</code> به والد خود داشته باشد.
-برای این کار، از متد <code>borrow_mut</code> روی <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code> موجود در فیلد <code>parent</code> در <code>leaf</code> استفاده می‌کنیم، و سپس با استفاده از تابع <code>Rc::downgrade</code> یک رفرنس <code>Weak&lt;Node&gt;</code> به <code>branch</code> می‌سازیم که از <code>Rc&lt;Node&gt;</code> موجود در <code>branch</code> ساخته شده است.</p>
-<p>وقتی والد گره <code>leaf</code> را دوباره چاپ می‌کنیم، این بار یک متغیر <code>Some</code> که <code>branch</code> را
-نگه می‌دارد دریافت می‌کنیم: اکنون <code>leaf</code> می‌تواند به والد خود دسترسی پیدا کند!
-هنگامی که <code>leaf</code> را چاپ می‌کنیم، همچنین از چرخه‌ای که نهایتاً به سرریز شدن استک
-مانند فهرست 15-26 منجر می‌شد اجتناب می‌کنیم؛ ارجاعات <code>Weak&lt;Node&gt;</code> به‌صورت <code>(Weak)</code>
-چاپ می‌شوند:</p>
+<p>هنگام ساخت <code>branch</code>، برای فیلد <code>parent</code> آن نیز یک <code>Weak&lt;Node&gt;</code> خالی می‌گذاریم، چون <code>branch</code> والدی ندارد. <code>leaf</code> همچنان یکی از فرزندان <code>branch</code> است. پس از ساخت گرهٔ <code>branch</code>، می‌توانیم والد <code>leaf</code> را تنظیم کنیم. با <code>borrow_mut</code> روی <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code> در <code>leaf.parent</code>، دسترسی تغییرپذیر می‌گیریم و با <code>Rc::downgrade</code> از <code>Rc&lt;Node&gt;</code> موجود در <code>branch</code> اشاره‌گری ضعیف می‌سازیم.</p>
+<p>این بار چاپ والدِ <code>leaf</code> یک <code>Some</code> حاوی <code>branch</code> نشان می‌دهد. حالا <code>leaf</code> به والدش دسترسی دارد. هنگام چاپ، مرجع‌های <code>Weak&lt;Node&gt;</code> به‌شکل <code>(Weak)</code> نمایش داده می‌شوند، پس چاپ مانند قطعه‌کد ۱۵-۲۶ در چرخه نمی‌افتد و پشته سرریز نمی‌شود:</p>
 <pre><code class="language-text">leaf parent = Some(Node { value: 5, parent: RefCell { value: (Weak) },
 children: RefCell { value: [Node { value: 3, parent: RefCell { value: (Weak) },
 children: RefCell { value: [] } }] } })
 </code></pre>
-<p>نبود خروجی بی‌نهایت نشان می‌دهد که این کد چرخه ارجاعی ایجاد نکرده است. همچنین می‌توانیم
-این را با مشاهده مقادیری که از فراخوانی <code>Rc::strong_count</code> و <code>Rc::weak_count</code>
-دریافت می‌کنیم، تأیید کنیم.</p>
-<h4 id="تجسم-تغییرات-در-strong_count-و-weak_count"><a class="header" href="#تجسم-تغییرات-در-strong_count-و-weak_count">تجسم تغییرات در <code>strong_count</code> و <code>weak_count</code></a></h4>
-<p>بیایید بررسی کنیم که چگونه مقادیر <code>strong_count</code> و <code>weak_count</code> در نمونه‌های <code>Rc&lt;Node&gt;</code> تغییر می‌کنند؛ برای این کار، یک بلاک داخلی جدید ایجاد می‌کنیم و ساخت گره <code>branch</code> را به درون این بلاک منتقل می‌کنیم. با این کار می‌توانیم مشاهده کنیم که چه اتفاقی می‌افتد زمانی که <code>branch</code> ایجاد می‌شود و سپس پس از خارج شدن از حوزه‌ی دید (scope) حذف می‌گردد. این تغییرات در لیستینگ 15-29 نشان داده شده‌اند.</p>
+<p>خروجی محدود است، چون نمایش اشکال‌زدایی پیوند ضعیف را دنبال نمی‌کند. با بررسی <code>Rc::strong_count</code> و <code>Rc::weak_count</code> هم می‌توانیم ببینیم چرا پیوند برگشت چرخهٔ مالکیت نمی‌سازد.</p>
+<p><a id="visualizing-changes-to-strong_count-and-weak_count"></a></p>
+<h4 id="مشاهدهٔ-تغییرات-strong_count-و-weak_count"><a class="header" href="#مشاهدهٔ-تغییرات-strong_count-و-weak_count">مشاهدهٔ تغییرات <code>strong_count</code> و <code>weak_count</code></a></h4>
+<p>برای دیدن تغییر شمارها، یک حوزهٔ درونی می‌سازیم و <code>branch</code> را در آن تعریف می‌کنیم. به این ترتیب می‌توانیم اثر ساخت <code>branch</code> و پاک‌سازی آن در پایان حوزه را ببینیم. قطعه‌کد ۱۵-۲۹ این تغییر را نشان می‌دهد.</p>
 <figure class="listing" id="listing-15-29">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">use std::cell::RefCell;
@@ -514,34 +456,18 @@ children: RefCell { value: [] } }] } })
         Rc::weak_count(&amp;leaf),
     );
 }</code></pre></pre>
-<figcaption><a href="#listing-15-29">Listing 15-29</a>: ایجاد <code>branch</code> در یک دامنه داخلی و بررسی شمارش ارجاعات قوی و ضعیف</figcaption>
+<figcaption><a href="#listing-15-29">Listing 15-29</a>: ساخت branch در حوزه‌ای درونی و بررسی شمار مرجع‌های قوی و ضعیف</figcaption>
 </figure>
-<p>پس از ایجاد <code>leaf</code>، مقدار <code>strong_count</code> برای <code>Rc&lt;Node&gt;</code> آن برابر با ۱ و مقدار <code>weak_count</code> برابر با ۰ است. در بلاک داخلی، گره‌ی <code>branch</code> را ایجاد می‌کنیم و آن را به <code>leaf</code> مرتبط می‌سازیم؛ در این مرحله وقتی شمارنده‌ها را چاپ کنیم، <code>Rc&lt;Node&gt;</code> مربوط به <code>branch</code> دارای <code>strong_count</code> برابر با ۱ و <code>weak_count</code> برابر با ۱ خواهد بود (به‌خاطر اینکه <code>leaf.parent</code> به <code>branch</code> با یک <code>Weak&lt;Node&gt;</code> اشاره می‌کند). همچنین وقتی شمارنده‌ها را در <code>leaf</code> چاپ کنیم، مشاهده خواهیم کرد که <code>strong_count</code> آن برابر با ۲ است، زیرا <code>branch</code> اکنون یک کلون از <code>Rc&lt;Node&gt;</code> مربوط به <code>leaf</code> را در <code>branch.children</code> نگه می‌دارد، اما مقدار <code>weak_count</code> آن همچنان ۰ باقی می‌ماند.</p>
-<p>وقتی دامنه داخلی به پایان می‌رسد، <code>branch</code> از دامنه خارج می‌شود و شمارش قوی
-<code>Rc&lt;Node&gt;</code> به 0 کاهش می‌یابد، بنابراین <code>Node</code> آن حذف می‌شود. شمارش ضعیف 1 از
-<code>leaf.parent</code> تأثیری بر اینکه آیا <code>Node</code> حذف می‌شود ندارد، بنابراین هیچ نشت
-حافظه‌ای نخواهیم داشت!</p>
-<p>اگر بعد از پایان بلاک (scope) تلاش کنیم به والد <code>leaf</code> دسترسی پیدا کنیم، دوباره مقدار <code>None</code> دریافت خواهیم کرد. در انتهای برنامه، مقدار <code>strong_count</code> برای <code>Rc&lt;Node&gt;</code> در <code>leaf</code> برابر با ۱ و مقدار <code>weak_count</code> برابر با ۰ خواهد بود، زیرا متغیر <code>leaf</code> اکنون تنها رفرنس به آن <code>Rc&lt;Node&gt;</code> است.</p>
-<p>تمام منطق مدیریت شمارش‌ها و حذف مقدار درون <code>Rc&lt;T&gt;</code> و <code>Weak&lt;T&gt;</code> و پیاده‌سازی‌های
-ویژگی <code>Drop</code> آن‌ها تعبیه شده است. با مشخص کردن اینکه رابطه از یک فرزند به والد
-آن باید یک ارجاع <code>Weak&lt;T&gt;</code> باشد در تعریف <code>Node</code>، می‌توانید گره‌های والد را
-به گره‌های فرزند و بالعکس ارجاع دهید بدون ایجاد یک چرخه ارجاعی و نشت حافظه.</p>
+<p>پس از ساخت <code>leaf</code>، شمار قوی آن ۱ و شمار ضعیف آن صفر است. در حوزهٔ درونی، <code>branch</code> را می‌سازیم و به <code>leaf</code> پیوند می‌دهیم. شمار قوی <code>branch</code> برابر ۱ و شمار ضعیف آن هم ۱ است، چون <code>leaf.parent</code> یک <code>Weak&lt;Node&gt;</code> به آن دارد. شمار قوی <code>leaf</code> به ۲ می‌رسد، چون <code>branch.children</code> اشاره‌گر قوی دیگری به آن دارد. شمار ضعیف <code>leaf</code> همچنان صفر است.</p>
+<p>با پایان حوزهٔ درونی، <code>branch</code> از حوزه خارج می‌شود و شمار قویِ آن به صفر می‌رسد. پس مقدار <code>Node</code> پاک‌سازی می‌شود. مرجع ضعیفِ <code>leaf.parent</code> مانع این پاک‌سازی نیست و تا زمان پاک‌سازی خودش فقط تخصیص پشتیبان را نگه می‌دارد. این پیوند موجب نشت حافظه نمی‌شود.</p>
+<p>اگر پس از پایان حوزه دوباره والد <code>leaf</code> را بخواهیم، <code>upgrade</code> دوباره <code>None</code> می‌دهد. در پایان برنامه شمار قوی <code>leaf</code> دوباره ۱ و شمار ضعیف آن صفر است، چون تنها اشاره‌گر مالکِ باقی‌مانده در متغیر <code>leaf</code> است.</p>
+<p>منطق شمارش و پاک‌سازی در <code>Rc&lt;T&gt;</code> و <code>Weak&lt;T&gt;</code> و پیاده‌سازی <code>Drop</code> آن‌ها قرار دارد. با تعریف پیوند فرزند به والد به‌صورت <code>Weak&lt;T&gt;</code>، والد و فرزند می‌توانند به یکدیگر اشاره کنند، بدون اینکه مالکیت چرخه‌ای بسازند و حافظه نشت کند.</p>
+<p><a id="chapter-15-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>این فصل نحوه استفاده از اسمارت پوینترها برای ارائه تضمین‌ها و مبادلات متفاوت
-از آنچه که راست به طور پیش‌فرض با ارجاع‌های معمولی ارائه می‌دهد را پوشش داد.
-نوع <code>Box&lt;T&gt;</code> دارای اندازه مشخصی است و به داده‌های تخصیص‌یافته در heap اشاره می‌کند.
-نوع <code>Rc&lt;T&gt;</code> تعداد ارجاع‌ها به داده‌ها در heap را پیگیری می‌کند تا داده‌ها بتوانند
-چندین مالک داشته باشند. نوع <code>RefCell&lt;T&gt;</code> با تغییرپذیری داخلی خود به ما نوعی
-می‌دهد که می‌توانیم زمانی که به یک نوع غیرقابل‌تغییر نیاز داریم اما باید مقدار
-درونی آن نوع را تغییر دهیم، استفاده کنیم؛ همچنین قوانین وام‌دهی را در زمان اجرا
-به جای زمان کامپایل اعمال می‌کند.</p>
-<p>همچنین، ویژگی‌های <code>Deref</code> و <code>Drop</code> که بسیاری از قابلیت‌های اسمارت پوینترها را
-ممکن می‌سازند، مورد بحث قرار گرفتند. ما چرخه‌های ارجاعی که می‌توانند باعث
-نشت حافظه شوند و نحوه جلوگیری از آن‌ها با استفاده از <code>Weak&lt;T&gt;</code> را بررسی کردیم.</p>
-<p>اگر این فصل علاقه شما را برانگیخته و می‌خواهید اسمارت پوینترهای خود را پیاده‌سازی
-کنید، به <a href="../nomicon/index.html">“The Rustonomicon”</a> برای اطلاعات مفید بیشتر مراجعه کنید.</p>
-<p>در فصل بعدی، درباره همزمانی (concurrency) در راست صحبت خواهیم کرد. حتی با
-چند اسمارت پوینتر جدید نیز آشنا خواهید شد.</p>
+<p>در این فصل دیدیم چگونه اشاره‌گرهای هوشمند تضمین‌ها و هزینه‌هایی متفاوت با مرجع‌های معمولی دارند. <code>Box&lt;T&gt;</code> در مثال‌های این فصل اندازه‌ای معلوم دارد و به دادهٔ تخصیص‌یافته روی هیپ اشاره می‌کند. <code>Rc&lt;T&gt;</code> شمار مرجع‌های مالک به دادهٔ روی هیپ را نگه می‌دارد تا داده بتواند چند مالک داشته باشد. تغییرپذیری درونیِ <code>RefCell&lt;T&gt;</code> اجازه می‌دهد مقدار درونی را از راه مرجعی تغییرناپذیر تغییر دهیم. این نوع ناسازگاری قرض‌گیری‌های درونی را در زمان اجرا بررسی می‌کند.</p>
+<p>صفت‌های <code>Deref</code> و <code>Drop</code> بسیاری از قابلیت‌های اشاره‌گرهای هوشمند را فراهم می‌کنند. همچنین دیدیم چرخهٔ مالکیت چگونه باعث نشت حافظه می‌شود و <code>Weak&lt;T&gt;</code> چگونه جلوی آن را می‌گیرد.</p>
+<p>اگر می‌خواهید اشاره‌گر هوشمند خودتان را پیاده‌سازی کنید، برای اطلاعات بیشتر به <a href="https://doc.rust-lang.org/nomicon/">راستونومیکون</a> مراجعه کنید.</p>
+<p>در فصل بعد دربارهٔ هم‌روندی در راست می‌خوانید و با چند اشاره‌گر هوشمند دیگر آشنا می‌شوید.</p>
 
                     </main>
 
@@ -572,22 +498,6 @@ children: RefCell { value: [] } }] } })
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -606,7 +516,6 @@ children: RefCell { value: [] } }] } })
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

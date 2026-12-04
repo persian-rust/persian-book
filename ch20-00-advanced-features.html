@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,23 +160,18 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="advanced-features"><a class="header" href="#advanced-features">Advanced Features</a></h1>
-<p>تا اینجا، با پرکاربردترین بخش‌های زبان برنامه‌نویسی Rust آشنا شده‌اید.
-قبل از این‌که به یک پروژه‌ی دیگر بپردازیم، در فصل ۲۱ به چند جنبه از زبان نگاه خواهیم کرد
-که ممکن است گهگاه با آن‌ها مواجه شوید، اما شاید هر روز از آن‌ها استفاده نکنید.
-می‌توانید این فصل را به عنوان یک مرجع زمانی استفاده کنید که با موارد ناشناخته‌ای روبه‌رو می‌شوید.
-ویژگی‌های مطرح شده در این فصل در موقعیت‌های بسیار خاص کاربرد دارند.
-اگرچه ممکن است به‌ندرت به سراغ آن‌ها بروید،
-اما می‌خواهیم اطمینان حاصل کنیم که بر تمام قابلیت‌هایی که Rust ارائه می‌دهد تسلط دارید.</p>
-<p>در این فصل، ما به موضوعات زیر خواهیم پرداخت:</p>
+                        <p><a id="advanced-features"></a></p>
+<h1 id="قابلیتهای-پیشرفته"><a class="header" href="#قابلیتهای-پیشرفته">قابلیت‌های پیشرفته</a></h1>
+<p>تا اینجا با پرکاربردترین بخش‌های زبان راست آشنا شده‌اید. پیش از آغاز پروژهٔ فصل ۲۱، چند قابلیت را بررسی می‌کنیم که شاید هر روز به کار نبرید، اما گاهی با آن‌ها روبه‌رو می‌شوید. می‌توانید هنگام برخورد با موارد ناآشنا به این فصل رجوع کنید. قابلیت‌های این فصل برای موقعیت‌های خاص مفیدند. حتی اگر به‌ندرت از آن‌ها استفاده کنید، آشنایی با آن‌ها تصویر کامل‌تری از امکانات راست به شما می‌دهد.</p>
+<p>در این فصل این موضوع‌ها را بررسی می‌کنیم:</p>
 <ul>
-<li>Unsafe Rust: چگونه می‌توان از برخی از تضمین‌های راست چشم‌پوشی کرد و مسئولیت تضمین دستی این موارد را بر عهده گرفت.</li>
-<li>Advanced traits: نوع‌های مرتبط (associated types)، پارامترهای نوع پیش‌فرض، نحو کاملاً واجد شرایط، ابر traits (supertraits)، و الگوی newtype در رابطه با traits.</li>
-<li>Advanced types: بیشتر درباره الگوی newtype، نام مستعار نوع (type aliases)، نوع never، و نوع‌های با اندازه پویا.</li>
-<li>Advanced functions and closures: اشاره‌گر (Pointer)های تابع و بازگرداندن closures.</li>
-<li>Macros: روش‌هایی برای تعریف کدی که در زمان کامپایل کد بیشتری تعریف می‌کند.</li>
+<li>راست ناایمن (Unsafe Rust): چگونه از برخی تضمین‌های راست صرف‌نظر کنیم و مسئولیت حفظ دستی آن‌ها را بر عهده بگیریم</li>
+<li>صفت‌های پیشرفته: نوع‌های وابسته، پارامترهای نوعِ پیش‌فرض، نحو با مسیر کامل، ابرصفت‌ها و کاربرد الگوی نوع تازه (newtype) در صفت‌ها</li>
+<li>نوع‌های پیشرفته: جزئیات بیشتر دربارهٔ الگوی نوع تازه، نام‌های مستعار نوع، نوع هرگز (<code>!</code>) و نوع‌های با اندازهٔ پویا</li>
+<li>توابع و بستارهای پیشرفته: اشاره‌گرهای تابع و بازگرداندن بستار</li>
+<li>ماکروها: تعریف کدی که در زمان کامپایل کد دیگری تولید می‌کند</li>
 </ul>
-<p>این یک مجموعه گسترده از ویژگی‌های راست است که برای همه چیزی در آن وجود دارد! بیایید شروع کنیم!</p>
+<p>این قابلیت‌ها کاربردهای گوناگونی دارند. بررسی آن‌ها را آغاز می‌کنیم.</p>
 
                     </main>
 
@@ -230,22 +202,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -264,7 +220,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

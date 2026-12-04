@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,9 +160,17 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="وارد-کردن-مسیرها-به-محدوده-با-کلمه-کلیدی-use"><a class="header" href="#وارد-کردن-مسیرها-به-محدوده-با-کلمه-کلیدی-use">وارد کردن مسیرها به محدوده با کلمه کلیدی <code>use</code></a></h2>
-<p>نوشتن مسیرهای کامل برای فراخوانی توابع می‌تواند خسته‌کننده و تکراری باشد. در لیستینگ 7-7، چه مسیر مطلق یا نسبی را برای تابع <code>add_to_waitlist</code> انتخاب کنیم، هر بار که بخواهیم این تابع را فراخوانی کنیم باید <code>front_of_house</code> و <code>hosting</code> را نیز مشخص کنیم. خوشبختانه، راهی برای ساده‌تر کردن این فرآیند وجود دارد: می‌توانیم یک میانبر به یک مسیر با استفاده از کلمه کلیدی <code>use</code> ایجاد کنیم و سپس در هر جای دیگر محدوده، از نام کوتاه‌تر استفاده کنیم.</p>
-<p>در لیستینگ 7-11، ماژول <code>crate::front_of_house::hosting</code> را به محدوده تابع <code>eat_at_restaurant</code> می‌آوریم تا فقط نیاز به مشخص کردن <code>hosting::add_to_waitlist</code> برای فراخوانی تابع <code>add_to_waitlist</code> در <code>eat_at_restaurant</code> داشته باشیم.</p>
+                        <p><a id="bringing-paths-into-scope-with-the-use-keyword"></a></p>
+<h2 id="آوردن-مسیرها-به-دامنه-با-use"><a class="header" href="#آوردن-مسیرها-به-دامنه-با-use">آوردن مسیرها به دامنه با <code>use</code></a></h2>
+<p>نوشتن مسیر کامل در هر فراخوانی تکراری است. در مثال ۷-۷،
+چه مسیر مطلق را انتخاب کنیم و چه مسیر نسبی را، هر بار
+باید <code>front_of_house</code> و <code>hosting</code> را بنویسیم. با <code>use</code>
+می‌توانیم یک بار برای مسیر میانبر بسازیم و پس از آن در همان
+دامنه از نام کوتاه‌تر استفاده کنیم.</p>
+<p>در مثال ۷-۱۱، ماژول <code>crate::front_of_house::hosting</code> را به
+دامنه‌ای می‌آوریم که <code>eat_at_restaurant</code> به آن دسترسی دارد.
+حالا در این تابع برای فراخوانی <code>add_to_waitlist</code> کافی است
+<code>hosting::add_to_waitlist</code> بنویسیم.</p>
 <figure class="listing" id="listing-7-11">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness">mod front_of_house {
@@ -199,10 +184,16 @@ use crate::front_of_house::hosting;
 pub fn eat_at_restaurant() {
     hosting::add_to_waitlist();
 }</code></pre>
-<figcaption><a href="#listing-7-11">Listing 7-11</a>: وارد کردن یک ماژول به محدوده با <code>use</code></figcaption>
+<figcaption><a href="#listing-7-11">Listing 7-11</a>: آوردن ماژول به دامنه با <code>use</code></figcaption>
 </figure>
-<p>اضافه کردن <code>use</code> و یک مسیر در یک محدوده مشابه ایجاد یک لینک نمادین در فایل‌سیستم است. با اضافه کردن <code>use crate::front_of_house::hosting</code> در ریشه جعبه (crate)، <code>hosting</code> اکنون یک نام معتبر در آن محدوده است، درست مانند اینکه ماژول <code>hosting</code> در ریشه جعبه (crate) تعریف شده باشد. مسیرهایی که با <code>use</code> به محدوده آورده می‌شوند مانند هر مسیر دیگری حریم خصوصی را بررسی می‌کنند.</p>
-<p>توجه کنید که <code>use</code> فقط میانبر را برای محدوده خاصی که در آن <code>use</code> استفاده شده ایجاد می‌کند. لیستینگ 7-12 تابع <code>eat_at_restaurant</code> را به یک زیرماژول جدید به نام <code>customer</code> منتقل می‌کند که سپس یک محدوده متفاوت از دستور <code>use</code> است، بنابراین بدنه تابع کامپایل نمی‌شود.</p>
+<p>آوردن مسیر با <code>use</code> شبیه ساختن پیوند نمادین در سامانهٔ فایل
+است. با <code>use crate::front_of_house::hosting</code> در ریشهٔ crate،
+نام <code>hosting</code> در آن دامنه معتبر می‌شود، گویی ماژول همان‌جا
+تعریف شده است. قواعد دسترسی برای مسیرهای <code>use</code> هم برقرارند.</p>
+<p>میانبر در همان دامنه‌ای ساخته می‌شود که <code>use</code> در آن آمده است.
+در مثال ۷-۱۲، تابع <code>eat_at_restaurant</code> به ماژول فرزند
+<code>customer</code> منتقل شده است. دامنهٔ این تابع با دامنهٔ <code>use</code>
+فرق دارد و بدنه‌اش کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-7-12">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness does_not_compile ignore">mod front_of_house {
@@ -218,17 +209,19 @@ mod customer {
         hosting::add_to_waitlist();
     }
 }</code></pre>
-<figcaption><a href="#listing-7-12">Listing 7-12</a>: دستور <code>use</code> تنها در همان حوزه‌ای (scope) اعمال می‌شود که در آن قرار دارد</figcaption>
+<figcaption><a href="#listing-7-12">Listing 7-12</a>: دستور <code>use</code> نام را به دامنهٔ خودش می‌آورد</figcaption>
 </figure>
-<p>خطای کامپایلر نشان می‌دهد که میانبر دیگر در ماژول <code>customer</code> اعمال نمی‌شود:</p>
+<p>پیام کامپایلر نشان می‌دهد که نام کوتاه در <code>customer</code> در
+دسترس نیست.</p>
 <pre><code class="language-console">$ cargo build
    Compiling restaurant v0.1.0 (file:///projects/restaurant)
-error[E0433]: failed to resolve: use of undeclared crate or module `hosting`
+error[E0433]: cannot find module or crate `hosting` in this scope
   --&gt; src/lib.rs:11:9
    |
 11 |         hosting::add_to_waitlist();
-   |         ^^^^^^^ use of undeclared crate or module `hosting`
+   |         ^^^^^^^ use of unresolved module or unlinked crate `hosting`
    |
+   = help: if you wanted to use a crate named `hosting`, use `cargo add hosting` to add it to your `Cargo.toml`
 help: consider importing this module through its public re-export
    |
 10 +     use crate::hosting;
@@ -240,15 +233,22 @@ warning: unused import: `crate::front_of_house::hosting`
 7 | use crate::front_of_house::hosting;
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
-  = note: `#[warn(unused_imports)]` on by default
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 For more information about this error, try `rustc --explain E0433`.
 warning: `restaurant` (lib) generated 1 warning
 error: could not compile `restaurant` (lib) due to 1 previous error; 1 warning emitted
 </code></pre>
-<p>توجه کنید که همچنین یک هشدار وجود دارد که <code>use</code> دیگر در محدوده خود استفاده نمی‌شود! برای رفع این مشکل، دستور <code>use</code> را نیز به داخل ماژول <code>customer</code> منتقل کنید، یا میانبر را در ماژول والد با <code>super::hosting</code> در داخل ماژول <code>customer</code> ارجاع دهید.</p>
-<h3 id="ایجاد-مسیرهای-use-به-صورت-ایدیوماتیک"><a class="header" href="#ایجاد-مسیرهای-use-به-صورت-ایدیوماتیک">ایجاد مسیرهای <code>use</code> به صورت ایدیوماتیک</a></h3>
-<p>در لیستینگ 7-11، ممکن است این سوال پیش بیاید که چرا ما <code>use crate::front_of_house::hosting</code> را مشخص کرده‌ایم و سپس <code>hosting::add_to_waitlist</code> را در <code>eat_at_restaurant</code> فراخوانی کرده‌ایم، به جای اینکه مسیر <code>use</code> را تا تابع <code>add_to_waitlist</code> مشخص کنیم تا همان نتیجه را به دست آوریم، همان‌طور که در لیستینگ 7-13 نشان داده شده است.</p>
+<p>کامپایلر همچنین هشدار می‌دهد که <code>use</code> در دامنهٔ خودش
+استفاده نشده است. برای رفع مشکل، <code>use</code> را هم به
+<code>customer</code> ببرید یا از داخل فرزند با <code>super::hosting</code>
+به نامی ارجاع دهید که در والد وارد شده است.</p>
+<p><a id="creating-idiomatic-use-paths"></a></p>
+<h3 id="شیوهٔ-رایج-نوشتن-مسیرهای-use"><a class="header" href="#شیوهٔ-رایج-نوشتن-مسیرهای-use">شیوهٔ رایج نوشتن مسیرهای <code>use</code></a></h3>
+<p>شاید بپرسید چرا در مثال ۷-۱۱، <code>use crate::front_of_house::hosting</code>
+را نوشتیم و سپس <code>hosting::add_to_waitlist</code> را فرا خواندیم.
+مسیر <code>use</code> می‌تواند تا خود تابع ادامه داشته باشد و همان
+نتیجه را بدهد، مانند مثال ۷-۱۳.</p>
 <figure class="listing" id="listing-7-13">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness">mod front_of_house {
@@ -262,10 +262,16 @@ use crate::front_of_house::hosting::add_to_waitlist;
 pub fn eat_at_restaurant() {
     add_to_waitlist();
 }</code></pre>
-<figcaption><a href="#listing-7-13">Listing 7-13</a>: وارد کردن تابع <code>add_to_waitlist</code> به محدوده با <code>use</code> که غیر ایدیوماتیک است</figcaption>
+<figcaption><a href="#listing-7-13">Listing 7-13</a>: وارد کردن مستقیم تابع <code>add_to_waitlist</code> با <code>use</code> که شیوهٔ رایج نیست</figcaption>
 </figure>
-<p>اگرچه هم لیستینگ 7-11 و هم لیستینگ 7-13 کار مشابهی انجام می‌دهند، لیستینگ 7-11 روش ایدیوماتیک برای وارد کردن یک تابع به محدوده با <code>use</code> است. وارد کردن ماژول والد تابع با <code>use</code> به این معنا است که باید ماژول والد را هنگام فراخوانی تابع مشخص کنیم. مشخص کردن ماژول والد هنگام فراخوانی تابع نشان می‌دهد که تابع به صورت محلی تعریف نشده است، در حالی که همچنان تکرار مسیر کامل را به حداقل می‌رساند. کد موجود در لیستینگ 7-13 مشخص نمی‌کند که <code>add_to_waitlist</code> کجا تعریف شده است.</p>
-<p>از طرف دیگر، وقتی ساختارها، enumها، و سایر آیتم‌ها را با <code>use</code> وارد می‌کنیم، ایدیوماتیک است که مسیر کامل را مشخص کنیم. لیستینگ 7-14 روش ایدیوماتیک برای وارد کردن ساختار <code>HashMap</code> از کتابخانه استاندارد به محدوده جعبه (crate) باینری را نشان می‌دهد.</p>
+<p>هر دو شکل کار می‌کنند، اما شیوهٔ رایج برای تابع، آوردن ماژول
+والد با <code>use</code> است. ذکر والد در محل فراخوانی نشان می‌دهد که
+تابع همان‌جا تعریف نشده است، بی‌آنکه لازم باشد مسیر کامل را
+تکرار کنیم. در مثال ۷-۱۳، محل تعریف تابع از فراخوانی معلوم نیست.</p>
+<p>برای ساختارها، نوع‌های شمارشی و اجزای دیگر، رسم بر این است
+که مسیر کامل را بنویسیم. مثال ۷-۱۴ شیوهٔ رایج آوردن
+<code>HashMap</code> از کتابخانهٔ استاندارد به دامنهٔ crate دودویی را
+نشان می‌دهد.</p>
 <figure class="listing" id="listing-7-14">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::collections::HashMap;
@@ -274,10 +280,14 @@ fn main() {
     let mut map = HashMap::new();
     map.insert(1, 2);
 }</code></pre></pre>
-<figcaption><a href="#listing-7-14">Listing 7-14</a>: وارد کردن <code>HashMap</code> به محدوده به روش ایدیوماتیک</figcaption>
+<figcaption><a href="#listing-7-14">Listing 7-14</a>: آوردن <code>HashMap</code> به دامنه به شیوهٔ رایج</figcaption>
 </figure>
-<p>هیچ دلیل قوی پشت این عرف نیست: این فقط کنوانسیونی است که در جامعه Rust به وجود آمده و افراد به خواندن و نوشتن کد Rust به این روش عادت کرده‌اند.</p>
-<p>استثنای این عرف زمانی است که دو آیتم با نام یکسان را با دستورات <code>use</code> وارد محدوده می‌کنیم، زیرا Rust این اجازه را نمی‌دهد. لیستینگ 7-15 نشان می‌دهد که چگونه دو نوع <code>Result</code> را که نام یکسانی دارند اما از ماژول‌های والد متفاوتی می‌آیند وارد محدوده کنیم و چگونه به آن‌ها ارجاع دهیم.</p>
+<p>دلیل فنی الزام‌آوری برای این رسم وجود ندارد. این قراردادی
+است که در جامعهٔ Rust جا افتاده است.</p>
+<p>اگر دو جزء هم‌نام باشند، نمی‌توان هر دو را با همان نام به
+یک دامنه آورد. در مثال ۷-۱۵ می‌بینید چگونه دو نوع هم‌نام
+<code>Result</code> را از دو ماژول متفاوت وارد کنیم و به هر یک
+ارجاع دهیم.</p>
 <figure class="listing" id="listing-7-15">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::fmt;
@@ -292,11 +302,17 @@ fn function2() -&gt; io::Result&lt;()&gt; {
     // --snip--
 <span class="boring">    Ok(())
 </span>}</code></pre>
-<figcaption><a href="#listing-7-15">Listing 7-15</a>: وارد کردن دو نوع با نام یکسان به یک محدوده نیازمند استفاده از ماژول‌های والد آن‌ها است.</figcaption>
+<figcaption><a href="#listing-7-15">Listing 7-15</a>: تمایز دو نوع هم‌نام در یک دامنه با نام ماژول‌های والد</figcaption>
 </figure>
-<p>همان‌طور که می‌بینید، استفاده از ماژول‌های والد دو نوع <code>Result</code> را از هم متمایز می‌کند. اگر به جای آن <code>use std::fmt::Result</code> و <code>use std::io::Result</code> مشخص کنیم، دو نوع <code>Result</code> در یک محدوده خواهیم داشت و Rust نمی‌تواند بفهمد منظور ما از <code>Result</code> کدام است.</p>
-<h3 id="ارائه-نامهای-جدید-با-کلمه-کلیدی-as"><a class="header" href="#ارائه-نامهای-جدید-با-کلمه-کلیدی-as">ارائه نام‌های جدید با کلمه کلیدی <code>as</code></a></h3>
-<p>یک راه‌حل دیگر برای مشکل وارد کردن دو نوع با نام یکسان به یک محدوده با <code>use</code> این است که پس از مسیر، با استفاده از <code>as</code> یک نام محلی جدید یا <em>نام مستعار</em> برای نوع مشخص کنیم. لیستینگ 7-16 راه دیگری برای نوشتن کد در لیستینگ 7-15 را نشان می‌دهد که در آن یکی از دو نوع <code>Result</code> را با استفاده از <code>as</code> تغییر نام داده‌ایم.</p>
+<p>نام ماژول‌های والد دو <code>Result</code> را از هم متمایز می‌کند.
+اگر <code>use std::fmt::Result</code> و <code>use std::io::Result</code> را
+بنویسیم، نام <code>Result</code> دوبار در یک دامنه تعریف می‌شود و
+Rust نمی‌تواند تشخیص دهد کدام را می‌خواهیم.</p>
+<h3 id="انتخاب-نام-تازه-با-as"><a class="header" href="#انتخاب-نام-تازه-با-as">انتخاب نام تازه با <code>as</code></a></h3>
+<p>راه دیگر برای آوردن دو نوع هم‌نام به دامنه این است که پس از
+مسیر، <code>as</code> و یک <em>نام مستعار</em> (alias) بنویسیم. مثال ۷-۱۶
+همان کار مثال ۷-۱۵ را با نام دیگری برای یکی از
+<code>Result</code>ها انجام می‌دهد.</p>
 <figure class="listing" id="listing-7-16">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::fmt::Result;
@@ -311,17 +327,21 @@ fn function2() -&gt; IoResult&lt;()&gt; {
     // --snip--
 <span class="boring">    Ok(())
 </span>}</code></pre>
-<figcaption><a href="#listing-7-16">Listing 7-16</a>: تغییر نام یک نوع هنگام وارد کردن به محدوده با کلمه کلیدی <code>as</code></figcaption>
+<figcaption><a href="#listing-7-16">Listing 7-16</a>: انتخاب نام محلی تازه برای نوع با <code>as</code> هنگام آوردن آن به دامنه</figcaption>
 </figure>
-<p>در دستور دوم <code>use</code>، ما نام جدید <code>IoResult</code> را برای نوع <code>std::io::Result</code> انتخاب کردیم، که با نوع <code>Result</code> از <code>std::fmt</code> که آن را نیز وارد محدوده کرده‌ایم، تضاد نخواهد داشت. هر دو لیستینگ 7-15 و 7-16 ایدیوماتیک در نظر گرفته می‌شوند، بنابراین انتخاب با شماست!</p>
-<h3 id="دوباره-صادر-کردن-نامها-با-pub-use"><a class="header" href="#دوباره-صادر-کردن-نامها-با-pub-use">دوباره صادر کردن نام‌ها با <code>pub use</code></a></h3>
-<p>وقتی با استفاده از کلیدواژه‌ی <code>use</code> یک نام را وارد حوزه‌ای می‌کنیم،<br />
-آن نام تنها در همان حوزه خصوصی است که در آن وارد شده است.<br />
-برای این‌که کد خارج از آن حوزه نیز بتواند به آن نام دسترسی داشته باشد،<br />
-انگار که در همان حوزه تعریف شده است، می‌توانیم <code>pub</code> و <code>use</code> را با هم ترکیب کنیم.<br />
-این تکنیک <em>re-exporting</em> نامیده می‌شود، زیرا در حالی که یک آیتم را وارد حوزه می‌کنیم،<br />
-همزمان آن را برای دیگران نیز قابل دسترس می‌کنیم تا بتوانند آن را وارد حوزه‌ی خود کنند.</p>
-<p>لیستینگ 7-17 کد موجود در لیستینگ 7-11 را با تغییر دستور <code>use</code> در ماژول ریشه به <code>pub use</code> نشان می‌دهد.</p>
+<p>در دستور دوم، نام <code>IoResult</code> را برای <code>std::io::Result</code>
+انتخاب کرده‌ایم تا با <code>Result</code> از <code>std::fmt</code> تداخل نداشته
+باشد. هر دو روش رایج‌اند و انتخاب با شماست.</p>
+<p><a id="re-exporting-names-with-pub-use"></a></p>
+<h3 id="بازصادر-کردن-نامها-با-pub-use"><a class="header" href="#بازصادر-کردن-نامها-با-pub-use">بازصادر کردن نام‌ها با <code>pub use</code></a></h3>
+<p>نامی که با <code>use</code> به دامنه می‌آوریم به‌طور پیش‌فرض خصوصی
+است. برای اینکه کد بیرونی بتواند طوری به نام ارجاع دهد
+که گویی در همان دامنه تعریف شده، <code>pub</code> و <code>use</code> را
+ترکیب می‌کنیم. به این کار <em>بازصادر کردن</em> (re-exporting)
+می‌گوییم، چون هم جزء را به دامنهٔ خود می‌آوریم و هم آن را
+برای وارد کردن به دامنهٔ دیگران در دسترس می‌گذاریم.</p>
+<p>در مثال ۷-۱۷، <code>use</code> ماژول ریشه در مثال ۷-۱۱ به
+<code>pub use</code> تغییر کرده است.</p>
 <figure class="listing" id="listing-7-17">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness">mod front_of_house {
@@ -335,37 +355,55 @@ pub use crate::front_of_house::hosting;
 pub fn eat_at_restaurant() {
     hosting::add_to_waitlist();
 }</code></pre>
-<figcaption><a href="#listing-7-17">Listing 7-17</a>: در دسترس قرار دادن یک نام برای هر کدی که از محدوده جدید استفاده می‌کند با <code>pub use</code></figcaption>
+<figcaption><a href="#listing-7-17">Listing 7-17</a>: دسترسی به نام از دامنه‌ای تازه با <code>pub use</code></figcaption>
 </figure>
-<p>قبل از این تغییر، کد خارجی باید تابع <code>add_to_waitlist</code> را با استفاده از مسیر <code>restaurant::front_of_house::hosting::add_to_waitlist()</code> فراخوانی می‌کرد، که همچنین نیاز داشت ماژول <code>front_of_house</code> به عنوان <code>pub</code> علامت‌گذاری شود. حالا که این <code>pub use</code> ماژول <code>hosting</code> را از ماژول ریشه دوباره صادر کرده است، کد خارجی می‌تواند از مسیر <code>restaurant::hosting::add_to_waitlist()</code> استفاده کند.</p>
-<p>Re-exporting زمانی مفید است که ساختار داخلی کد شما با نحوه‌ی تفکر برنامه‌نویسانی که از کد شما استفاده می‌کنند درباره‌ی دامنه، متفاوت باشد.
-برای مثال، در این تمثیل رستوران، کسانی که رستوران را اداره می‌کنند درباره‌ی «بخش جلویی» (front of house) و «بخش پشتی» (back of house) فکر می‌کنند.
-اما مشتریانی که به رستوران می‌آیند احتمالاً درباره‌ی قسمت‌های رستوران با چنین اصطلاحاتی فکر نمی‌کنند.
-با استفاده از <code>pub use</code> می‌توانیم کد خود را با یک ساختار بنویسیم ولی ساختاری متفاوت را در معرض استفاده قرار دهیم.
-این کار باعث می‌شود کتابخانه‌ی ما هم برای برنامه‌نویسانی که روی کتابخانه کار می‌کنند و هم برای برنامه‌نویسانی که از آن استفاده می‌کنند، به‌خوبی سازمان‌دهی شده باشد.
-در فصل ۱۴، در بخش <a href="ch14-02-publishing-to-crates-io.html#exporting-a-convenient-public-api-with-pub-use">“صادرات یک API عمومی راحت با استفاده از <code>pub use</code>”</a><!-- ignore -->،
-مثال دیگری از <code>pub use</code> و تأثیر آن بر مستندات crate شما را بررسی خواهیم کرد.</p>
-<h3 id="استفاده-از-بستههای-خارجی"><a class="header" href="#استفاده-از-بستههای-خارجی">استفاده از بسته‌های خارجی</a></h3>
-<p>در فصل ۲، ما یک پروژه بازی حدس‌زنی برنامه‌ریزی کردیم که از یک بسته خارجی به نام <code>rand</code> برای تولید اعداد تصادفی استفاده می‌کرد. برای استفاده از <code>rand</code> در پروژه خود، این خط را به <em>Cargo.toml</em> اضافه کردیم:</p>
+<p>پیش از این تغییر، کد بیرونی برای فراخوانی تابع باید مسیر
+<code>restaurant::front_of_house::hosting::add_to_waitlist()</code>
+را به کار می‌برد، که مستلزم عمومی کردن <code>front_of_house</code>
+بود. حالا که <code>pub use</code> ماژول <code>hosting</code> را از ریشه
+بازصادر می‌کند، کد بیرونی می‌تواند مسیر
+<code>restaurant::hosting::add_to_waitlist()</code> را به کار ببرد.</p>
+<p>بازصادر کردن زمانی به کار می‌آید که ساختار داخلی کد با
+دید کاربران کتابخانه به حوزهٔ مسئله فرق دارد. در مثال
+رستوران، گردانندگان از «بخش پذیرایی» و «بخش پشتیبانی»
+حرف می‌زنند، اما مشتریان احتمالاً رستوران را این‌گونه
+تقسیم‌بندی نمی‌کنند. با <code>pub use</code> می‌توان کد را با
+یک ساختار نوشت و ساختار دیگری را در API در دسترس گذاشت.
+به این ترتیب، کتابخانه هم برای توسعه‌دهندگان آن و هم
+برای کاربرانش منظم می‌ماند. در بخش
+<a href="ch14-02-publishing-to-crates-io.html#exporting-a-convenient-public-api">«ارائهٔ API عمومی مناسب»</a><!-- ignore -->
+از فصل ۱۴، مثال دیگری از <code>pub use</code> و اثر آن بر مستندات
+crate می‌بینیم.</p>
+<h3 id="استفاده-از-بستههای-بیرونی"><a class="header" href="#استفاده-از-بستههای-بیرونی">استفاده از بسته‌های بیرونی</a></h3>
+<p>در بازی حدس عدد فصل ۲، برای تولید عدد تصادفی از بستهٔ
+بیرونی <code>rand</code> استفاده کردیم. این خط را به <em>Cargo.toml</em>
+افزودیم.</p>
+<!-- هنگام تغییر نسخهٔ rand، نسخه را در فصل‌های ۱، ۲ و ۱۴ هم هماهنگ کنید.
+* ch01-01-installation.md
+* ch02-00-guessing-game-tutorial.md
+* ch14-03-cargo-workspaces.md
+-->
 <figure class="listing">
 <span class="file-name">Filename: Cargo.toml</span>
-<pre><code class="language-toml">rand = "0.8.5"
+<pre><code class="language-toml">rand = "0.10.1"
 </code></pre>
 </figure>
-<p>اضافه کردن <code>rand</code> به عنوان یک وابستگی در <em>Cargo.toml</em> به Cargo می‌گوید که بسته <code>rand</code> و هرگونه وابستگی را از <a href="https://crates.io/">crates.io</a> دانلود کرده و <code>rand</code> را در پروژه ما در دسترس قرار دهد.</p>
-<p>سپس، برای وارد کردن تعاریف crate <code>rand</code> به حوزه‌ی پکیج خود،
-یک خط <code>use</code> اضافه کردیم که با نام crate، یعنی <code>rand</code>، آغاز شد
-و آیتم‌هایی را که می‌خواستیم وارد حوزه کنیم، فهرست کردیم.
-به یاد داشته باشید که در بخش <a href="ch02-00-guessing-game-tutorial.html#generating-a-random-number">“تولید یک عدد تصادفی”</a><!-- ignore --> در فصل ۲،
-<code>trait</code> مربوط به <code>Rng</code> را وارد حوزه کردیم و تابع <code>rand::thread_rng</code> را فراخوانی نمودیم:</p>
+<p>ثبت <code>rand</code> به‌عنوان وابستگی به Cargo می‌گوید بسته و
+وابستگی‌هایش را از <a href="https://crates.io/">crates.io</a> بگیرد
+و آن را در دسترس پروژه بگذارد.</p>
+<p>سپس با <code>use</code> مسیری نوشتیم که با نام crate، یعنی <code>rand</code>،
+شروع می‌شد و اجزای مورد نیازمان را مشخص می‌کرد. در بخش
+<a href="ch02-00-guessing-game-tutorial.html#generating-a-random-number">«تولید یک عدد تصادفی»</a><!-- ignore --> فصل ۲، اعضای
+<code>rand::prelude</code> را به دامنه آوردیم و <code>rand::rng</code> را
+فرا خواندیم.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
-</span>use rand::Rng;
+</span>use rand::prelude::*;
 
 fn main() {
 <span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span>    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span>    let secret_number = rand::rng().random_range(1..=100);
 <span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -379,27 +417,39 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span>}</code></pre>
-<p>اعضای جامعه Rust بسیاری از بسته‌ها را در <a href="https://crates.io/">crates.io</a> به اشتراک گذاشته‌اند، و وارد کردن هر یک از آن‌ها به بسته شما شامل این مراحل است: فهرست کردن آن‌ها در فایل <em>Cargo.toml</em> بسته شما و استفاده از <code>use</code> برای وارد کردن آیتم‌ها از جعبه (crate) آن‌ها به محدوده.</p>
-<p>توجه داشته باشید که کتابخانه استاندارد <code>std</code> نیز یک جعبه (crate) خارجی برای بسته ما است. از آنجا که کتابخانه استاندارد همراه با زبان Rust ارائه می‌شود، نیازی به تغییر <em>Cargo.toml</em> برای گنجاندن <code>std</code> نداریم. اما برای وارد کردن آیتم‌ها از آن به محدوده بسته خود، باید به آن با <code>use</code> ارجاع دهیم. برای مثال، با <code>HashMap</code> از این خط استفاده می‌کردیم:</p>
+<p>جامعهٔ Rust بسته‌های بسیاری در <a href="https://crates.io/">crates.io</a>
+گذاشته است. برای استفاده از هر یک، آن را در <em>Cargo.toml</em>
+بستهٔ خود ثبت می‌کنیم و اجزای لازم crate آن را با <code>use</code> به
+دامنه می‌آوریم.</p>
+<p>کتابخانهٔ استاندارد <code>std</code> هم crateای بیرون از بستهٔ ماست.
+چون همراه Rust عرضه می‌شود، نیازی نیست آن را در <em>Cargo.toml</em>
+ثبت کنیم. برای آوردن اجزای آن به دامنه می‌توانیم از <code>use</code>
+استفاده کنیم. برای نمونه، <code>HashMap</code> را چنین وارد می‌کنیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use std::collections::HashMap;
 <span class="boring">}</span></code></pre></pre>
-<p>این یک مسیر مطلق است که با <code>std</code>، نام جعبه (crate) کتابخانه استاندارد، شروع می‌شود.</p>
-<h3 id="استفاده-از-مسیرهای-تو-در-تو-برای-سادهسازی-لیستهای-بزرگ-use"><a class="header" href="#استفاده-از-مسیرهای-تو-در-تو-برای-سادهسازی-لیستهای-بزرگ-use">استفاده از مسیرهای تو در تو برای ساده‌سازی لیست‌های بزرگ <code>use</code></a></h3>
-<p>اگر از چندین آیتم تعریف‌شده در یک جعبه (crate) یا ماژول استفاده کنیم، فهرست کردن هر آیتم در خط خود می‌تواند فضای عمودی زیادی در فایل‌های ما اشغال کند. برای مثال، این دو دستور <code>use</code> که در بازی حدس‌زنی در لیستینگ ۲-۴ استفاده کردیم آیتم‌هایی از <code>std</code> را به محدوده می‌آورند:</p>
+<p>این مسیر مطلق با <code>std</code>، نام crate کتابخانهٔ استاندارد، آغاز می‌شود.</p>
+<p><a id="using-nested-paths-to-clean-up-large-use-lists"></a>
+<a id="using-nested-paths-to-clean-up-use-lists"></a></p>
+<h3 id="کوتاه-کردن-فهرست-use-با-مسیرهای-تودرتو"><a class="header" href="#کوتاه-کردن-فهرست-use-با-مسیرهای-تودرتو">کوتاه کردن فهرست <code>use</code> با مسیرهای تودرتو</a></h3>
+<p>اگر چند جزء از یک crate یا ماژول به کار ببریم،
+آوردن هر کدام در خطی جداگانه فضای زیادی می‌گیرد.
+مثلاً در مثال ۲-۴، این دو دستور اجزایی از <code>std</code>
+را وارد می‌کردند.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore"><span class="boring">use rand::Rng;
-</span>// --snip--
+<pre><code class="language-rust ignore">// --snip--
 use std::cmp::Ordering;
 use std::io;
 // --snip--
 <span class="boring">
+</span><span class="boring">use rand::prelude::*;
+</span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -420,10 +470,12 @@ use std::io;
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
 </figure>
-<p>در عوض، می‌توانیم از مسیرهای تو در تو استفاده کنیم تا همان آیتم‌ها را در یک خط به محدوده بیاوریم. این کار را با مشخص کردن بخش مشترک مسیر، به دنبال آن دو نقطه دوبل و سپس یک لیست از بخش‌های متفاوت مسیرها در داخل آکولاد انجام می‌دهیم، همان‌طور که در لیستینگ 7-18 نشان داده شده است.</p>
+<p>با مسیر تودرتو می‌توانیم همان اجزا را در یک خط به دامنه
+بیاوریم. مطابق مثال ۷-۱۸، بخش مشترک را می‌نویسیم و پس
+از <code>::</code>، بخش‌های متفاوت را میان آکولاد می‌گذاریم.</p>
 <figure class="listing" id="listing-7-18">
 <span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore"><span class="boring">use rand::Rng;
+<pre><code class="language-rust ignore"><span class="boring">use rand::prelude::*;
 </span>// --snip--
 use std::{cmp::Ordering, io};
 // --snip--
@@ -431,7 +483,7 @@ use std::{cmp::Ordering, io};
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -453,40 +505,50 @@ use std::{cmp::Ordering, io};
 </span><span class="boring">        Ordering::Equal =&gt; println!("You win!"),
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-7-18">Listing 7-18</a>: مشخص کردن یک مسیر تو در تو برای وارد کردن چندین آیتم با پیشوند مشابه به محدوده</figcaption>
+<figcaption><a href="#listing-7-18">Listing 7-18</a>: آوردن چند جزء با پیشوند مشترک با یک مسیر تودرتو</figcaption>
 </figure>
-<p>در برنامه‌های بزرگ‌تر، وارد کردن بسیاری از آیتم‌ها از یک جعبه (crate) یا ماژول مشابه با استفاده از مسیرهای تو در تو می‌تواند تعداد دستورات <code>use</code> جداگانه مورد نیاز را به طور قابل‌توجهی کاهش دهد.</p>
-<p>ما می‌توانیم در هر سطحی از یک مسیر، از یک مسیر تو در تو استفاده کنیم، که این کار در مواقعی که دو دستور <code>use</code> دارای یک زیرمسیر مشترک هستند، مفید است. برای مثال، لیستینگ 7-19 دو دستور <code>use</code> را نشان می‌دهد: یکی که <code>std::io</code> را به محدوده وارد می‌کند و دیگری که <code>std::io::Write</code> را به محدوده وارد می‌کند.</p>
+<p>در برنامه‌های بزرگ‌تر، مسیرهای تودرتو می‌توانند شمار
+دستورهای جداگانهٔ <code>use</code> برای اجزای یک ماژول یا crate
+را بسیار کم کنند.</p>
+<p>این نحو در هر سطح مسیر کاربرد دارد، از جمله وقتی یک
+مسیر پیشوند مسیر دیگر باشد. مثال ۷-۱۹ دو دستور دارد.
+یکی <code>std::io</code> و دیگری <code>std::io::Write</code> را وارد می‌کند.</p>
 <figure class="listing" id="listing-7-19">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::io;
 use std::io::Write;</code></pre>
-<figcaption><a href="#listing-7-19">Listing 7-19</a>: دو دستور <code>use</code> که یکی زیرمسیر دیگری است</figcaption>
+<figcaption><a href="#listing-7-19">Listing 7-19</a>: دو دستور <code>use</code> که یکی پیشوند مسیر دیگری است</figcaption>
 </figure>
-<p>بخش مشترک این دو مسیر، <code>std::io</code> است که مسیر کامل اولین دستور <code>use</code> را تشکیل می‌دهد. برای ترکیب این دو مسیر به یک دستور <code>use</code>، می‌توانیم از <code>self</code> در مسیر تو در تو استفاده کنیم، همان‌طور که در لیستینگ 7-20 نشان داده شده است.</p>
+<p>بخش مشترک <code>std::io</code> است که کل مسیر اول را هم تشکیل
+می‌دهد. برای ترکیب آن‌ها می‌توانیم مطابق مثال ۷-۲۰ از
+<code>self</code> در مسیر تودرتو استفاده کنیم.</p>
 <figure class="listing" id="listing-7-20">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::io::{self, Write};</code></pre>
-<figcaption><a href="#listing-7-20">Listing 7-20</a>: ترکیب مسیرهای موجود در لیستینگ 7-19 به یک دستور <code>use</code></figcaption>
+<figcaption><a href="#listing-7-20">Listing 7-20</a>: ترکیب مسیرهای مثال ۷-۱۹ در یک دستور <code>use</code></figcaption>
 </figure>
-<p>این خط، <code>std::io</code> و <code>std::io::Write</code> را به محدوده وارد می‌کند.</p>
-<h3 id="عملگر-glob"><a class="header" href="#عملگر-glob">عملگر Glob</a></h3>
-<p>اگر بخواهیم <em>تمام</em> آیتم‌های عمومی تعریف‌شده در یک مسیر را به محدوده وارد کنیم، می‌توانیم آن مسیر را به همراه عملگر <code>*</code> مشخص کنیم:</p>
+<p>این خط هم <code>std::io</code> و هم <code>std::io::Write</code> را به دامنه می‌آورد.</p>
+<p><a id="the-glob-operator"></a></p>
+<h3 id="وارد-کردن-اجزا-با-عملگر-glob"><a class="header" href="#وارد-کردن-اجزا-با-عملگر-glob">وارد کردن اجزا با عملگر glob</a></h3>
+<p>برای آوردن <em>همهٔ</em> اجزای عمومی یک مسیر به دامنه، پس از مسیر
+عملگر glob، یعنی <code>*</code>، را می‌نویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>use std::collections::*;
 <span class="boring">}</span></code></pre></pre>
-<p>این دستور <code>use</code> تمام آیتم‌های عمومی تعریف‌شده در <code>std::collections</code> را وارد حوزه‌ی فعلی می‌کند.
-در استفاده از عملگر glob دقت کنید!
-استفاده از glob می‌تواند باعث شود تشخیص این‌که چه نام‌هایی در حوزه هستند
-و یک نام استفاده‌شده در برنامه از کجا آمده، دشوارتر شود.
-علاوه بر این، اگر وابستگی تغییراتی در تعاریف خود ایجاد کند، آن‌چه شما وارد کرده‌اید نیز تغییر می‌کند،
-که ممکن است هنگام به‌روزرسانی وابستگی، باعث بروز خطای کامپایلر شود—
-برای مثال، اگر وابستگی تعریفی با همان نامی اضافه کند که شما نیز در همان حوزه تعریف کرده‌اید.</p>
-<p>عملگر glob اغلب هنگام تست برای وارد کردن تمام آیتم‌های تحت تست به ماژول <code>tests</code> استفاده می‌شود؛
-در فصل ۱۱ در بخش <a href="ch11-01-writing-tests.html#how-to-write-tests">“چگونه تست بنویسیم”</a><!-- ignore --> درباره‌ی آن صحبت خواهیم کرد.
-همچنین، عملگر glob گاهی در قالب الگوی prelude نیز به‌کار می‌رود؛
-برای اطلاعات بیشتر درباره‌ی این الگو، به <a href="https://doc.rust-lang.org/std/prelude/index.html#other-preludes">مستندات کتابخانه‌ی استاندارد</a><!-- ignore --> مراجعه کنید.</p>
+<p>این دستور همهٔ اجزای عمومی <code>std::collections</code> را به دامنهٔ
+جاری می‌آورد. با احتیاط از glob استفاده کنید، چون تشخیص نام‌های
+در دسترس و محل تعریفشان را دشوارتر می‌کند. با تغییر تعریف‌های
+وابستگی، نام‌های واردشده هم عوض می‌شوند. اگر در نسخهٔ تازهٔ
+وابستگی نامی اضافه شود که با یکی از تعریف‌های همان دامنه
+هم‌نام باشد، به‌روزرسانی می‌تواند به خطای کامپایل بینجامد.</p>
+<p>در آزمون‌ها معمولاً از glob برای آوردن همهٔ اجزای مورد
+آزمون به ماژول <code>tests</code> استفاده می‌شود. در بخش
+<a href="ch11-01-writing-tests.html#how-to-write-tests">«نوشتن آزمون»</a><!-- ignore --> فصل ۱۱
+این کاربرد را می‌بینیم. از glob گاهی در الگوی prelude
+هم استفاده می‌شود. برای اطلاعات بیشتر به
+<a href="https://doc.rust-lang.org/std/prelude/index.html#other-preludes">مستندات کتابخانهٔ استاندارد</a><!-- ignore -->
+مراجعه کنید.</p>
 
                     </main>
 
@@ -517,22 +579,6 @@ use std::io::Write;</code></pre>
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -551,7 +597,6 @@ use std::io::Write;</code></pre>
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

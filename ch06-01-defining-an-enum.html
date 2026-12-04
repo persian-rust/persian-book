@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,11 +160,26 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="تعریف-یک-enum"><a class="header" href="#تعریف-یک-enum">تعریف یک Enum</a></h2>
-<p>در حالی که ساختارها (Structs) روشی برای گروه‌بندی فیلدها و داده‌های مرتبط فراهم می‌کنند، Enumها به شما امکان می‌دهند که بگویید یک مقدار یکی از مجموعه مقادیر ممکن است. به عنوان مثال، ممکن است بخواهیم بگوییم که <code>Rectangle</code> یکی از مجموعه اشکالی است که همچنین شامل <code>Circle</code> و <code>Triangle</code> می‌شود. برای انجام این کار، زبان Rust به ما اجازه می‌دهد تا این امکان‌ها را به‌عنوان یک Enum کدگذاری کنیم.</p>
-<p>بیایید نگاهی به یک موقعیت بیندازیم که ممکن است بخواهیم در کد بیان کنیم و ببینیم چرا Enumها مفیدتر و مناسب‌تر از Structها هستند. فرض کنید باید با آدرس‌های IP کار کنیم. در حال حاضر، دو استاندارد اصلی برای آدرس‌های IP وجود دارد: نسخه چهار و نسخه شش. از آنجا که این تنها حالت‌های ممکن برای آدرس‌های IP هستند که برنامه ما با آن‌ها مواجه خواهد شد، می‌توانیم تمام حالت‌های ممکن را شمارش کنیم، که همین موضوع اساس نام‌گذاری Enumها است.</p>
-<p>هر آدرس IP می‌تواند یا نسخه چهار یا نسخه شش باشد، اما نمی‌تواند به‌طور همزمان هر دو باشد. این ویژگی آدرس‌های IP استفاده از ساختار داده Enum را مناسب می‌کند زیرا مقدار یک Enum می‌تواند فقط یکی از حالت‌هایش باشد. هر دو آدرس نسخه چهار و نسخه شش همچنان اساساً آدرس IP هستند، بنابراین باید هنگام کار با کدی که به هر نوع آدرس IP اعمال می‌شود، به‌عنوان یک نوع یکسان رفتار شوند.</p>
-<p>ما می‌توانیم این مفهوم را در کد با تعریف یک Enumeration به نام <code>IpAddrKind</code> و فهرست کردن انواع ممکن یک آدرس IP، یعنی <code>V4</code> و <code>V6</code>، بیان کنیم. این‌ها حالت‌های Enum هستند:</p>
+                        <p><a id="defining-an-enum"></a>
+<a id="تعریف-یک-enum"></a></p>
+<h2 id="تعریف-نوع-شمارشی"><a class="header" href="#تعریف-نوع-شمارشی">تعریف نوع شمارشی</a></h2>
+<p>با ساختار، فیلدها و داده‌های مرتبط را کنار هم می‌گذاریم، مانند
+<code>width</code> و <code>height</code> در <code>Rectangle</code>. با نوع شمارشی می‌گوییم
+هر مقدار یکی از چند گونهٔ ممکن است. مثلاً می‌توانیم بگوییم
+<code>Rectangle</code> یکی از شکل‌های ممکن در کنار <code>Circle</code> و <code>Triangle</code>
+است. Rust اجازه می‌دهد این امکان‌ها را در یک نوع شمارشی نمایش دهیم.</p>
+<p>موقعیتی را بررسی کنیم که در آن نوع شمارشی از ساختار مناسب‌تر است.
+فرض کنید برنامه باید با نشانی‌های IP کار کند. دو استاندارد اصلی
+نشانی IP نسخهٔ چهار و نسخهٔ شش‌اند. برنامهٔ ما فقط با همین دو گونه
+سروکار دارد، پس می‌توانیم همهٔ گونه‌های ممکن را برشماریم. نام
+«نوع شمارشی» از همین‌جا می‌آید.</p>
+<p>هر نشانی IP یا نسخهٔ چهار است یا نسخهٔ شش. یک نشانی نمی‌تواند
+هم‌زمان از هر دو نسخه باشد. نوع شمارشی برای این وضعیت مناسب
+است، چون هر مقدار فقط یکی از گونه‌هاست. هر دو نسخه همچنان
+نشانی IP هستند و کدی که با هر نوع نشانی IP کار می‌کند باید
+بتواند آن‌ها را مقدارهایی از یک نوع بداند.</p>
+<p>برای بیان این مفهوم در کد، نوع شمارشی <code>IpAddrKind</code> را تعریف
+می‌کنیم و <code>V4</code> و <code>V6</code> را به‌عنوان دو گونهٔ آن می‌نویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024">enum IpAddrKind {
     V4,
     V6,
@@ -202,9 +194,12 @@
 </span><span class="boring">}
 </span><span class="boring">
 </span><span class="boring">fn route(ip_kind: IpAddrKind) {}</span></code></pre></pre>
-<p>اکنون <code>IpAddrKind</code> یک نوع داده سفارشی است که می‌توانیم در قسمت‌های دیگر کد خود استفاده کنیم.</p>
-<h3 id="مقادیر-enum"><a class="header" href="#مقادیر-enum">مقادیر Enum</a></h3>
-<p>می‌توانیم نمونه‌هایی از هر یک از دو حالت <code>IpAddrKind</code> را به این صورت ایجاد کنیم:</p>
+<p>حالا <code>IpAddrKind</code> نوع دادهٔ سفارشی‌ای است که می‌توانیم در
+بخش‌های دیگر برنامه از آن استفاده کنیم.</p>
+<p><a id="enum-values"></a>
+<a id="مقادیر-enum"></a></p>
+<h3 id="مقدارهای-نوع-شمارشی"><a class="header" href="#مقدارهای-نوع-شمارشی">مقدارهای نوع شمارشی</a></h3>
+<p>برای هر یک از دو گونهٔ <code>IpAddrKind</code> می‌توانیم چنین مقداری بسازیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">enum IpAddrKind {
 </span><span class="boring">    V4,
 </span><span class="boring">    V6,
@@ -219,7 +214,10 @@
 </span><span class="boring">}
 </span><span class="boring">
 </span><span class="boring">fn route(ip_kind: IpAddrKind) {}</span></code></pre></pre>
-<p>توجه داشته باشید که حالت‌های Enum تحت شناسه آن نام‌گذاری شده‌اند و برای جدا کردن دو حالت از یکدیگر از دو نقطه استفاده می‌کنیم. این ویژگی مفید است زیرا اکنون هر دو مقدار <code>IpAddrKind::V4</code> و <code>IpAddrKind::V6</code> از نوع یکسان <code>IpAddrKind</code> هستند. سپس می‌توانیم به عنوان مثال یک تابع تعریف کنیم که هر نوع <code>IpAddrKind</code> را به عنوان ورودی بپذیرد:</p>
+<p>گونه‌ها در فضای نام <code>IpAddrKind</code> قرار دارند و <code>::</code> نام نوع
+را از نام گونه جدا می‌کند. هر دو مقدار <code>IpAddrKind::V4</code> و
+<code>IpAddrKind::V6</code> از یک نوع‌اند: <code>IpAddrKind</code>. بنابراین می‌توانیم
+تابعی تعریف کنیم که هر مقداری از این نوع را بپذیرد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">enum IpAddrKind {
 </span><span class="boring">    V4,
 </span><span class="boring">    V6,
@@ -234,7 +232,7 @@
 </span><span class="boring">}
 </span><span class="boring">
 </span>fn route(ip_kind: IpAddrKind) {}</code></pre></pre>
-<p>و می‌توانیم این تابع را با هر دو حالت فراخوانی کنیم:</p>
+<p>می‌توانیم تابع را با هر یک از دو گونه فرا بخوانیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">enum IpAddrKind {
 </span><span class="boring">    V4,
 </span><span class="boring">    V6,
@@ -249,7 +247,10 @@
 <span class="boring">}
 </span><span class="boring">
 </span><span class="boring">fn route(ip_kind: IpAddrKind) {}</span></code></pre></pre>
-<p>استفاده از Enumها مزایای بیشتری دارد. اگر بیشتر به نوع آدرس IP خود فکر کنیم، متوجه می‌شویم که در حال حاضر راهی برای ذخیره داده‌های واقعی آدرس IP نداریم؛ فقط می‌دانیم که چه نوعی است. با توجه به اینکه به‌تازگی درباره Structها در فصل 5 یاد گرفته‌اید، ممکن است وسوسه شوید این مشکل را با Structها همانطور که در فهرست 6-1 نشان داده شده است، حل کنید.</p>
+<p>نوع شمارشی مزیت دیگری هم دارد. تا اینجا فقط <em>گونهٔ</em> نشانی IP
+را داریم و جایی برای نگه‌داری <em>خود نشانی</em> نداریم. شاید با تکیه بر
+آنچه دربارهٔ ساختارها در فصل ۵ آموخته‌اید، بخواهید مانند مثال ۶-۱
+این مسئله را با ساختار حل کنید.</p>
 <figure class="listing" id="listing-6-1">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum IpAddrKind {
@@ -272,10 +273,18 @@
         address: String::from("::1"),
     };
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-6-1">Listing 6-1</a>: ذخیره داده‌ها و حالت <code>IpAddrKind</code> یک آدرس IP با استفاده از یک <code>struct</code></figcaption>
+<figcaption><a href="#listing-6-1">Listing 6-1</a>: ذخیرهٔ داده و گونهٔ <code>IpAddrKind</code> یک نشانی IP در یک ساختار</figcaption>
 </figure>
-<p>در اینجا ما یک Struct به نام <code>IpAddr</code> تعریف کرده‌ایم که دو فیلد دارد: یک فیلد <code>kind</code> که از نوع <code>IpAddrKind</code> است (همان Enum که قبلاً تعریف کردیم) و یک فیلد <code>address</code> از نوع <code>String</code>. ما دو نمونه از این Struct داریم. اولین مورد <code>home</code> نام دارد و مقدار <code>IpAddrKind::V4</code> به‌عنوان <code>kind</code> با داده‌های آدرس مرتبط <code>127.0.0.1</code> دارد. نمونه دوم <code>loopback</code> نام دارد. این نمونه حالت دیگر Enum یعنی <code>V6</code> را به‌عنوان مقدار <code>kind</code> دارد و آدرس مرتبط <code>::1</code> است. ما از یک Struct برای بسته‌بندی مقادیر <code>kind</code> و <code>address</code> با هم استفاده کرده‌ایم، بنابراین اکنون حالت با مقدار مرتبط شده است.</p>
-<p>با این حال، نمایش همان مفهوم با استفاده از فقط یک Enum مختصرتر است: به‌جای استفاده از Enum داخل یک Struct، می‌توانیم داده‌ها را مستقیماً به هر حالت Enum متصل کنیم. این تعریف جدید Enum <code>IpAddr</code> نشان می‌دهد که هر دو حالت <code>V4</code> و <code>V6</code> مقادیر <code>String</code> مرتبط دارند:</p>
+<p>ساختار <code>IpAddr</code> دو فیلد دارد: <code>kind</code> از نوع شمارشی
+<code>IpAddrKind</code> که پیش‌تر تعریف کردیم، و <code>address</code> از نوع <code>String</code>.
+نمونهٔ نخست، <code>home</code>، گونهٔ <code>IpAddrKind::V4</code> و نشانی <code>127.0.0.1</code>
+را دارد. نمونهٔ دوم، <code>loopback</code>، گونهٔ دیگر یعنی <code>V6</code> و نشانی
+<code>::1</code> را دارد. با قرار دادن <code>kind</code> و <code>address</code> در یک ساختار،
+هر گونه را به دادهٔ نشانی آن پیوند داده‌ایم.</p>
+<p>می‌توانیم این مفهوم را کوتاه‌تر و با یک نوع شمارشی بیان کنیم.
+به‌جای گذاشتن نوع شمارشی درون ساختار، داده را مستقیماً در هر گونه
+می‌گذاریم. در تعریف تازهٔ <code>IpAddr</code>، هر دو گونهٔ <code>V4</code> و <code>V6</code>
+مقداری از نوع <code>String</code> دارند.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum IpAddr {
         V4(String),
@@ -286,8 +295,17 @@
 
     let loopback = IpAddr::V6(String::from("::1"));
 <span class="boring">}</span></code></pre></pre>
-<p>ما داده‌ها را مستقیماً به هر حالت Enum متصل کرده‌ایم، بنابراین نیازی به یک Struct اضافی نیست. در اینجا همچنین می‌توان جزئیات دیگری از نحوه عملکرد Enumها را مشاهده کرد: نام هر حالت Enum که تعریف می‌کنیم به‌صورت یک تابع تبدیل می‌شود که نمونه‌ای از Enum ایجاد می‌کند. یعنی <code>IpAddr::V4()</code> یک فراخوانی تابع است که یک آرگومان از نوع <code>String</code> می‌گیرد و نمونه‌ای از نوع <code>IpAddr</code> برمی‌گرداند. این تابع سازنده به‌طور خودکار به‌عنوان نتیجه تعریف Enum تعریف می‌شود.</p>
-<p>یک مزیت دیگر استفاده از Enum به‌جای Struct این است که هر حالت می‌تواند انواع و مقادیر داده مرتبط متفاوتی داشته باشد. آدرس‌های IP نسخه چهار همیشه چهار مؤلفه عددی خواهند داشت که مقادیرشان بین 0 و 255 است. اگر بخواهیم آدرس‌های <code>V4</code> را به‌صورت چهار مقدار <code>u8</code> ذخیره کنیم اما همچنان آدرس‌های <code>V6</code> را به‌صورت یک مقدار <code>String</code> بیان کنیم، با یک Struct نمی‌توانیم این کار را انجام دهیم. Enumها به‌راحتی این حالت را مدیریت می‌کنند:</p>
+<p>داده مستقیماً در گونه قرار می‌گیرد و ساختار دیگری لازم نیست.
+این نمونه نکتهٔ دیگری را هم روشن می‌کند. نام هر گونهٔ چندتایی
+تابعی هم هست که مقداری از نوع شمارشی می‌سازد. فراخوانی
+<code>IpAddr::V4(...)</code> یک آرگومان <code>String</code> می‌گیرد و مقداری از نوع
+<code>IpAddr</code> برمی‌گرداند. تعریف نوع شمارشی، این تابع سازنده را
+خودکار در اختیارمان می‌گذارد.</p>
+<p>مزیت دیگر این است که نوع و تعداد داده‌ها می‌تواند از گونه‌ای
+به گونهٔ دیگر فرق کند. نشانی IP نسخهٔ چهار همیشه چهار جزء عددی
+از ۰ تا ۲۵۵ دارد. اگر بخواهیم <code>V4</code> را با چهار مقدار <code>u8</code> و
+<code>V6</code> را با یک <code>String</code> نمایش دهیم، یک ساختار با فیلدهای ثابت
+برای این کار کافی نیست. نوع شمارشی به‌آسانی هر دو شکل را می‌پذیرد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum IpAddr {
         V4(u8, u8, u8, u8),
@@ -298,7 +316,12 @@
 
     let loopback = IpAddr::V6(String::from("::1"));
 <span class="boring">}</span></code></pre></pre>
-<p>ما چندین روش مختلف برای تعریف ساختارهای داده برای ذخیره آدرس‌های IP نسخه چهار و نسخه شش نشان داده‌ایم. با این حال، همان‌طور که مشخص است، ذخیره آدرس‌های IP و کدگذاری نوع آن‌ها به‌قدری رایج است که <a href="https://doc.rust-lang.org/std/net/enum.IpAddr.html">کتابخانه استاندارد تعریفی برای این کار ارائه می‌دهد!</a><!-- ignore --> بیایید نگاهی به نحوه تعریف <code>IpAddr</code> در کتابخانه استاندارد بیندازیم: این کتابخانه دارای همان Enum و حالت‌هایی است که ما تعریف کرده و استفاده کرده‌ایم، اما داده‌های آدرس را به‌صورت داخلی در حالت‌ها در قالب دو Struct مختلف تعبیه کرده است، که به‌طور متفاوت برای هر حالت تعریف شده‌اند:</p>
+<p>چند راه برای نمایش نشانی‌های نسخهٔ چهار و شش دیدیم. ذخیرهٔ
+نشانی IP همراه با گونهٔ آن چنان رایج است که
+<a href="https://doc.rust-lang.org/std/net/enum.IpAddr.html">کتابخانهٔ استاندارد نوعی برای این کار دارد</a><!-- ignore -->.
+در تعریف <code>IpAddr</code> کتابخانه، همان دو گونه را می‌بینیم، اما
+دادهٔ هر نشانی در ساختاری ذخیره می‌شود که برای همان گونه
+تعریف شده است.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>struct Ipv4Addr {
@@ -314,9 +337,14 @@ enum IpAddr {
     V6(Ipv6Addr),
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد نشان می‌دهد که شما می‌توانید هر نوع داده‌ای مانند رشته‌ها، انواع عددی، یا Structها را داخل حالت‌های Enum قرار دهید. حتی می‌توانید یک Enum دیگر را نیز شامل کنید! همچنین، انواع استاندارد کتابخانه معمولاً خیلی پیچیده‌تر از چیزی نیستند که ممکن است خودتان ارائه دهید.</p>
-<p>توجه داشته باشید که با وجود اینکه کتابخانه استاندارد تعریفی برای <code>IpAddr</code> دارد، ما همچنان می‌توانیم تعریف خودمان را ایجاد و استفاده کنیم بدون اینکه تضادی پیش بیاید زیرا تعریف کتابخانه استاندارد را به محدوده خود وارد نکرده‌ایم. ما در فصل 7 درباره وارد کردن انواع به محدوده بیشتر صحبت خواهیم کرد.</p>
-<p>بیایید به مثال دیگری از یک Enum در فهرست 6-2 نگاه کنیم: این مورد دارای انواع متنوعی از داده‌های جاسازی‌شده در حالت‌های خود است.</p>
+<p>هر گونه می‌تواند داده‌ای از هر نوعی، مانند رشته، عدد، ساختار
+یا حتی نوع شمارشی دیگری داشته باشد. نوع‌های کتابخانهٔ استاندارد
+هم اغلب پیچیده‌تر از چیزی نیستند که خودتان طراحی می‌کنید.</p>
+<p>با اینکه کتابخانهٔ استاندارد <code>IpAddr</code> را تعریف کرده، تعریف
+خودمان با آن تداخلی ندارد، چون تعریف کتابخانه را به دامنه
+نیاورده‌ایم. در فصل ۷ دربارهٔ آوردن نوع‌ها به دامنه بیشتر می‌خوانیم.</p>
+<p>در مثال ۶-۲، نوع شمارشی دیگری می‌بینید که گونه‌هایش داده‌های
+متنوعی نگه می‌دارند.</p>
 <figure class="listing" id="listing-6-2">
 <pre><pre class="playground"><code class="language-rust edition2024">enum Message {
     Quit,
@@ -326,16 +354,19 @@ enum IpAddr {
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<figcaption><a href="#listing-6-2">Listing 6-2</a>: یک Enum به نام <code>Message</code> که هر یک از حالت‌های آن مقادیر متفاوتی ذخیره می‌کنند</figcaption>
+<figcaption><a href="#listing-6-2">Listing 6-2</a>: نوع شمارشی <code>Message</code> با گونه‌هایی که نوع و تعداد داده‌هایشان متفاوت است</figcaption>
 </figure>
-<p>این Enum دارای چهار حالت با انواع مختلف است:</p>
+<p>این نوع شمارشی چهار گونه دارد:</p>
 <ul>
-<li><code>Quit</code>: هیچ داده‌ای همراه خود ندارد</li>
-<li><code>Move</code>: دارای فیلدهای نام‌گذاری‌شده است، مانند یک <code>struct</code></li>
-<li><code>Write</code>: شامل یک <code>String</code> واحد است</li>
-<li><code>ChangeColor</code>: شامل سه مقدار از نوع <code>i32</code> است</li>
+<li><code>Quit</code> هیچ داده‌ای ندارد.</li>
+<li><code>Move</code> مانند ساختار، فیلدهای نام‌دار دارد.</li>
+<li><code>Write</code> یک <code>String</code> دارد.</li>
+<li><code>ChangeColor</code> سه مقدار <code>i32</code> دارد.</li>
 </ul>
-<p>تعریف یک Enum با حالت‌هایی مانند حالت‌های فهرست 6-2 مشابه تعریف انواع مختلف ساختارها است، با این تفاوت که Enum از کلمه کلیدی <code>struct</code> استفاده نمی‌کند و تمام حالت‌ها تحت نوع <code>Message</code> گروه‌بندی شده‌اند. ساختارهای زیر می‌توانند همان داده‌هایی را نگه دارند که حالت‌های Enum قبلی نگه می‌دارند:</p>
+<p>تعریف گونه‌های مثال ۶-۲ شبیه تعریف چند ساختار متفاوت است.
+تفاوت این است که در تعریف گونه‌ها از <code>struct</code> استفاده
+نمی‌کنیم و همهٔ گونه‌ها زیر نوع <code>Message</code> قرار می‌گیرند.
+ساختارهای زیر می‌توانند همان داده‌ها را نگه دارند.</p>
 <pre><pre class="playground"><code class="language-rust edition2024">struct QuitMessage; // unit struct
 struct MoveMessage {
     x: i32,
@@ -345,8 +376,13 @@ struct WriteMessage(String); // tuple struct
 struct ChangeColorMessage(i32, i32, i32); // tuple struct
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<p>اما اگر از ساختارهای مختلفی استفاده کنیم که هر یک نوع خاص خود را دارند، نمی‌توانیم به‌راحتی یک تابع تعریف کنیم که بتواند هر یک از این انواع پیام‌ها را مانند چیزی که با Enum <code>Message</code> تعریف‌شده در فهرست 6-2 امکان‌پذیر است، دریافت کند.</p>
-<p>یک شباهت دیگر بین Enumها و ساختارها این است: همان‌طور که می‌توانیم متدها را با استفاده از <code>impl</code> برای ساختارها تعریف کنیم، می‌توانیم متدها را برای Enumها نیز تعریف کنیم. اینجا یک متد به نام <code>call</code> است که می‌توانیم برای Enum <code>Message</code> خود تعریف کنیم:</p>
+<p>اما هر یک از این ساختارها نوع جداگانه‌ای است. با آن‌ها
+به‌آسانی نمی‌توان تابعی تعریف کرد که همهٔ این پیام‌ها را
+بپذیرد. گونه‌های مثال ۶-۲ همگی از نوع <code>Message</code> هستند و
+یک پارامتر از همان نوع برای پذیرفتن همهٔ آن‌ها کافی است.</p>
+<p>نوع شمارشی و ساختار شباهت دیگری هم دارند. برای هر دو
+می‌توانیم با <code>impl</code> متد تعریف کنیم. نمونهٔ زیر متد
+<code>call</code> را برای <code>Message</code> تعریف می‌کند.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    enum Message {
 </span><span class="boring">        Quit,
@@ -364,20 +400,52 @@ struct ChangeColorMessage(i32, i32, i32); // tuple struct
     let m = Message::Write(String::from("hello"));
     m.call();
 <span class="boring">}</span></code></pre></pre>
-<p>بدنه این متد از <code>self</code> برای دسترسی به مقداری که متد روی آن فراخوانی شده است استفاده می‌کند. در این مثال، ما یک متغیر به نام <code>m</code> ایجاد کرده‌ایم که مقدار <code>Message::Write(String::from("hello"))</code> را دارد و این همان چیزی است که <code>self</code> در بدن متد <code>call</code> هنگام اجرای <code>m.call()</code> خواهد بود.</p>
-<p>بیایید به یک Enum دیگر در کتابخانه استاندارد که بسیار متداول و مفید است نگاهی بیندازیم: <code>Option</code>.</p>
-<h3 id="enum-option-و-مزایای-آن-نسبت-به-مقادیر-null"><a class="header" href="#enum-option-و-مزایای-آن-نسبت-به-مقادیر-null">Enum <code>Option</code> و مزایای آن نسبت به مقادیر Null</a></h3>
-<p>این بخش به مطالعه موردی <code>Option</code> می‌پردازد که یکی دیگر از Enumهای تعریف شده در کتابخانه استاندارد است. نوع <code>Option</code> سناریوی بسیار رایجی را نشان می‌دهد که در آن یک مقدار می‌تواند وجود داشته باشد یا هیچ مقداری وجود نداشته باشد.</p>
-<p>به عنوان مثال، اگر اولین مورد را در یک لیست غیر خالی درخواست کنید، مقداری دریافت خواهید کرد. اگر اولین مورد را در یک لیست خالی درخواست کنید، هیچ مقداری دریافت نخواهید کرد. بیان این مفهوم در قالب سیستم نوع به کامپایلر امکان می‌دهد تا بررسی کند آیا تمام مواردی که باید مدیریت شوند را در نظر گرفته‌اید؛ این ویژگی می‌تواند از بروز باگ‌هایی که در دیگر زبان‌های برنامه‌نویسی بسیار رایج هستند جلوگیری کند.</p>
-<p>طراحی زبان‌های برنامه‌نویسی اغلب از نظر ویژگی‌هایی که شامل می‌شوند بررسی می‌شود، اما ویژگی‌هایی که کنار گذاشته می‌شوند نیز مهم هستند. Rust ویژگی null را که بسیاری از زبان‌های دیگر دارند، ندارد. <em>Null</em> یک مقدار است که به معنای وجود نداشتن مقدار می‌باشد. در زبان‌هایی که دارای null هستند، متغیرها می‌توانند همیشه در یکی از دو حالت باشند: null یا not-null.</p>
-<p>در ارائه‌ی سال ۲۰۰۹ خود با عنوان «ارجاعات تهی: اشتباه میلیارد دلاری»(Null References: The Billion Dollar Mistake,”)، تونی هوار،
-مخترع <code>null</code>، این سخن را بیان کرد:</p>
+<p>در بدنهٔ متد، <code>self</code> همان مقداری است که متد روی آن
+فراخوانی شده است. اینجا مقدار <code>m</code> برابر با
+<code>Message::Write(String::from("hello"))</code> است. پس هنگام اجرای
+<code>m.call()</code>، همین مقدار در بدنهٔ <code>call</code> در اختیار <code>self</code>
+قرار دارد.</p>
+<p>حالا به نوع شمارشی رایج و پرکاربرد دیگری از کتابخانهٔ
+استاندارد می‌رسیم: <code>Option</code>.</p>
+<p><a id="the-option-enum-and-its-advantages-over-null-values"></a>
+<a id="the-option-enum"></a></p>
+<h3 id="نوع-شمارشی-option"><a class="header" href="#نوع-شمارشی-option">نوع شمارشی <code>Option</code></a></h3>
+<p>در این بخش <code>Option</code>، نوع شمارشی دیگری از کتابخانهٔ
+استاندارد، را بررسی می‌کنیم. با <code>Option</code> وضعیتی رایج را
+نمایش می‌دهیم که در آن ممکن است مقداری وجود داشته باشد یا
+هیچ مقداری در کار نباشد.</p>
+<p>اگر نخستین عنصر فهرستی غیرخالی را بخواهید، مقداری می‌گیرید.
+اگر فهرست خالی باشد، مقداری نمی‌گیرید. وقتی این تفاوت را
+در سامانهٔ نوع بیان کنیم، کامپایلر می‌تواند بررسی کند که
+همهٔ حالت‌های لازم را پوشش داده‌ایم. به این ترتیب می‌توان از
+خطاهایی جلوگیری کرد که در زبان‌های دیگر بسیار رایج‌اند.</p>
+<p>در طراحی زبان برنامه‌نویسی، قابلیت‌هایی که کنار می‌گذاریم
+هم به‌اندازهٔ قابلیت‌هایی که می‌گنجانیم اهمیت دارند. Rust
+قابلیت null را که در بسیاری از زبان‌ها هست ندارد. <em>null</em>
+مقداری است که نبود داده را نشان می‌دهد. در زبان‌هایی که
+null دارند، متغیر می‌تواند در یکی از دو حالت null یا غیر
+null باشد.</p>
+<p>تونی هور، ابداع‌کنندهٔ null، در سخنرانی سال ۲۰۰۹ با عنوان
+«ارجاع‌های تهی: اشتباه یک میلیارد دلاری» گفت:</p>
 <blockquote>
-<p>من آن را اشتباه میلیارد دلاری خود می‌نامم. در آن زمان، من در حال طراحی اولین سیستم نوع جامع برای مراجع در یک زبان شیءگرا بودم. هدف من اطمینان از این بود که تمام استفاده‌های از مراجع کاملاً امن باشند، با بررسی‌هایی که به‌طور خودکار توسط کامپایلر انجام می‌شوند. اما نتوانستم در برابر وسوسه قرار دادن یک مرجع null مقاومت کنم، فقط به این دلیل که پیاده‌سازی آن بسیار آسان بود. این منجر به خطاها، آسیب‌پذیری‌ها، و خرابی‌های سیستم‌های بی‌شماری شده است که احتمالاً باعث یک میلیارد دلار درد و ضرر در چهل سال گذشته شده‌اند.</p>
+<p>آن را اشتباه یک میلیارد دلاری‌ام می‌نامم. آن زمان داشتم
+نخستین سامانهٔ جامع نوع را برای ارجاع‌ها در زبانی شیءگرا
+طراحی می‌کردم. هدفم این بود که هر استفاده‌ای از ارجاع
+کاملاً ایمن باشد و کامپایلر بررسی‌ها را خودکار انجام دهد.
+اما افزودن ارجاع تهی چنان آسان بود که نتوانستم در برابر
+وسوسه‌اش مقاومت کنم. نتیجه، خطاها، آسیب‌پذیری‌ها و ازکارافتادن
+بی‌شمار سامانه‌ها بوده است که احتمالاً در چهل سال گذشته
+یک میلیارد دلار رنج و خسارت به بار آورده‌اند.</p>
 </blockquote>
-<p>مشکل مقادیر null این است که اگر بخواهید از یک مقدار null به‌عنوان یک مقدار not-null استفاده کنید، نوعی خطا دریافت خواهید کرد. از آنجا که خاصیت null یا not-null فراگیر است، بسیار آسان است که این نوع خطا را مرتکب شوید.</p>
-<p>با این حال، مفهومی که null سعی در بیان آن دارد همچنان مفید است: null یک مقدار است که در حال حاضر به دلایلی نامعتبر یا غایب است.</p>
-<p>مشکل واقعاً با مفهوم نیست، بلکه با پیاده‌سازی خاص است. به این ترتیب، Rust مقادیر null ندارد، اما یک Enum دارد که می‌تواند مفهوم وجود داشتن یا نداشتن یک مقدار را کدگذاری کند. این Enum <code>Option&lt;T&gt;</code> است که به صورت زیر توسط کتابخانه استاندارد تعریف شده است:</p>
+<p>اگر با مقدار null مانند مقداری غیر null رفتار کنید، به
+نوعی خطا برمی‌خورید. چون امکان null بودن در سراسر برنامه
+وجود دارد، ارتکاب چنین اشتباهی بسیار آسان است.</p>
+<p>با این حال، مفهومی که null بیان می‌کند مفید است: ممکن است
+مقداری در حال حاضر معتبر نباشد یا به دلیلی وجود نداشته باشد.</p>
+<p>ایراد در شیوهٔ پیاده‌سازی این مفهوم است. Rust به‌جای مقادیر
+null، نوع شمارشی <code>Option&lt;T&gt;</code> را دارد که وجود یا نبود مقدار
+را نشان می‌دهد. <a href="https://doc.rust-lang.org/std/option/enum.Option.html">کتابخانهٔ استاندارد</a><!-- ignore -->
+آن را چنین تعریف می‌کند:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>enum Option&lt;T&gt; {
@@ -385,24 +453,42 @@ struct ChangeColorMessage(i32, i32, i32); // tuple struct
     Some(T),
 }
 <span class="boring">}</span></code></pre></pre>
-<p>Enum <code>Option&lt;T&gt;</code> آن‌قدر مفید است که حتی در بخش پیش‌فرض (Prelude) گنجانده شده است؛ نیازی نیست که به‌طور صریح آن را به محدوده بیاورید. حالت‌های آن نیز در بخش پیش‌فرض هستند: می‌توانید مستقیماً از <code>Some</code> و <code>None</code> بدون پیشوند <code>Option::</code> استفاده کنید. Enum <code>Option&lt;T&gt;</code> همچنان یک Enum معمولی است، و <code>Some(T)</code> و <code>None</code> همچنان حالت‌هایی از نوع <code>Option&lt;T&gt;</code> هستند.</p>
-<p>سینتکس <code>&lt;T&gt;</code> یک ویژگی از Rust است که هنوز درباره آن صحبت نکرده‌ایم. این یک پارامتر نوع عمومی (Generic) است و ما در فصل 10 به جزئیات بیشتری درباره آن خواهیم پرداخت. برای حالا، تنها چیزی که باید بدانید این است که <code>&lt;T&gt;</code> به این معنا است که حالت <code>Some</code> از Enum <code>Option</code> می‌تواند یک قطعه داده از هر نوعی را نگه دارد، و هر نوع مشخصی که به جای <code>T</code> استفاده شود، کل نوع <code>Option&lt;T&gt;</code> را به یک نوع متفاوت تبدیل می‌کند. در اینجا چند مثال از استفاده از مقادیر <code>Option</code> برای نگه‌داری انواع عددی و کاراکتری آورده شده است:</p>
+<p><code>Option&lt;T&gt;</code> آن‌قدر پرکاربرد است که در <em>prelude</em> قرار دارد
+و لازم نیست آن را صریحاً به دامنه بیاورید. گونه‌های آن نیز
+آنجا هستند، پس می‌توانید <code>Some</code> و <code>None</code> را بدون پیشوند
+<code>Option::</code> بنویسید. <code>Option&lt;T&gt;</code> همچنان یک نوع شمارشی معمولی
+است و <code>Some(T)</code> و <code>None</code> گونه‌های آن‌اند.</p>
+<p>نحو <code>&lt;T&gt;</code> یک پارامتر نوع جنریک است که در فصل ۱۰ دقیق‌تر
+بررسی می‌کنیم. فعلاً کافی است بدانید <code>Some</code> می‌تواند یک
+مقدار از هر نوعی نگه دارد. هر نوع مشخصی که به‌جای <code>T</code>
+بگذاریم، نوع متفاوتی از <code>Option&lt;T&gt;</code> به دست می‌دهد. اینجا
+چند نمونه با نوع عددی و نوع نویسه را می‌بینید.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let some_number = Some(5);
     let some_char = Some('e');
 
     let absent_number: Option&lt;i32&gt; = None;
 <span class="boring">}</span></code></pre></pre>
-<p>نوع <code>some_number</code> برابر با <code>Option&lt;i32&gt;</code> است. نوع <code>some_char</code> برابر با <code>Option&lt;char&gt;</code> است که یک نوع متفاوت است. Rust می‌تواند این انواع را تشخیص دهد زیرا ما مقداری را در حالت <code>Some</code> مشخص کرده‌ایم. برای <code>absent_number</code>، Rust از ما می‌خواهد که نوع کلی <code>Option</code> را مشخص کنیم: کامپایلر نمی‌تواند نوعی را که حالت <code>Some</code> مرتبط نگه خواهد داشت فقط با نگاه کردن به یک مقدار <code>None</code> تشخیص دهد. در اینجا، ما به Rust می‌گوییم که منظور ما این است که <code>absent_number</code> از نوع <code>Option&lt;i32&gt;</code> باشد.</p>
-<p>هنگامی که ما یک مقدار <code>Some</code> داریم، می‌دانیم که یک مقدار وجود دارد و این مقدار درون <code>Some</code> نگه‌داری می‌شود. هنگامی که ما یک مقدار <code>None</code> داریم، از یک نظر، این همان معنای null را دارد: ما یک مقدار معتبر نداریم. پس چرا داشتن <code>Option&lt;T&gt;</code> بهتر از داشتن null است؟</p>
-<p>به طور خلاصه، به این دلیل که <code>Option&lt;T&gt;</code> و <code>T</code> (جایی که <code>T</code> می‌تواند هر نوعی باشد) انواع متفاوتی هستند، کامپایلر به ما اجازه نمی‌دهد که یک مقدار <code>Option&lt;T&gt;</code> را به‌عنوان یک مقدار قطعاً معتبر استفاده کنیم. به عنوان مثال، این کد کامپایل نخواهد شد، زیرا سعی در جمع یک <code>i8</code> با یک <code>Option&lt;i8&gt;</code> دارد:</p>
+<p><code>some_number</code> از نوع <code>Option&lt;i32&gt;</code> و <code>some_char</code> از نوع
+متفاوت <code>Option&lt;char&gt;</code> است. Rust می‌تواند این نوع‌ها را از
+مقدار درون <code>Some</code> استنباط کند. برای <code>absent_number</code> باید
+نوع کامل <code>Option</code> را مشخص کنیم. کامپایلر تنها با دیدن
+<code>None</code> نمی‌تواند استنباط کند <code>Some</code> متناظر چه نوعی را نگه
+می‌دارد. اینجا نوع <code>Option&lt;i32&gt;</code> را صریح می‌نویسیم.</p>
+<p><code>Some</code> می‌گوید داده‌ای وجود دارد و آن را در خود نگه
+می‌دارد. <code>None</code> از این نظر مانند null است که مقدار
+معتبری برای استفاده نداریم. پس مزیت <code>Option&lt;T&gt;</code> چیست؟</p>
+<p><code>Option&lt;T&gt;</code> و <code>T</code> دو نوع متفاوت‌اند، هر نوعی که <code>T</code>
+باشد. کامپایلر اجازه نمی‌دهد با <code>Option&lt;T&gt;</code> مانند مقداری
+قطعی از نوع <code>T</code> رفتار کنیم. نمونهٔ زیر کامپایل نمی‌شود،
+چون می‌کوشد <code>i8</code> را با <code>Option&lt;i8&gt;</code> جمع کند.</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let x: i8 = 5;
     let y: Option&lt;i8&gt; = Some(5);
 
     let sum = x + y;
 <span class="boring">}</span></code></pre>
-<p>اگر این کد را اجرا کنیم، پیام خطایی شبیه به این دریافت می‌کنیم:</p>
+<p>پیام خطایی شبیه این می‌گیریم.</p>
 <pre><code class="language-console">$ cargo run
    Compiling enums v0.1.0 (file:///projects/enums)
 error[E0277]: cannot add `Option&lt;i8&gt;` to `i8`
@@ -412,20 +498,55 @@ error[E0277]: cannot add `Option&lt;i8&gt;` to `i8`
   |                 ^ no implementation for `i8 + Option&lt;i8&gt;`
   |
   = help: the trait `Add&lt;Option&lt;i8&gt;&gt;` is not implemented for `i8`
-  = help: the following other types implement trait `Add&lt;Rhs&gt;`:
-            `&amp;i8` implements `Add&lt;i8&gt;`
-            `&amp;i8` implements `Add`
-            `i8` implements `Add&lt;&amp;i8&gt;`
-            `i8` implements `Add`
+help: the following other types implement trait `Add&lt;Rhs&gt;`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/arith.rs:98:8
+  |
+  = note: `i8` implements `Add`
+ ::: /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/arith.rs:113:0
+  |
+  = note: in this macro invocation
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/internal_macros.rs:22:8
+  |
+  = note: `&amp;i8` implements `Add&lt;i8&gt;`
+ ::: /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/internal_macros.rs:33:8
+  |
+  = note: `i8` implements `Add&lt;&amp;i8&gt;`
+ ::: /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/internal_macros.rs:44:8
+  |
+  = note: `&amp;i8` implements `Add`
+  = note: this error originates in the macro `add_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `enums` (bin "enums") due to 1 previous error
 </code></pre>
-<p>شدید است! در واقع، این پیام خطا به این معنا است که Rust نمی‌داند چگونه یک <code>i8</code> و یک <code>Option&lt;i8&gt;</code> را جمع کند، زیرا آن‌ها انواع مختلفی هستند. هنگامی که یک مقدار از نوعی مانند <code>i8</code> در Rust داریم، کامپایلر اطمینان می‌دهد که همیشه یک مقدار معتبر داریم. می‌توانیم با اطمینان ادامه دهیم بدون اینکه مجبور باشیم قبل از استفاده از آن مقدار، null را بررسی کنیم. فقط زمانی که یک <code>Option&lt;i8&gt;</code> (یا هر نوع مقداری که با آن کار می‌کنیم) داریم باید نگران احتمال عدم وجود مقدار باشیم، و کامپایلر اطمینان می‌دهد که ما آن حالت را قبل از استفاده از مقدار مدیریت کرده‌ایم.</p>
-<p>به عبارت دیگر، شما باید یک مقدار <code>Option&lt;T&gt;</code> را به یک مقدار <code>T</code> تبدیل کنید قبل از اینکه بتوانید عملیات <code>T</code> را با آن انجام دهید. به طور کلی، این به جلوگیری از یکی از شایع‌ترین مشکلات null کمک می‌کند: فرض غلط که چیزی null نیست در حالی که واقعاً null است.</p>
-<p>از بین بردن خطر فرض نادرست درباره یک مقدار not-null به شما کمک می‌کند تا در کد خود اطمینان بیشتری داشته باشید. برای داشتن مقداری که ممکن است null باشد، باید صریحاً با تعیین نوع آن مقدار به‌عنوان <code>Option&lt;T&gt;</code> به آن رضایت دهید. سپس، هنگامی که از آن مقدار استفاده می‌کنید، موظف هستید که به‌طور صریح حالتی را که مقدار null است مدیریت کنید. هر جا که مقداری از نوعی است که <code>Option&lt;T&gt;</code> نیست، می‌توانید با خیال راحت فرض کنید که مقدار null نیست. این تصمیم طراحی برای محدود کردن شیوع null و افزایش ایمنی کدهای Rust بود.</p>
-<p>پس چگونه مقدار <code>T</code> را از حالت <code>Some</code> وقتی که یک مقدار از نوع <code>Option&lt;T&gt;</code> دارید استخراج می‌کنید تا بتوانید از آن مقدار استفاده کنید؟ Enum <code>Option&lt;T&gt;</code> تعداد زیادی متد دارد که در موقعیت‌های مختلف مفید هستند؛ می‌توانید آن‌ها را در <a href="https://doc.rust-lang.org/std/option/enum.Option.html">مستندات آن</a> بررسی کنید. آشنایی با متدهای موجود در <code>Option&lt;T&gt;</code> در مسیر یادگیری Rust بسیار مفید خواهد بود.</p>
-<p>به طور کلی، برای استفاده از یک مقدار <code>Option&lt;T&gt;</code>، می‌خواهید کدی داشته باشید که هر حالت را مدیریت کند. می‌خواهید کدی داشته باشید که تنها زمانی اجرا شود که یک مقدار <code>Some(T)</code> دارید، و این کد اجازه دارد از مقدار داخلی <code>T</code> استفاده کند. همچنین، می‌خواهید کدی داشته باشید که فقط در صورت وجود مقدار <code>None</code> اجرا شود، و این کد به هیچ مقدار <code>T</code> دسترسی ندارد. عبارت <code>match</code> یک سازه جریان کنترلی است که وقتی با Enumها استفاده می‌شود دقیقاً این کار را انجام می‌دهد: این عبارت کد متفاوتی را بسته به اینکه کدام حالت از Enum موجود است اجرا می‌کند، و آن کد می‌تواند از داده داخل مقدار منطبق شده استفاده کند.</p>
+<p>این پیام می‌گوید Rust نمی‌داند چگونه <code>i8</code> و <code>Option&lt;i8&gt;</code>
+را جمع کند، چون نوع‌های متفاوتی دارند. وقتی مقداری از نوع
+<code>i8</code> داریم، کامپایلر تضمین می‌کند که مقدار معتبری در کار
+است و پیش از استفاده نیازی به بررسی null نداریم. فقط وقتی
+<code>Option&lt;i8&gt;</code> یا <code>Option</code> متناظر با نوع دیگری داریم باید
+نبود مقدار را در نظر بگیریم. کامپایلر مطمئن می‌شود پیش از
+استفاده تکلیف این حالت را روشن کرده‌ایم.</p>
+<p>به بیان دیگر، پیش از انجام عملیات نوع <code>T</code>، باید مقدار
+<code>T</code> را از <code>Option&lt;T&gt;</code> به دست آورید. این کار جلوی یکی از
+رایج‌ترین خطاهای null را می‌گیرد: اینکه گمان کنیم مقدار
+وجود دارد، در حالی که وجود ندارد.</p>
+<p>این تضمین به ما اطمینان بیشتری می‌دهد. برای نمایش مقدار
+احتمالاً غایب باید صریحاً نوع <code>Option&lt;T&gt;</code> را انتخاب کنیم
+و هنگام استفاده، نبود مقدار را هم در نظر بگیریم. وقتی
+نوع مورد نظر <code>Option&lt;T&gt;</code> نیست، می‌توانیم مطمئن باشیم با
+null روبه‌رو نمی‌شویم. Rust این شیوه را آگاهانه برگزیده
+تا نبود مقدار همه‌جا مطرح نباشد و کد ایمن‌تر شود.</p>
+<p>چگونه مقدار <code>T</code> را از گونهٔ <code>Some</code> بیرون بیاوریم؟
+نوع <code>Option&lt;T&gt;</code> متدهای بسیاری برای موقعیت‌های مختلف
+دارد که در <a href="https://doc.rust-lang.org/std/option/enum.Option.html">مستندات آن</a><!-- ignore --> آمده‌اند.
+آشنایی با آن متدها در کار با Rust بسیار سودمند است.</p>
+<p>در حالت کلی، برای استفاده از <code>Option&lt;T&gt;</code> کدی می‌خواهیم
+که هر دو گونه را پوشش دهد. با <code>Some(T)</code>، کد به مقدار
+درونی <code>T</code> دسترسی دارد. کد دیگری فقط برای <code>None</code> اجرا
+می‌شود و مقدار <code>T</code> در اختیار ندارد. عبارت <code>match</code>
+برای همین نوع کنترل جریان مناسب است. بسته به گونهٔ
+مقدار، کد متفاوتی اجرا می‌کند و آن کد می‌تواند از دادهٔ
+درون مقدار تطبیق‌یافته استفاده کند.</p>
 
                     </main>
 
@@ -456,22 +577,6 @@ error: could not compile `enums` (bin "enums") due to 1 previous error
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -490,7 +595,6 @@ error: could not compile `enums` (bin "enums") due to 1 previous error
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

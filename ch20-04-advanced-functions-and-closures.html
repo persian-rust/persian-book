@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,11 +160,13 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="توابع-پیشرفته-و-closureها"><a class="header" href="#توابع-پیشرفته-و-closureها">توابع پیشرفته و Closureها</a></h2>
-<p>این بخش به بررسی برخی از ویژگی‌های پیشرفته مربوط به توابع و Closureها می‌پردازد، از جمله Pointerهای تابع و بازگرداندن Closureها.</p>
-<h3 id="pointerهای-تابع"><a class="header" href="#pointerهای-تابع">Pointerهای تابع</a></h3>
-<p>ما درباره نحوهٔ ارسال کلوزرها به توابع صحبت کردیم؛ همچنین می‌توانید توابع معمولی را نیز به توابع دیگر ارسال کنید! این تکنیک زمانی مفید است که بخواهید تابعی را که از قبل تعریف کرده‌اید ارسال کنید، به‌جای آن‌که یک کلوزر جدید تعریف کنید. توابع به نوع <code>fn</code> (با f کوچک) تبدیل می‌شوند، که نباید با <code>Fn</code> که یک <code>trait</code> برای کلوزرهاست، اشتباه گرفته شود. نوع <code>fn</code> یک <em>پویتر به تابع</em> نامیده می‌شود. ارسال توابع با استفاده از پویترهای تابع این امکان را می‌دهد که از توابع به‌عنوان آرگومان به توابع دیگر استفاده کنید.</p>
-<p>نحو مشخص‌کردن اینکه یک پارامتر از نوع پویتر تابع است، مشابه نحوهٔ تعریف کلوزرهاست؛ همان‌طور که در لیست 20-28 نشان داده شده است. در آنجا تابعی به نام <code>add_one</code> تعریف کرده‌ایم که ۱ واحد به پارامتر خود اضافه می‌کند. تابع <code>do_twice</code> دو پارامتر می‌گیرد: یک پویتر به تابعی که یک پارامتر از نوع <code>i32</code> می‌گیرد و مقدار <code>i32</code> برمی‌گرداند، و یک مقدار <code>i32</code>. تابع <code>do_twice</code> تابع <code>f</code> را دو بار با مقدار <code>arg</code> فراخوانی می‌کند، سپس نتایج این دو فراخوانی را با هم جمع می‌زند. تابع <code>main</code> تابع <code>do_twice</code> را با آرگومان‌های <code>add_one</code> و <code>5</code> فراخوانی می‌کند.</p>
+                        <p><a id="advanced-functions-and-closures"></a></p>
+<h2 id="تابعها-و-بستارهای-پیشرفته"><a class="header" href="#تابعها-و-بستارهای-پیشرفته">تابع‌ها و بستارهای پیشرفته</a></h2>
+<p>در این بخش قابلیت‌های پیشرفتهٔ تابع‌ها و بستارها را بررسی می‌کنیم، از جمله اشاره‌گرهای تابع و بازگرداندن بستار.</p>
+<p><a id="function-pointers"></a></p>
+<h3 id="اشارهگرهای-تابع"><a class="header" href="#اشارهگرهای-تابع">اشاره‌گرهای تابع</a></h3>
+<p>پیش‌تر دیدیم چگونه بستار را به تابع بدهیم. تابع معمولی را هم می‌توان به تابع دیگری داد. این روش زمانی مفید است که تابع مورد نیاز را از قبل تعریف کرده‌ایم. مقدار تابع می‌تواند به نوع <code>fn</code> با حرف کوچک تبدیل شود. نوع <code>fn</code> را <em>اشاره‌گر تابع</em> (function pointer) می‌نامیم و با صفت <code>Fn</code> که برای بستارها به کار می‌رود فرق دارد. با اشاره‌گر تابع می‌توانیم تابع را به‌عنوان آرگومان به تابع دیگری بدهیم.</p>
+<p>نحو تعیین نوع پارامتر به‌صورت اشاره‌گر تابع، به نحو بستارها شباهت دارد. در قطعه‌کد ۲۰-۲۸، تابع <code>add_one</code> یک واحد به ورودی‌اش اضافه می‌کند. تابع <code>do_twice</code> دو پارامتر دارد. اولی اشاره‌گری به تابعی است که <code>i32</code> می‌گیرد و <code>i32</code> برمی‌گرداند و دومی مقداری از نوع <code>i32</code> است. <code>do_twice</code> تابع <code>f</code> را دو بار با مقدار <code>arg</code> فراخوانی می‌کند و دو نتیجه را جمع می‌کند. <code>main</code> هم <code>do_twice</code> را با <code>add_one</code> و <code>5</code> فراخوانی می‌کند.</p>
 <figure class="listing" id="listing-20-28">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn add_one(x: i32) -&gt; i32 {
@@ -203,40 +182,33 @@ fn main() {
 
     println!("The answer is: {answer}");
 }</code></pre></pre>
-<figcaption><a href="#listing-20-28">Listing 20-28</a>: استفاده از نوع <code>fn</code> برای پذیرش یک اشاره‌گر (Pointer) تابع به عنوان آرگومان</figcaption>
+<figcaption><a href="#listing-20-28">Listing 20-28</a>: پذیرفتن اشاره‌گر تابع به‌عنوان آرگومان با نوع fn</figcaption>
 </figure>
-<p>این کد مقدار <code>The answer is: 12</code> را چاپ می‌کند. ما مشخص کرده‌ایم که پارامتر <code>f</code> در <code>do_twice</code> یک <code>fn</code> است که یک پارامتر از نوع <code>i32</code> می‌گیرد و یک <code>i32</code> باز می‌گرداند. سپس می‌توانیم <code>f</code> را در بدنه تابع <code>do_twice</code> فراخوانی کنیم. در <code>main</code>، می‌توانیم نام تابع <code>add_one</code> را به عنوان آرگومان اول به <code>do_twice</code> ارسال کنیم.</p>
-<p>برخلاف Closureها <code>fn</code> یک نوع است و نه یک ویژگی، بنابراین ما <code>fn</code> را به طور مستقیم به عنوان نوع پارامتر مشخص می‌کنیم، به جای اعلام یک پارامتر جنریک با یکی از ویژگی‌های <code>Fn</code> به عنوان محدودیت ویژگی.</p>
-<p>Pointerهای تابع تمام سه ویژگی Closureها (<code>Fn</code>، <code>FnMut</code>، و <code>FnOnce</code>) را پیاده‌سازی می‌کنند، به این معنی که شما همیشه می‌توانید یک اشاره‌گر (Pointer) تابع را به عنوان آرگومان برای یک تابع که انتظار یک Closureها را دارد ارسال کنید. بهتر است توابع را با استفاده از یک نوع جنریک و یکی از ویژگی‌های Closureها بنویسید تا توابع شما بتوانند هم توابع و هم Closureها را بپذیرند.</p>
-<p>با این حال، یک مثال از جایی که ممکن است بخواهید فقط <code>fn</code> را بپذیرید و نه Closureها زمانی است که با کد خارجی که Closureها ندارد تعامل می‌کنید: توابع C می‌توانند توابع را به عنوان آرگومان بپذیرند، اما C Closureها ندارد.</p>
-<p>به‌عنوان مثالی از جایی که می‌توانید از یک کلوزر تعریف‌شده به‌صورت درجا یا از یک تابع نام‌گذاری‌شده استفاده کنید، بیایید نگاهی بیندازیم به یک استفاده از متد <code>map</code> که توسط <code>Iterator</code> در کتابخانه استاندارد فراهم شده است. برای استفاده از متد <code>map</code> به‌منظور تبدیل یک <code>vector</code> از اعداد به یک <code>vector</code> از رشته‌ها، می‌توانیم از یک کلوزر استفاده کنیم، همان‌طور که در لیست 20-29 نشان داده شده است.</p>
+<p>کد <code>The answer is: 12</code> را چاپ می‌کند. پارامتر <code>f</code> در <code>do_twice</code> از نوع <code>fn</code> است که یک <code>i32</code> می‌گیرد و یک <code>i32</code> برمی‌گرداند. بنابراین می‌توانیم <code>f</code> را در بدنه فراخوانی کنیم و در <code>main</code> نام تابع <code>add_one</code> را به‌عنوان آرگومان اول به <code>do_twice</code> بدهیم.</p>
+<p><code>fn</code> نوع است، پس آن را مستقیماً به‌عنوان نوع پارامتر می‌نویسیم. برای پذیرش بستار معمولاً پارامتر نوع جنریک با قید یکی از صفت‌های خانوادهٔ <code>Fn</code> به کار می‌بریم.</p>
+<p>اشاره‌گرهای تابع هر سه صفت <code>Fn</code>، <code>FnMut</code> و <code>FnOnce</code> را پیاده می‌کنند. بنابراین می‌توان اشاره‌گر تابع را هم به تابعی داد که با یکی از این قیدها بستار می‌پذیرد. تعریف تابع با نوع جنریک و قید صفت مناسب، اجازه می‌دهد هم تابع و هم بستار بپذیرد.</p>
+<p>هنگام تعامل با کد خارجی‌ای که بستار ندارد، ممکن است بخواهیم فقط اشاره‌گر تابع بپذیریم. برای نمونه، تابع C می‌تواند اشاره‌گر تابع را به‌عنوان آرگومان بگیرد و خود زبان C بستار ندارد. در این حالت باید ABI مناسب را هم در نوع اشاره‌گر مشخص کنیم.</p>
+<p>برای دیدن کاربرد بستارِ درجا و تابع نام‌دار، متد <code>map</code> از صفت <code>Iterator</code> کتابخانهٔ استاندارد را در نظر بگیرید. در قطعه‌کد ۲۰-۲۹ با بستار، برداری از عددها را به برداری از رشته‌ها تبدیل می‌کنیم.</p>
 <figure class="listing" id="listing-20-29">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let list_of_numbers = vec![1, 2, 3];
     let list_of_strings: Vec&lt;String&gt; =
         list_of_numbers.iter().map(|i| i.to_string()).collect();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-20-29">Listing 20-29</a>: استفاده از یک کلوزر با متد <code>map</code> برای تبدیل اعداد به رشته‌ها</figcaption>
+<figcaption><a href="#listing-20-29">Listing 20-29</a>: تبدیل عددها به رشته با بستار در map</figcaption>
 </figure>
-<p>یا می‌توانیم به‌جای کلوزر، یک تابع را به‌عنوان آرگومان به <code>map</code> بدهیم. لیست 20-30 نشان می‌دهد که این کار چگونه انجام می‌شود.</p>
+<p>قطعه‌کد ۲۰-۳۰ همان کار را با نوشتن نام تابع به‌عنوان آرگومان <code>map</code> انجام می‌دهد.</p>
 <figure class="listing" id="listing-20-30">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let list_of_numbers = vec![1, 2, 3];
     let list_of_strings: Vec&lt;String&gt; =
         list_of_numbers.iter().map(ToString::to_string).collect();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-20-30">Listing 20-30</a>: استفاده از تابع <code>String::to_string</code> با متد <code>map</code> برای تبدیل اعداد به رشته‌ها</figcaption>
+<figcaption><a href="#listing-20-30">Listing 20-30</a>: تبدیل عددها به رشته با ToString::to_string در map</figcaption>
 </figure>
-<p>توجه داشته باشید که باید از سینتکس کاملاً مشخصی که در بخش
-<a href="ch20-02-advanced-traits.html#advanced-traits">«ویژگی‌های پیشرفته»</a><!-- ignore --> درباره آن صحبت کردیم استفاده کنیم،
-زیرا توابع متعددی با نام <code>to_string</code> وجود دارند.</p>
-<p>در این‌جا، از تابع <code>to_string</code> استفاده می‌کنیم که در <code>trait</code> به نام <code>ToString</code> تعریف شده
-و کتابخانه استاندارد آن را برای هر نوعی که <code>Display</code> را پیاده‌سازی کرده باشد، پیاده‌سازی کرده است.</p>
-<p>به یاد بیاورید که در بخش <a href="ch06-01-defining-an-enum.html#enum-values">«مقادیر enum»</a><!-- ignore --> از فصل ۶ اشاره کردیم
-که نام هر واریانت <code>enum</code> که تعریف می‌کنیم، همچنین تبدیل به یک تابع سازنده (initializer function) می‌شود.
-ما می‌توانیم این توابع سازنده را به‌عنوان فانکشن‌پوینترهایی که <code>closure trait</code>‌ها را پیاده‌سازی می‌کنند استفاده کنیم؛
-این یعنی می‌توانیم این توابع سازنده را به‌عنوان آرگومان برای متدهایی که کلوزر دریافت می‌کنند مشخص کنیم،
-همان‌طور که در لیست 31-20 مشاهده می‌کنید.</p>
+<p>چون چند متد هم‌نامِ <code>to_string</code> در دسترس‌اند، مانند بخش <a href="ch20-02-advanced-traits.html#advanced-traits">«صفت‌های پیشرفته»</a><!-- ignore --> نام صفت را هم می‌نویسیم تا متد مورد نظر مشخص باشد.</p>
+<p>در اینجا از <code>to_string</code> در صفت <code>ToString</code> استفاده می‌کنیم. کتابخانهٔ استاندارد این صفت را برای نوع‌هایی که <code>Display</code> را پیاده می‌کنند فراهم کرده است.</p>
+<p>در بخش <a href="ch06-01-defining-an-enum.html#enum-values">«مقادیر نوع شمارشی»</a><!-- ignore --> در فصل ۶ دیدیم که نام گونهٔ تاپل‌مانند می‌تواند مانند تابع سازنده به کار برود. این سازنده را می‌توان به اشاره‌گر تابعی تبدیل کرد که صفت‌های بستار را پیاده می‌کند. در نتیجه می‌توان آن را به متدی داد که بستار می‌پذیرد، مانند قطعه‌کد ۲۰-۳۱.</p>
 <figure class="listing" id="listing-20-31">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum Status {
@@ -246,19 +218,13 @@ fn main() {
 
     let list_of_statuses: Vec&lt;Status&gt; = (0u32..20).map(Status::Value).collect();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-20-31">Listing 20-31</a>: استفاده از سازنده enum با متد <code>map</code> برای ایجاد نمونه‌ای از <code>Status</code> از روی اعداد</figcaption>
+<figcaption><a href="#listing-20-31">Listing 20-31</a>: ساخت مقادیر Status از عددها با دادن سازندهٔ گونه به map</figcaption>
 </figure>
-<p>در این‌جا، با استفاده از تابع سازنده <code>Status::Value</code>، برای هر مقدار <code>u32</code> در بازه‌ای که <code>map</code> روی آن فراخوانی شده، نمونه‌هایی از <code>Status::Value</code> ایجاد می‌کنیم.
-برخی افراد این سبک را ترجیح می‌دهند و برخی دیگر ترجیح می‌دهند از کلوزرها استفاده کنند.
-هر دو روش به یک کد کامپایل می‌شوند، پس از هر سبکی که برای شما واضح‌تر است استفاده کنید.</p>
-<h3 id="بازگرداندن-کلوزرها-closures-returning-closures"><a class="header" href="#بازگرداندن-کلوزرها-closures-returning-closures">بازگرداندن کلوزرها (closures) (Returning Closures)</a></h3>
-<p>کلوزرها توسط <code>trait</code>ها نمایش داده می‌شوند، به این معنا که نمی‌توان آن‌ها را مستقیماً به عنوان مقدار بازگشتی برگرداند.
-در بیشتر مواردی که ممکن است بخواهید یک <code>trait</code> را برگردانید، می‌توانید به جای آن از نوع مشخصی که آن <code>trait</code> را پیاده‌سازی می‌کند به‌عنوان مقدار بازگشتی تابع استفاده کنید.
-اما معمولاً نمی‌توانید این کار را با کلوزرها انجام دهید، چون آن‌ها نوع مشخصی ندارند که قابل بازگشت باشد؛
-برای مثال، اگر کلوزری مقداری از اسکوپ خود را کپچر کند، مجاز به استفاده از نوع اشاره‌گر تابع <code>fn</code> به‌عنوان نوع بازگشتی نیستید.</p>
-<p>در عوض، معمولاً از سینتکس <code>impl Trait</code> که در فصل ۱۰ یاد گرفتیم استفاده می‌شود.
-می‌توانید هر نوع تابعی را با استفاده از <code>Fn</code>، <code>FnOnce</code> و <code>FnMut</code> بازگردانید.
-برای مثال، کدی که در لیست 20-32 آمده است، بدون مشکل کامپایل می‌شود.</p>
+<p><code>map</code> سازندهٔ <code>Status::Value</code> را برای هر مقدار <code>u32</code> در بازه فراخوانی می‌کند. بعضی برنامه‌نویسان این شکل را ترجیح می‌دهند و بعضی بستار را. هر دو به کد یکسانی کامپایل می‌شوند، پس شکلی را انتخاب کنید که برایتان خواناتر است.</p>
+<p><a id="returning-closures"></a></p>
+<h3 id="بازگرداندن-بستارها"><a class="header" href="#بازگرداندن-بستارها">بازگرداندن بستارها</a></h3>
+<p>هر بستار نوع مشخصِ ناشناخته‌ای دارد که نام آن را نمی‌توانیم در امضای تابع بنویسیم و قابلیتش را با صفت‌ها بیان می‌کنیم. در موارد دیگر می‌توان به‌جای صفت، نوع مشخصِ پیاده‌کنندهٔ آن را به‌عنوان نوع بازگشتی نوشت، اما برای نوع بی‌نام بستار معمولاً چنین کاری ممکن نیست. مثلاً اگر بستار مقداری از محیطش بگیرد، نمی‌توان آن را به اشاره‌گر تابع <code>fn</code> تبدیل کرد.</p>
+<p>راه معمول استفاده از نحو <code>impl Trait</code> است که در فصل ۱۰ آموختیم. می‌توانیم بسته به قابلیت نوع بازگشتی از <code>Fn</code>، <code>FnOnce</code> یا <code>FnMut</code> استفاده کنیم. قطعه‌کد ۲۰-۳۲ نمونه‌ای است که کامپایل می‌شود.</p>
 <figure class="listing" id="listing-20-32">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -266,11 +232,9 @@ fn main() {
     |x| x + 1
 }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-20-32">Listing 20-32</a>: بازگرداندن یک کلوزر از تابع با استفاده از سینتکس <code>impl Trait</code></figcaption>
+<figcaption><a href="#listing-20-32">Listing 20-32</a>: بازگرداندن بستار از تابع با نحو impl Trait</figcaption>
 </figure>
-<p>با این حال، همان‌طور که در بخش <a href="ch13-01-closures.html#closure-type-inference-and-annotation">“استنباط نوع کلوزر و حاشیه‌نویسی”</a><!-- ignore --> در فصل ۱۳ اشاره شد،
-هر کلوزر همچنین نوع خاص خودش را دارد. اگر نیاز دارید با چندین تابع که امضای یکسانی دارند اما پیاده‌سازی متفاوتی دارند کار کنید،
-باید از یک آبجکت <code>trait</code> برای آن‌ها استفاده کنید. ببینید چه اتفاقی می‌افتد اگر کدی مشابه لیست 20-33 بنویسید.</p>
+<p>همان‌طور که در بخش <a href="ch13-01-closures.html#closure-type-inference-and-annotation">«استنباط و نشانه‌گذاری نوع بستار»</a><!-- ignore --> در فصل ۱۳ گفتیم، هر بستار نوع جداگانه‌ای دارد. اگر بخواهیم چند بستار با امضای یکسان و پیاده‌سازی‌های متفاوت را در مجموعه‌ای هم‌نوع نگه داریم، می‌توانیم آن‌ها را با شیء صفت نمایش دهیم. ببینیم در قطعه‌کد ۲۰-۳۳ چه رخ می‌دهد.</p>
 <figure class="listing" id="listing-20-33">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
@@ -288,45 +252,31 @@ fn returns_closure() -&gt; impl Fn(i32) -&gt; i32 {
 fn returns_initialized_closure(init: i32) -&gt; impl Fn(i32) -&gt; i32 {
     move |x| x + init
 }</code></pre>
-<figcaption><a href="#listing-20-33">Listing 20-33</a>: ایجاد یک <code>Vec&lt;T&gt;</code> از کلوزرهایی که توسط توابعی بازگردانده می‌شوند که نوع <code>impl Fn</code> دارند</figcaption>
+<figcaption><a href="#listing-20-33">Listing 20-33</a>: تلاش برای ساخت بردار از بستارهای بازگشتی دو تابع با impl Fn</figcaption>
 </figure>
-<p>در این‌جا دو تابع داریم به نام‌های <code>returns_closure</code> و <code>returns_initialized_closure</code>،
-که هر دو مقدار <code>impl Fn(i32) -&gt; i32</code> را بازمی‌گردانند.
-توجه داشته باشید که کلوزرهایی که این توابع بازمی‌گردانند با یکدیگر متفاوت‌اند،
-حتی اگر هر دو <code>trait</code> یکسانی را پیاده‌سازی کنند.
-اگر سعی کنیم این کد را کامپایل کنیم، Rust به ما اطلاع می‌دهد که این کار امکان‌پذیر نیست:</p>
+<p>هر دو تابع <code>returns_closure</code> و <code>returns_initialized_closure</code> نوع بازگشتی <code>impl Fn(i32) -&gt; i32</code> دارند. بستارهای بازگشتی نوع‌های متفاوتی دارند، هرچند یک صفت را پیاده می‌کنند. هنگام کامپایل با این خطا روبه‌رو می‌شویم:</p>
 <pre><code class="language-text">$ cargo build
    Compiling functions-example v0.1.0 (file:///projects/functions-example)
 error[E0308]: mismatched types
   --&gt; src/main.rs:2:44
    |
-2  |     let handlers = vec![returns_closure(), returns_initialized_closure(123)];
+ 2 |     let handlers = vec![returns_closure(), returns_initialized_closure(123)];
    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected opaque type, found a different opaque type
 ...
-9  | fn returns_closure() -&gt; impl Fn(i32) -&gt; i32 {
+ 9 | fn returns_closure() -&gt; impl Fn(i32) -&gt; i32 {
    |                         ------------------- the expected opaque type
 ...
 13 | fn returns_initialized_closure(init: i32) -&gt; impl Fn(i32) -&gt; i32 {
    |                                              ------------------- the found opaque type
    |
-   = note: expected opaque type `impl Fn(i32) -&gt; i32` (opaque type at &lt;src/main.rs:9:25&gt;)
-              found opaque type `impl Fn(i32) -&gt; i32` (opaque type at &lt;src/main.rs:13:46&gt;)
+   = note: expected opaque type `impl Fn(i32) -&gt; i32`
+              found opaque type `impl Fn(i32) -&gt; i32`
    = note: distinct uses of `impl Trait` result in different opaque types
 
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `functions-example` (bin "functions-example") due to 1 previous error
 </code></pre>
-<p>پیام خطا به ما می‌گوید که زمانی که ما یک <code>impl Trait</code> را بازمی‌گردانیم،
-Rust یک <em>نوع مبهم</em> (opaque type) منحصربه‌فرد ایجاد می‌کند؛
-نوعی که نمی‌توانیم جزئیات آن را ببینیم و همچنین نمی‌توانیم نوع تولیدشده توسط Rust را
-حدس بزنیم یا خودمان بنویسیم. بنابراین، حتی اگر این توابع کلوزرهایی را بازگردانند
-که <code>trait</code> یکسانی مانند <code>Fn(i32) -&gt; i32</code> را پیاده‌سازی می‌کنند،
-نوع‌های مبهم تولیدشده توسط Rust برای هر کدام متفاوت‌اند.
-(این مشابه نحوه‌ای است که Rust نوع‌های مشخص مختلفی برای بلوک‌های <code>async</code> متمایز تولید می‌کند،
-حتی اگر خروجی آن‌ها یکسان باشد، همان‌طور که در بخش
-<a href="ch17-03-more-futures.html">“کار با هر تعداد future”</a><!-- ignore --> در فصل ۱۷ دیدیم.)
-ما پیش از این نیز چندین بار راه‌حل این مشکل را دیده‌ایم:
-می‌توانیم از یک trait object استفاده کنیم، مانند نمونه‌ای که در Listing 20-34 نشان داده شده است.</p>
+<p>پیام خطا توضیح می‌دهد که راست برای هر جایگاه بازگشتی <code>impl Trait</code> یک <em>نوع کدر</em> (opaque type) جداگانه تعیین می‌کند. جزئیات نوع مشخصی که کامپایلر پشت آن قرار می‌دهد در امضا آشکار نیست و نمی‌توان نام آن را در کد نوشت. بنابراین هرچند هر دو بستار <code>Fn(i32) -&gt; i32</code> را پیاده می‌کنند، نوع‌های کدرِ دو تابع متفاوت‌اند. این رفتار شبیه نوع‌های مشخص و متفاوتی است که راست برای بلوک‌های <code>async</code> جداگانه می‌سازد، حتی وقتی نوع خروجی همه یکی باشد. در فصل ۱۷، بخش <a href="ch17-05-traits-for-async.html#the-pin-type-and-the-unpin-trait">«نوع Pin و صفت Unpin»</a><!-- ignore -->، نمونه‌ای از این تفاوت دیدیم. می‌توانیم مانند قطعه‌کد ۲۰-۳۴ از شیء صفت استفاده کنیم.</p>
 <figure class="listing" id="listing-20-34">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let handlers = vec![returns_closure(), returns_initialized_closure(123)];
@@ -343,12 +293,10 @@ Rust یک <em>نوع مبهم</em> (opaque type) منحصربه‌فرد ایج�
 fn returns_initialized_closure(init: i32) -&gt; Box&lt;dyn Fn(i32) -&gt; i32&gt; {
     Box::new(move |x| x + init)
 }</code></pre></pre>
-<figcaption><a href="#listing-20-34">Listing 20-34</a>: ساخت یک <code>Vec&lt;T&gt;</code> از کلوزرهایی که توسط توابعی بازمی‌گردند که مقدار <code>Box&lt;dyn Fn&gt;</code> را برمی‌گردانند تا نوع آن‌ها یکسان باشد</figcaption>
+<figcaption><a href="#listing-20-34">Listing 20-34</a>: ساخت برداری از بستارهای بازگشتی با نوع مشترک Box<dyn Fn></figcaption>
 </figure>
-<p>این کد بدون مشکل کامپایل خواهد شد. برای اطلاعات بیشتر در مورد trait object‌ها،
-به بخش <a href="ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior">“استفاده از trait objectهایی که اجازه استفاده از مقادیر با نوع‌های متفاوت را می‌دهند”</a><!-- ignore -->
-در فصل ۱۸ مراجعه کنید.</p>
-<p>حال بیایید نگاهی به ماکروها بیندازیم!</p>
+<p>این کد کامپایل می‌شود. برای جزئیات بیشتر به بخش <a href="ch18-02-trait-objects.html">«انتزاع رفتار مشترک با اشیای صفت»</a><!-- ignore --> در فصل ۱۸ رجوع کنید.</p>
+<p>در بخش بعد به ماکروها می‌پردازیم.</p>
 
                     </main>
 
@@ -379,22 +327,6 @@ fn returns_initialized_closure(init: i32) -&gt; Box&lt;dyn Fn(i32) -&gt; i32&gt;
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -413,7 +345,6 @@ fn returns_initialized_closure(init: i32) -&gt; Box&lt;dyn Fn(i32) -&gt; i32&gt;
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

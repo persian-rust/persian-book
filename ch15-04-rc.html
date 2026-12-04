@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,31 +160,23 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="rct-اشارهگر-pointer-هوشمند-با-شمارش-مرجع"><a class="header" href="#rct-اشارهگر-pointer-هوشمند-با-شمارش-مرجع"><code>Rc&lt;T&gt;</code>، اشاره‌گر (Pointer) هوشمند با شمارش مرجع</a></h2>
-<p>در بیشتر موارد، مالکیت واضح است: شما دقیقاً می‌دانید که کدام متغیر مالک یک مقدار مشخص است. با این حال، در مواردی
-ممکن است یک مقدار چندین مالک داشته باشد. برای مثال، در ساختارهای داده گراف، چندین یال ممکن است به یک گره
-اشاره کنند و آن گره از نظر مفهومی متعلق به تمام یال‌هایی است که به آن اشاره دارند. یک گره نباید پاکسازی شود مگر
-اینکه هیچ یالی به آن اشاره نکند و در نتیجه مالکیتی نداشته باشد.</p>
-<p>برای فعال‌سازی مالکیت چندگانه باید به صورت صریح از نوع <code>Rc&lt;T&gt;</code> در Rust استفاده کنید که مخفف
-<em>reference counting</em> یا شمارش مرجع است. نوع <code>Rc&lt;T&gt;</code> تعداد مراجعات به یک مقدار را دنبال می‌کند تا مشخص کند که آیا
-آن مقدار هنوز در حال استفاده است یا خیر. اگر هیچ مرجعی به یک مقدار وجود نداشته باشد، مقدار می‌تواند بدون اینکه
-هیچ مرجعی نامعتبر شود، پاکسازی شود.</p>
-<p>تصور کنید <code>Rc&lt;T&gt;</code> مانند یک تلویزیون در اتاق نشیمن است. وقتی یک نفر وارد اتاق می‌شود تا تلویزیون تماشا کند، آن را
-روشن می‌کند. افراد دیگری هم می‌توانند وارد اتاق شوند و تلویزیون تماشا کنند. وقتی آخرین نفر اتاق را ترک می‌کند،
-تلویزیون را خاموش می‌کند زیرا دیگر استفاده نمی‌شود. اگر کسی تلویزیون را در حالی که دیگران هنوز در حال تماشای آن
-هستند خاموش کند، اعتراض تماشاگران باقی‌مانده بلند خواهد شد!</p>
-<p>ما از نوع <code>Rc&lt;T&gt;</code> استفاده می‌کنیم وقتی می‌خواهیم مقداری را در هیپ تخصیص دهیم که توسط چندین بخش از برنامه ما
-خوانده شود و نمی‌توانیم در زمان کامپایل تعیین کنیم که کدام بخش استفاده از داده را زودتر به پایان می‌رساند. اگر
-می‌دانستیم کدام بخش زودتر تمام می‌شود، می‌توانستیم آن بخش را مالک داده کنیم و قوانین معمول مالکیت که در زمان
-کامپایل اعمال می‌شود، اعمال می‌شد.</p>
-<p>توجه داشته باشید که <code>Rc&lt;T&gt;</code> فقط برای استفاده در سناریوهای تک‌ریسمانی است. هنگامی که در فصل 16 در مورد
-هم‌زمانی بحث می‌کنیم، نحوه انجام شمارش مرجع در برنامه‌های چندریسمانی را پوشش خواهیم داد.</p>
-<h3 id="استفاده-از-rct-برای-اشتراکگذاری-داده"><a class="header" href="#استفاده-از-rct-برای-اشتراکگذاری-داده">استفاده از <code>Rc&lt;T&gt;</code> برای اشتراک‌گذاری داده</a></h3>
-<p>بیایید به مثال لیست cons که در لیست 15-5 دیدیم برگردیم. به خاطر دارید که این لیست را با استفاده از <code>Box&lt;T&gt;</code> تعریف کرده بودیم. این بار، قصد داریم دو لیست ایجاد کنیم که هر دو مالکیت مشترکی از یک لیست سوم داشته باشند. از نظر مفهومی، این ساختار شبیه به تصویر 15-3 است.</p>
-<img alt="A linked list with the label 'a' pointing to three elements: the first element contains the integer 5 and points to the second element. The second element contains the integer 10 and points to the third element. The third element contains the value 'Nil' that signifies the end of the list; it does not point anywhere. A linked list with the label 'b' points to an element that contains the integer 3 and points to the first element of list 'a'. A linked list with the label 'c' points to an element that contains the integer 4 and also points to the first element of list 'a', so that the tail of lists 'b' and 'c' are both list 'a'" src="img/trpl15-03.svg" class="center" />
-<p><span class="caption">شکل 15-3: دو لیست، <code>b</code> و <code>c</code>، که مالکیت یک لیست سوم، <code>a</code> را به اشتراک می‌گذارند</span></p>
-<p>ما ابتدا لیستی به نام <code>a</code> ایجاد می‌کنیم که شامل مقادیر <code>5</code> و سپس <code>10</code> است. سپس دو لیست دیگر می‌سازیم: لیست <code>b</code> که با مقدار <code>3</code> شروع می‌شود و لیست <code>c</code> که با مقدار <code>4</code> شروع می‌شود. هر دو لیست <code>b</code> و <code>c</code> در ادامه به لیست <code>a</code> که شامل <code>5</code> و <code>10</code> است اشاره خواهند کرد. به عبارت دیگر، هر دو لیست <code>b</code> و <code>c</code> لیست <code>a</code> را به صورت مشترک استفاده می‌کنند.</p>
-<p>تلاش برای پیاده‌سازی این سناریو با استفاده از تعریف فعلی <code>List</code> که از <code>Box&lt;T&gt;</code> استفاده می‌کند، امکان‌پذیر نیست؛ همان‌طور که در لیست 15-17 نشان داده شده است.</p>
+                        <p><a id="rct-the-reference-counted-smart-pointer"></a></p>
+<h2 id="rct-اشارهگر-هوشمند-با-شمارش-مرجعها"><a class="header" href="#rct-اشارهگر-هوشمند-با-شمارش-مرجعها"><code>Rc&lt;T&gt;</code>، اشاره‌گر هوشمند با شمارش مرجع‌ها</a></h2>
+<p>در بیشتر موارد، مالکیت روشن است و دقیقاً می‌دانیم کدام متغیر مالک یک مقدار است. اما گاهی یک مقدار چند مالک دارد. برای نمونه، در ساختار دادهٔ گراف ممکن است چند یال به گرهی واحد اشاره کنند. از نظر مفهومی، همهٔ این یال‌ها مالک گره‌اند. گره زمانی باید پاک‌سازی شود که هیچ یالی به آن اشاره نکند و دیگر مالکی نداشته باشد.</p>
+<p>برای مالکیت مشترک باید صریحاً از نوع <code>Rc&lt;T&gt;</code> استفاده کنیم. نام <code>Rc</code> کوتاه‌شدهٔ <em>reference counting</em>، به‌معنای شمارش مرجع‌هاست. <code>Rc&lt;T&gt;</code> تعداد اشاره‌گرهای مالک را نگه می‌دارد تا مشخص شود داده هنوز در استفاده است یا خیر. وقتی شمار آن‌ها به صفر برسد، می‌توان داده را آزاد کرد بی‌آنکه مرجع معتبری به آن نامعتبر شود.</p>
+<p><code>Rc&lt;T&gt;</code> را مانند تلویزیون اتاق نشیمن تصور کنید. نخستین نفر که برای تماشا می‌آید، تلویزیون را روشن می‌کند و دیگران هم می‌توانند به او بپیوندند. آخرین نفری که اتاق را ترک می‌کند، تلویزیون را خاموش می‌کند، چون دیگر کسی تماشا نمی‌کند. اگر کسی در میانهٔ تماشا تلویزیون را خاموش کند، بقیه اعتراض می‌کنند.</p>
+<p>وقتی می‌خواهیم داده‌ای روی هیپ بگذاریم تا چند بخش برنامه آن را بخوانند و در زمان کامپایل معلوم نیست کدام بخش آخر از همه کارش تمام می‌شود، از <code>Rc&lt;T&gt;</code> استفاده می‌کنیم. اگر آن بخش را از پیش می‌شناختیم، می‌توانستیم مالکیت داده را به همان بخش بسپاریم و از قواعد معمول مالکیت در زمان کامپایل بهره ببریم.</p>
+<p><code>Rc&lt;T&gt;</code> برای کاربرد تک‌ریسه‌ای است. در فصل ۱۶، هنگام بررسی هم‌روندی، شمارش مرجع‌ها را در برنامه‌های چندریسه‌ای هم بررسی می‌کنیم.</p>
+<p><a id="using-rct-to-share-data"></a>
+<a id="sharing-data"></a></p>
+<h3 id="اشتراکگذاری-داده"><a class="header" href="#اشتراکگذاری-داده">اشتراک‌گذاری داده</a></h3>
+<p>به فهرست <code>cons</code> در قطعه‌کد ۱۵-۵ برمی‌گردیم که آن را با <code>Box&lt;T&gt;</code> تعریف کردیم. این بار دو فهرست می‌سازیم که مالکیت فهرست سومی را با هم شریک‌اند. شکل ۱۵-۳ این رابطه را نشان می‌دهد.</p>
+<img alt="فهرست a از ۵ و ۱۰ به Nil می‌رسد. فهرست b با ۳ و فهرست c با ۴ شروع می‌شوند و هر دو از همان آغاز فهرست a ادامه پیدا می‌کنند." src="img/trpl15-03.svg" class="center" />
+<p><span class="caption">شکل ۱۵-۳: مالکیت مشترک فهرست a میان فهرست‌های b و c</span></p>
+<p>ابتدا فهرست <code>a</code> را با <code>5</code> و سپس <code>10</code> می‌سازیم. بعد فهرست <code>b</code> را با <code>3</code> و فهرست <code>c</code> را با <code>4</code> آغاز می‌کنیم. ادامهٔ هر دو همان فهرست <code>a</code> با عناصر <code>5</code> و <code>10</code> است.</p>
+<p>قطعه‌کد ۱۵-۱۷ نشان می‌دهد چرا این پیاده‌سازی با تعریف <code>List</code> بر پایهٔ <code>Box&lt;T&gt;</code> کار نمی‌کند.</p>
+<figure class="listing" id="listing-15-17">
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">enum List {
     Cons(i32, Box&lt;List&gt;),
     Nil,
@@ -220,36 +189,36 @@ fn main() {
     let b = Cons(3, Box::new(a));
     let c = Cons(4, Box::new(a));
 }</code></pre>
-<p>هنگامی که این کد را کامپایل می‌کنیم، با این خطا مواجه می‌شویم:</p>
+<figcaption><a href="#listing-15-17">Listing 15-17</a>: تلاش ناموفق برای مالکیت مشترک فهرست سوم با Box</figcaption>
+</figure>
+<p>کامپایلر این خطا را می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling cons-list v0.1.0 (file:///projects/cons-list)
 error[E0382]: use of moved value: `a`
   --&gt; src/main.rs:11:30
    |
-9  |     let a = Cons(5, Box::new(Cons(10, Box::new(Nil))));
+ 9 |     let a = Cons(5, Box::new(Cons(10, Box::new(Nil))));
    |         - move occurs because `a` has type `List`, which does not implement the `Copy` trait
 10 |     let b = Cons(3, Box::new(a));
    |                              - value moved here
 11 |     let c = Cons(4, Box::new(a));
    |                              ^ value used here after move
+   |
+note: if `List` implemented `Clone`, you could clone the value
+  --&gt; src/main.rs:1:1
+   |
+ 1 | enum List {
+   | ^^^^^^^^^ consider implementing `Clone` for this type
+...
+10 |     let b = Cons(3, Box::new(a));
+   |                              - you could clone this value
 
 For more information about this error, try `rustc --explain E0382`.
 error: could not compile `cons-list` (bin "cons-list") due to 1 previous error
 </code></pre>
-<p>متغیرهای <code>Cons</code> مالک داده‌هایی هستند که در خود نگه می‌دارند. بنابراین، هنگامی که لیست <code>b</code> را ایجاد می‌کنیم،
-<code>a</code> به <code>b</code> منتقل می‌شود و <code>b</code> مالک <code>a</code> می‌شود. سپس، هنگامی که سعی می‌کنیم دوباره از <code>a</code> برای ایجاد <code>c</code> استفاده
-کنیم، این کار مجاز نیست زیرا <code>a</code> قبلاً منتقل شده است.</p>
-<p>ما می‌توانیم تعریف <code>Cons</code> را به گونه‌ای تغییر دهیم که به جای نگهداری داده‌ها، ارجاع به آنها را نگه دارد. اما در
-این صورت باید پارامترهای طول عمر (lifetime parameters) را مشخص کنیم. با مشخص کردن پارامترهای طول عمر، مشخص
-می‌کنیم که هر عنصر در لیست حداقل به اندازه کل لیست زنده خواهد بود. این موضوع در مورد عناصر و لیست‌های موجود در
-لیست 15-17 صدق می‌کند، اما در همه سناریوها چنین نیست.</p>
-<p>در عوض، تعریف <code>List</code> خود را تغییر می‌دهیم تا به جای <code>Box&lt;T&gt;</code> از <code>Rc&lt;T&gt;</code> استفاده کند، همان‌طور که در لیست 15-18
-نشان داده شده است. هر متغیر <code>Cons</code> اکنون یک مقدار و یک <code>Rc&lt;T&gt;</code> اشاره‌کننده به یک <code>List</code> را نگه می‌دارد. وقتی <code>b</code>
-را ایجاد می‌کنیم، به جای تصاحب مالکیت <code>a</code>، <code>Rc&lt;List&gt;</code> که <code>a</code> نگه می‌دارد را کلون می‌کنیم، بنابراین تعداد
-ارجاعات از یک به دو افزایش می‌یابد و به <code>a</code> و <code>b</code> اجازه می‌دهیم مالکیت داده‌های موجود در آن <code>Rc&lt;List&gt;</code> را به
-اشتراک بگذارند. همچنین هنگام ایجاد <code>c</code>، <code>a</code> را کلون می‌کنیم و تعداد ارجاعات از دو به سه افزایش می‌یابد. هر بار
-که <code>Rc::clone</code> را فراخوانی می‌کنیم، تعداد ارجاعات به داده‌های موجود در <code>Rc&lt;List&gt;</code> افزایش می‌یابد و داده‌ها تا
-زمانی که هیچ ارجاعی به آنها باقی نماند پاک نمی‌شوند.</p>
+<p>گونهٔ <code>Cons</code> مالک داده‌ای است که نگه می‌دارد. هنگام ساخت <code>b</code>، مقدار <code>a</code> به آن منتقل می‌شود و <code>b</code> مالک آن می‌شود. هنگام ساخت <code>c</code>، دیگر نمی‌توانیم از <code>a</code> استفاده کنیم، چون مقدارش منتقل شده است.</p>
+<p>می‌توانستیم <code>Cons</code> را طوری تعریف کنیم که مرجع نگه دارد، اما آن‌وقت باید پارامترهای طول عمر را مشخص می‌کردیم و تضمین می‌کردیم هر عنصر دست‌کم تا زمانی که کل فهرست به آن نیاز دارد معتبر بماند. این شرط برای فهرست‌های قطعه‌کد ۱۵-۱۷ برقرار است، اما در همهٔ موقعیت‌ها چنین نیست.</p>
+<p>در قطعه‌کد ۱۵-۱۸، به‌جای <code>Box&lt;T&gt;</code> از <code>Rc&lt;T&gt;</code> در تعریف <code>List</code> استفاده می‌کنیم. هر <code>Cons</code> اکنون یک مقدار و یک <code>Rc&lt;List&gt;</code> دارد که به ادامهٔ فهرست اشاره می‌کند. هنگام ساخت <code>b</code>، از <code>Rc&lt;List&gt;</code> موجود در <code>a</code> با <code>Rc::clone</code> اشاره‌گر مالک دیگری می‌سازیم. شمار مالکان از یک به دو می‌رسد و <code>a</code> و <code>b</code> مالکیت همان داده را شریک می‌شوند. هنگام ساخت <code>c</code>، دوباره همین کار را می‌کنیم و شمار به سه می‌رسد. هر فراخوانی <code>Rc::clone</code> شمار مرجع‌های قوی به داده را افزایش می‌دهد و تا زمانی که این شمار به صفر نرسد، داده پاک‌سازی نمی‌شود.</p>
 <figure class="listing" id="listing-15-18">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">enum List {
@@ -265,21 +234,15 @@ fn main() {
     let b = Cons(3, Rc::clone(&amp;a));
     let c = Cons(4, Rc::clone(&amp;a));
 }</code></pre></pre>
-<figcaption><a href="#listing-15-18">Listing 15-18</a>: تعریفی از <code>List</code> که از <code>Rc&lt;T&gt;</code> استفاده می‌کند</figcaption>
+<figcaption><a href="#listing-15-18">Listing 15-18</a>: تعریف List با Rc</figcaption>
 </figure>
-<p>ما نیاز داریم یک دستور <code>use</code> اضافه کنیم تا <code>Rc&lt;T&gt;</code> را وارد دامنه کنیم، زیرا این نوع در prelude قرار ندارد. در تابع <code>main</code>، یک لیست که مقادیر <code>5</code> و <code>10</code> را نگه می‌دارد ایجاد می‌کنیم و آن را در یک <code>Rc&lt;List&gt;</code> جدید به نام <code>a</code> ذخیره می‌کنیم. سپس، زمانی که <code>b</code> و <code>c</code> را می‌سازیم، تابع <code>Rc::clone</code> را فراخوانی می‌کنیم و یک رفرنس به <code>Rc&lt;List&gt;</code> موجود در <code>a</code> را به عنوان آرگومان به آن پاس می‌دهیم.</p>
-<p>می‌توانستیم <code>a.clone()</code> را به جای <code>Rc::clone(&amp;a)</code> فراخوانی کنیم، اما طبق قرارداد Rust در این موارد از
-<code>Rc::clone</code> استفاده می‌شود. پیاده‌سازی <code>Rc::clone</code> یک کپی عمیق از تمام داده‌ها ایجاد نمی‌کند، همان‌طور که
-پیاده‌سازی اکثر انواع دیگر <code>clone</code> این کار را انجام می‌دهد. فراخوانی <code>Rc::clone</code> فقط تعداد ارجاعات را افزایش
-می‌دهد، که زمان زیادی نمی‌برد. کپی عمیق داده‌ها ممکن است زمان زیادی ببرد. با استفاده از <code>Rc::clone</code> برای شمارش
-مرجع، می‌توانیم بین کپی‌های عمیق و کپی‌هایی که تعداد ارجاعات را افزایش می‌دهند تمایز بصری قائل شویم. هنگام
-جستجوی مشکلات عملکرد در کد، فقط لازم است به کپی‌های عمیق توجه کنیم و می‌توانیم فراخوانی‌های <code>Rc::clone</code> را
-نادیده بگیریم.</p>
-<h3 id="کلون-کردن-یک-rct-تعداد-ارجاعات-را-افزایش-میدهد"><a class="header" href="#کلون-کردن-یک-rct-تعداد-ارجاعات-را-افزایش-میدهد">کلون کردن یک <code>Rc&lt;T&gt;</code> تعداد ارجاعات را افزایش می‌دهد</a></h3>
-<p>اجازه دهید مثال کاری خود را در لیست 15-18 تغییر دهیم تا بتوانیم تغییرات تعداد ارجاعات را هنگام ایجاد و حذف
-ارجاعات به <code>Rc&lt;List&gt;</code> در <code>a</code> مشاهده کنیم.</p>
-<p>در لیست 15-19، <code>main</code> را تغییر خواهیم داد تا یک محدوده داخلی (inner scope) در اطراف لیست <code>c</code> داشته باشد؛
-سپس می‌توانیم ببینیم که چگونه تعداد ارجاعات زمانی که <code>c</code> از محدوده خارج می‌شود تغییر می‌کند.</p>
+<p>چون <code>Rc</code> در پیش‌درآمد نیست، آن را با <code>use</code> وارد حوزه می‌کنیم. در <code>main</code> فهرست حاوی <code>5</code> و <code>10</code> را در <code>Rc&lt;List&gt;</code> تازه‌ای در <code>a</code> می‌گذاریم. هنگام ساخت <code>b</code> و <code>c</code>، مرجعی به <code>Rc&lt;List&gt;</code> موجود در <code>a</code> به <code>Rc::clone</code> می‌دهیم.</p>
+<p>می‌توانستیم <code>a.clone()</code> بنویسیم، اما در راست مرسوم است اینجا از <code>Rc::clone(&amp;a)</code> استفاده کنیم. این فراخوانی کپی عمیقی از داده نمی‌سازد و فقط شمار مرجع‌ها را افزایش می‌دهد، کاری که زمان اندکی می‌برد. کپی عمیق ممکن است زمان‌بر باشد. نحو <code>Rc::clone</code> کمک می‌کند در بازبینی کارایی، فراخوانی‌هایی را که داده را کپی می‌کنند از آن‌هایی که فقط شمار مرجع‌ها را بالا می‌برند تشخیص دهیم.</p>
+<p><a id="cloning-an-rct-increases-the-reference-count"></a>
+<a id="cloning-to-increase-the-reference-count"></a></p>
+<h3 id="افزایش-شمار-مرجعها-با-clone"><a class="header" href="#افزایش-شمار-مرجعها-با-clone">افزایش شمار مرجع‌ها با <code>clone</code></a></h3>
+<p>مثال قطعه‌کد ۱۵-۱۸ را تغییر می‌دهیم تا ببینیم با ساختن و پاک‌سازی اشاره‌گرهای مالکِ دادهٔ <code>a</code> شمار مرجع‌ها چگونه تغییر می‌کند.</p>
+<p>در قطعه‌کد ۱۵-۱۹ برای <code>c</code> حوزه‌ای درونی می‌سازیم تا اثر خروج آن از حوزه را ببینیم.</p>
 <figure class="listing" id="listing-15-19">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">enum List {
@@ -303,13 +266,10 @@ fn main() {
     }
     println!("count after c goes out of scope = {}", Rc::strong_count(&amp;a));
 }</code></pre></pre>
-<figcaption><a href="#listing-15-19">Listing 15-19</a>: چاپ تعداد ارجاعات</figcaption>
+<figcaption><a href="#listing-15-19">Listing 15-19</a>: چاپ شمار مرجع‌ها</figcaption>
 </figure>
-<p>در هر نقطه از برنامه که تعداد ارجاعات تغییر می‌کند، تعداد ارجاعات را چاپ می‌کنیم که از طریق فراخوانی تابع
-<code>Rc::strong_count</code> دریافت می‌شود. این تابع به جای <code>count</code>، <code>strong_count</code> نام‌گذاری شده است زیرا نوع <code>Rc&lt;T&gt;</code>
-همچنین دارای <code>weak_count</code> است؛ در بخش <a href="ch15-06-reference-cycles.html#preventing-reference-cycles-turning-an-rct-into-a-weakt">“جلوگیری از چرخه‌های مرجع: تبدیل یک <code>Rc&lt;T&gt;</code> به یک
-<code>Weak&lt;T&gt;</code>”</a><!-- ignore --> با کاربرد <code>weak_count</code> آشنا خواهیم شد.</p>
-<p>این کد خروجی زیر را تولید می‌کند:</p>
+<p>هر بار که شمار تغییر می‌کند، با <code>Rc::strong_count</code> آن را می‌خوانیم و چاپ می‌کنیم. واژهٔ <code>strong</code> مشخص می‌کند که این تابع مرجع‌های قوی را می‌شمارد. <code>Rc&lt;T&gt;</code> تابع <code>weak_count</code> را هم دارد که کاربردش را در بخش <a href="ch15-06-reference-cycles.html#preventing-reference-cycles-turning-an-rct-into-a-weakt">«جلوگیری از چرخهٔ مرجع با <code>Weak&lt;T&gt;</code>»</a><!-- ignore --> می‌بینیم.</p>
+<p>خروجی چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling cons-list v0.1.0 (file:///projects/cons-list)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
@@ -319,21 +279,9 @@ count after creating b = 2
 count after creating c = 3
 count after c goes out of scope = 2
 </code></pre>
-<p>می‌بینیم که <code>Rc&lt;List&gt;</code> در <code>a</code> تعداد ارجاع اولیه برابر با 1 دارد؛ سپس هر بار که <code>clone</code> را فراخوانی می‌کنیم،
-تعداد ارجاعات 1 واحد افزایش می‌یابد. هنگامی که <code>c</code> از محدوده خارج می‌شود، تعداد ارجاعات 1 واحد کاهش می‌یابد.
-لازم نیست تابعی برای کاهش تعداد ارجاعات فراخوانی کنیم، همان‌طور که باید <code>Rc::clone</code> را برای افزایش تعداد
-ارجاعات فراخوانی کنیم: پیاده‌سازی ویژگی <code>Drop</code> تعداد ارجاعات را به طور خودکار کاهش می‌دهد وقتی که یک مقدار
-<code>Rc&lt;T&gt;</code> از محدوده خارج می‌شود.</p>
-<p>آنچه در این مثال نمی‌توانیم ببینیم این است که وقتی <code>b</code> و سپس <code>a</code> در انتهای <code>main</code> از محدوده خارج می‌شوند، تعداد
-ارجاعات به 0 می‌رسد و <code>Rc&lt;List&gt;</code> به طور کامل پاک‌سازی می‌شود. استفاده از <code>Rc&lt;T&gt;</code> به یک مقدار اجازه می‌دهد که
-چندین مالک داشته باشد، و تعداد ارجاعات تضمین می‌کند که مقدار تا زمانی که هر یک از مالکان هنوز وجود دارند، معتبر
-باقی می‌ماند.</p>
-<p>از طریق ارجاعات غیرقابل تغییر، <code>Rc&lt;T&gt;</code> به شما اجازه می‌دهد داده‌ها را بین بخش‌های مختلف برنامه خود برای
-خواندن به اشتراک بگذارید. اگر <code>Rc&lt;T&gt;</code> به شما اجازه می‌داد که چندین ارجاع قابل تغییر نیز داشته باشید، ممکن بود
-یکی از قوانین قرض‌گیری که در فصل 4 بحث شد را نقض کنید: چندین قرض قابل تغییر به یک مکان می‌تواند باعث ایجاد
-تناقضات و مسابقه داده‌ها شود. اما توانایی تغییر داده‌ها بسیار مفید است! در بخش بعدی، به الگوی تغییر‌پذیری داخلی
-(interior mutability) و نوع <code>RefCell&lt;T&gt;</code> که می‌توانید همراه با <code>Rc&lt;T&gt;</code> برای کار با این محدودیت عدم تغییر‌پذیری
-استفاده کنید، خواهیم پرداخت.</p>
+<p>شمار مرجع‌های قوی برای <code>a</code> ابتدا ۱ است. هر بار که <code>Rc::clone</code> را فراخوانی می‌کنیم، شمار یک واحد بیشتر می‌شود. وقتی <code>c</code> از حوزه خارج می‌شود، شمار یک واحد کم می‌شود. برای کم کردن شمار، فراخوانی جداگانه‌ای لازم نیست. پیاده‌سازی <code>Drop</code> هنگام خروج هر <code>Rc&lt;T&gt;</code> از حوزه، شمار را خودکار کم می‌کند.</p>
+<p>آنچه در خروجی نمی‌بینیم این است که در انتهای <code>main</code>، نخست <code>b</code> و سپس <code>a</code> از حوزه خارج می‌شوند. شمار به صفر می‌رسد و دادهٔ فهرست آزاد می‌شود. داده تا زمانی که دست‌کم یک مالک دارد معتبر می‌ماند.</p>
+<p><code>Rc&lt;T&gt;</code> با مرجع‌های تغییرناپذیر اجازه می‌دهد چند بخش برنامه دادهٔ مشترک را بخوانند. اگر چند مرجع تغییرپذیر به همان داده مجاز بود، قاعدهٔ قرض‌گیری فصل ۴ نقض می‌شد و امکان ناسازگاری یا رقابت داده‌ای به وجود می‌آمد. بااین‌حال، تغییر دادهٔ مشترک گاهی لازم است. در بخش بعد الگوی تغییرپذیری درونی و نوع <code>RefCell&lt;T&gt;</code> را بررسی می‌کنیم که در کنار <code>Rc&lt;T&gt;</code> امکان تغییر داده را با رعایت قواعد قرض‌گیری فراهم می‌کند.</p>
 
                     </main>
 
@@ -364,22 +312,6 @@ count after c goes out of scope = 2
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -398,7 +330,6 @@ count after c goes out of scope = 2
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

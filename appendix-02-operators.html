@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,180 +160,177 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ضمیمه-ب-عملگرها-و-نمادها"><a class="header" href="#ضمیمه-ب-عملگرها-و-نمادها">ضمیمه ب: عملگرها و نمادها</a></h2>
-<p>این ضمیمه شامل واژه‌نامه‌ای از سینتکس زبان Rust است، از جمله عملگرها و سایر نمادهایی که به تنهایی یا در زمینه مسیرها، جنریک‌ها، محدودیت‌های ویژگی، ماکروها، ویژگی‌ها، نظرات، تاپل‌ها و براکت‌ها ظاهر می‌شوند.</p>
+                        <p><a id="appendix-b-operators-and-symbols"></a></p>
+<h2 id="ضمیمهٔ-ب-عملگرها-و-نمادها"><a class="header" href="#ضمیمهٔ-ب-عملگرها-و-نمادها">ضمیمهٔ ب: عملگرها و نمادها</a></h2>
+<p>این ضمیمه واژه‌نامهٔ نحو راست است. عملگرها و نمادهایی را معرفی می‌کند که به‌تنهایی یا در مسیرها، جنریک‌ها، قیدهای تریت، ماکروها، صفت‌ها، توضیحات کد، تاپل‌ها و براکت‌ها به کار می‌روند.</p>
+<p><a id="operators"></a></p>
 <h3 id="عملگرها"><a class="header" href="#عملگرها">عملگرها</a></h3>
-<p>جدول B-1 عملگرهای موجود در Rust، یک مثال از چگونگی ظاهر شدن عملگر در زمینه، توضیح کوتاه و اینکه آیا آن عملگر قابل اضافه‌بارگذاری است یا نه را نشان می‌دهد. اگر یک عملگر قابل اضافه‌بارگذاری باشد، ویژگی مرتبط برای اضافه‌بارگذاری آن عملگر ذکر شده است.</p>
-<p><span class="caption">جدول B-1: عملگرها</span></p>
-<div class="table-wrapper"><table><thead><tr><th>عملگر</th><th>مثال</th><th>توضیح</th><th>قابلیت بارگذاری مجدد (Overload)?</th><th></th><th></th><th></th><th></th></tr></thead><tbody>
-<tr><td><code>!</code></td><td><code>ident!(...)</code>, <code>ident!{...}</code>, <code>ident![...]</code></td><td>گسترش ماکرو</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>!</code></td><td><code>!expr</code></td><td>مکمل منطقی یا بیتی</td><td><code>Not</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>!=</code></td><td><code>expr != expr</code></td><td>مقایسه نابرابری</td><td><code>PartialEq</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>%</code></td><td><code>expr % expr</code></td><td>باقی‌مانده تقسیم</td><td><code>Rem</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>%=</code></td><td><code>var %= expr</code></td><td>باقی‌مانده تقسیم و اختصاص</td><td><code>RemAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&amp;</code></td><td><code>&amp;expr</code>, <code>&amp;mut expr</code></td><td>قرض‌گیری</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&amp;</code></td><td><code>&amp;type</code>, <code>&amp;mut type</code>, <code>&amp;'a type</code>, <code>&amp;'a mut type</code></td><td>نوع اشاره‌گر قرض‌گرفته‌شده</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&amp;</code></td><td><code>expr &amp; expr</code></td><td>AND بیتی</td><td><code>BitAnd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&amp;=</code></td><td><code>var &amp;= expr</code></td><td>AND بیتی و اختصاص</td><td><code>BitAndAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&amp;&amp;</code></td><td><code>expr &amp;&amp; expr</code></td><td>AND منطقی با قطع کوتاه</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>*</code></td><td><code>expr * expr</code></td><td>ضرب عددی</td><td><code>Mul</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>*=</code></td><td><code>var *= expr</code></td><td>ضرب عددی و اختصاص</td><td><code>MulAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>*</code></td><td><code>*expr</code></td><td>dereference</td><td><code>Deref</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>*</code></td><td><code>*const type</code>, <code>*mut type</code></td><td>اشاره‌گر خام</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>+</code></td><td><code>trait + trait</code>, <code>'a + trait</code></td><td>محدودیت ترکیبی برای نوع</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>+</code></td><td><code>expr + expr</code></td><td>جمع عددی</td><td><code>Add</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>+=</code></td><td><code>var += expr</code></td><td>جمع عددی و اختصاص</td><td><code>AddAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>,</code></td><td><code>expr, expr</code></td><td>جداکننده آرگومان یا عنصر</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>-</code></td><td><code>- expr</code></td><td>منفی کردن عدد</td><td><code>Neg</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>-</code></td><td><code>expr - expr</code></td><td>تفریق عددی</td><td><code>Sub</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>-=</code></td><td><code>var -= expr</code></td><td>تفریق عددی و اختصاص</td><td><code>SubAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>-&gt;</code></td><td><code>fn(...) -&gt; type</code>, `</td><td>…</td><td>-&gt; type`</td><td>نوع بازگشتی تابع یا closure</td><td></td><td></td><td></td></tr>
-<tr><td><code>.</code></td><td><code>expr.ident</code></td><td>دسترسی به فیلد</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>.</code></td><td><code>expr.ident(expr, ...)</code></td><td>فراخوانی متد</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>.</code></td><td><code>expr.0</code>, <code>expr.1</code>, …</td><td>ایندکس‌گذاری tuple</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>..</code></td><td><code>..</code>, <code>expr..</code>, <code>..expr</code>, <code>expr..expr</code></td><td>بازه‌ی راست-باز</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>..=</code></td><td><code>..=expr</code>, <code>expr..=expr</code></td><td>بازه‌ی راست-بسته</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>..</code></td><td><code>..expr</code></td><td>به‌روزرسانی literal ساختار</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>..</code></td><td><code>variant(x, ..)</code>, <code>struct_type { x, .. }</code></td><td>الگوی «و بقیه» در pattern binding</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>...</code></td><td><code>expr...expr</code></td><td>(منسوخ‌شده، به‌جای آن از <code>..=</code> استفاده کنید) الگوی بازه‌ی بسته</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>/</code></td><td><code>expr / expr</code></td><td>تقسیم عددی</td><td><code>Div</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>/=</code></td><td><code>var /= expr</code></td><td>تقسیم عددی و اختصاص</td><td><code>DivAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>:</code></td><td><code>pat: type</code>, <code>ident: type</code></td><td>محدودیت نوع</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>:</code></td><td><code>ident: expr</code></td><td>مقداردهی به فیلد ساختار</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>:</code></td><td><code>'a: loop {...}</code></td><td>برچسب حلقه</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>;</code></td><td><code>expr;</code></td><td>پایان‌دهنده عبارت یا آیتم</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>;</code></td><td><code>[...; len]</code></td><td>بخشی از نحوه تعریف آرایه با اندازه ثابت</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&lt;&lt;</code></td><td><code>expr &lt;&lt; expr</code></td><td>شیفت به چپ بیتی</td><td><code>Shl</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&lt;&lt;=</code></td><td><code>var &lt;&lt;= expr</code></td><td>شیفت به چپ بیتی و اختصاص</td><td><code>ShlAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&lt;</code></td><td><code>expr &lt; expr</code></td><td>مقایسه کوچکتر از</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&lt;=</code></td><td><code>expr &lt;= expr</code></td><td>مقایسه کوچکتر مساوی</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>=</code></td><td><code>var = expr</code>, <code>ident = type</code></td><td>تخصیص یا تساوی</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>==</code></td><td><code>expr == expr</code></td><td>مقایسه برابری</td><td><code>PartialEq</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>=&gt;</code></td><td><code>pat =&gt; expr</code></td><td>بخشی از نگارش match</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&gt;</code></td><td><code>expr &gt; expr</code></td><td>مقایسه بزرگتر از</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&gt;=</code></td><td><code>expr &gt;= expr</code></td><td>مقایسه بزرگتر مساوی</td><td><code>PartialOrd</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&gt;&gt;</code></td><td><code>expr &gt;&gt; expr</code></td><td>شیفت به راست بیتی</td><td><code>Shr</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>&gt;&gt;=</code></td><td><code>var &gt;&gt;= expr</code></td><td>شیفت به راست بیتی و اختصاص</td><td><code>ShrAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>@</code></td><td><code>ident @ pat</code></td><td>pattern binding</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>^</code></td><td><code>expr ^ expr</code></td><td>XOR بیتی</td><td><code>BitXor</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td><code>^=</code></td><td><code>var ^= expr</code></td><td>XOR بیتی و اختصاص</td><td><code>BitXorAssign</code></td><td></td><td></td><td></td><td></td></tr>
-<tr><td>`</td><td>`</td><td>`pat</td><td>pat`</td><td>جایگزین‌های الگو (pattern alternatives)</td><td></td><td></td><td></td></tr>
-<tr><td>`</td><td>`</td><td>`expr</td><td>expr`</td><td>OR بیتی</td><td><code>BitOr</code></td><td></td><td></td></tr>
-<tr><td>`</td><td>=`</td><td>`var</td><td>= expr`</td><td>OR بیتی و اختصاص</td><td><code>BitOrAssign</code></td><td></td><td></td></tr>
-<tr><td>`</td><td></td><td>`</td><td>`expr</td><td></td><td>expr`</td><td>OR منطقی با قطع کوتاه</td><td></td></tr>
-<tr><td><code>?</code></td><td><code>expr?</code></td><td>انتشار خطا (error propagation)</td><td></td><td></td><td></td><td></td><td></td></tr>
+<p>جدول ب-۱ عملگرهای راست را همراه با نمونه‌ای از کاربرد و توضیح کوتاهی نشان می‌دهد. اگر بتوان عملگری را سربارگذاری کرد، تریت مربوط هم در جدول آمده است.</p>
+<p><span class="caption">جدول ب-۱: عملگرها</span></p>
+<div class="table-wrapper"><table><thead><tr><th>عملگر</th><th>نمونه</th><th>توضیح</th><th>تریت سربارگذاری</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr"><code>!</code></bdi></td><td><bdi dir="ltr"><code>ident!(...)</code></bdi>, <bdi dir="ltr"><code>ident!{...}</code></bdi>, <bdi dir="ltr"><code>ident![...]</code></bdi></td><td>گسترش ماکرو</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>!</code></bdi></td><td><bdi dir="ltr"><code>!expr</code></bdi></td><td>مکمل بیتی یا نقیض منطقی</td><td><bdi dir="ltr"><code>Not</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>!=</code></bdi></td><td><bdi dir="ltr"><code>expr != expr</code></bdi></td><td>مقایسهٔ نابرابری</td><td><bdi dir="ltr"><code>PartialEq</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>%</code></bdi></td><td><bdi dir="ltr"><code>expr % expr</code></bdi></td><td>باقی‌ماندهٔ تقسیم</td><td><bdi dir="ltr"><code>Rem</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>%=</code></bdi></td><td><bdi dir="ltr"><code>var %= expr</code></bdi></td><td>باقی‌ماندهٔ تقسیم و انتساب</td><td><bdi dir="ltr"><code>RemAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&amp;</code></bdi></td><td><bdi dir="ltr"><code>&amp;expr</code></bdi>, <bdi dir="ltr"><code>&amp;mut expr</code></bdi></td><td>قرض‌گیری</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>&amp;</code></bdi></td><td><bdi dir="ltr"><code>&amp;type</code></bdi>, <bdi dir="ltr"><code>&amp;mut type</code></bdi>, <bdi dir="ltr"><code>&amp;'a type</code></bdi>, <bdi dir="ltr"><code>&amp;'a mut type</code></bdi></td><td>نوع ارجاع</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>&amp;</code></bdi></td><td><bdi dir="ltr"><code>expr &amp; expr</code></bdi></td><td>«و» بیتی</td><td><bdi dir="ltr"><code>BitAnd</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&amp;=</code></bdi></td><td><bdi dir="ltr"><code>var &amp;= expr</code></bdi></td><td>«و» بیتی و انتساب</td><td><bdi dir="ltr"><code>BitAndAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&amp;&amp;</code></bdi></td><td><bdi dir="ltr"><code>expr &amp;&amp; expr</code></bdi></td><td>«و» منطقی با ارزیابی اتصال کوتاه</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>*</code></bdi></td><td><bdi dir="ltr"><code>expr * expr</code></bdi></td><td>ضرب</td><td><bdi dir="ltr"><code>Mul</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>*=</code></bdi></td><td><bdi dir="ltr"><code>var *= expr</code></bdi></td><td>ضرب و انتساب</td><td><bdi dir="ltr"><code>MulAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>*</code></bdi></td><td><bdi dir="ltr"><code>*expr</code></bdi></td><td>ارجاع‌زدایی</td><td><bdi dir="ltr"><code>Deref</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>*</code></bdi></td><td><bdi dir="ltr"><code>*const type</code></bdi>, <bdi dir="ltr"><code>*mut type</code></bdi></td><td>نوع اشاره‌گر خام</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>+</code></bdi></td><td><bdi dir="ltr"><code>trait + trait</code></bdi>, <bdi dir="ltr"><code>'a + trait</code></bdi></td><td>قید ترکیبی نوع</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>+</code></bdi></td><td><bdi dir="ltr"><code>expr + expr</code></bdi></td><td>جمع</td><td><bdi dir="ltr"><code>Add</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>+=</code></bdi></td><td><bdi dir="ltr"><code>var += expr</code></bdi></td><td>جمع و انتساب</td><td><bdi dir="ltr"><code>AddAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>,</code></bdi></td><td><bdi dir="ltr"><code>expr, expr</code></bdi></td><td>جداساز آرگومان‌ها و عناصر</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>-</code></bdi></td><td><bdi dir="ltr"><code>- expr</code></bdi></td><td>قرینهٔ عددی</td><td><bdi dir="ltr"><code>Neg</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>-</code></bdi></td><td><bdi dir="ltr"><code>expr - expr</code></bdi></td><td>تفریق</td><td><bdi dir="ltr"><code>Sub</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>-=</code></bdi></td><td><bdi dir="ltr"><code>var -= expr</code></bdi></td><td>تفریق و انتساب</td><td><bdi dir="ltr"><code>SubAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>-&gt;</code></bdi></td><td><bdi dir="ltr"><code>fn(...) -&gt; type</code></bdi>, <bdi dir="ltr"><code>|…| -&gt; type</code></bdi></td><td>نوع بازگشتی تابع یا بستار</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>.</code></bdi></td><td><bdi dir="ltr"><code>expr.ident</code></bdi></td><td>دسترسی به فیلد</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>.</code></bdi></td><td><bdi dir="ltr"><code>expr.ident(expr, ...)</code></bdi></td><td>فراخوانی متد</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>.</code></bdi></td><td><bdi dir="ltr"><code>expr.0</code></bdi>, <bdi dir="ltr"><code>expr.1</code></bdi>, and so on</td><td>اندیس‌گذاری تاپل</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>..</code></bdi></td><td><bdi dir="ltr"><code>..</code></bdi>, <bdi dir="ltr"><code>expr..</code></bdi>, <bdi dir="ltr"><code>..expr</code></bdi>, <bdi dir="ltr"><code>expr..expr</code></bdi></td><td>مقدار لفظی بازه با کران بالای خارج از بازه</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>..=</code></bdi></td><td><bdi dir="ltr"><code>..=expr</code></bdi>, <bdi dir="ltr"><code>expr..=expr</code></bdi></td><td>مقدار لفظی بازه با کران بالای داخل بازه</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>..</code></bdi></td><td><bdi dir="ltr"><code>..expr</code></bdi></td><td>نحو به‌روزرسانی مقدار لفظی ساختار</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>..</code></bdi></td><td><bdi dir="ltr"><code>variant(x, ..)</code></bdi>, <bdi dir="ltr"><code>struct_type { x, .. }</code></bdi></td><td>الگوی «و بقیه»</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>...</code></bdi></td><td><bdi dir="ltr"><code>expr...expr</code></bdi></td><td>الگوی بازه با کران بالای داخل بازه، منسوخ‌شده به سود <bdi dir="ltr"><code>..=</code></bdi></td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>/</code></bdi></td><td><bdi dir="ltr"><code>expr / expr</code></bdi></td><td>تقسیم</td><td><bdi dir="ltr"><code>Div</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>/=</code></bdi></td><td><bdi dir="ltr"><code>var /= expr</code></bdi></td><td>تقسیم و انتساب</td><td><bdi dir="ltr"><code>DivAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>:</code></bdi></td><td><bdi dir="ltr"><code>pat: type</code></bdi>, <bdi dir="ltr"><code>ident: type</code></bdi></td><td>قید یا مشخص کردن نوع</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>:</code></bdi></td><td><bdi dir="ltr"><code>ident: expr</code></bdi></td><td>مقداردهی اولیه به فیلد ساختار</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>:</code></bdi></td><td><bdi dir="ltr"><code>'a: loop {...}</code></bdi></td><td>برچسب حلقه</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>;</code></bdi></td><td><bdi dir="ltr"><code>expr;</code></bdi></td><td>پایان دستور یا آیتم</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>;</code></bdi></td><td><bdi dir="ltr"><code>[...; len]</code></bdi></td><td>بخشی از نحو آرایهٔ با طول ثابت</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;&lt;</code></bdi></td><td><bdi dir="ltr"><code>expr &lt;&lt; expr</code></bdi></td><td>شیفت به چپ</td><td><bdi dir="ltr"><code>Shl</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;&lt;=</code></bdi></td><td><bdi dir="ltr"><code>var &lt;&lt;= expr</code></bdi></td><td>شیفت به چپ و انتساب</td><td><bdi dir="ltr"><code>ShlAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;</code></bdi></td><td><bdi dir="ltr"><code>expr &lt; expr</code></bdi></td><td>مقایسهٔ کوچک‌تر بودن</td><td><bdi dir="ltr"><code>PartialOrd</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;=</code></bdi></td><td><bdi dir="ltr"><code>expr &lt;= expr</code></bdi></td><td>مقایسهٔ کوچک‌تر یا مساوی بودن</td><td><bdi dir="ltr"><code>PartialOrd</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>=</code></bdi></td><td><bdi dir="ltr"><code>var = expr</code></bdi>, <bdi dir="ltr"><code>ident = type</code></bdi></td><td>انتساب یا تعیین نوع برابر</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>==</code></bdi></td><td><bdi dir="ltr"><code>expr == expr</code></bdi></td><td>مقایسهٔ برابری</td><td><bdi dir="ltr"><code>PartialEq</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>=&gt;</code></bdi></td><td><bdi dir="ltr"><code>pat =&gt; expr</code></bdi></td><td>بخشی از نحو شاخهٔ <bdi dir="ltr"><code>match</code></bdi></td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>&gt;</code></bdi></td><td><bdi dir="ltr"><code>expr &gt; expr</code></bdi></td><td>مقایسهٔ بزرگ‌تر بودن</td><td><bdi dir="ltr"><code>PartialOrd</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&gt;=</code></bdi></td><td><bdi dir="ltr"><code>expr &gt;= expr</code></bdi></td><td>مقایسهٔ بزرگ‌تر یا مساوی بودن</td><td><bdi dir="ltr"><code>PartialOrd</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&gt;&gt;</code></bdi></td><td><bdi dir="ltr"><code>expr &gt;&gt; expr</code></bdi></td><td>شیفت به راست</td><td><bdi dir="ltr"><code>Shr</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>&gt;&gt;=</code></bdi></td><td><bdi dir="ltr"><code>var &gt;&gt;= expr</code></bdi></td><td>شیفت به راست و انتساب</td><td><bdi dir="ltr"><code>ShrAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>@</code></bdi></td><td><bdi dir="ltr"><code>ident @ pat</code></bdi></td><td>بست الگو</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>^</code></bdi></td><td><bdi dir="ltr"><code>expr ^ expr</code></bdi></td><td>«یا»ی انحصاری بیتی</td><td><bdi dir="ltr"><code>BitXor</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>^=</code></bdi></td><td><bdi dir="ltr"><code>var ^= expr</code></bdi></td><td>«یا»ی انحصاری بیتی و انتساب</td><td><bdi dir="ltr"><code>BitXorAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>|</code></bdi></td><td><bdi dir="ltr"><code>pat | pat</code></bdi></td><td>گزینه‌های جایگزین در الگو</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>|</code></bdi></td><td><bdi dir="ltr"><code>expr | expr</code></bdi></td><td>«یا»ی بیتی</td><td><bdi dir="ltr"><code>BitOr</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>|=</code></bdi></td><td><bdi dir="ltr"><code>var |= expr</code></bdi></td><td>«یا»ی بیتی و انتساب</td><td><bdi dir="ltr"><code>BitOrAssign</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>||</code></bdi></td><td><bdi dir="ltr"><code>expr || expr</code></bdi></td><td>«یا»ی منطقی با ارزیابی اتصال کوتاه</td><td></td></tr>
+<tr><td><bdi dir="ltr"><code>?</code></bdi></td><td><bdi dir="ltr"><code>expr?</code></bdi></td><td>انتشار خطا</td><td></td></tr>
 </tbody></table>
 </div>
-<h3 id="نمادهای-غیرعملگری"><a class="header" href="#نمادهای-غیرعملگری">نمادهای غیرعملگری</a></h3>
-<p>لیست زیر شامل تمام نمادهایی است که به عنوان عملگر عمل نمی‌کنند؛ یعنی مانند یک تابع یا فراخوانی متد رفتار نمی‌کنند.</p>
-<p>جدول B-2 نمادهایی را نشان می‌دهد که به تنهایی ظاهر می‌شوند و در مکان‌های مختلف معتبر هستند.</p>
-<p><span class="caption">جدول B-2: سینتکس مستقل</span></p>
-<div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th><th></th><th></th></tr></thead><tbody>
-<tr><td><code>'ident</code></td><td>lifetime نام‌گذاری‌شده یا برچسب حلقه</td><td></td><td></td></tr>
-<tr><td>اعداد به‌همراه پسوندهایی مثل <code>u8</code>، <code>i32</code>، <code>f64</code>، <code>usize</code> و …</td><td>عدد litteral با نوع مشخص</td><td></td><td></td></tr>
-<tr><td><code>"..."</code></td><td>رشته litteral</td><td></td><td></td></tr>
-<tr><td><code>r"..."</code>، <code>r#"..."#</code>، <code>r##"..."##</code> و غیره</td><td>رشته خام؛ کاراکترهای escape تفسیر نمی‌شوند</td><td></td><td></td></tr>
-<tr><td><code>b"..."</code></td><td>رشته byte؛ آرایه‌ای از بایت می‌سازد به‌جای رشته</td><td></td><td></td></tr>
-<tr><td><code>br"..."</code>، <code>br#"..."#</code>، <code>br##"..."##</code> و غیره</td><td>رشته byte خام؛ ترکیبی از رشته byte و رشته خام</td><td></td><td></td></tr>
-<tr><td><code>'...'</code></td><td>litteral کاراکتری</td><td></td><td></td></tr>
-<tr><td><code>b'...'</code></td><td>litteral بایت ASCII</td><td></td><td></td></tr>
-<tr><td><code></td><td>…</td><td>expr</code></td><td>closure</td></tr>
-<tr><td><code>!</code></td><td>نوع تهی همواره خالی برای توابع واگرا (diverging)</td><td></td><td></td></tr>
-<tr><td><code>_</code></td><td>الگوی “نادیده‌گرفته‌شده”؛ همچنین برای خوانایی بهتر litteralهای عددی</td><td></td><td></td></tr>
-</tbody></table>
-</div>
-<p>جدول B-3 نمادهایی را نشان می‌دهد که در زمینه مسیریابی از سلسله‌مراتب ماژول به یک آیتم ظاهر می‌شوند.</p>
-<p><span class="caption">جدول B-3: سینتکس مرتبط با مسیر</span></p>
+<p><a id="non-operator-symbols"></a></p>
+<h3 id="نمادهای-غیرعملگر"><a class="header" href="#نمادهای-غیرعملگر">نمادهای غیرعملگر</a></h3>
+<p>در جدول‌های بعد نمادهایی را می‌بینید که نقش عملگر ندارند و مانند فراخوانی تابع یا متد رفتار نمی‌کنند. جدول ب-۲ نمادهایی را نشان می‌دهد که مستقل ظاهر می‌شوند و در جاهای مختلف معتبرند.</p>
+<p><span class="caption">جدول ب-۲: نحو مستقل</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>ident::ident</code></td><td>مسیر فضای نام</td></tr>
-<tr><td><code>::path</code></td><td>مسیر نسبی به پیش‌لود خارجی، جایی که تمام جعبه‌ها (crates)ی دیگر ریشه دارند (یعنی یک مسیر مطلق که به وضوح شامل نام جعبه (crate) است)</td></tr>
-<tr><td><code>self::path</code></td><td>مسیر نسبی به ماژول جاری (یعنی یک مسیر نسبی به وضوح مشخص‌شده).</td></tr>
-<tr><td><code>super::path</code></td><td>مسیر نسبی به والد ماژول جاری</td></tr>
-<tr><td><code>type::ident</code>, <code>&lt;type as trait&gt;::ident</code></td><td>ثابت‌ها، توابع، و انواع مرتبط</td></tr>
-<tr><td><code>&lt;type&gt;::...</code></td><td>آیتم مرتبط برای نوعی که نمی‌توان به طور مستقیم آن را نام‌گذاری کرد (مثلاً <code>&lt;&amp;T&gt;::...</code>، <code>&lt;[T]&gt;::...</code>، و غیره)</td></tr>
-<tr><td><code>trait::method(...)</code></td><td>مشخص کردن فراخوانی متد با نام‌گذاری ویژگی‌ای که آن را تعریف کرده است</td></tr>
-<tr><td><code>type::method(...)</code></td><td>مشخص کردن فراخوانی متد با نام‌گذاری نوعی که برای آن تعریف شده است</td></tr>
-<tr><td><code>&lt;type as trait&gt;::method(...)</code></td><td>مشخص کردن فراخوانی متد با نام‌گذاری ویژگی و نوع</td></tr>
+<tr><td><bdi dir="ltr"><code>'ident</code></bdi></td><td>طول عمر نام‌دار یا برچسب حلقه</td></tr>
+<tr><td>رقم‌هایی که بی‌فاصله پس از آن‌ها <bdi dir="ltr"><code>u8</code></bdi>، <bdi dir="ltr"><code>i32</code></bdi>، <bdi dir="ltr"><code>f64</code></bdi>، <bdi dir="ltr"><code>usize</code></bdi> یا پسوندی مشابه می‌آید</td><td>مقدار لفظی عددی با نوع مشخص</td></tr>
+<tr><td><bdi dir="ltr"><code>"..."</code></bdi></td><td>مقدار لفظی رشته</td></tr>
+<tr><td><bdi dir="ltr"><code>r"..."</code></bdi>, <bdi dir="ltr"><code>r#"..."#</code></bdi>, <bdi dir="ltr"><code>r##"..."##</code></bdi>, and so on</td><td>مقدار لفظی رشتهٔ خام، بدون پردازش نویسه‌های گریز</td></tr>
+<tr><td><bdi dir="ltr"><code>b"..."</code></bdi></td><td>مقدار لفظی رشتهٔ بایتی، سازندهٔ آرایه‌ای از بایت‌ها</td></tr>
+<tr><td><bdi dir="ltr"><code>br"..."</code></bdi>, <bdi dir="ltr"><code>br#"..."#</code></bdi>, <bdi dir="ltr"><code>br##"..."##</code></bdi>, and so on</td><td>مقدار لفظی رشتهٔ بایتی خام، با ترکیب ویژگی‌های رشتهٔ خام و رشتهٔ بایتی</td></tr>
+<tr><td><bdi dir="ltr"><code>'...'</code></bdi></td><td>مقدار لفظی نویسه</td></tr>
+<tr><td><bdi dir="ltr"><code>b'...'</code></bdi></td><td>مقدار لفظی بایت اسکی</td></tr>
+<tr><td><bdi dir="ltr"><code>|…| expr</code></bdi></td><td>بستار</td></tr>
+<tr><td><bdi dir="ltr"><code>!</code></bdi></td><td>نوع تهی و بی‌مقدار برای تابع‌هایی که برنمی‌گردند</td></tr>
+<tr><td><bdi dir="ltr"><code>_</code></bdi></td><td>الگوی نادیده‌گیری یا جداکنندهٔ رقم‌ها برای خواناتر کردن مقدارهای لفظی صحیح</td></tr>
 </tbody></table>
 </div>
-<p>جدول B-4 نمادهایی را نشان می‌دهد که در زمینه استفاده از پارامترهای نوع جنریک ظاهر می‌شوند.</p>
-<p><span class="caption">جدول B-4: جنریک‌ها</span></p>
+<p>جدول ب-۳ نمادهایی را نشان می‌دهد که در مسیر دسترسی به یک آیتم در سلسله‌مراتب ماژول‌ها به کار می‌روند.</p>
+<p><span class="caption">جدول ب-۳: نحو مسیرها</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>path&lt;...&gt;</code></td><td>مشخص کردن پارامترها برای نوع جنریک در یک نوع (مثلاً <code>Vec&lt;u8&gt;</code>)</td></tr>
-<tr><td><code>path::&lt;...&gt;</code>, <code>method::&lt;...&gt;</code></td><td>مشخص کردن پارامترها برای نوع جنریک، تابع، یا متد در یک عبارت؛ که معمولاً به آن turbofish می‌گویند (مثلاً <code>"42".parse::&lt;i32&gt;()</code>)</td></tr>
-<tr><td><code>fn ident&lt;...&gt; ...</code></td><td>تعریف تابع جنریک</td></tr>
-<tr><td><code>struct ident&lt;...&gt; ...</code></td><td>تعریف ساختار جنریک</td></tr>
-<tr><td><code>enum ident&lt;...&gt; ...</code></td><td>تعریف شمارش جنریک</td></tr>
-<tr><td><code>impl&lt;...&gt; ...</code></td><td>تعریف پیاده‌سازی جنریک</td></tr>
-<tr><td><code>for&lt;...&gt; type</code></td><td>محدودیت طول عمر با رتبه بالاتر</td></tr>
-<tr><td><code>type&lt;ident=type&gt;</code></td><td>نوع جنریک که یک یا چند نوع مرتبط با آن دارای مقادیر مشخصی هستند (مثلاً <code>Iterator&lt;Item=T&gt;</code>)</td></tr>
+<tr><td><bdi dir="ltr"><code>ident::ident</code></bdi></td><td>مسیر فضای نام</td></tr>
+<tr><td><bdi dir="ltr"><code>::path</code></bdi></td><td>مسیر مطلق. از ویرایش ۲۰۱۸، نام نخست باید نام یک کریت بیرونی باشد. در ویرایش ۲۰۱۵، از ریشهٔ کریت جاری آغاز می‌شود.</td></tr>
+<tr><td><bdi dir="ltr"><code>self::path</code></bdi></td><td>مسیر صریحاً نسبی به ماژول جاری</td></tr>
+<tr><td><bdi dir="ltr"><code>super::path</code></bdi></td><td>مسیر نسبی به ماژول والد</td></tr>
+<tr><td><bdi dir="ltr"><code>type::ident</code></bdi>, <bdi dir="ltr"><code>&lt;type as trait&gt;::ident</code></bdi></td><td>ثابت‌ها، توابع و نوع‌های وابسته</td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;type&gt;::...</code></bdi></td><td>آیتم وابسته برای نوعی که مستقیماً با یک نام ساده نوشته نمی‌شود، مانند <bdi dir="ltr"><code>&lt;&amp;T&gt;::...</code></bdi> یا <bdi dir="ltr"><code>&lt;[T]&gt;::...</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>trait::method(...)</code></bdi></td><td>رفع ابهام در فراخوانی متد با نام بردن از تریت تعریف‌کنندهٔ آن</td></tr>
+<tr><td><bdi dir="ltr"><code>type::method(...)</code></bdi></td><td>رفع ابهام در فراخوانی متد با نام بردن از نوعی که متد برای آن تعریف شده است</td></tr>
+<tr><td><bdi dir="ltr"><code>&lt;type as trait&gt;::method(...)</code></bdi></td><td>رفع ابهام در فراخوانی متد با نام بردن از نوع و تریت</td></tr>
 </tbody></table>
 </div>
-<p>جدول B-5 نمادهایی را نشان می‌دهد که در زمینه محدود کردن پارامترهای نوع جنریک با محدودیت‌های ویژگی ظاهر می‌شوند.</p>
-<p><span class="caption">جدول B-5: محدودیت‌های ویژگی</span></p>
+<p>جدول ب-۴ نمادهای مربوط به پارامترهای نوع جنریک را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۴: جنریک‌ها</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>T: U</code></td><td>پارامتر جنریک <code>T</code> محدود به انواع که <code>U</code> را پیاده‌سازی می‌کنند</td></tr>
-<tr><td><code>T: 'a</code></td><td>نوع جنریک <code>T</code> باید طول عمر بیشتری از طول عمر <code>'a</code> داشته باشد (یعنی نوع نمی‌تواند به صورت گذرا شامل ارجاعاتی با طول عمر کوتاه‌تر از <code>'a</code> باشد)</td></tr>
-<tr><td><code>T: 'static</code></td><td>نوع جنریک <code>T</code> شامل ارجاعات قرض‌گرفته‌شده‌ای به جز ارجاعات <code>'static</code> نیست</td></tr>
-<tr><td><code>'b: 'a</code></td><td>طول عمر جنریک <code>'b</code> باید طول عمر بیشتری از طول عمر <code>'a</code> داشته باشد</td></tr>
-<tr><td><code>T: ?Sized</code></td><td>اجازه دادن به پارامتر نوع جنریک برای اینکه نوعی با اندازه پویا باشد</td></tr>
-<tr><td><code>'a + trait</code>, <code>trait + trait</code></td><td>محدودیت نوع ترکیبی</td></tr>
+<tr><td><bdi dir="ltr"><code>path&lt;...&gt;</code></bdi></td><td>تعیین آرگومان‌های نوع جنریک در جایگاه نوع، مانند <bdi dir="ltr"><code>Vec&lt;u8&gt;</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>path::&lt;...&gt;</code></bdi>, <bdi dir="ltr"><code>method::&lt;...&gt;</code></bdi></td><td>تعیین آرگومان‌های جنریک نوع، تابع یا متد در یک عبارت. به این نحو اغلب <em>turbofish</em> می‌گویند، مانند <bdi dir="ltr"><code>"42".parse::&lt;i32&gt;()</code></bdi>.</td></tr>
+<tr><td><bdi dir="ltr"><code>fn ident&lt;...&gt; ...</code></bdi></td><td>تعریف تابع جنریک</td></tr>
+<tr><td><bdi dir="ltr"><code>struct ident&lt;...&gt; ...</code></bdi></td><td>تعریف ساختار جنریک</td></tr>
+<tr><td><bdi dir="ltr"><code>enum ident&lt;...&gt; ...</code></bdi></td><td>تعریف نوع شمارشی جنریک</td></tr>
+<tr><td><bdi dir="ltr"><code>impl&lt;...&gt; ...</code></bdi></td><td>تعریف پیاده‌سازی جنریک</td></tr>
+<tr><td><bdi dir="ltr"><code>for&lt;...&gt; type</code></bdi></td><td>قیدهای طول عمر مرتبه‌بالاتر</td></tr>
+<tr><td><bdi dir="ltr"><code>type&lt;ident=type&gt;</code></bdi></td><td>نوع جنریکی که برای یک یا چند نوع وابستهٔ آن، نوع مشخصی تعیین شده است، مانند <bdi dir="ltr"><code>Iterator&lt;Item=T&gt;</code></bdi></td></tr>
 </tbody></table>
 </div>
-<p><span class="caption">جدول B-6: ماکروها و ویژگی‌ها</span></p>
+<p>جدول ب-۵ نمادهای تعیین قید تریت برای پارامترهای نوع جنریک را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۵: قیدهای تریت</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>#[meta]</code></td><td>attribute بیرونی</td></tr>
-<tr><td><code>#![meta]</code></td><td>attribute درونی</td></tr>
-<tr><td><code>$ident</code></td><td>جای‌گذاری در ماکرو</td></tr>
-<tr><td><code>$ident:kind</code></td><td>metavariable ماکرو</td></tr>
-<tr><td><code>$(...)...</code></td><td>تکرار در ماکرو</td></tr>
-<tr><td><code>ident!(...)</code>، <code>ident!{...}</code>، <code>ident![...]</code></td><td>فراخوانی ماکرو</td></tr>
+<tr><td><bdi dir="ltr"><code>T: U</code></bdi></td><td>مقید کردن <bdi dir="ltr"><code>T</code></bdi> به نوع‌هایی که تریت <bdi dir="ltr"><code>U</code></bdi> را پیاده می‌کنند</td></tr>
+<tr><td><bdi dir="ltr"><code>T: 'a</code></bdi></td><td>نوع جنریک <bdi dir="ltr"><code>T</code></bdi> باید دست‌کم به‌اندازهٔ <bdi dir="ltr"><code>'a</code></bdi> معتبر باشد. یعنی در هیچ لایه‌ای از آن ارجاعی با طول عمر کوتاه‌تر از <bdi dir="ltr"><code>'a</code></bdi> وجود نداشته باشد.</td></tr>
+<tr><td><bdi dir="ltr"><code>T: 'static</code></bdi></td><td>نوع جنریک <bdi dir="ltr"><code>T</code></bdi> ارجاع قرضی‌ای با طول عمر کوتاه‌تر از <bdi dir="ltr"><code>'static</code></bdi> ندارد.</td></tr>
+<tr><td><bdi dir="ltr"><code>'b: 'a</code></bdi></td><td>طول عمر جنریک <bdi dir="ltr"><code>'b</code></bdi> باید دست‌کم به‌اندازهٔ <bdi dir="ltr"><code>'a</code></bdi> باشد.</td></tr>
+<tr><td><bdi dir="ltr"><code>T: ?Sized</code></bdi></td><td>اجازه می‌دهد پارامتر نوع جنریک نوعی با اندازهٔ پویا باشد.</td></tr>
+<tr><td><bdi dir="ltr"><code>'a + trait</code></bdi>, <bdi dir="ltr"><code>trait + trait</code></bdi></td><td>قید ترکیبی نوع</td></tr>
 </tbody></table>
 </div>
-<p><span class="caption">جدول B-7: نظرات</span></p>
+<p>جدول ب-۶ نمادهای تعریف و فراخوانی ماکرو یا افزودن صفت به یک آیتم را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۶: ماکروها و صفت‌ها</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>//</code></td><td>نظر تک‌خطی</td></tr>
-<tr><td><code>//!</code></td><td>نظر مستند داخلی تک‌خطی</td></tr>
-<tr><td><code>///</code></td><td>نظر مستند خارجی تک‌خطی</td></tr>
-<tr><td><code>/*...*/</code></td><td>نظر بلوکی</td></tr>
-<tr><td><code>/*!...*/</code></td><td>نظر مستند داخلی بلوکی</td></tr>
-<tr><td><code>/**...*/</code></td><td>نظر مستند خارجی بلوکی</td></tr>
+<tr><td><bdi dir="ltr"><code>#[meta]</code></bdi></td><td>صفت بیرونی</td></tr>
+<tr><td><bdi dir="ltr"><code>#![meta]</code></bdi></td><td>صفت درونی</td></tr>
+<tr><td><bdi dir="ltr"><code>$ident</code></bdi></td><td>جای‌گذاری در ماکرو</td></tr>
+<tr><td><bdi dir="ltr"><code>$ident:kind</code></bdi></td><td>فرامتغیر ماکرو</td></tr>
+<tr><td><bdi dir="ltr"><code>$(...)...</code></bdi></td><td>تکرار در ماکرو</td></tr>
+<tr><td><bdi dir="ltr"><code>ident!(...)</code></bdi>, <bdi dir="ltr"><code>ident!{...}</code></bdi>, <bdi dir="ltr"><code>ident![...]</code></bdi></td><td>فراخوانی ماکرو</td></tr>
 </tbody></table>
 </div>
-<p><span class="caption">جدول B-8: تاپل‌ها</span></p>
-<p>جدول B-8 زمینه‌هایی را نشان می‌دهد که در آن‌ها از پرانتز استفاده می‌شود.</p>
-<p><span class="caption">جدول B-8: پرانتزها</span></p>
+<p>جدول ب-۷ نشانه‌های نوشتن توضیح در کد را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۷: توضیحات کد</span></p>
 <div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>()</code></td><td>tuple تهی (یا همان unit)، هم به‌صورت litteral و هم به‌صورت نوع</td></tr>
-<tr><td><code>(expr)</code></td><td>عبارت داخل پرانتز</td></tr>
-<tr><td><code>(expr,)</code></td><td>عبارت tuple تک‌عضوی</td></tr>
-<tr><td><code>(type,)</code></td><td>نوع tuple تک‌عضوی</td></tr>
-<tr><td><code>(expr, ...)</code></td><td>عبارت tuple</td></tr>
-<tr><td><code>(type, ...)</code></td><td>نوع tuple</td></tr>
-<tr><td><code>expr(expr, ...)</code></td><td>فراخوانی تابع؛ همچنین برای مقداردهی به tuple structها و variantهای tuple enum به‌کار می‌رود</td></tr>
+<tr><td><bdi dir="ltr"><code>//</code></bdi></td><td>توضیح تک‌خطی</td></tr>
+<tr><td><bdi dir="ltr"><code>//!</code></bdi></td><td>توضیح مستندات تک‌خطی درونی</td></tr>
+<tr><td><bdi dir="ltr"><code>///</code></bdi></td><td>توضیح مستندات تک‌خطی بیرونی</td></tr>
+<tr><td><bdi dir="ltr"><code>/*...*/</code></bdi></td><td>توضیح بلوکی</td></tr>
+<tr><td><bdi dir="ltr"><code>/*!...*/</code></bdi></td><td>توضیح مستندات بلوکی درونی</td></tr>
+<tr><td><bdi dir="ltr"><code>/**...*/</code></bdi></td><td>توضیح مستندات بلوکی بیرونی</td></tr>
 </tbody></table>
 </div>
-<p><span class="caption">جدول B-10: براکت‌ها</span></p>
-<div class="table-wrapper"><table><thead><tr><th>زمینه</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>[...]</code></td><td>لیترال آرایه</td></tr>
-<tr><td><code>[expr; len]</code></td><td>لیترال آرایه که شامل <code>len</code> نسخه از <code>expr</code> است</td></tr>
-<tr><td><code>[type; len]</code></td><td>نوع آرایه که شامل <code>len</code> نمونه از <code>type</code> است</td></tr>
-<tr><td><code>expr[expr]</code></td><td>اندیس‌گذاری مجموعه. قابل اضافه‌بارگذاری (<code>Index</code>, <code>IndexMut</code>)</td></tr>
-<tr><td><code>expr[..]</code>, <code>expr[a..]</code>, <code>expr[..b]</code>, <code>expr[a..b]</code></td><td>اندیس‌گذاری مجموعه که شبیه به برش مجموعه عمل می‌کند، با استفاده از <code>Range</code>، <code>RangeFrom</code>، <code>RangeTo</code>، یا <code>RangeFull</code> به عنوان “اندیس”</td></tr>
-</tbody></table>
-</div><div class="table-wrapper"><table><thead><tr><th>زمینه</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>{...}</code></td><td>عبارت block</td></tr>
-<tr><td><code>Type {...}</code></td><td>literal ساختار</td></tr>
+<p>جدول ب-۸ کاربردهای پرانتز را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۸: پرانتزها</span></p>
+<div class="table-wrapper"><table><thead><tr><th>نماد</th><th>توضیح</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr"><code>()</code></bdi></td><td>تاپل خالی یا واحد، هم مقدار لفظی و هم نوع</td></tr>
+<tr><td><bdi dir="ltr"><code>(expr)</code></bdi></td><td>عبارت داخل پرانتز</td></tr>
+<tr><td><bdi dir="ltr"><code>(expr,)</code></bdi></td><td>عبارت تاپل تک‌عضوی</td></tr>
+<tr><td><bdi dir="ltr"><code>(type,)</code></bdi></td><td>نوع تاپل تک‌عضوی</td></tr>
+<tr><td><bdi dir="ltr"><code>(expr, ...)</code></bdi></td><td>عبارت تاپل</td></tr>
+<tr><td><bdi dir="ltr"><code>(type, ...)</code></bdi></td><td>نوع تاپل</td></tr>
+<tr><td><bdi dir="ltr"><code>expr(expr, ...)</code></bdi></td><td>عبارت فراخوانی تابع. برای ساخت نمونه‌های ساختار تاپلی و گونه‌های تاپلی نوع شمارشی هم به کار می‌رود.</td></tr>
 </tbody></table>
 </div>
-<p>جدول B-10 زمینه‌هایی را نشان می‌دهد که در آن‌ها از کروشه (براکت مربعی) استفاده می‌شود.</p>
-<p><span class="caption">جدول B-10: کروشه‌ها (براکت‌های مربعی)</span></p>
-<div class="table-wrapper"><table><thead><tr><th>زمینه</th><th>توضیح</th></tr></thead><tbody>
-<tr><td><code>[...]</code></td><td>literal آرایه</td></tr>
-<tr><td><code>[expr; len]</code></td><td>literal آرایه شامل <code>len</code> نسخه از <code>expr</code></td></tr>
-<tr><td><code>[type; len]</code></td><td>نوع آرایه شامل <code>len</code> نمونه از <code>type</code></td></tr>
-<tr><td><code>expr[expr]</code></td><td>ایندکس‌گذاری روی مجموعه‌ها. قابل بارگذاری مجدد (<code>Index</code>، <code>IndexMut</code>)</td></tr>
-<tr><td><code>expr[..]</code>، <code>expr[a..]</code>، <code>expr[..b]</code>، <code>expr[a..b]</code></td><td>ایندکس‌گذاری روی مجموعه‌ها به‌شکل شبیه‌سازی‌شده‌ی برش (slicing)، با استفاده از <code>Range</code>، <code>RangeFrom</code>، <code>RangeTo</code>، یا <code>RangeFull</code></td></tr>
+<p>جدول ب-۹ کاربردهای آکولاد را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۹: آکولادها</span></p>
+<div class="table-wrapper"><table><thead><tr><th>بافت</th><th>توضیح</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr"><code>{...}</code></bdi></td><td>عبارت بلوک</td></tr>
+<tr><td><bdi dir="ltr"><code>Type {...}</code></bdi></td><td>مقدار لفظی ساختار</td></tr>
+</tbody></table>
+</div>
+<p>جدول ب-۱۰ کاربردهای براکت را نشان می‌دهد.</p>
+<p><span class="caption">جدول ب-۱۰: براکت‌ها</span></p>
+<div class="table-wrapper"><table><thead><tr><th>بافت</th><th>توضیح</th></tr></thead><tbody>
+<tr><td><bdi dir="ltr"><code>[...]</code></bdi></td><td>مقدار لفظی آرایه</td></tr>
+<tr><td><bdi dir="ltr"><code>[expr; len]</code></bdi></td><td>مقدار لفظی آرایه با <bdi dir="ltr"><code>len</code></bdi> نسخه از <bdi dir="ltr"><code>expr</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>[type; len]</code></bdi></td><td>نوع آرایه با <bdi dir="ltr"><code>len</code></bdi> عضو از نوع <bdi dir="ltr"><code>type</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>expr[expr]</code></bdi></td><td>اندیس‌گذاری مجموعه، قابل سربارگذاری با <bdi dir="ltr"><code>Index</code></bdi> و <bdi dir="ltr"><code>IndexMut</code></bdi></td></tr>
+<tr><td><bdi dir="ltr"><code>expr[..]</code></bdi>, <bdi dir="ltr"><code>expr[a..]</code></bdi>, <bdi dir="ltr"><code>expr[..b]</code></bdi>, <bdi dir="ltr"><code>expr[a..b]</code></bdi></td><td>برش مجموعه با اندیس‌گذاری و استفاده از <bdi dir="ltr"><code>Range</code></bdi>، <bdi dir="ltr"><code>RangeFrom</code></bdi>، <bdi dir="ltr"><code>RangeTo</code></bdi> یا <bdi dir="ltr"><code>RangeFull</code></bdi> به‌عنوان اندیس</td></tr>
 </tbody></table>
 </div>
                     </main>
@@ -388,22 +362,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -422,7 +380,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

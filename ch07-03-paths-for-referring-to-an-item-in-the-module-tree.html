@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,17 +160,31 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="مسیرها-برای-اشاره-به-یک-آیتم-در-درخت-ماژول"><a class="header" href="#مسیرها-برای-اشاره-به-یک-آیتم-در-درخت-ماژول">مسیرها برای اشاره به یک آیتم در درخت ماژول</a></h2>
-<p>برای نشان دادن به Rust که یک آیتم را در درخت ماژول کجا پیدا کند، از یک مسیر استفاده می‌کنیم، مشابه استفاده از مسیر هنگام پیمایش در یک فایل‌سیستم. برای فراخوانی یک تابع، باید مسیر آن را بدانیم.</p>
-<p>یک مسیر می‌تواند به دو شکل باشد:</p>
+                        <p><a id="paths-for-referring-to-an-item-in-the-module-tree"></a></p>
+<h2 id="مسیرهای-ارجاع-به-اجزا-در-درخت-ماژولها"><a class="header" href="#مسیرهای-ارجاع-به-اجزا-در-درخت-ماژولها">مسیرهای ارجاع به اجزا در درخت ماژول‌ها</a></h2>
+<p>برای اینکه به Rust بگوییم جزئی از برنامه در کجای درخت ماژول‌هاست،
+از مسیر استفاده می‌کنیم، همان‌طور که برای پیدا کردن فایل در سامانهٔ
+فایل از مسیر استفاده می‌کنیم. برای فراخوانی تابع باید مسیر آن را بدانیم.</p>
+<p>مسیر دو شکل دارد:</p>
 <ul>
-<li>یک <em>مسیر مطلق</em> مسیری کامل است که از ریشه جعبه (crate) شروع می‌شود؛ برای کدی که از یک جعبه (crate) خارجی می‌آید، مسیر مطلق با نام جعبه (crate) شروع می‌شود، و برای کدی که از جعبه (crate) فعلی می‌آید، با کلمه کلیدی <code>crate</code> شروع می‌شود.</li>
-<li>یک <em>مسیر نسبی</em> از ماژول فعلی شروع می‌شود و از <code>self</code>، <code>super</code> یا یک شناسه در ماژول فعلی استفاده می‌کند.</li>
+<li><em>مسیر مطلق</em> (absolute path) مسیر کامل از ریشهٔ یک crate است.
+برای کد یک crate بیرونی، مسیر با نام آن crate آغاز می‌شود.
+برای کد crate جاری، آغاز مسیر کلیدواژهٔ <code>crate</code> است.</li>
+<li><em>مسیر نسبی</em> (relative path) از ماژول جاری محاسبه می‌شود و با
+<code>self</code>، <code>super</code> یا شناسه‌ای در همان ماژول آغاز می‌شود.</li>
 </ul>
-<p>هر دو مسیر مطلق و نسبی با یک یا چند شناسه که با دو نقطه دوبل (<code>::</code>) جدا شده‌اند دنبال می‌شوند.</p>
-<p>با بازگشت به لیستینگ 7-1، فرض کنید که می‌خواهیم تابع <code>add_to_waitlist</code> را فراخوانی کنیم. این کار مشابه پرسیدن این است: مسیر تابع <code>add_to_waitlist</code> چیست؟ لیستینگ 7-3 شامل لیستینگ 7-1 با حذف برخی از ماژول‌ها و توابع است.</p>
-<p>ما دو روش برای فراخوانی تابع <code>add_to_waitlist</code> از یک تابع جدید، <code>eat_at_restaurant</code>، که در ریشه جعبه (crate) تعریف شده است، نشان خواهیم داد. این مسیرها درست هستند، اما یک مشکل دیگر وجود دارد که مانع کامپایل این مثال به شکل فعلی می‌شود. بعداً توضیح خواهیم داد که چرا.</p>
-<p>تابع <code>eat_at_restaurant</code> بخشی از API عمومی جعبه (crate) کتابخانه‌ای ما است، بنابراین آن را با کلمه کلیدی <code>pub</code> علامت می‌زنیم. در بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html#exposing-paths-with-the-pub-keyword">«آشکار کردن مسیرها با کلمه کلیدی <code>pub</code>»</a>، به جزئیات بیشتری درباره <code>pub</code> خواهیم پرداخت.</p>
+<p>در هر دو شکل، بخش‌های مسیر را با <code>::</code> از هم جدا می‌کنیم.</p>
+<p>به مثال ۷-۱ برگردیم. اگر بخواهیم <code>add_to_waitlist</code> را فرا بخوانیم،
+باید مسیرش را پیدا کنیم. مثال ۷-۳ نسخه‌ای از مثال ۷-۱ است که برخی
+ماژول‌ها و توابع از آن حذف شده‌اند.</p>
+<p>دو راه برای فراخوانی <code>add_to_waitlist</code> از تابع تازه‌ای به نام
+<code>eat_at_restaurant</code> نشان می‌دهیم که در ریشهٔ crate تعریف شده است.
+هر دو مسیر درست‌اند، اما مشکل دیگری مانع کامپایل این نسخه می‌شود.
+به‌زودی علت آن را می‌بینیم.</p>
+<p>تابع <code>eat_at_restaurant</code> بخشی از API عمومی crate کتابخانه‌ای ماست.
+برای همین، آن را با <code>pub</code> مشخص می‌کنیم. در بخش
+<a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html#exposing-paths-with-the-pub-keyword">«دسترسی دادن به مسیرها با <code>pub</code>»</a><!-- ignore -->
+این کلیدواژه را دقیق‌تر بررسی می‌کنیم.</p>
 <figure class="listing" id="listing-7-3">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile">mod front_of_house {
@@ -209,13 +200,31 @@ pub fn eat_at_restaurant() {
     // Relative path
     front_of_house::hosting::add_to_waitlist();
 }</code></pre>
-<figcaption><a href="#listing-7-3">Listing 7-3</a>: فراخوانی تابع <code>add_to_waitlist</code> با استفاده از مسیرهای مطلق و نسبی</figcaption>
+<figcaption><a href="#listing-7-3">Listing 7-3</a>: فراخوانی <code>add_to_waitlist</code> با مسیر مطلق و مسیر نسبی</figcaption>
 </figure>
-<p>بار اولی که تابع <code>add_to_waitlist</code> را در <code>eat_at_restaurant</code> فراخوانی می‌کنیم، از یک مسیر مطلق استفاده می‌کنیم. تابع <code>add_to_waitlist</code> در همان جعبه (crate) تعریف شده است که <code>eat_at_restaurant</code> در آن قرار دارد، که به این معنی است که می‌توانیم از کلمه کلیدی <code>crate</code> برای شروع مسیر مطلق استفاده کنیم. سپس هر یک از ماژول‌های متوالی را شامل می‌کنیم تا به <code>add_to_waitlist</code> برسیم. می‌توانید یک فایل‌سیستم با ساختار مشابه تصور کنید: ما مسیر <code>/front_of_house/hosting/add_to_waitlist</code> را برای اجرای برنامه <code>add_to_waitlist</code> مشخص می‌کنیم؛ استفاده از نام <code>crate</code> برای شروع از ریشه جعبه (crate) مانند استفاده از <code>/</code> برای شروع از ریشه فایل‌سیستم در شل است.</p>
-<p>بار دوم که تابع <code>add_to_waitlist</code> را در <code>eat_at_restaurant</code> فراخوانی می‌کنیم، از یک مسیر نسبی استفاده می‌کنیم. مسیر با <code>front_of_house</code> شروع می‌شود، که نام ماژولی است که در همان سطح از درخت ماژول به عنوان <code>eat_at_restaurant</code> تعریف شده است. اینجا معادل فایل‌سیستم استفاده از مسیر <code>front_of_house/hosting/add_to_waitlist</code> است. شروع با نام ماژول به این معنی است که مسیر نسبی است.</p>
-<h3 id="انتخاب-بین-مسیرهای-مطلق-و-نسبی"><a class="header" href="#انتخاب-بین-مسیرهای-مطلق-و-نسبی">انتخاب بین مسیرهای مطلق و نسبی</a></h3>
-<p>انتخاب بین استفاده از مسیر نسبی یا مطلق یک تصمیم است که بر اساس پروژه شما گرفته می‌شود، و به این بستگی دارد که آیا احتمال بیشتری دارد کد تعریف آیتم را به طور مستقل از یا همراه با کدی که از آیتم استفاده می‌کند جابجا کنید. برای مثال، اگر ماژول <code>front_of_house</code> و تابع <code>eat_at_restaurant</code> را به یک ماژول به نام <code>customer_experience</code> منتقل کنیم، باید مسیر مطلق به <code>add_to_waitlist</code> را به‌روزرسانی کنیم، اما مسیر نسبی همچنان معتبر خواهد بود. با این حال، اگر تابع <code>eat_at_restaurant</code> را به طور مستقل به یک ماژول به نام <code>dining</code> منتقل کنیم، مسیر مطلق به فراخوانی <code>add_to_waitlist</code> تغییر نمی‌کند، اما مسیر نسبی باید به‌روزرسانی شود. ترجیح ما به طور کلی این است که مسیرهای مطلق را مشخص کنیم زیرا احتمال بیشتری دارد که بخواهیم تعریف کد و فراخوانی آیتم‌ها را مستقل از یکدیگر جابجا کنیم.</p>
-<p>بیایید سعی کنیم کد لیستینگ 7-3 را کامپایل کنیم و ببینیم چرا هنوز کامپایل نمی‌شود! خطاهایی که دریافت می‌کنیم در لیستینگ 7-4 نشان داده شده‌اند.</p>
+<p>فراخوانی نخست از مسیر مطلق استفاده می‌کند. چون <code>add_to_waitlist</code>
+و <code>eat_at_restaurant</code> در یک crate هستند، مسیر از <code>crate</code> آغاز
+می‌شود. سپس نام ماژول‌ها را به‌ترتیب می‌آوریم تا به تابع برسیم.
+اگر سامانهٔ فایل چنین ساختاری داشت، برای اجرای برنامهٔ
+<code>add_to_waitlist</code> مسیر <code>/front_of_house/hosting/add_to_waitlist</code>
+را می‌نوشتیم. آغاز مسیر با <code>crate</code> مانند آغاز آن با <code>/</code> در
+پوسته برای حرکت از ریشهٔ سامانهٔ فایل است.</p>
+<p>فراخوانی دوم مسیر نسبی دارد. مسیر با <code>front_of_house</code> آغاز
+می‌شود که در همان سطح <code>eat_at_restaurant</code> در درخت ماژول‌ها
+تعریف شده است. مسیر متناظر در سامانهٔ فایل
+<code>front_of_house/hosting/add_to_waitlist</code> است. این مسیر با نام
+ماژولی در دامنه آغاز می‌شود، پس نسبی است.</p>
+<p><a id="انتخاب-بین-مسیرهای-مطلق-و-نسبی"></a></p>
+<p>انتخاب میان مسیر مطلق و نسبی به ساختار پروژه و شیوهٔ جابه‌جایی
+کد بستگی دارد. اگر <code>front_of_house</code> و <code>eat_at_restaurant</code> را
+با هم به ماژول <code>customer_experience</code> ببریم، باید مسیر مطلق
+<code>add_to_waitlist</code> را تغییر دهیم، اما مسیر نسبی معتبر می‌ماند.
+اگر تنها <code>eat_at_restaurant</code> را به ماژول <code>dining</code> ببریم، مسیر
+مطلق همان است و مسیر نسبی باید تغییر کند. به‌طور کلی، این کتاب
+مسیر مطلق را ترجیح می‌دهد، چون احتمال دارد تعریف‌ها و محل
+فراخوانی آن‌ها را جدا از هم جابه‌جا کنیم.</p>
+<p>مثال ۷-۳ را کامپایل کنید تا ببینید چرا هنوز کار نمی‌کند.
+خطاها در مثال ۷-۴ آمده‌اند.</p>
 <figure class="listing" id="listing-7-4">
 <pre><code class="language-console">$ cargo build
    Compiling restaurant v0.1.0 (file:///projects/restaurant)
@@ -244,19 +253,37 @@ error[E0603]: module `hosting` is private
 note: the module `hosting` is defined here
   --&gt; src/lib.rs:2:5
    |
-2  |     mod hosting {
+ 2 |     mod hosting {
    |     ^^^^^^^^^^^
 
 For more information about this error, try `rustc --explain E0603`.
 error: could not compile `restaurant` (lib) due to 2 previous errors
 </code></pre>
-<figcaption><a href="#listing-7-4">Listing 7-4</a>: خطاهای کامپایلر هنگام ساخت کد در لیستینگ 7-3</figcaption>
+<figcaption><a href="#listing-7-4">Listing 7-4</a>: خطاهای کامپایل کد مثال ۷-۳</figcaption>
 </figure>
-<p>پیام‌های خطا می‌گویند که ماژول <code>hosting</code> خصوصی است. به عبارت دیگر، ما مسیرهای صحیح برای ماژول <code>hosting</code> و تابع <code>add_to_waitlist</code> داریم، اما Rust به ما اجازه نمی‌دهد از آن‌ها استفاده کنیم زیرا به بخش‌های خصوصی دسترسی ندارد. در Rust، تمام آیتم‌ها (توابع، متدها، ساختارها، enumها، ماژول‌ها و ثابت‌ها) به صورت پیش‌فرض برای ماژول‌های والد خصوصی هستند. اگر بخواهید آیتمی مانند یک تابع یا ساختار را خصوصی کنید، آن را در یک ماژول قرار می‌دهید.</p>
-<p>آیتم‌های موجود در یک ماژول والد نمی‌توانند از آیتم‌های خصوصی درون ماژول‌های فرزند استفاده کنند، اما آیتم‌های درون ماژول‌های فرزند می‌توانند از آیتم‌های ماژول‌های اجداد خود استفاده کنند. این به این دلیل است که ماژول‌های فرزند جزئیات پیاده‌سازی خود را بسته‌بندی و پنهان می‌کنند، اما ماژول‌های فرزند می‌توانند زمینه‌ای که در آن تعریف شده‌اند را ببینند. برای ادامه مثال، قواعد حریم خصوصی را مانند دفتر پشتی یک رستوران تصور کنید: آنچه در آنجا می‌گذرد برای مشتریان رستوران خصوصی است، اما مدیران دفتر می‌توانند همه چیز را در رستوران ببینند و انجام دهند.</p>
-<p>Rust تصمیم گرفته است که سیستم ماژول به این صورت کار کند تا پنهان کردن جزئیات پیاده‌سازی داخلی به صورت پیش‌فرض باشد. به این ترتیب، می‌دانید کدام بخش‌های کد داخلی را می‌توانید تغییر دهید بدون اینکه کد بیرونی را خراب کنید. با این حال، Rust به شما این امکان را می‌دهد که بخش‌های داخلی کد ماژول‌های فرزند را به ماژول‌های اجداد بیرونی با استفاده از کلمه کلیدی <code>pub</code> عمومی کنید.</p>
-<h3 id="آشکار-کردن-مسیرها-با-کلمه-کلیدی-pub"><a class="header" href="#آشکار-کردن-مسیرها-با-کلمه-کلیدی-pub">آشکار کردن مسیرها با کلمه کلیدی <code>pub</code></a></h3>
-<p>بیایید به خطای لیستینگ 7-4 برگردیم که به ما گفت ماژول <code>hosting</code> خصوصی است. ما می‌خواهیم تابع <code>eat_at_restaurant</code> در ماژول والد به تابع <code>add_to_waitlist</code> در ماژول فرزند دسترسی داشته باشد، بنابراین ماژول <code>hosting</code> را با کلمه کلیدی <code>pub</code> علامت می‌زنیم، همان‌طور که در لیستینگ 7-5 نشان داده شده است.</p>
+<p>پیام‌ها می‌گویند ماژول <code>hosting</code> خصوصی است. مسیر ماژول و تابع
+درست است، اما قواعد دسترسی اجازه نمی‌دهند از بخش خصوصی استفاده
+کنیم. در Rust، اجزایی مانند تابع، متد، ساختار، نوع شمارشی،
+ماژول و ثابت، به‌طور پیش‌فرض برای ماژول والد خصوصی‌اند.
+برای خصوصی نگه داشتن تابع یا ساختار در برابر کد بیرونی،
+آن را در ماژول قرار می‌دهیم.</p>
+<p>اجزای ماژول والد به اجزای خصوصی درون فرزند دسترسی ندارند،
+اما اجزای ماژول فرزند می‌توانند از اجزای ماژول‌های بالادست
+استفاده کنند. ماژول فرزند جزئیات پیاده‌سازی خودش را پنهان
+می‌کند، ولی محیطی را که در آن تعریف شده می‌بیند. آن را مانند
+دفتر رستوران تصور کنید. مشتریان به کارهای درون دفتر دسترسی
+ندارند، اما مدیران دفتر بخش‌های مختلف رستوران را می‌بینند
+و می‌توانند در آن‌ها کار کنند.</p>
+<p>در این طراحی، پنهان ماندن جزئیات پیاده‌سازی حالت پیش‌فرض است.
+به این ترتیب روشن است چه بخشی از کد داخلی را می‌توان بدون
+از کار انداختن کد بیرونی تغییر داد. برای دادن دسترسی به
+اجزای داخلی ماژول فرزند می‌توانیم آن اجزا را با <code>pub</code> عمومی کنیم.</p>
+<p><a id="exposing-paths-with-the-pub-keyword"></a></p>
+<h3 id="دسترسی-دادن-به-مسیرها-با-pub"><a class="header" href="#دسترسی-دادن-به-مسیرها-با-pub">دسترسی دادن به مسیرها با <code>pub</code></a></h3>
+<p>خطای مثال ۷-۴ می‌گفت <code>hosting</code> خصوصی است. می‌خواهیم
+<code>eat_at_restaurant</code> در ماژول بالادست بتواند به تابع
+<code>add_to_waitlist</code> در ماژول فرزند دسترسی پیدا کند. بنابراین،
+مانند مثال ۷-۵، <code>hosting</code> را با <code>pub</code> مشخص می‌کنیم.</p>
 <figure class="listing" id="listing-7-5">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile">mod front_of_house {
@@ -273,9 +300,9 @@ error: could not compile `restaurant` (lib) due to 2 previous errors
 </span><span class="boring">    // Relative path
 </span><span class="boring">    front_of_house::hosting::add_to_waitlist();
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-7-5">Listing 7-5</a>: اعلان ماژول <code>hosting</code> به عنوان <code>pub</code> برای استفاده از آن در <code>eat_at_restaurant</code></figcaption>
+<figcaption><a href="#listing-7-5">Listing 7-5</a>: اعلان <code>hosting</code> با <code>pub</code> برای ارجاع به آن از <code>eat_at_restaurant</code></figcaption>
 </figure>
-<p>متأسفانه، کد در لیستینگ 7-5 همچنان به خطاهای کامپایلر منجر می‌شود، همان‌طور که در لیستینگ 7-6 نشان داده شده است.</p>
+<p>مثال ۷-۵ هنوز کامپایل نمی‌شود. پیام‌ها را در مثال ۷-۶ می‌بینید.</p>
 <figure class="listing" id="listing-7-6">
 <pre><code class="language-console">$ cargo build
    Compiling restaurant v0.1.0 (file:///projects/restaurant)
@@ -288,7 +315,7 @@ error[E0603]: function `add_to_waitlist` is private
 note: the function `add_to_waitlist` is defined here
   --&gt; src/lib.rs:3:9
    |
-3  |         fn add_to_waitlist() {}
+ 3 |         fn add_to_waitlist() {}
    |         ^^^^^^^^^^^^^^^^^^^^
 
 error[E0603]: function `add_to_waitlist` is private
@@ -300,17 +327,24 @@ error[E0603]: function `add_to_waitlist` is private
 note: the function `add_to_waitlist` is defined here
   --&gt; src/lib.rs:3:9
    |
-3  |         fn add_to_waitlist() {}
+ 3 |         fn add_to_waitlist() {}
    |         ^^^^^^^^^^^^^^^^^^^^
 
 For more information about this error, try `rustc --explain E0603`.
 error: could not compile `restaurant` (lib) due to 2 previous errors
 </code></pre>
-<figcaption><a href="#listing-7-6">Listing 7-6</a>: خطاهای کامپایلر هنگام ساخت کد در لیستینگ 7-5</figcaption>
+<figcaption><a href="#listing-7-6">Listing 7-6</a>: خطاهای کامپایل کد مثال ۷-۵</figcaption>
 </figure>
-<p>چه اتفاقی افتاد؟ اضافه کردن کلمه کلیدی <code>pub</code> در جلوی <code>mod hosting</code> ماژول را عمومی می‌کند. با این تغییر، اگر به <code>front_of_house</code> دسترسی داشته باشیم، می‌توانیم به <code>hosting</code> نیز دسترسی داشته باشیم. اما <em>محتویات</em> <code>hosting</code> همچنان خصوصی است؛ عمومی کردن ماژول به معنای عمومی کردن محتوای آن نیست. کلمه کلیدی <code>pub</code> روی یک ماژول فقط به کدهای موجود در ماژول‌های اجداد اجازه می‌دهد به آن ارجاع دهند، نه اینکه به کد داخلی آن دسترسی داشته باشند. از آنجایی که ماژول‌ها به عنوان ظرف عمل می‌کنند، تنها عمومی کردن ماژول کافی نیست؛ باید فراتر رفته و یک یا چند مورد از آیتم‌های درون ماژول را نیز عمومی کنیم.</p>
-<p>خطاهای موجود در لیستینگ 7-6 نشان می‌دهند که تابع <code>add_to_waitlist</code> خصوصی است. قواعد حریم خصوصی برای ساختارها، enumها، توابع، متدها و همچنین ماژول‌ها اعمال می‌شوند.</p>
-<p>بیایید تابع <code>add_to_waitlist</code> را نیز با اضافه کردن کلمه کلیدی <code>pub</code> قبل از تعریف آن عمومی کنیم، همان‌طور که در لیستینگ 7-7 نشان داده شده است.</p>
+<p><code>pub</code> پیش از <code>mod hosting</code> خود ماژول را عمومی می‌کند.
+اکنون هر جا به <code>front_of_house</code> دسترسی داشته باشیم،
+به <code>hosting</code> هم دسترسی داریم. با این حال، <em>محتویات</em>
+<code>hosting</code> همچنان خصوصی‌اند. عمومی کردن ماژول فقط مانع
+سطح دسترسی خود آن را برمی‌دارد. برای استفاده از اجزای داخلی،
+باید موارد لازم را جداگانه عمومی کنیم.</p>
+<p>در مثال ۷-۶، کامپایلر می‌گوید <code>add_to_waitlist</code> خصوصی است.
+این قواعد علاوه بر ماژول‌ها، برای ساختارها، نوع‌های شمارشی،
+توابع و متدها نیز برقرارند.</p>
+<p>در مثال ۷-۷، پیش از تعریف <code>add_to_waitlist</code> هم <code>pub</code> می‌آوریم.</p>
 <figure class="listing" id="listing-7-7">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness">mod front_of_house {
@@ -327,60 +361,57 @@ error: could not compile `restaurant` (lib) due to 2 previous errors
 </span><span class="boring">    // Relative path
 </span><span class="boring">    front_of_house::hosting::add_to_waitlist();
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-7-7">Listing 7-7</a>: اضافه کردن کلمه کلیدی <code>pub</code> به <code>mod hosting</code> و <code>fn add_to_waitlist</code> به ما اجازه می‌دهد تابع را از <code>eat_at_restaurant</code> فراخوانی کنیم</figcaption>
+<figcaption><a href="#listing-7-7">Listing 7-7</a>: عمومی کردن <code>hosting</code> و <code>add_to_waitlist</code> برای فراخوانی تابع از <code>eat_at_restaurant</code></figcaption>
 </figure>
-<p>Now the code will compile! To see why adding the <code>pub</code> keyword lets us use
-these paths in <code>eat_at_restaurant</code> with respect to the privacy rules, let’s look
-at the absolute and the relative paths.</p>
-<p>In the absolute path, we start with <code>crate</code>, the root of our crate’s module
-tree. The <code>front_of_house</code> module is defined in the crate root. While
-<code>front_of_house</code> isn’t public, because the <code>eat_at_restaurant</code> function is
-defined in the same module as <code>front_of_house</code> (that is, <code>eat_at_restaurant</code>
-and <code>front_of_house</code> are siblings), we can refer to <code>front_of_house</code> from
-<code>eat_at_restaurant</code>. Next is the <code>hosting</code> module marked with <code>pub</code>. We can
-access the parent module of <code>hosting</code>, so we can access <code>hosting</code>. Finally, the
-<code>add_to_waitlist</code> function is marked with <code>pub</code> and we can access its parent
-module, so this function call works!</p>
-<p>In the relative path, the logic is the same as the absolute path except for the
-first step: rather than starting from the crate root, the path starts from
-<code>front_of_house</code>. The <code>front_of_house</code> module is defined within the same module
-as <code>eat_at_restaurant</code>, so the relative path starting from the module in which
-<code>eat_at_restaurant</code> is defined works. Then, because <code>hosting</code> and
-<code>add_to_waitlist</code> are marked with <code>pub</code>, the rest of the path works, and this
-function call is valid!</p>
-<p>If you plan on sharing your library crate so other projects can use your code,
-your public API is your contract with users of your crate that determines how
-they can interact with your code. There are many considerations around managing
-changes to your public API to make it easier for people to depend on your
-crate. These considerations are out of the scope of this book; if you’re
-interested in this topic, see <a href="https://rust-lang.github.io/api-guidelines/">The Rust API Guidelines</a>.</p>
+<p>حالا کد کامپایل می‌شود. برای دیدن نقش <code>pub</code> در قواعد
+دسترسی، هر دو مسیر را بررسی کنیم.</p>
+<p>مسیر مطلق از <code>crate</code>، ریشهٔ درخت ماژول‌ها، شروع می‌شود.
+<code>front_of_house</code> در همین ریشه تعریف شده است. با اینکه
+عمومی نیست، <code>eat_at_restaurant</code> می‌تواند به آن ارجاع دهد،
+چون هر دو در یک ماژول تعریف شده‌اند و هم‌سطح‌اند. بخش بعدی
+<code>hosting</code> است که <code>pub</code> دارد. چون به والد آن دسترسی داریم،
+خود <code>hosting</code> هم در دسترس است. در پایان، به والدِ
+<code>add_to_waitlist</code> دسترسی داریم و خود تابع هم <code>pub</code> است،
+پس می‌توانیم آن را فرا بخوانیم.</p>
+<p>مسیر نسبی همین منطق را دارد و فقط گام نخست متفاوت است.
+از <code>front_of_house</code> شروع می‌کنیم، چون این نام در همان
+ماژولی تعریف شده که <code>eat_at_restaurant</code> در آن است.
+عمومی بودن <code>hosting</code> و <code>add_to_waitlist</code> هم به ما
+اجازه می‌دهد بقیهٔ مسیر را طی کنیم.</p>
+<p>اگر crate کتابخانه‌ای خود را با دیگران به اشتراک می‌گذارید،
+API عمومی قرارداد شما با کاربران است و شیوهٔ تعامل با کد
+را مشخص می‌کند. مدیریت تغییرهای API برای آسان‌تر کردن
+وابستگی دیگران به crate ملاحظات بسیاری دارد که از محدودهٔ
+این کتاب بیرون است. برای مطالعهٔ بیشتر به
+<a href="https://rust-lang.github.io/api-guidelines/">راهنمای API در Rust</a> مراجعه کنید.</p>
 <section class="note" aria-role="note">
-<h4 id="بهترین-شیوهها-برای-بستههایی-که-یک-جعبه-crate-باینری-و-یک-جعبه-crate-کتابخانهای-دارند"><a class="header" href="#بهترین-شیوهها-برای-بستههایی-که-یک-جعبه-crate-باینری-و-یک-جعبه-crate-کتابخانهای-دارند">بهترین شیوه‌ها برای بسته‌هایی که یک جعبه (crate) باینری و یک جعبه (crate) کتابخانه‌ای دارند</a></h4>
-<p>We mentioned that a package can contain both a <em>src/main.rs</em> binary crate
-root as well as a <em>src/lib.rs</em> library crate root, and both crates will have
-the package name by default. Typically, packages with this pattern of
-containing both a library and a binary crate will have just enough code in the
-binary crate to start an executable that calls code within the library crate.
-This lets other projects benefit from most of the functionality that the
-package provides because the library crate’s code can be shared.</p>
-<p>درخت ماژول باید در <em>src/lib.rs</em> تعریف شود. سپس، هر آیتم عمومی را می‌توان در جعبه (crate) باینری با شروع مسیرها با نام بسته استفاده کرد. جعبه (crate) باینری به یک کاربر از جعبه (crate) کتابخانه‌ای تبدیل می‌شود، درست مثل اینکه یک جعبه (crate) کاملاً خارجی از جعبه (crate) کتابخانه‌ای استفاده می‌کند: تنها می‌تواند از API عمومی استفاده کند. این کار به شما کمک می‌کند یک API خوب طراحی کنید؛ نه تنها نویسنده آن هستید، بلکه یک کاربر نیز هستید!</p>
-<p>In <a href="ch12-00-an-io-project.html">Chapter 12</a><!-- ignore -->, we’ll demonstrate this organizational
-practice with a command-line program that will contain both a binary crate
-and a library crate.</p>
+<h4 id="شیوهٔ-پیشنهادی-برای-بستهٔ-دارای-کتابخانه-و-فایل-اجرایی"><a class="header" href="#شیوهٔ-پیشنهادی-برای-بستهٔ-دارای-کتابخانه-و-فایل-اجرایی">شیوهٔ پیشنهادی برای بستهٔ دارای کتابخانه و فایل اجرایی</a></h4>
+<p>بسته می‌تواند هم <em>src/main.rs</em>، ریشهٔ crate دودویی، و هم
+<em>src/lib.rs</em>، ریشهٔ crate کتابخانه‌ای، داشته باشد. نام هر
+دو crate به‌طور پیش‌فرض نام بسته است. معمولاً crate دودویی
+فقط آن‌قدر کد دارد که برنامه را راه بیندازد و کد کتابخانه
+را فرا بخواند. چون کد کتابخانه قابل اشتراک است، پروژه‌های
+دیگر هم می‌توانند از بیشتر قابلیت‌های بسته استفاده کنند.</p>
+<p>درخت ماژول‌ها را در <em>src/lib.rs</em> تعریف کنید. سپس crate
+دودویی می‌تواند از اجزای عمومی کتابخانه با مسیرهایی که
+با نام بسته شروع می‌شوند استفاده کند. crate دودویی مانند
+هر crate بیرونی دیگر مشتری کتابخانه است و تنها به API
+عمومی دسترسی دارد. این کار به طراحی API کمک می‌کند، چون
+خودتان هم نویسندهٔ آن هستید و هم کاربر آن.</p>
+<p>در <a href="ch12-00-an-io-project.html">فصل ۱۲</a><!-- ignore --> این شیوه را در برنامه‌ای
+خط فرمان با هر دو crate دودویی و کتابخانه‌ای به کار می‌بریم.</p>
 </section>
-<h3 id="starting-relative-paths-with-super"><a class="header" href="#starting-relative-paths-with-super">Starting Relative Paths with <code>super</code></a></h3>
-<p>We can construct relative paths that begin in the parent module, rather than
-the current module or the crate root, by using <code>super</code> at the start of the
-path. This is like starting a filesystem path with the <code>..</code> syntax. Using
-<code>super</code> allows us to reference an item that we know is in the parent module,
-which can make rearranging the module tree easier when the module is closely
-related to the parent but the parent might be moved elsewhere in the module
-tree someday.</p>
-<p>Consider the code in Listing 7-8 that models the situation in which a chef
-fixes an incorrect order and personally brings it out to the customer. The
-function <code>fix_incorrect_order</code> defined in the <code>back_of_house</code> module calls the
-function <code>deliver_order</code> defined in the parent module by specifying the path to
-<code>deliver_order</code>, starting with <code>super</code>.</p>
+<p><a id="starting-relative-paths-with-super"></a></p>
+<h3 id="آغاز-مسیر-نسبی-با-super"><a class="header" href="#آغاز-مسیر-نسبی-با-super">آغاز مسیر نسبی با <code>super</code></a></h3>
+<p>با <code>super</code> در آغاز مسیر نسبی، از ماژول والد شروع می‌کنیم.
+این کار مانند گذاشتن <code>..</code> در ابتدای مسیر سامانهٔ فایل برای
+رفتن به پوشهٔ والد است. اگر ماژول و والدش پیوند نزدیکی دارند
+ولی ممکن است بعداً والد را به جای دیگری ببریم، ارجاع از راه
+<code>super</code> بازآرایی درخت را آسان‌تر می‌کند.</p>
+<p>در مثال ۷-۸، آشپز سفارش اشتباه را اصلاح می‌کند و خودش آن را
+به مشتری می‌رساند. تابع <code>fix_incorrect_order</code> در ماژول
+<code>back_of_house</code>، تابع <code>deliver_order</code> در ماژول والد را با
+مسیری که از <code>super</code> آغاز می‌شود فرا می‌خواند.</p>
 <figure class="listing" id="listing-7-8">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground test_harness">fn deliver_order() {}
@@ -393,11 +424,25 @@ mod back_of_house {
 
     fn cook_order() {}
 }</code></pre>
-<figcaption><a href="#listing-7-8">Listing 7-8</a>: فراخوانی یک تابع با استفاده از یک مسیر نسبی که با <code>super</code> شروع می‌شود</figcaption>
+<figcaption><a href="#listing-7-8">Listing 7-8</a>: فراخوانی تابع با مسیری نسبی که با <code>super</code> آغاز می‌شود</figcaption>
 </figure>
-<p>تابع <code>fix_incorrect_order</code> در ماژول <code>back_of_house</code> است، بنابراین می‌توانیم از <code>super</code> برای رفتن به ماژول والد <code>back_of_house</code> استفاده کنیم، که در این مورد <code>crate</code>، یعنی ریشه است. از آنجا به دنبال <code>deliver_order</code> می‌گردیم و آن را پیدا می‌کنیم. موفقیت! ما فکر می‌کنیم که ماژول <code>back_of_house</code> و تابع <code>deliver_order</code> احتمالاً در همان رابطه با یکدیگر باقی می‌مانند و اگر بخواهیم درخت ماژول جعبه (crate) را سازماندهی مجدد کنیم، با هم جابجا می‌شوند. بنابراین، از <code>super</code> استفاده کردیم تا در آینده، اگر این کد به ماژول دیگری منتقل شد، تغییرات کمتری در کد لازم باشد.</p>
-<h3 id="عمومی-کردن-ساختارها-و-enumها"><a class="header" href="#عمومی-کردن-ساختارها-و-enumها">عمومی کردن ساختارها و enumها</a></h3>
-<p>ما همچنین می‌توانیم از <code>pub</code> برای مشخص کردن ساختارها و enumها به عنوان عمومی استفاده کنیم، اما چند جزئیات اضافی در مورد استفاده از <code>pub</code> با ساختارها و enumها وجود دارد. اگر از <code>pub</code> قبل از تعریف یک ساختار استفاده کنیم، ساختار عمومی می‌شود، اما فیلدهای ساختار همچنان خصوصی خواهند بود. ما می‌توانیم هر فیلد را به صورت موردی عمومی یا خصوصی کنیم. در لیستینگ 7-9، یک ساختار عمومی به نام <code>back_of_house::Breakfast</code> تعریف کرده‌ایم که یک فیلد عمومی به نام <code>toast</code> دارد اما فیلد <code>seasonal_fruit</code> خصوصی است. این مدل‌سازی حالتی است که در آن مشتری می‌تواند نوع نان همراه با وعده غذایی را انتخاب کند، اما سرآشپز تصمیم می‌گیرد که کدام میوه همراه وعده غذایی باشد بر اساس آنچه در فصل و موجودی است. میوه‌های موجود به سرعت تغییر می‌کنند، بنابراین مشتریان نمی‌توانند میوه را انتخاب کنند یا حتی ببینند که چه میوه‌ای دریافت خواهند کرد.</p>
+<p>چون <code>fix_incorrect_order</code> در <code>back_of_house</code> است، با
+<code>super</code> به والد آن، یعنی ریشهٔ <code>crate</code>، می‌رسیم و
+<code>deliver_order</code> را آنجا پیدا می‌کنیم. اگر درخت ماژول‌ها را
+بازآرایی کنیم، احتمالاً <code>back_of_house</code> و <code>deliver_order</code>
+را با هم جابه‌جا می‌کنیم. استفاده از <code>super</code> در آن صورت
+تعداد تغییرهای لازم را کمتر می‌کند.</p>
+<p><a id="making-structs-and-enums-public"></a></p>
+<h3 id="عمومی-کردن-ساختارها-و-نوعهای-شمارشی"><a class="header" href="#عمومی-کردن-ساختارها-و-نوعهای-شمارشی">عمومی کردن ساختارها و نوع‌های شمارشی</a></h3>
+<p><code>pub</code> برای ساختار و نوع شمارشی هم به کار می‌رود، اما قواعد
+آن‌ها کمی متفاوت است. <code>pub</code> پیش از تعریف ساختار، خود ساختار
+را عمومی می‌کند و فیلدها خصوصی می‌مانند. می‌توانیم جداگانه
+تصمیم بگیریم هر فیلد عمومی باشد یا خصوصی. در مثال ۷-۹،
+ساختار عمومی <code>back_of_house::Breakfast</code> را با فیلد عمومی
+<code>toast</code> و فیلد خصوصی <code>seasonal_fruit</code> تعریف می‌کنیم.
+مشتری می‌تواند نان را انتخاب کند، اما آشپز میوه را با توجه به
+فصل و موجودی تعیین می‌کند. چون موجودی سریع تغییر می‌کند،
+مشتری نمی‌تواند میوه را انتخاب کند یا از پیش بداند کدام میوه را می‌گیرد.</p>
 <figure class="listing" id="listing-7-9">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">mod back_of_house {
@@ -427,11 +472,19 @@ pub fn eat_at_restaurant() {
     // to see or modify the seasonal fruit that comes with the meal.
     // meal.seasonal_fruit = String::from("blueberries");
 }</code></pre>
-<figcaption><a href="#listing-7-9">Listing 7-9</a>: یک ساختار با برخی فیلدهای عمومی و برخی خصوصی</figcaption>
+<figcaption><a href="#listing-7-9">Listing 7-9</a>: ساختاری با فیلدهای عمومی و خصوصی</figcaption>
 </figure>
-<p>از آنجا که فیلد <code>toast</code> در ساختار <code>back_of_house::Breakfast</code> عمومی است، می‌توانیم در <code>eat_at_restaurant</code> به این فیلد با استفاده از نقطه‌گذاری مقدار بدهیم یا مقدار آن را بخوانیم. توجه کنید که نمی‌توانیم از فیلد <code>seasonal_fruit</code> در <code>eat_at_restaurant</code> استفاده کنیم، زیرا <code>seasonal_fruit</code> خصوصی است. خطی که مقدار فیلد <code>seasonal_fruit</code> را تغییر می‌دهد را لغو کامنت کنید تا ببینید چه خطایی دریافت می‌کنید!</p>
-<p>همچنین توجه کنید که چون <code>back_of_house::Breakfast</code> یک فیلد خصوصی دارد، ساختار باید یک تابع وابسته عمومی ارائه دهد که یک نمونه از <code>Breakfast</code> بسازد (ما آن را اینجا <code>summer</code> نامیده‌ایم). اگر <code>Breakfast</code> چنین تابعی نداشت، نمی‌توانستیم یک نمونه از <code>Breakfast</code> را در <code>eat_at_restaurant</code> ایجاد کنیم، زیرا نمی‌توانستیم مقدار فیلد خصوصی <code>seasonal_fruit</code> را در <code>eat_at_restaurant</code> تنظیم کنیم.</p>
-<p>در مقابل، اگر یک enum را عمومی کنیم، تمام متغیرهای آن نیز عمومی می‌شوند. ما فقط به <code>pub</code> قبل از کلمه کلیدی <code>enum</code> نیاز داریم، همان‌طور که در لیستینگ 7-10 نشان داده شده است.</p>
+<p>چون <code>toast</code> عمومی است، در <code>eat_at_restaurant</code> می‌توانیم
+با نقطه آن را بخوانیم و تغییر دهیم. فیلد <code>seasonal_fruit</code>
+خصوصی است و در آن تابع در دسترس نیست. خط تغییر این فیلد را
+از حالت توضیح خارج کنید تا پیام خطا را ببینید.</p>
+<p>چون <code>Breakfast</code> فیلد خصوصی دارد، برای ساخت نمونه در بیرون
+ماژول باید تابع وابستهٔ عمومی‌ای فراهم کند. اینجا نام آن
+<code>summer</code> است. بدون آن، در <code>eat_at_restaurant</code> نمی‌توانستیم
+نمونه بسازیم، چون نمی‌توانستیم <code>seasonal_fruit</code> را مقداردهی کنیم.</p>
+<p>وقتی نوع شمارشی را عمومی می‌کنیم، گونه‌های آن هم عمومی
+می‌شوند. همان‌طور که در مثال ۷-۱۰ می‌بینید، کافی است پیش
+از <code>enum</code> یک <code>pub</code> بگذاریم.</p>
 <figure class="listing" id="listing-7-10">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">mod back_of_house {
@@ -445,11 +498,18 @@ pub fn eat_at_restaurant() {
     let order1 = back_of_house::Appetizer::Soup;
     let order2 = back_of_house::Appetizer::Salad;
 }</code></pre>
-<figcaption><a href="#listing-7-10">Listing 7-10</a>: Designating an enum as public makes all its variants public</figcaption>
+<figcaption><a href="#listing-7-10">Listing 7-10</a>: با عمومی کردن نوع شمارشی، همهٔ گونه‌های آن عمومی می‌شوند</figcaption>
 </figure>
-<p>از آنجایی که enum <code>Appetizer</code> را عمومی کردیم، می‌توانیم از متغیرهای <code>Soup</code> و <code>Salad</code> در <code>eat_at_restaurant</code> استفاده کنیم.</p>
-<p>Enums خیلی مفید نیستند مگر اینکه متغیرهای آن‌ها عمومی باشند؛ اضافه کردن <code>pub</code> به تمام متغیرهای enum در هر مورد کار خسته‌کننده‌ای خواهد بود، بنابراین به طور پیش‌فرض متغیرهای enum عمومی هستند. ساختارها اغلب بدون عمومی بودن فیلدهایشان مفید هستند، بنابراین فیلدهای ساختار از قانون کلی پیروی می‌کنند که همه چیز به صورت پیش‌فرض خصوصی است مگر اینکه با <code>pub</code> مشخص شود.</p>
-<p>یک وضعیت دیگر مرتبط با <code>pub</code> وجود دارد که هنوز آن را پوشش نداده‌ایم، و آن آخرین ویژگی سیستم ماژول ما است: کلمه کلیدی <code>use</code>. ابتدا <code>use</code> را به تنهایی بررسی خواهیم کرد، و سپس نشان خواهیم داد چگونه <code>pub</code> و <code>use</code> را ترکیب کنیم.</p>
+<p>چون <code>Appetizer</code> عمومی است، می‌توانیم از گونه‌های <code>Soup</code>
+و <code>Salad</code> در <code>eat_at_restaurant</code> استفاده کنیم.</p>
+<p>نوع شمارشی بدون دسترسی به گونه‌هایش کاربرد چندانی ندارد.
+برای اینکه ناچار نباشیم روی تک‌تک گونه‌ها <code>pub</code> بگذاریم،
+گونه‌ها از سطح دسترسی نوع شمارشی پیروی می‌کنند. ساختار حتی
+با فیلد خصوصی هم مفید است، پس فیلدهایش طبق قاعدهٔ عمومی
+خصوصی‌اند، مگر اینکه آن‌ها را با <code>pub</code> عمومی کنیم.</p>
+<p>کاربرد دیگری از <code>pub</code> مانده است که به کلیدواژهٔ <code>use</code>
+مربوط می‌شود. ابتدا <code>use</code> را جداگانه بررسی می‌کنیم و
+سپس کاربرد آن را همراه <code>pub</code> می‌بینیم.</p>
 
                     </main>
 
@@ -480,22 +540,6 @@ pub fn eat_at_restaurant() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -514,7 +558,6 @@ pub fn eat_at_restaurant() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

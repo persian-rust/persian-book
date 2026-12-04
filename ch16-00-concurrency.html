@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,22 +160,20 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="همزمانی-بدون-ترس"><a class="header" href="#همزمانی-بدون-ترس">همزمانی بدون ترس</a></h1>
-<p>رسیدگی ایمن و کارآمد به برنامه‌نویسی هم‌زمان یکی دیگر از اهداف اصلی Rust است. <em>برنامه‌نویسی هم‌زمان</em> (concurrent programming)، که در آن بخش‌های مختلفی از یک برنامه به‌طور مستقل اجرا می‌شوند، و <em>برنامه‌نویسی موازی</em> (parallel programming)، که در آن بخش‌های مختلفی از برنامه به‌طور هم‌زمان اجرا می‌شوند، با توجه به استفاده‌ی روزافزون کامپیوترها از پردازنده‌های چند‌هسته‌ای، به‌طور فزاینده‌ای اهمیت یافته‌اند. به‌صورت تاریخی، برنامه‌نویسی در این زمینه‌ها دشوار و مستعد خطا بوده است. Rust امیدوار است این وضعیت را تغییر دهد.</p>
-<p>در ابتدا، تیم Rust گمان می‌کرد که اطمینان از ایمنی حافظه و جلوگیری از مشکلات هم‌زمانی دو چالش مجزا هستند که باید با روش‌های متفاوتی حل شوند. با گذشت زمان، این تیم دریافت که سیستم مالکیت و سیستم نوع‌ها در Rust مجموعه‌ای قدرتمند از ابزارها هستند که می‌توانند هم برای مدیریت ایمنی حافظه و هم برای حل مشکلات هم‌زمانی مفید باشند! با بهره‌گیری از مالکیت و بررسی نوع‌ها، بسیاری از خطاهای هم‌زمانی در Rust به جای آن‌که خطاهایی در زمان اجرا باشند، در زمان کامپایل شناسایی می‌شوند. بنابراین، به‌جای صرف زمان زیاد برای بازتولید شرایط دقیق بروز یک باگ هم‌زمانی در زمان اجرا، کد نادرست اصلاً کامپایل نخواهد شد و خطایی با توضیح مشکل به شما نمایش داده می‌شود. در نتیجه، شما می‌توانید کد خود را همان موقع که روی آن کار می‌کنید اصلاح کنید، نه احتمالاً پس از آن‌که به مرحله‌ی تولید رسیده است. ما این ویژگی Rust را با لقب <em>هم‌زمانی بی‌باکانه (fearless concurrency)</em> توصیف کرده‌ایم. هم‌زمانی بی‌باکانه به شما این امکان را می‌دهد که کدی بدون باگ‌های ظریف بنویسید و آن را بدون ایجاد باگ‌های جدید، به‌راحتی بازسازی (refactor) کنید.</p>
+                        <h1 id="همروندی-بیدغدغه"><a class="header" href="#همروندی-بیدغدغه">هم‌روندی بی‌دغدغه</a></h1>
+<p>یکی دیگر از هدف‌های اصلی راست این است که برنامه‌نویسی هم‌روند ایمن و کارآمد باشد. در <em>برنامه‌نویسی هم‌روند</em> (concurrent programming)، بخش‌های مختلف برنامه مستقل از هم پیش می‌روند. در <em>برنامه‌نویسی موازی</em> (parallel programming)، بخش‌های مختلف هم‌زمان اجرا می‌شوند. با گسترش رایانه‌هایی که از چند پردازنده استفاده می‌کنند، هر دو شیوه اهمیت بیشتری پیدا کرده‌اند. برنامه‌نویسی در این زمینه‌ها همیشه دشوار و مستعد خطا بوده است و راست می‌کوشد این وضع را تغییر دهد.</p>
+<p>تیم راست ابتدا تصور می‌کرد تضمین ایمنی حافظه و جلوگیری از مشکلات هم‌روندی دو مسئلهٔ جداگانه‌اند که راه‌حل‌های متفاوتی می‌خواهند. با گذشت زمان، روشن شد که سامانهٔ مالکیت و سامانهٔ نوع برای هر دو مسئله ابزارهای قدرتمندی فراهم می‌کنند. به‌کمک مالکیت و بررسی نوع‌ها، کامپایلر راست بسیاری از خطاهای هم‌روندی را پیش از اجرا تشخیص می‌دهد. بنابراین، برای این دسته از خطاها نیازی نیست وقت زیادی صرف بازسازی شرایط دقیق بروز اشکال در زمان اجرا کنید. کامپایلر کد را رد می‌کند و دلیل مشکل را توضیح می‌دهد تا همان هنگام توسعه بتوانید آن را اصلاح کنید، پیش از اینکه برنامه به محیط عملیاتی برسد. نام این ویژگی را <em>هم‌روندی بی‌دغدغه</em> (fearless concurrency) گذاشته‌ایم. این ویژگی به شما کمک می‌کند از اشکال‌های ظریف دور بمانید و کد را با اطمینان بیشتری بازآرایی کنید.</p>
 <blockquote>
-<p>توجه: برای سادگی، ما بسیاری از مشکلات را <em>هم‌زمانی</em> می‌نامیم، به‌جای آن‌که دقیق‌تر بگوییم <em>هم‌زمانی و/یا موازی بودن</em>. لطفاً در این فصل، هرجا واژه‌ی <em>هم‌زمانی</em> را دیدید، در ذهن خود آن را به <em>هم‌زمانی و/یا موازی بودن</em> تعبیر کنید. در فصل بعد، که این تمایز اهمیت بیشتری دارد، به‌طور دقیق‌تر به موضوع خواهیم پرداخت.</p>
+<p>یادداشت: برای سادگی، در این فصل واژهٔ «هم‌روند» را برای مسئله‌هایی هم به کار می‌بریم که ممکن است موازی باشند یا هر دو ویژگی را داشته باشند. در فصل بعد، که این تمایز اهمیت بیشتری دارد، دقیق‌تر میان آن‌ها فرق می‌گذاریم.</p>
 </blockquote>
-<p>بسیاری از زبان‌های برنامه‌نویسی در راه‌حل‌هایی که برای حل مشکلات هم‌زمانی ارائه می‌دهند، دچار تعصب‌اند. به‌عنوان مثال، زبان Erlang امکاناتی بسیار زیبا برای هم‌زمانی مبتنی بر ارسال پیام ارائه می‌دهد، اما روش‌های آن برای اشتراک‌گذاری وضعیت بین تردها بسیار پیچیده است. پشتیبانی صرفاً از یک زیرمجموعه از راه‌حل‌های ممکن، راهبردی منطقی برای زبان‌های سطح‌بالاست؛ چراکه این زبان‌ها با واگذاری بخشی از کنترل، در ازای انتزاع‌های بیشتر، مزایایی ارائه می‌دهند. با این حال، از زبان‌های سطح پایین انتظار می‌رود که در هر موقعیت، بهترین عملکرد را ارائه دهند و انتزاع‌های کمتری از سخت‌افزار داشته باشند. بنابراین، Rust مجموعه‌ای متنوع از ابزارها را برای مدل‌سازی مسائل در اختیار شما قرار می‌دهد تا متناسب با وضعیت و نیازمندی‌های شما، راه‌حل مناسب را انتخاب کنید.</p>
-<p>موضوعاتی که در این فصل پوشش خواهیم داد عبارت‌اند از:</p>
-<div dir="rtl">
-    <ul>
-        <li>نحوه ایجاد نخ‌ها برای اجرای همزمان چندین بخش از کد</li>
-        <li>همزمانی <em>پیام‌رسانی</em>، جایی که کانال‌ها پیام‌ها را بین نخ‌ها ارسال می‌کنند</li>
-        <li>همزمانی <em>حالت اشتراکی</em>، جایی که چندین نخ به بخشی از داده دسترسی دارند</li>
-        <li>صفات <code>Sync</code> و <code>Send</code>، که تضمین‌های همزمانی Rust را به انواع تعریف‌شده توسط کاربر و همچنین انواع ارائه‌شده توسط کتابخانه استاندارد گسترش می‌دهند</li>
-    </ul>
-</div>
+<p>بسیاری از زبان‌ها برای حل مسائل هم‌روندی به مجموعهٔ محدودی از راه‌حل‌ها تکیه می‌کنند. مثلاً ارلنگ (Erlang) امکانات خوبی برای هم‌روندی مبتنی بر ارسال پیام دارد، اما راه‌های اشتراک وضعیت میان ریسه‌ها در آن کمتر روشن‌اند. این محدودیت در زبان سطح بالا می‌تواند منطقی باشد، چون کاربر از بخشی از کنترل می‌گذرد تا از مزایای انتزاع‌های بیشتر بهره ببرد. از زبان‌های سطح پایین انتظار داریم در هر موقعیت راه‌حلی با بهترین کارایی ممکن ارائه دهند و انتزاع‌های کمتری بر سخت‌افزار بگذارند. راست به همین دلیل ابزارهای گوناگونی برای مدل‌سازی مسائل فراهم می‌کند تا بتوانید روشی متناسب با موقعیت و نیازتان انتخاب کنید.</p>
+<p>در این فصل این موضوع‌ها را بررسی می‌کنیم:</p>
+<ul>
+<li>ساخت ریسه‌ها برای اجرای هم‌زمان چند بخش از کد</li>
+<li>هم‌روندی مبتنی بر <em>ارسال پیام</em> که در آن کانال‌ها پیام را میان ریسه‌ها می‌فرستند</li>
+<li>هم‌روندی مبتنی بر <em>وضعیت مشترک</em> که در آن چند ریسه به داده‌ای مشترک دسترسی دارند</li>
+<li>صفت‌های <code>Sync</code> و <code>Send</code> که تضمین‌های هم‌روندی راست را به انواع تعریف‌شده به‌دست کاربر و انواع کتابخانهٔ استاندارد گسترش می‌دهند</li>
+</ul>
 
                     </main>
 
@@ -229,22 +204,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -263,7 +222,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,93 +160,66 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="جمعبندی-futures-tasks-و-threads"><a class="header" href="#جمعبندی-futures-tasks-و-threads">جمع‌بندی: Futures، Tasks، و Threads</a></h2>
-<p>همان‌طور که در <a href="http://localhost:3000/ch16-00-concurrency.html">فصل ۱۶</a><!-- ignore --> دیدیم، Threads یکی از روش‌های همزمانی را فراهم می‌کنند. در این فصل با روش دیگری آشنا شدیم: استفاده از async با Futures و Streams. اگر برایتان سؤال پیش آمده که چه زمانی باید یکی از این روش‌ها را انتخاب کنید، پاسخ این است: بستگی دارد! و در بسیاری از موارد، انتخاب فقط بین Threads <em>یا</em> async نیست، بلکه ترکیبی از Threads <em>و</em> async است.</p>
-<p>بسیاری از سیستم‌عامل‌ها مدل‌های همزمانی مبتنی بر Threads را دهه‌هاست که فراهم کرده‌اند و بسیاری از زبان‌های برنامه‌نویسی از این مدل‌ها پشتیبانی می‌کنند. با این حال، این مدل‌ها بدون نقاط ضعف نیستند. در بسیاری از سیستم‌عامل‌ها، هر Thread مقدار زیادی حافظه استفاده می‌کند و راه‌اندازی و خاموش کردن آن‌ها نیز هزینه‌ای به همراه دارد. Threads همچنین فقط زمانی قابل استفاده هستند که سیستم‌عامل و سخت‌افزار شما از آن‌ها پشتیبانی کنند. برخلاف کامپیوترهای دسکتاپ و موبایل اصلی، برخی از سیستم‌های تعبیه‌شده (<em>embedded systems</em>) هیچ سیستم‌عاملی ندارند و بنابراین Threads هم ندارند.</p>
-<p>مدل async مجموعه‌ای متفاوت و در نهایت مکمل از مصالحه‌ها را فراهم می‌کند. در مدل async، عملیات همزمان نیازی به Threadهای جداگانه ندارند. در عوض، می‌توانند بر روی Tasks اجرا شوند، همان‌طور که در بخش Streams از <code>trpl::spawn_task</code> برای شروع کار از یک تابع همزمان استفاده کردیم. یک Task مشابه یک Thread است، اما به جای اینکه توسط سیستم‌عامل مدیریت شود، توسط کد سطح کتابخانه‌ای یعنی Runtime مدیریت می‌شود.</p>
-<p>در بخش قبلی، دیدیم که می‌توانیم یک Stream با استفاده از یک کانال async و ایجاد یک Task async که می‌توانیم از کد همزمان فراخوانی کنیم، بسازیم. می‌توانیم همین کار را با یک Thread انجام دهیم. در لیست ۱۷-۴۰ از <code>trpl::spawn_task</code> و <code>trpl::sleep</code> استفاده کردیم. در لیست ۱۷-۴۱، این موارد را با APIهای <code>thread::spawn</code> و <code>thread::sleep</code> از کتابخانه استاندارد در تابع <code>get_intervals</code> جایگزین می‌کنیم.</p>
-<figure class="listing" id="listing-17-41">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, thread, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let messages = get_messages().timeout(Duration::from_millis(200));
-</span><span class="boring">        let intervals = get_intervals()
-</span><span class="boring">            .map(|count| format!("Interval #{count}"))
-</span><span class="boring">            .throttle(Duration::from_millis(500))
-</span><span class="boring">            .timeout(Duration::from_secs(10));
-</span><span class="boring">        let merged = messages.merge(intervals).take(20);
-</span><span class="boring">        let mut stream = pin!(merged);
-</span><span class="boring">
-</span><span class="boring">        while let Some(result) = stream.next().await {
-</span><span class="boring">            match result {
-</span><span class="boring">                Ok(item) =&gt; println!("{item}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">
-</span><span class="boring">        for (index, message) in messages.into_iter().enumerate() {
-</span><span class="boring">            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-</span><span class="boring">            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-</span><span class="boring">
-</span><span class="boring">            if let Err(send_error) = tx.send(format!("Message: '{message}'")) {
-</span><span class="boring">                eprintln!("Cannot send message '{message}': {send_error}");
-</span><span class="boring">                break;
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}
-</span><span class="boring">
-</span>fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-    let (tx, rx) = trpl::channel();
-
-    // This is *not* `trpl::spawn` but `std::thread::spawn`!
-    thread::spawn(move || {
-        let mut count = 0;
-        loop {
-            // Likewise, this is *not* `trpl::sleep` but `std::thread::sleep`!
-            thread::sleep(Duration::from_millis(1));
-            count += 1;
-
-            if let Err(send_error) = tx.send(count) {
-                eprintln!("Could not send interval {count}: {send_error}");
-                break;
-            };
-        }
-    });
-
-    ReceiverStream::new(rx)
-}</code></pre></pre>
-<figcaption><a href="#listing-17-41">Listing 17-41</a>: استفاده از APIهای <code>std::thread</code> به جای APIهای async <code>trpl</code> برای تابع <code>get_intervals</code></figcaption>
-</figure>
-<p>اگر این کد را اجرا کنید، خروجی آن دقیقاً مشابه لیست ۱۷-۴۰ خواهد بود. و توجه کنید که از دید کدی که فراخوانی انجام می‌دهد، تغییرات بسیار کمی وجود دارد. علاوه بر این، حتی اگر یکی از توابع ما یک Task async را روی Runtime ایجاد کرده و دیگری یک Thread سیستم‌عامل را ایجاد کرده باشد، Streamهای حاصل از این تفاوت‌ها تأثیری نمی‌گیرند.</p>
-<p>با وجود شباهت‌هایشان، این دو رویکرد رفتارهای بسیار متفاوتی دارند، اگرچه ممکن است در این مثال بسیار ساده سخت باشد این تفاوت‌ها را اندازه‌گیری کنیم. می‌توانیم میلیون‌ها Task async را روی هر کامپیوتر شخصی مدرن ایجاد کنیم. اما اگر بخواهیم همین کار را با Threads انجام دهیم، واقعاً از حافظه خارج خواهیم شد!</p>
-<p>اما دلیلی وجود دارد که این APIها این‌قدر مشابه هستند. نخ‌ها به عنوان مرزی برای مجموعه‌ای از عملیات همزمان عمل می‌کنند؛ همزمانی <em>بین</em> نخ‌ها ممکن است. tasks به عنوان مرزی برای مجموعه‌ای از عملیات <em>غیرهمزمان</em> عمل می‌کنند؛ همزمانی هم <em>بین</em> و هم <em>درون</em> tasks ممکن است، زیرا یک task می‌تواند بین futures در بدنه خود جابه‌جا شود. در نهایت، futures کوچک‌ترین واحد همزمانی در Rust هستند و هر future ممکن است یک درخت از futures دیگر را نمایندگی کند. runtime—به‌ویژه، executor آن—tasks را مدیریت می‌کند و tasks futures را مدیریت می‌کنند. از این نظر، tasks شبیه نخ‌های سبک و مدیریت‌شده توسط runtime هستند که قابلیت‌های بیشتری دارند زیرا توسط runtime به جای سیستم‌عامل مدیریت می‌شوند.</p>
-<p>این بدان معنا نیست که Taskهای async همیشه بهتر از Threads هستند (یا برعکس). همزمانی با Threads از برخی جهات مدل برنامه‌نویسی ساده‌تری نسبت به همزمانی با <code>async</code> است. این می‌تواند یک نقطه قوت یا ضعف باشد. Threads تا حدودی “آتش و فراموشی” (<em>fire and forget</em>) هستند؛ آن‌ها معادل ذاتی برای یک Future ندارند، بنابراین بدون اینکه جز توسط خود سیستم‌عامل متوقف شوند، تا انتها اجرا می‌شوند. به عبارت دیگر، آن‌ها پشتیبانی داخلی برای <em>همزمانی درون وظیفه‌ای</em> (<em>intratask concurrency</em>) مانند Futures ندارند. همچنین، Threads در Rust هیچ مکانیزمی برای لغو ندارند—موضوعی که به‌طور صریح در این فصل به آن پرداخته نشده است، اما از این واقعیت که هر زمان یک Future به پایان می‌رسید، وضعیت آن به درستی پاک‌سازی می‌شد، به‌طور ضمنی بیان شده است.</p>
-<p>این محدودیت‌ها همچنین باعث می‌شوند Threads سخت‌تر از Futures ترکیب شوند. برای مثال، استفاده از Threads برای ساخت ابزارهایی مانند متدهای <code>timeout</code> و <code>throttle</code> که قبلاً در این فصل ساخته‌ایم، بسیار دشوارتر است. این واقعیت که Futures ساختار داده غنی‌تری هستند به این معناست که آن‌ها می‌توانند به‌طور طبیعی‌تر با هم ترکیب شوند، همان‌طور که دیده‌ایم.</p>
-<p>Tasks، در نتیجه، کنترل <em>اضافه‌ای</em> بر روی Futures به ما می‌دهند و به ما اجازه می‌دهند که انتخاب کنیم کجا و چگونه آن‌ها را گروه‌بندی کنیم. و معلوم می‌شود که Threads و Tasks اغلب به خوبی با هم کار می‌کنند، زیرا Tasks می‌توانند (حداقل در برخی Runtimeها) بین Threads جابه‌جا شوند. در واقع، در پس‌زمینه، Runtimeی که استفاده کرده‌ایم—از جمله توابع <code>spawn_blocking</code> و <code>spawn_task</code>—به طور پیش‌فرض چند Threadی (<em>multithreaded</em>) است! بسیاری از Runtimeها از رویکردی به نام <em>دزدیدن کار</em> (<em>work stealing</em>) استفاده می‌کنند تا Tasks را به‌طور شفاف بین Threads جابه‌جا کنند، بر اساس اینکه چگونه Threads در حال حاضر استفاده می‌شوند، تا عملکرد کلی سیستم را بهبود بخشند. این رویکرد در واقع به Threads <em>و</em> Tasks، و بنابراین Futures نیاز دارد.</p>
-<p>وقتی در مورد استفاده از روش‌های مختلف فکر می‌کنید، این قوانین کلی را در نظر بگیرید:</p>
+                        <p><a id="putting-it-all-together-futures-tasks-and-threads"></a></p>
+<h2 id="جمعبندی-کار-با-آیندهها-وظیفهها-و-ریسهها"><a class="header" href="#جمعبندی-کار-با-آیندهها-وظیفهها-و-ریسهها">جمع‌بندی کار با آینده‌ها، وظیفه‌ها و ریسه‌ها</a></h2>
+<p>در <a href="ch16-00-concurrency.html">فصل ۱۶</a><!-- ignore --> دیدیم که ریسه‌ها یکی از راه‌های
+هم‌روندی‌اند. در این فصل روش دیگری را دیدیم که از برنامه‌نویسی
+ناهمگام، آینده‌ها و جریان‌ها استفاده می‌کند. انتخاب میان این دو به
+نوع کار بستگی دارد. در بسیاری از موارد، ریسه‌ها و برنامه‌نویسی ناهمگام
+را با هم به کار می‌بریم.</p>
+<p>بسیاری از سیستم‌عامل‌ها دهه‌هاست که مدل هم‌روندی مبتنی بر ریسه را ارائه
+می‌کنند و به همین دلیل بسیاری از زبان‌های برنامه‌نویسی نیز از آن
+پشتیبانی می‌کنند. این مدل هزینه‌هایی دارد. در بسیاری از سیستم‌عامل‌ها
+هر ریسه مقدار قابل‌توجهی حافظه مصرف می‌کند. همچنین تنها در صورتی می‌توانید
+از ریسه‌ها استفاده کنید که سیستم‌عامل و سخت‌افزار از آن‌ها پشتیبانی
+کنند. بعضی سامانه‌های نهفته، برخلاف رایانه‌های رومیزی و دستگاه‌های
+همراه رایج، اصلاً سیستم‌عامل ندارند و در نتیجه ریسه هم ندارند.</p>
+<p>مدل ناهمگام مزایا و هزینه‌های متفاوتی دارد که آن را به مکمل مدل
+مبتنی بر ریسه تبدیل می‌کند. عملیات هم‌زمان در این مدل به ریسه اختصاصی
+نیاز ندارند. می‌توان آن‌ها را در قالب وظیفه (task) اجرا کرد، مانند
+وقتی که با <code>trpl::spawn_task</code> کاری را از یک تابع همگام آغاز کردیم.
+وظیفه شبیه ریسه است، با این تفاوت که کد کتابخانه، یعنی محیط اجرا،
+آن را مدیریت می‌کند.</p>
+<p>شباهت API ساخت ریسه و ساخت وظیفه به نقش این دو برمی‌گردد. ریسه‌ها
+مرز اجرای مجموعه‌ای از عملیات همگام را مشخص می‌کنند و هم‌روندی
+<em>میان</em> ریسه‌ها ممکن است. وظیفه‌ها مرز اجرای مجموعه‌ای از عملیات
+<em>ناهمگام</em> را مشخص می‌کنند و هم‌روندی هم <em>میان</em> وظیفه‌ها و هم
+<em>درون</em> هر وظیفه ممکن است، زیرا یک وظیفه می‌تواند میان futureهای
+بدنهٔ خود جابه‌جا شود. آینده‌ها کوچک‌ترین واحد هم‌روندی در راست
+هستند و هر آینده ممکن است درختی از futureهای دیگر را بازنمایی کند.
+اجراکننده (executor) محیط اجرا وظیفه‌ها را مدیریت می‌کند و وظیفه‌ها
+آینده‌ها را مدیریت می‌کنند. از این نظر، وظیفه‌ها به ریسه‌های سبک
+شباهت دارند و چون محیط اجرا آن‌ها را مدیریت می‌کند، قابلیت‌های
+اضافه‌ای دارند.</p>
+<p>وظیفه‌های ناهمگام و ریسه‌ها هر کدام در موقعیت‌هایی مناسب‌ترند.
+مدل هم‌روندی مبتنی بر ریسه از بعضی جهات ساده‌تر از مدل <code>async</code> است
+و این سادگی می‌تواند مزیت یا محدودیت باشد. پس از آغاز اجرای ریسه،
+تا حدی می‌توان آن را به حال خود گذاشت. ریسه معادل بومی آینده
+ندارد و تا پایان اجرا پیش می‌رود، مگر اینکه خود سیستم‌عامل اجرای
+آن را قطع کند.</p>
+<p>ریسه‌ها و وظیفه‌ها اغلب به‌خوبی در کنار هم کار می‌کنند، زیرا دست‌کم
+در برخی محیط‌های اجرا می‌توان وظیفه‌ها را میان ریسه‌ها جابه‌جا کرد.
+در واقع، محیط اجرایی که تا اینجا به کار برده‌ایم، از جمله در
+توابع <code>spawn_blocking</code> و <code>spawn_task</code>، به‌طور پیش‌فرض چندریسه‌ای است.
+بسیاری از محیط‌های اجرا شیوه‌ای به نام <em>سرقت کار</em> (work stealing)
+دارند. در این شیوه، محیط اجرا متناسب با بار جاری ریسه‌ها، وظیفه‌ها
+را بدون دخالت برنامه‌نویس میان ریسه‌ها جابه‌جا می‌کند تا کارایی کل
+سامانه بهتر شود. این شیوه هم به ریسه و هم به وظیفه، و در نتیجه به
+آینده، نیاز دارد.</p>
+<p>برای انتخاب روش مناسب، این قواعد سرانگشتی را در نظر بگیرید.</p>
 <ul>
-<li>اگر کار <em>به شدت قابل موازی‌سازی</em> است، مانند پردازش مقدار زیادی داده که هر بخش می‌تواند جداگانه پردازش شود، Threads انتخاب بهتری هستند.</li>
-<li>اگر کار <em>به شدت همزمان</em> است، مانند مدیریت پیام‌ها از منابع مختلفی که ممکن است در فواصل یا نرخ‌های مختلف وارد شوند، async انتخاب بهتری است.</li>
+<li>اگر کار تا حد زیادی موازی‌پذیر و محدود به پردازش است
+(CPU-bound)، ریسه‌ها انتخاب بهتری‌اند. پردازش مجموعه‌داده‌ای که
+می‌توان بخش‌های آن را مستقل از هم پردازش کرد، نمونه‌ای از این کار است.</li>
+<li>اگر کار عمدتاً به انتظار برای ورودی و خروجی وابسته است (I/O-bound)
+و عملیات زیادی باید هم‌زمان پیش بروند، روش ناهمگام مناسب‌تر است.
+رسیدگی به پیام‌های منابع مختلف که در فاصله‌های زمانی یا با نرخ‌های
+متفاوت می‌رسند، نمونه‌ای از این کار است.</li>
 </ul>
-<p>و اگر به هر دو موازی‌سازی و همزمانی نیاز دارید، لازم نیست بین Threads و async یکی را انتخاب کنید. می‌توانید از هر دو به طور آزادانه استفاده کنید و اجازه دهید هر کدام نقشی که در آن بهتر هستند را بازی کنند. برای مثال، لیست ۱۷-۴۲ یک نمونه نسبتاً رایج از این نوع ترکیب در کد Rust دنیای واقعی را نشان می‌دهد.</p>
-<figure class="listing" id="listing-17-42">
+<p>اگر هم به موازی‌سازی و هم به هم‌روندی نیاز دارید، می‌توانید هر دو روش
+را به کار ببرید و بخش مناسب کار را به هر یک بسپارید. مثال ۱۷-۲۵
+ترکیبی را نشان می‌دهد که در برنامه‌های واقعی راست رایج است.</p>
+<figure class="listing" id="listing-17-25">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // for mdbook test
 </span><span class="boring">
@@ -285,20 +235,36 @@ fn main() {
         }
     });
 
-    trpl::run(async {
+    trpl::block_on(async {
         while let Some(message) = rx.recv().await {
             println!("{message}");
         }
     });
 }</code></pre></pre>
-<figcaption><a href="#listing-17-42">Listing 17-42</a>: ارسال پیام‌ها با کد مسدودکننده در یک نخ و انتظار برای پیام‌ها در یک بلوک async</figcaption>
+<figcaption><a href="#listing-17-25">Listing 17-25</a>: ارسال پیام با کد مسدودکننده در یک ریسه و انتظار برای پیام‌ها در یک بلوک ناهمگام</figcaption>
 </figure>
-<p>ما با ایجاد یک کانال async شروع می‌کنیم، سپس یک Thread ایجاد می‌کنیم که مالکیت بخش ارسال‌کننده کانال را به دست می‌گیرد. درون Thread، اعداد ۱ تا ۱۰ را ارسال می‌کنیم و بین هر ارسال یک ثانیه می‌خوابیم. در نهایت، یک Future که با یک بلوک async ایجاد شده و به <code>trpl::run</code> ارسال شده است را اجرا می‌کنیم، درست همان‌طور که در طول این فصل انجام داده‌ایم. در آن Future، منتظر دریافت پیام‌ها می‌مانیم، دقیقاً مانند سایر مثال‌های ارسال پیام که دیده‌ایم.</p>
-<p>برای بازگشت به سناریویی که فصل را با آن آغاز کردیم، تصور کنید که مجموعه‌ای از وظایف کدگذاری ویدئو را با استفاده از یک Thread اختصاصی (زیرا کدگذاری ویدئو به شدت وابسته به پردازش است) اجرا می‌کنید، اما با استفاده از یک کانال async به رابط کاربری اطلاع می‌دهید که آن عملیات به پایان رسیده‌اند. در موارد استفاده واقعی، بی‌شمار نمونه از این نوع ترکیب‌ها وجود دارد.</p>
+<p>ابتدا یک کانال ناهمگام می‌سازیم و سپس ریسه‌ای ایجاد می‌کنیم که با
+کلیدواژهٔ <code>move</code> مالکیت فرستندهٔ کانال را به دست می‌گیرد. در ریسه،
+عددهای ۱ تا ۱۰ را با فاصلهٔ یک ثانیه می‌فرستیم. در پایان، مانند
+نمونه‌های قبلی این فصل، بلوکی ناهمگام را به <code>trpl::block_on</code> می‌دهیم
+تا آینده حاصل از آن اجرا شود. داخل این آینده، مانند مثال‌های
+قبلی ارسال پیام، با <code>await</code> منتظر پیام‌ها می‌مانیم.</p>
+<p>به سناریوی آغاز فصل برگردیم. می‌توانیم چند کار رمزگذاری ویدئو را در
+ریسه‌ای اختصاصی انجام دهیم، چون رمزگذاری محدود به پردازش است.
+سپس با یک کانال ناهمگام به رابط کاربری خبر دهیم که این کارها تمام
+شده‌اند. از چنین ترکیب‌هایی در کاربردهای واقعی نمونه‌های فراوانی هست.</p>
+<p><a id="chapter-17-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>این آخرین باری نیست که در این کتاب با همزمانی مواجه می‌شوید. پروژه موجود در <a href="ch21-00-final-project-a-web-server.html">فصل ۲۱</a><!-- ignore --> این مفاهیم را در یک موقعیت واقعی‌تر از مثال‌های ساده‌ای که در اینجا بحث شد، به کار خواهد گرفت و حل مسئله با استفاده از Threadها در مقابل Tasks را به طور مستقیم‌تر مقایسه خواهد کرد.</p>
-<p>صرف‌نظر از اینکه کدام یک از این رویکردها را انتخاب می‌کنید، Rust ابزارهای لازم برای نوشتن کدی ایمن، سریع و همزمان را در اختیار شما قرار می‌دهد—چه برای یک وب سرور با توان عملیاتی بالا و چه برای یک سیستم‌عامل تعبیه‌شده.</p>
-<p>در ادامه، درباره روش‌های ایدئوماتیک برای مدل‌سازی مشکلات و ساختاردهی راه‌حل‌ها به‌عنوان برنامه‌های Rust شما بزرگ‌تر می‌شوند صحبت خواهیم کرد. علاوه بر این، درباره اینکه ایدئوم‌های Rust چگونه با آن‌هایی که ممکن است از برنامه‌نویسی شی‌گرا با آن‌ها آشنا باشید مرتبط هستند بحث خواهیم کرد.</p>
+<p>باز هم در این کتاب به هم‌روندی برمی‌گردیم. در پروژهٔ
+<a href="ch21-00-final-project-a-web-server.html">فصل ۲۱</a><!-- ignore --> این مفاهیم را در موقعیتی واقعی‌تر از
+مثال‌های سادهٔ این فصل به کار می‌بریم و مقایسه می‌کنیم که حل مسئله
+با ریسه‌ها چه تفاوتی با حل آن با وظیفه‌ها و آینده‌ها دارد.</p>
+<p>هر کدام از این روش‌ها را انتخاب کنید، راست ابزارهای لازم برای
+نوشتن کد ایمن، سریع و هم‌زمان را در اختیارتان می‌گذارد، از وب‌سروری
+با توان پردازش درخواست‌های فراوان گرفته تا سیستم‌عاملی نهفته.</p>
+<p>در ادامه، شیوه‌های رایج راست برای مدل‌سازی مسائل و سازمان‌دهی
+راه‌حل‌ها در برنامه‌های بزرگ‌تر را بررسی می‌کنیم. همچنین می‌بینیم
+این شیوه‌ها چه نسبتی با روش‌های آشنای برنامه‌نویسی شیءگرا دارند.</p>
 
                     </main>
 
@@ -329,22 +295,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -363,7 +313,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

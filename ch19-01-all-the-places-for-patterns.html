@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,57 +160,53 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="all-the-places-patterns-can-be-used"><a class="header" href="#all-the-places-patterns-can-be-used">All the Places Patterns Can Be Used</a></h2>
-<p>الگوها در بسیاری از جاها در راست ظاهر می‌شوند، و شما از آن‌ها زیاد استفاده کرده‌اید بدون اینکه متوجه شوید! این بخش تمام جاهایی که الگوها معتبر هستند را بررسی می‌کند.</p>
-<h3 id="match-arms"><a class="header" href="#match-arms"><code>match</code> Arms</a></h3>
-<p>همان‌طور که در فصل 6 بحث شد، ما از الگوها در بازوهای (arms) عبارات <code>match</code> استفاده می‌کنیم. به‌طور رسمی، عبارات <code>match</code> به‌صورت کلمه کلیدی <code>match</code>، یک مقدار برای مطابقت، و یک یا چند بازوی match که از یک الگو و یک عبارت برای اجرا در صورت مطابقت مقدار با الگوی آن بازو تشکیل شده‌اند، تعریف می‌شوند، مانند این:</p>
-<!--
-  Manually formatted rather than using Markdown intentionally: Markdown does not
-  support italicizing code in the body of a block like this!
--->
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>match &lt;em&gt;VALUE&lt;/em&gt; {
-    &lt;em&gt;PATTERN&lt;/em&gt; =&gt; &lt;em&gt;EXPRESSION&lt;/em&gt;,
-    &lt;em&gt;PATTERN&lt;/em&gt; =&gt; &lt;em&gt;EXPRESSION&lt;/em&gt;,
-    &lt;em&gt;PATTERN&lt;/em&gt; =&gt; &lt;em&gt;EXPRESSION&lt;/em&gt;,
-}
-<span class="boring">}</span></code></pre></pre>
-<p>برای مثال، در این‌جا عبارت <code>match</code> از لیستینگ 6-5 را داریم که روی یک مقدار از نوع <code>Option&lt;i32&gt;</code> در متغیر <code>x</code> تطبیق انجام می‌دهد:</p>
+                        <p><a id="all-the-places-patterns-can-be-used"></a></p>
+<h2 id="الگوها-را-کجا-میتوان-به-کار-برد"><a class="header" href="#الگوها-را-کجا-میتوان-به-کار-برد">الگوها را کجا می‌توان به کار برد؟</a></h2>
+<p>الگوها در بخش‌های مختلف راست به کار می‌روند و تا اینجا بارها از آن‌ها استفاده کرده‌اید. در این بخش همهٔ جایگاه‌هایی را که می‌توان در آن‌ها الگو نوشت بررسی می‌کنیم.</p>
+<p><a id="match-arms"></a></p>
+<h3 id="بازوهای-match"><a class="header" href="#بازوهای-match">بازوهای <code>match</code></a></h3>
+<p>در فصل ۶ از الگوها در بازوهای <code>match</code> استفاده کردیم. عبارت <code>match</code> از کلیدواژهٔ <code>match</code>، مقداری برای تطبیق و یک یا چند بازو تشکیل می‌شود. در هر بازو، الگویی و عبارتی می‌نویسیم که در صورت تطبیق مقدار با الگو اجرا می‌شود:</p>
+<pre><code>match <em>VALUE</em> {
+    <em>PATTERN</em> => <em>EXPRESSION</em>,
+    <em>PATTERN</em> => <em>EXPRESSION</em>,
+    <em>PATTERN</em> => <em>EXPRESSION</em>,
+}</code></pre>
+<p>برای نمونه، عبارت <code>match</code> در قطعه‌کد ۶-۵ روی مقدار <code>Option&lt;i32&gt;</code> در متغیر <code>x</code> تطبیق انجام می‌دهد:</p>
 <pre><code class="language-rust ignore">match x {
     None =&gt; None,
     Some(i) =&gt; Some(i + 1),
 }</code></pre>
-<p>الگوها در این عبارت <code>match</code> شامل <code>None</code> و <code>Some(i)</code> هستند که در سمت چپ هر پیکان قرار دارند.</p>
-<p>یکی از نیازمندی‌های عبارات <code>match</code> این است که باید به‌صورت <em>کامل</em> باشند، به این معنا که تمام حالات ممکن برای مقدار در عبارت <code>match</code> باید پوشش داده شوند. یکی از راه‌های اطمینان از اینکه همه حالات را پوشش داده‌اید این است که یک الگوی عمومی (catchall) برای بازوی آخر داشته باشید: برای مثال، یک نام متغیر که هر مقداری را مطابقت می‌دهد هرگز شکست نمی‌خورد و بنابراین تمام موارد باقی‌مانده را پوشش می‌دهد.</p>
-<p>الگوی خاص <code>_</code> هر چیزی را مطابقت می‌دهد، اما هرگز به یک متغیر متصل نمی‌شود، بنابراین اغلب در بازوی آخر match استفاده می‌شود. الگوی <code>_</code> می‌تواند زمانی مفید باشد که بخواهید هر مقداری که مشخص نشده است را نادیده بگیرید، برای مثال. ما الگوی <code>_</code> را در بخش <a href="ch19-03-pattern-syntax.html#ignoring-values-in-a-pattern">“Ignoring Values in a Pattern”</a><!-- ignore --> بعداً در این فصل به‌طور مفصل بررسی خواهیم کرد.</p>
-<h3 id="let-statements"><a class="header" href="#let-statements">let Statements</a></h3>
-<p>پیش از این فصل، تنها به‌طور صریح از الگوها در <code>match</code> و <code>if let</code> استفاده کرده بودیم، اما در واقع در بخش‌های دیگری نیز از الگوها استفاده کرده‌ایم، از جمله در دستورات <code>let</code>. برای مثال، این انتساب ساده متغیر با استفاده از <code>let</code> را در نظر بگیرید:</p>
+<p>الگوهای این عبارت همان <code>None</code> و <code>Some(i)</code> در سمت چپ پیکان‌اند.</p>
+<p>عبارت <code>match</code> باید همهٔ حالت‌های ممکن مقدار را پوشش دهد. یکی از راه‌های رسیدن به پوشش کامل این است که در بازوی آخر الگوی همه‌پذیر بگذاریم. برای مثال، نام متغیر با هر مقداری منطبق می‌شود و همهٔ حالت‌های باقی‌مانده را پوشش می‌دهد.</p>
+<p>الگوی <code>_</code> با هر مقدار منطبق می‌شود و آن را به هیچ متغیری مقید نمی‌کند. به همین دلیل، اغلب در بازوی آخر از آن استفاده می‌کنیم تا مقدارهایی را که در بازوهای دیگر بررسی نکرده‌ایم نادیده بگیریم. در ادامهٔ فصل، در بخش <a href="ch19-03-pattern-syntax.html#ignoring-values-in-a-pattern">«نادیده گرفتن مقدارها در الگو»</a><!-- ignore -->، بیشتر دربارهٔ آن می‌خوانیم.</p>
+<p><a id="let-statements"></a></p>
+<h3 id="دستورهای-let"><a class="header" href="#دستورهای-let">دستورهای <code>let</code></a></h3>
+<p>تا پیش از این فصل، استفاده از الگوها را در <code>match</code> و <code>if let</code> به‌صراحت بررسی کردیم، اما در جاهای دیگری هم از آن‌ها استفاده کرده‌ایم، از جمله در دستورهای <code>let</code>. این نمونهٔ ساده را در نظر بگیرید:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let x = 5;
 <span class="boring">}</span></code></pre></pre>
-<p>هر بار که از یک دستور <code>let</code> مانند این استفاده کرده‌اید، در حال استفاده از یک الگو بوده‌اید، حتی اگر متوجه آن نشده باشید! به‌طور رسمی‌تر، یک دستور <code>let</code> به این شکل است:</p>
+<p>هر بار چنین دستوری نوشته‌اید، از الگو استفاده کرده‌اید. شکل کلی دستور <code>let</code> چنین است:</p>
 <pre>
 <code>let <em>PATTERN</em> = <em>EXPRESSION</em>;</code>
 </pre>
-<p>در دستوراتی مانند <code>let x = 5;</code> که یک نام متغیر در جایگاه PATTERN قرار دارد، آن نام متغیر در واقع شکل ساده‌ای از یک الگو است. Rust عبارت را با الگو مقایسه می‌کند و هر نامی را که پیدا کند اختصاص می‌دهد. بنابراین، در مثال <code>let x = 5;</code>، <code>x</code> الگویی است که به این معناست: «هر چیزی که این‌جا تطابق دارد را به متغیر <code>x</code> متصل کن.» از آن‌جا که نام <code>x</code> کل الگو را تشکیل می‌دهد، این الگو عملاً به این معناست: «هر چیزی که باشد، آن را به متغیر <code>x</code> متصل کن.»</p>
-<p>برای دیدن جنبه‌ی تطبیق الگو در <code>let</code> به‌طور واضح‌تر، به کد موجود در لیست ۱۹-۱ نگاه کنید که از یک الگو با <code>let</code> برای تجزیه‌ی یک tuple استفاده می‌کند.</p>
+<p>در دستورهایی مانند <code>let x = 5;</code> نام متغیر در جایگاه <code>PATTERN</code> یکی از ساده‌ترین شکل‌های الگوست. راست مقدار حاصل از ارزیابی عبارت را با الگو تطبیق می‌دهد و اجزای آن را به نام‌های الگو مقید می‌کند. در این نمونه، <code>x</code> یعنی «هرچه در این جایگاه منطبق شد به متغیر <code>x</code> مقید کن». چون تمام الگو فقط <code>x</code> است، کل مقدار، هرچه باشد، به <code>x</code> مقید می‌شود.</p>
+<p>برای دیدن نقش الگو در <code>let</code>، قطعه‌کد ۱۹-۱ را بررسی کنید که تاپلی را به اجزایش تجزیه می‌کند.</p>
 <figure class="listing" id="listing-19-1">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let (x, y, z) = (1, 2, 3);
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-1">Listing 19-1</a>: استفاده از یک الگو برای تجزیه‌ی یک tuple و ساختن سه متغیر به‌صورت هم‌زمان</figcaption>
+<figcaption><a href="#listing-19-1">Listing 19-1</a>: تجزیهٔ تاپل با الگو و تعریف هم‌زمان سه متغیر</figcaption>
 </figure>
-<p>در این‌جا، ما یک tuple را با یک الگو تطبیق می‌دهیم. Rust مقدار <code>(1, 2, 3)</code> را با الگوی <code>(x, y, z)</code> مقایسه می‌کند و می‌بیند که این مقدار با الگو تطابق دارد، از این جهت که تعداد عناصر در هر دو یکی است. بنابراین Rust مقدار <code>1</code> را به <code>x</code>، مقدار <code>2</code> را به <code>y</code>، و مقدار <code>3</code> را به <code>z</code> اختصاص می‌دهد. می‌توانید این الگوی tuple را به‌عنوان تو در تویی از سه الگوی متغیر مجزا در نظر بگیرید.</p>
-<p>اگر تعداد عناصر در الگو با تعداد عناصر در tuple تطابق نداشته باشد، نوع کلی تطابق نخواهد داشت و با خطای کامپایل مواجه خواهیم شد. برای مثال، لیست ۱۹-۲ تلاشی برای تجزیه‌ی یک tuple با سه عنصر به دو متغیر را نشان می‌دهد، که کار نخواهد کرد.</p>
+<p>راست مقدار <code>(1, 2, 3)</code> را با الگوی <code>(x, y, z)</code> تطبیق می‌دهد. چون تعداد عناصر در هر دو برابر است، <code>1</code> به <code>x</code>، <code>2</code> به <code>y</code> و <code>3</code> به <code>z</code> مقید می‌شوند. می‌توانید این الگوی تاپل را سه الگوی متغیر درون یک الگوی بزرگ‌تر در نظر بگیرید.</p>
+<p>اگر تعداد اعضای الگو با تعداد عناصر تاپل برابر نباشد، نوع‌ها با هم سازگار نیستند و کامپایلر خطا می‌دهد. قطعه‌کد ۱۹-۲ به‌اشتباه می‌کوشد تاپلی سه‌عضوی را به دو متغیر تجزیه کند.</p>
 <figure class="listing" id="listing-19-2">
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let (x, y) = (1, 2, 3);
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-19-2">Listing 19-2</a>: ساخت نادرست الگویی که تعداد متغیرهای آن با تعداد عناصر در tuple هم‌خوانی ندارد</figcaption>
+<figcaption><a href="#listing-19-2">Listing 19-2</a>: الگویی نادرست که تعداد متغیرهایش با تعداد عناصر تاپل برابر نیست</figcaption>
 </figure>
-<p>تلاش برای کامپایل این کد منجر به این خطای نوع می‌شود:</p>
+<p>کامپایل این کد به خطای نوع می‌انجامد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling patterns v0.1.0 (file:///projects/patterns)
 error[E0308]: mismatched types
@@ -250,11 +223,12 @@ error[E0308]: mismatched types
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `patterns` (bin "patterns") due to 1 previous error
 </code></pre>
-<p>برای رفع این خطا، می‌توانیم یک یا چند مقدار را با استفاده از <code>_</code> یا <code>..</code> نادیده بگیریم، همان‌طور که در بخش [«نادیده گرفتن مقادیر در یک الگو»][ignoring-values-in-a-pattern]<!-- ignore --> خواهید دید. اگر مشکل این باشد که متغیرهای زیادی در الگو داریم، راه‌حل این است که برخی متغیرها را حذف کنیم تا تعداد متغیرها با تعداد عناصر در tuple برابر شود.</p>
-<h3 id="عبارات-شرطی-if-let"><a class="header" href="#عبارات-شرطی-if-let">عبارات شرطی if let</a></h3>
-<p>در فصل ۶، در مورد نحوه‌ی استفاده از عبارات <code>if let</code> صحبت کردیم، عمدتاً به‌عنوان راهی کوتاه‌تر برای نوشتن معادل <code>match</code> که تنها یک حالت را تطبیق می‌دهد. به‌صورت اختیاری، <code>if let</code> می‌تواند یک بخش <code>else</code> نیز داشته باشد که در صورت عدم تطابق الگو، کدی را اجرا کند.</p>
-<p>لیست ۱۹-۳ نشان می‌دهد که همچنین می‌توانیم <code>if let</code>، <code>else if</code>، و <code>else if let</code> را ترکیب کنیم. این کار انعطاف‌پذیری بیشتری نسبت به یک عبارت <code>match</code> به ما می‌دهد، که در آن تنها می‌توانیم یک مقدار را با الگوها مقایسه کنیم. همچنین، Rust الزام نمی‌کند که شرایط در زنجیره‌ی <code>if let</code>، <code>else if</code>، و <code>else if let</code> به یکدیگر مرتبط باشند.</p>
-<p>کد موجود در لیست ۱۹-۳ تعیین می‌کند که پس‌زمینه‌ی شما بر اساس مجموعه‌ای از بررسی‌ها چه رنگی باشد. برای این مثال، متغیرهایی با مقادیر hardcoded ایجاد کرده‌ایم که یک برنامه واقعی ممکن است از ورودی کاربر دریافت کند.</p>
+<p>برای رفع خطا می‌توان با <code>_</code> یا <code>..</code> یک یا چند مقدار تاپل را نادیده گرفت. در بخش <a href="ch19-03-pattern-syntax.html#ignoring-values-in-a-pattern">«نادیده گرفتن مقدارها در الگو»</a><!-- ignore --> روش آن را می‌بینیم. اگر الگو متغیرهای بیش از حد دارد، متغیرهای اضافی را حذف می‌کنیم تا تعدادشان با تعداد عناصر تاپل برابر شود.</p>
+<p><a id="conditional-if-let-expressions"></a></p>
+<h3 id="عبارتهای-شرطی-if-let"><a class="header" href="#عبارتهای-شرطی-if-let">عبارت‌های شرطی <code>if let</code></a></h3>
+<p>در فصل ۶ از <code>if let</code> به‌عنوان شکل کوتاه‌ترِ <code>match</code> برای بررسی یک حالت استفاده کردیم. می‌توان برای آن شاخهٔ اختیاری <code>else</code> هم نوشت تا هنگام منطبق نبودن الگو اجرا شود.</p>
+<p>در قطعه‌کد ۱۹-۳ می‌بینیم که می‌توان <code>if let</code>، <code>else if</code> و <code>else if let</code> را در یک زنجیره به کار برد. این زنجیره از یک <code>match</code> انعطاف بیشتری دارد، چون در <code>match</code> الگوها را با یک مقدار می‌سنجیم. راست الزامی ندارد که شرط‌های شاخه‌های این زنجیره به یکدیگر مربوط باشند.</p>
+<p>کد قطعه‌کد ۱۹-۳ با بررسی چند شرط، رنگ پس‌زمینه را تعیین می‌کند. در این مثال مقادیر را مستقیم در کد نوشته‌ایم، در حالی که یک برنامهٔ واقعی ممکن است آن‌ها را از ورودی کاربر بگیرد.</p>
 <figure class="listing" id="listing-19-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -276,14 +250,15 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
         println!("Using blue as the background color");
     }
 }</code></pre></pre>
-<figcaption><a href="#listing-19-3">Listing 19-3</a>: ترکیب <code>if let</code>، <code>else if</code>، <code>else if let</code> و <code>else</code></figcaption>
+<figcaption><a href="#listing-19-3">Listing 19-3</a>: ترکیب شاخه‌های if let، else if، else if let و else</figcaption>
 </figure>
-<p>اگر کاربر یک رنگ مورد علاقه مشخص کند، از آن رنگ به‌عنوان پس‌زمینه استفاده می‌شود. اگر هیچ رنگ مورد علاقه‌ای مشخص نشده باشد و امروز سه‌شنبه باشد، رنگ پس‌زمینه سبز است. در غیر این صورت، اگر کاربر سن خود را به‌عنوان یک رشته مشخص کند و بتوانیم آن را با موفقیت به یک عدد تبدیل کنیم، رنگ یا بنفش یا نارنجی است، بسته به مقدار عدد. اگر هیچ‌کدام از این شرایط صدق نکند، رنگ پس‌زمینه آبی خواهد بود.</p>
-<p>این ساختار شرطی به ما امکان پشتیبانی از نیازهای پیچیده را می‌دهد. با مقادیر سخت‌کدشده‌ای که در اینجا داریم، این مثال پیام <code>Using purple as the background color</code> را چاپ خواهد کرد.</p>
-<p>می‌توانید ببینید که <code>if let</code> نیز می‌تواند متغیرهای جدیدی را معرفی کند که متغیرهای موجود را به همان روشی که بازوهای <code>match</code> انجام می‌دهند، پوشش می‌دهند: خط <code>if let Ok(age) = age</code> یک متغیر جدید به نام <code>age</code> معرفی می‌کند که حاوی مقدار داخل حالت <code>Ok</code> است و متغیر موجود <code>age</code> را پوشش می‌دهد. این بدان معناست که باید شرط <code>if age &gt; 30</code> را در داخل آن بلوک قرار دهیم: نمی‌توانیم این دو شرط را به‌صورت <code>if let Ok(age) = age &amp;&amp; age &gt; 30</code> ترکیب کنیم. متغیر جدید <code>age</code> که می‌خواهیم با 30 مقایسه کنیم تا شروع محدوده جدید با آکولاد معتبر نیست.</p>
-<p>نقطه ضعف استفاده از عبارات <code>if let</code> این است که کامپایلر بررسی نمی‌کند که آیا همه حالات پوشش داده شده‌اند یا خیر، در حالی که با عبارات <code>match</code> این کار را انجام می‌دهد. اگر بلوک آخر <code>else</code> را حذف کنیم و بنابراین برخی موارد را پوشش ندهیم، کامپایلر به ما در مورد باگ احتمالی منطقی هشدار نمی‌دهد.</p>
-<h3 id="while-let-conditional-loops"><a class="header" href="#while-let-conditional-loops"><code>while let</code> Conditional Loops</a></h3>
-<p>ساختار <code>while let</code> مشابه <code>if let</code> است و به ما این امکان را می‌دهد که یک حلقه‌ی <code>while</code> تا زمانی که یک الگو با موفقیت تطبیق یابد، اجرا شود. در لیست ۱۹-۴، یک حلقه‌ی <code>while let</code> را نشان می‌دهیم که منتظر دریافت پیام‌هایی است که بین نخ‌ها (threads) ارسال می‌شوند، اما در این مورد به جای بررسی یک مقدار از نوع <code>Option</code>، یک مقدار از نوع <code>Result</code> را بررسی می‌کنیم.</p>
+<p>اگر کاربر رنگ دلخواهی تعیین کرده باشد، همان رنگ برای پس‌زمینه به کار می‌رود. اگر رنگی تعیین نشده باشد و امروز سه‌شنبه باشد، پس‌زمینه سبز می‌شود. در غیر این صورت، اگر کاربر سن را به‌صورت رشته داده باشد و بتوانیم آن را به عدد تبدیل کنیم، بر اساس مقدار سن بنفش یا نارنجی را انتخاب می‌کنیم. اگر هیچ‌یک از شرط‌ها برقرار نباشد، پس‌زمینه آبی است.</p>
+<p>با این ساختار می‌توان شرط‌های پیچیده‌تری بیان کرد. با مقادیر فعلی، برنامه <code>Using purple as the background color</code> را چاپ می‌کند.</p>
+<p><code>if let</code> هم مانند بازوی <code>match</code> می‌تواند متغیری تازه تعریف کند که متغیر قبلی را بپوشاند. در <code>if let Ok(age) = age</code>، نام <code>age</code> در سمت راست به مقدار قبلی اشاره می‌کند و <code>age</code> تازه مقدار درون گونهٔ <code>Ok</code> را می‌گیرد. در این مثال، شرط <code>if age &gt; 30</code> را درون بلوک می‌نویسیم تا شاخهٔ <code>else</code> همان بلوک سن‌های دیگر را پوشش دهد. در نگارش ۲۰۲۴، زنجیره‌های <code>let</code> اجازه می‌دهند <code>if let Ok(age) = age &amp;&amp; age &gt; 30</code> هم بنویسیم. در آن صورت، شکست مقایسه مانند شکست تطبیق به شاخهٔ بعدی زنجیره می‌رود.</p>
+<p>کامپایلر پوشش حالت‌ها را برای <code>match</code> بررسی می‌کند. در <code>if let</code> اگر <code>else</code> پایانی را حذف کنیم و حالتی بدون رسیدگی بماند، کامپایلر دربارهٔ این خطای احتمالی در منطق برنامه هشدار نمی‌دهد.</p>
+<p><a id="while-let-conditional-loops"></a></p>
+<h3 id="حلقههای-شرطی-while-let"><a class="header" href="#حلقههای-شرطی-while-let">حلقه‌های شرطی <code>while let</code></a></h3>
+<p>حلقهٔ شرطی <code>while let</code> از نظر ساختار شبیه <code>if let</code> است و تا وقتی الگو منطبق باشد ادامه پیدا می‌کند. قطعه‌کد ۱۹-۴ با چنین حلقه‌ای منتظر پیام‌هایی می‌ماند که بین ریسه‌ها فرستاده می‌شوند و این بار <code>Result</code> را بررسی می‌کند.</p>
 <figure class="listing" id="listing-19-4">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let (tx, rx) = std::sync::mpsc::channel();
@@ -297,14 +272,12 @@ error: could not compile `patterns` (bin "patterns") due to 1 previous error
         println!("{value}");
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-4">Listing 19-4</a>: استفاده از یک حلقه‌ی <code>while let</code> برای چاپ مقادیر تا زمانی که <code>rx.recv()</code> مقدار <code>Ok</code> برگرداند</figcaption>
+<figcaption><a href="#listing-19-4">Listing 19-4</a>: چاپ مقادیر با while let تا وقتی rx.recv نتیجهٔ Ok می‌دهد</figcaption>
 </figure>
-<p>این مثال مقادیر <code>1</code>، <code>2</code>، و سپس <code>3</code> را چاپ می‌کند. متد <code>recv</code> اولین پیام را از سمت گیرنده‌ی کانال دریافت کرده و یک <code>Ok(value)</code> برمی‌گرداند. زمانی که در فصل ۱۶ با <code>recv</code> آشنا شدیم، یا مستقیماً خطا را <code>unwrap</code> می‌کردیم، یا از آن به‌عنوان یک پیمایشگر (iterator) در یک حلقه‌ی <code>for</code> استفاده می‌کردیم. اما همان‌طور که در لیست ۱۹-۴ نشان داده شده است، می‌توانیم از <code>while let</code> نیز استفاده کنیم، زیرا متد <code>recv</code> هر بار که پیامی دریافت شود، یک <code>Ok</code> برمی‌گرداند، تا زمانی که فرستنده هنوز وجود داشته باشد، و زمانی که سمت فرستنده قطع شود، یک <code>Err</code> تولید می‌کند.</p>
+<p>این نمونه به‌ترتیب <code>1</code>، <code>2</code> و <code>3</code> را چاپ می‌کند. متد <code>recv</code> نخستین پیام آماده را از سوی گیرندهٔ کانال می‌گیرد و در <code>Ok(value)</code> برمی‌گرداند. در فصل ۱۶، یا <code>Result</code> بازگشتی را با <code>unwrap</code> باز کردیم یا از گیرنده در حلقهٔ <code>for</code> مانند پیمایشگر استفاده کردیم. قطعه‌کد ۱۹-۴ راه دیگری را نشان می‌دهد. <code>recv</code> برای هر پیام، <code>Ok</code> می‌دهد و پس از قطع شدن همهٔ فرستنده‌ها و خواندن پیام‌های باقی‌مانده، <code>Err</code> برمی‌گرداند.</p>
+<p><a id="for-loops"></a></p>
 <h3 id="حلقههای-for"><a class="header" href="#حلقههای-for">حلقه‌های <code>for</code></a></h3>
-<p>In a <code>for</code> loop, the value that directly follows the keyword <code>for</code> is a
-pattern. For example, in <code>for x in y</code>, the <code>x</code> is the pattern. Listing 19-5
-demonstrates how to use a pattern in a <code>for</code> loop to <em>destructure</em>, or break
-apart, a tuple as part of the <code>for</code> loop.</p>
+<p>در حلقهٔ <code>for</code> آنچه بلافاصله پس از کلیدواژهٔ <code>for</code> می‌آید الگوست. در <code>for x in y</code>، الگو همان <code>x</code> است. قطعه‌کد ۱۹-۵ نشان می‌دهد چگونه با الگو تاپل را در خود حلقه به اجزایش تجزیه کنیم.</p>
 <figure class="listing" id="listing-19-5">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let v = vec!['a', 'b', 'c'];
@@ -313,9 +286,9 @@ apart, a tuple as part of the <code>for</code> loop.</p>
         println!("{value} is at index {index}");
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-19-5">Listing 19-5</a>: Using a pattern in a <code>for</code> loop to destructure a tuple</figcaption>
+<figcaption><a href="#listing-19-5">Listing 19-5</a>: تجزیهٔ تاپل با الگو در حلقهٔ for</figcaption>
 </figure>
-<p>کدی که در لیست ۱۹-۵ آمده است، خروجی زیر را چاپ خواهد کرد:</p>
+<p>خروجی قطعه‌کد ۱۹-۵ چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling patterns v0.1.0 (file:///projects/patterns)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
@@ -324,18 +297,19 @@ a is at index 0
 b is at index 1
 c is at index 2
 </code></pre>
-<p>ما با استفاده از متد <code>enumerate</code> یک پیمایشگر (iterator) را تطبیق می‌دهیم تا همراه با هر مقدار، اندیس آن مقدار را نیز تولید کند؛ این دو مقدار در قالب یک tuple قرار می‌گیرند. اولین مقداری که تولید می‌شود tupleای به شکل <code>(0, 'a')</code> است. هنگامی که این مقدار با الگوی <code>(index, value)</code> تطبیق داده می‌شود، <code>index</code> برابر با <code>0</code> و <code>value</code> برابر با <code>'a'</code> خواهد بود، و خط اول از خروجی چاپ می‌شود.</p>
-<h3 id="function-parameters"><a class="header" href="#function-parameters">Function Parameters</a></h3>
-<p>پارامترهای تابع نیز می‌توانند الگو باشند. کد در فهرست 19-6، که تابعی به نام <code>foo</code> را تعریف می‌کند که یک پارامتر به نام <code>x</code> از نوع <code>i32</code> می‌گیرد، باید تا الان آشنا به نظر برسد.</p>
+<p>با متد <code>enumerate</code> پیمایشگر را طوری تغییر می‌دهیم که اندیس و مقدار هر عنصر را در یک تاپل برگرداند. نخستین مقدار <code>(0, 'a')</code> است. با تطبیق آن با <code>(index, value)</code>، متغیر <code>index</code> مقدار <code>0</code> و <code>value</code> مقدار <code>'a'</code> را می‌گیرد و سطر اول چاپ می‌شود.</p>
+<p><a id="function-parameters"></a></p>
+<h3 id="پارامترهای-تابع"><a class="header" href="#پارامترهای-تابع">پارامترهای تابع</a></h3>
+<p>پارامترهای تابع هم می‌توانند الگو باشند. شکل قطعه‌کد ۱۹-۶ آشناست. تابعی به نام <code>foo</code> با یک پارامتر به نام <code>x</code> از نوع <code>i32</code> تعریف می‌کنیم.</p>
 <figure class="listing" id="listing-19-6">
 <pre><pre class="playground"><code class="language-rust edition2024">fn foo(x: i32) {
     // code goes here
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<figcaption><a href="#listing-19-6">Listing 19-6</a>: یک امضای تابع از الگوها در پارامترها استفاده می‌کند</figcaption>
+<figcaption><a href="#listing-19-6">Listing 19-6</a>: استفاده از الگو در پارامترهای امضای تابع</figcaption>
 </figure>
-<p>قسمت <code>x</code> یک الگو است! همان‌طور که با <code>let</code> انجام دادیم، می‌توانیم یک tuple را در آرگومان‌های یک تابع با الگو مطابقت دهیم. فهرست 19-7 مقادیر یک tuple را هنگام ارسال به یک تابع تجزیه می‌کند.</p>
+<p>بخش <code>x</code> یک الگوست. همان‌طور که در <code>let</code> دیدیم، می‌توان آرگومان تاپل را هم با الگو تطبیق داد. در قطعه‌کد ۱۹-۷، تاپل هنگام ورود به تابع به اجزایش تجزیه می‌شود.</p>
 <figure class="listing" id="listing-19-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn print_coordinates(&amp;(x, y): &amp;(i32, i32)) {
@@ -346,11 +320,11 @@ fn main() {
     let point = (3, 5);
     print_coordinates(&amp;point);
 }</code></pre></pre>
-<figcaption><a href="#listing-19-7">Listing 19-7</a>: یک تابع با پارامترهایی که یک tuple را تخریب می‌کنند</figcaption>
+<figcaption><a href="#listing-19-7">Listing 19-7</a>: تجزیهٔ تاپل در پارامتر تابع</figcaption>
 </figure>
-<p>این کد پیام <code>Current location: (3, 5)</code> را چاپ می‌کند. مقادیر <code>&amp;(3, 5)</code> با الگوی <code>&amp;(x, y)</code> مطابقت دارند، بنابراین <code>x</code> مقدار <code>3</code> و <code>y</code> مقدار <code>5</code> است.</p>
-<p>ما همچنین می‌توانیم از الگوها در لیست پارامترهای closureها به همان روشی که در لیست پارامترهای تابع استفاده می‌کنیم، استفاده کنیم، زیرا closureها شبیه به توابع هستند، همان‌طور که در فصل 13 بحث شد.</p>
-<p>تا اینجا، چندین روش برای استفاده از الگوها را دیده‌اید، اما الگوها در هر جایی که از آن‌ها استفاده کنیم به یک شکل کار نمی‌کنند. در برخی مکان‌ها، الگوها باید غیرقابل‌رد (irrefutable) باشند؛ در شرایط دیگر، می‌توانند قابل‌رد (refutable) باشند. در بخش بعدی این دو مفهوم را بررسی خواهیم کرد.</p>
+<p>این کد <code>Current location: (3, 5)</code> را چاپ می‌کند. مقدار <code>&amp;(3, 5)</code> با الگوی <code>&amp;(x, y)</code> منطبق می‌شود. در نتیجه <code>x</code> مقدار <code>3</code> و <code>y</code> مقدار <code>5</code> را می‌گیرد.</p>
+<p>در فصل ۱۳ شباهت بستارها و توابع را دیدیم. می‌توانیم در فهرست پارامترهای بستار هم به همان شیوه از الگو استفاده کنیم.</p>
+<p>تا اینجا چند جایگاه کاربرد الگو را دیدیم. قواعد همهٔ این جایگاه‌ها یکسان نیست. در بعضی جاها الگو باید ردناپذیر باشد و در جاهای دیگر می‌تواند ردپذیر باشد. در بخش بعد این دو مفهوم را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -381,22 +355,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -415,7 +373,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

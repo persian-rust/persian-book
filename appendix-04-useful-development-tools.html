@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>د - ابزارهای توسعه مفید - The Rust Programming Language</title>
+        <title>د - ابزارهای مفید توسعه - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,75 +160,58 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ضمیمه-د---ابزارهای-مفید-توسعه"><a class="header" href="#ضمیمه-د---ابزارهای-مفید-توسعه">ضمیمه د - ابزارهای مفید توسعه</a></h2>
-<p>در این ضمیمه، ما درباره برخی ابزارهای مفید توسعه که پروژه Rust ارائه می‌دهد صحبت می‌کنیم. به فرمت‌دهی خودکار، روش‌های سریع برای اعمال اصلاحات هشدارها، یک تحلیلگر کد (linter) و یکپارچه‌سازی با محیط‌های توسعه یکپارچه (IDE) خواهیم پرداخت.</p>
-<h3 id="فرمتدهی-خودکار-با-rustfmt"><a class="header" href="#فرمتدهی-خودکار-با-rustfmt">فرمت‌دهی خودکار با <code>rustfmt</code></a></h3>
-<p>نصب‌های Rust به‌صورت پیش‌فرض شامل <code>rustfmt</code>
-هستند، بنابراین احتمالاً هم‌اکنون برنامه‌های
-<code>rustfmt</code> و <code>cargo-fmt</code> روی سیستم شما
-نصب شده‌اند. این دو دستور همانند <code>rustc</code> و <code>cargo</code>
-هستند؛ به این صورت که <code>rustfmt</code> کنترل دقیق‌تری
-ارائه می‌دهد و <code>cargo-fmt</code> با ساختار و قراردادهای
-پروژه‌های مبتنی بر Cargo آشنایی دارد. برای قالب‌بندی
-هر پروژه‌ی Cargo، دستور زیر را وارد کنید:</p>
+                        <p><a id="appendix-d-useful-development-tools"></a></p>
+<h2 id="ضمیمهٔ-د-ابزارهای-مفید-توسعه"><a class="header" href="#ضمیمهٔ-د-ابزارهای-مفید-توسعه">ضمیمهٔ د: ابزارهای مفید توسعه</a></h2>
+<p>این ضمیمه چند ابزار مفید پروژهٔ راست را معرفی می‌کند. قالب‌بندی خودکار کد، اعمال سریع اصلاح‌های پیشنهادی کامپایلر، تحلیل ایستای کد و اتصال این ابزارها به محیط توسعه را بررسی می‌کنیم.</p>
+<p><a id="automatic-formatting-with-rustfmt"></a></p>
+<h3 id="قالببندی-خودکار-با-rustfmt"><a class="header" href="#قالببندی-خودکار-با-rustfmt">قالب‌بندی خودکار با <code>rustfmt</code></a></h3>
+<p>ابزار <code>rustfmt</code> قالب کد را با سبک رایج جامعهٔ راست هماهنگ می‌کند. در بسیاری از پروژه‌های مشارکتی، همه کدشان را با همین ابزار قالب‌بندی می‌کنند تا دربارهٔ سبک نوشتن کد اختلافی پیش نیاید.</p>
+<p>در نصب معمول راست، <code>rustfmt</code> به‌طور پیش‌فرض ارائه می‌شود و به هر دو فرمان <code>rustfmt</code> و <code>cargo-fmt</code> دسترسی دارید. تفاوت این دو شبیه تفاوت <code>rustc</code> و <code>cargo</code> است. <code>rustfmt</code> کنترل دقیق‌تری می‌دهد و <code>cargo-fmt</code> قراردادهای پروژه‌هایی را می‌شناسد که با Cargo اداره می‌شوند. برای قالب‌بندی یک پروژهٔ Cargo، این دستور را اجرا کنید:</p>
 <pre><code class="language-console">$ cargo fmt
 </code></pre>
-<p>اجرای این دستور تمام کدهای Rust در crate فعلی را مجدداً فرمت می‌کند. این کار باید فقط سبک کدنویسی را تغییر دهد، نه معنای کد را. برای اطلاعات بیشتر در مورد <code>rustfmt</code>، به <a href="https://github.com/rust-lang/rustfmt">مستندات آن</a> مراجعه کنید.</p>
-<h3 id="اصلاح-کد-شما-با-rustfix"><a class="header" href="#اصلاح-کد-شما-با-rustfix">اصلاح کد شما با <code>rustfix</code></a></h3>
-<p>ابزار <code>rustfix</code> همراه با نصب Rust ارائه می‌شود و
-می‌تواند هشدارهای کامپایلر را به‌صورت خودکار
-برطرف کند، آن هم در مواردی که راه‌حل مشخصی
-برای رفع مشکل وجود دارد و احتمالاً همان چیزی است
-که شما انتظار دارید. احتمالاً پیش از این با
-هشدارهای کامپایلر روبه‌رو شده‌اید. برای مثال،
-به کد زیر توجه کنید:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>این دستور کد راستِ کریت جاری را دوباره قالب‌بندی می‌کند. انتظار می‌رود فقط سبک نوشتاری عوض شود و معنای کد ثابت بماند. برای اطلاعات بیشتر، <a href="https://github.com/rust-lang/rustfmt">مستندات rustfmt</a> را ببینید.</p>
+<p><a id="fix-your-code-with-rustfix"></a></p>
+<h3 id="اصلاح-کد-با-rustfix"><a class="header" href="#اصلاح-کد-با-rustfix">اصلاح کد با <code>rustfix</code></a></h3>
+<p>ابزار <code>rustfix</code> همراه راست ارائه می‌شود و می‌تواند اصلاح‌هایی را خودکار اعمال کند که کامپایلر با اطمینان پیشنهاد می‌دهد. احتمالاً پیش‌تر هشدارهای کامپایلر را دیده‌اید. برای نمونه، این کد را در نظر بگیرید:</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let mut x = 42;
     println!("{x}");
 }</code></pre></pre>
-<p>در اینجا، متغیر <code>x</code> را به‌صورت قابل‌تغییر (mutable)<br />
-تعریف کرده‌ایم، اما در عمل هیچ‌گاه آن را تغییر نمی‌دهیم.<br />
-Rust در این مورد به ما هشدار می‌دهد:</p>
+<p>متغیر <code>x</code> را تغییرپذیر تعریف کرده‌ایم، اما هیچ‌گاه آن را تغییر نمی‌دهیم. کامپایلر دربارهٔ این موضوع هشدار می‌دهد:</p>
 <pre><code class="language-console">$ cargo build
    Compiling myprogram v0.1.0 (file:///projects/myprogram)
 warning: variable does not need to be mutable
  --&gt; src/main.rs:2:9
   |
-2 |     let mut x = 0;
+2 |     let mut x = 42;
   |         ----^
   |         |
   |         help: remove this `mut`
   |
   = note: `#[warn(unused_mut)]` on by default
 </code></pre>
-<p>هشدار پیشنهاد می‌دهد که کلمه‌ی کلیدی <code>mut</code>
-را حذف کنیم. می‌توانیم این پیشنهاد را به‌صورت
-خودکار با استفاده از ابزار <code>rustfix</code> و اجرای دستور
-<code>cargo fix</code> اعمال کنیم:</p>
+<p>هشدار پیشنهاد می‌کند کلیدواژهٔ <code>mut</code> را حذف کنیم. با اجرای <code>cargo fix</code>، ابزار <code>rustfix</code> این پیشنهاد را خودکار اعمال می‌کند:</p>
 <pre><code class="language-console">$ cargo fix
     Checking myprogram v0.1.0 (file:///projects/myprogram)
       Fixing src/main.rs (1 fix)
     Finished dev [unoptimized + debuginfo] target(s) in 0.59s
 </code></pre>
-<p>وقتی دوباره فایل <em>src/main.rs</em> را بررسی کنیم، خواهیم دید که <code>cargo fix</code> کد را تغییر داده است:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>اگر دوباره <em>src/main.rs</em> را باز کنیم، می‌بینیم <code>cargo fix</code> کد را تغییر داده است:</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let x = 42;
     println!("{x}");
 }</code></pre></pre>
-<p>متغیر <code>x</code> اکنون غیرقابل‌تغییر (immutable) شده است
-و هشدار نیز دیگر نمایش داده نمی‌شود.</p>
-<p>همچنین می‌توانید از دستور <code>cargo fix</code> برای انتقال کد خود بین نسخه‌های مختلف Rust استفاده کنید. نسخه‌ها در <a href="appendix-05-editions.html">ضمیمه ه</a> پوشش داده شده‌اند.</p>
-<h3 id="لینتهای-بیشتر-با-clippy"><a class="header" href="#لینتهای-بیشتر-با-clippy">لینت‌های بیشتر با Clippy</a></h3>
-<p>ابزار Clippy مجموعه‌ای از lintها برای تحلیل کد شماست
-تا بتوانید خطاهای رایج را شناسایی کرده و کد Rust خود
-را بهبود دهید. Clippy همراه با نصب استاندارد Rust
-در دسترس است.</p>
-<p>برای اجرای تحلیلگرهای Clippy روی هر پروژه Cargo، دستور زیر را وارد کنید:</p>
+<p>متغیر <code>x</code> اکنون تغییرناپذیر است و هشدار دیگر ظاهر نمی‌شود.</p>
+<p>از <code>cargo fix</code> برای ارتقای کد از یک ویرایش راست به ویرایش دیگر هم می‌توانید استفاده کنید. در <a href="appendix-05-editions.html">ضمیمهٔ هـ</a> با ویرایش‌ها آشنا می‌شوید.</p>
+<p><a id="more-lints-with-clippy"></a></p>
+<h3 id="بررسیهای-بیشتر-با-clippy"><a class="header" href="#بررسیهای-بیشتر-با-clippy">بررسی‌های بیشتر با Clippy</a></h3>
+<p>ابزار Clippy مجموعه‌ای از بررسی‌های ایستا (lint) است که به یافتن اشتباه‌های رایج و بهبود کد راست کمک می‌کند. Clippy همراه نصب استاندارد راست ارائه می‌شود.</p>
+<p>برای اجرای بررسی‌های Clippy روی یک پروژهٔ Cargo، این دستور را اجرا کنید:</p>
 <pre><code class="language-console">$ cargo clippy
 </code></pre>
-<p>به عنوان مثال، فرض کنید برنامه‌ای می‌نویسید که از یک مقدار تقریبی برای یک ثابت ریاضی، مانند pi، استفاده می‌کند، همانطور که این برنامه انجام می‌دهد:</p>
+<p>فرض کنید برنامه‌ای می‌نویسید که مانند این مثال از مقدار تقریبی یک ثابت ریاضی، مثلاً عدد پی، استفاده می‌کند:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -260,7 +220,7 @@ warning: variable does not need to be mutable
     println!("the area of the circle is {}", x * r * r);
 }</code></pre></pre>
 </figure>
-<p>اجرای <code>cargo clippy</code> روی این پروژه منجر به این خطا می‌شود:</p>
+<p>اجرای <code>cargo clippy</code> روی این پروژه خطای زیر را گزارش می‌دهد:</p>
 <pre><code class="language-text">error: approximate value of `f{32, 64}::consts::PI` found
  --&gt; src/main.rs:2:13
   |
@@ -271,12 +231,8 @@ warning: variable does not need to be mutable
   = help: consider using the constant directly
   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#approx_constant
 </code></pre>
-<p>این خطا به شما اطلاع می‌دهد که Rust از پیش
-ثابت <code>PI</code> دقیق‌تری را تعریف کرده است، و استفاده از
-این ثابت در برنامه‌تان باعث درستی بیشتر کد می‌شود.
-بنابراین باید کد خود را طوری تغییر دهید که از
-ثابت <code>PI</code> استفاده کند.</p>
-<p>کد زیر هیچ خطا یا هشداری از Clippy ایجاد نمی‌کند:</p>
+<p>این خطا می‌گوید راست از قبل ثابت دقیق‌تری به‌نام <code>PI</code> دارد و اگر از آن استفاده کنید، محاسبه دقیق‌تر خواهد شد. بنابراین می‌توانید کد را طوری تغییر دهید که از ثابت <code>PI</code> استفاده کند.</p>
+<p>Clippy برای کد زیر خطا یا هشداری گزارش نمی‌دهد:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -285,22 +241,11 @@ warning: variable does not need to be mutable
     println!("the area of the circle is {}", x * r * r);
 }</code></pre></pre>
 </figure>
-<p>برای اطلاعات بیشتر درباره Clippy، به <a href="https://github.com/rust-lang/rust-clippy">مستندات آن</a> مراجعه کنید.</p>
-<h3 id="یکپارچهسازی-ide-با-استفاده-از-rust-analyzer"><a class="header" href="#یکپارچهسازی-ide-با-استفاده-از-rust-analyzer">یکپارچه‌سازی IDE با استفاده از <code>rust-analyzer</code></a></h3>
-<p>برای یکپارچه‌سازی بهتر با محیط‌های توسعه (IDE)،
-جامعه‌ی Rust استفاده از <a href="https://rust-analyzer.github.io"><code>rust-analyzer</code></a>
-را توصیه می‌کند. این ابزار مجموعه‌ای از ابزارهای
-وابسته به کامپایلر است که با <a href="http://langserver.org/">پروتکل زبان سرور (LSP)</a>
-ارتباط برقرار می‌کند؛ این پروتکل مشخصاتی است برای
-ارتباط میان IDEها و زبان‌های برنامه‌نویسی.
-کلاینت‌های مختلفی می‌توانند از <code>rust-analyzer</code>
-استفاده کنند، مانند <a href="https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer">افزونه‌ی Rust Analyzer برای
-Visual Studio Code</a>.</p>
-<p>برای دریافت دستورالعمل نصب، به <a href="https://rust-analyzer.github.io">صفحه‌ی اصلی
-پروژه‌ی <code>rust-analyzer</code></a> مراجعه کنید،
-سپس پشتیبانی از language server را در IDE خود نصب نمایید.
-پس از آن، امکاناتی مانند تکمیل خودکار، پرش به تعریف،
-و نمایش خطاها به‌صورت درون‌خطی به IDE شما اضافه خواهد شد.</p>
+<p>برای اطلاعات بیشتر، <a href="https://github.com/rust-lang/rust-clippy">مستندات Clippy</a> را ببینید.</p>
+<p><a id="ide-integration-using-rust-analyzer"></a></p>
+<h3 id="اتصال-به-محیط-توسعه-با-rust-analyzer"><a class="header" href="#اتصال-به-محیط-توسعه-با-rust-analyzer">اتصال به محیط توسعه با <code>rust-analyzer</code></a></h3>
+<p>جامعهٔ راست برای یکپارچه‌سازی با محیط توسعه (IDE)، <a href="https://rust-analyzer.github.io"><code>rust-analyzer</code></a> را پیشنهاد می‌کند. این ابزار مجموعه‌ای از قابلیت‌های مبتنی بر تحلیل کد است و از <a href="https://microsoft.github.io/language-server-protocol/">پروتکل سرور زبان</a> استفاده می‌کند. این پروتکل شیوهٔ ارتباط محیط توسعه با ابزارهای زبان برنامه‌نویسی را مشخص می‌کند. نرم‌افزارهای مختلف، مانند <a href="https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer">افزونهٔ rust-analyzer برای Visual Studio Code</a>، می‌توانند با این ابزار کار کنند.</p>
+<p>دستورالعمل نصب را در <a href="https://rust-analyzer.github.io">وبگاه پروژهٔ <code>rust-analyzer</code></a> بخوانید و سپس پشتیبانی از سرور زبان را در محیط توسعهٔ خود نصب کنید. با این کار، امکاناتی مانند تکمیل خودکار کد، رفتن به محل تعریف و نمایش خطا در همان سطر در دسترس خواهند بود.</p>
 
                     </main>
 
@@ -331,22 +276,6 @@ Visual Studio Code</a>.</p>
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -365,7 +294,6 @@ Visual Studio Code</a>.</p>
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

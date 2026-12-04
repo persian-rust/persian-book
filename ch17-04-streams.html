@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Streams - The Rust Programming Language</title>
+        <title>جریان‌ها، توالی futureها در طول زمان - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,18 +160,18 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="streamها-futures-به-صورت-متوالی"><a class="header" href="#streamها-futures-به-صورت-متوالی">Stream‌ها: Futures به صورت متوالی</a></h2>
-<p>تا اینجا در این فصل، بیشتر به آینده‌های فردی (<em>individual futures</em>) پایبند بوده‌ایم. یک استثنای بزرگ استفاده از کانال async بود. به یاد بیاورید چگونه در ابتدای این فصل در بخش <a href="ch17-02-concurrency-with-async.html#message-passing">“ارسال پیام”</a><!-- ignore --> از گیرنده کانال async استفاده کردیم. متد async به نام <code>recv</code> یک دنباله از آیتم‌ها را در طول زمان تولید می‌کند. این یک نمونه از یک الگوی کلی‌تر به نام <em>stream</em> است.</p>
-<p>ما پیش‌تر در فصل ۱۳ با یک توالی از آیتم‌ها مواجه شدیم، زمانی که به <code>Iterator</code> و متد <code>next</code> آن در بخش <a href="ch13-02-iterators.html#the-iterator-trait-and-the-next-method">ویژگی Iterator و متد <code>next</code></a><!-- ignore --> پرداختیم، اما بین <code>Iterator</code>ها و گیرنده‌ی ناهمگام کانال‌ها دو تفاوت وجود دارد.
-تفاوت اول مربوط به <em>زمان</em> است: <code>Iterator</code>ها همگام (synchronous) هستند، در حالی که گیرنده‌ی کانال ناهمگام (asynchronous) است.
-تفاوت دوم در <em>رابط برنامه‌نویسی کاربردی (API)</em> است. وقتی به‌صورت مستقیم با <code>Iterator</code> کار می‌کنیم، از متد همگام <code>next</code> استفاده می‌کنیم. در <code>stream</code>‌ مربوط به <code>trpl::Receiver</code>، ما به جای آن متد ناهمگام <code>recv</code> را فراخوانی کردیم.
-با این وجود، این APIها از لحاظ کارکرد بسیار مشابه هستند، و این شباهت اتفاقی نیست. یک <em>stream</em> در واقع شکل ناهمگام پیمایش (iteration) است. در حالی که <code>trpl::Receiver</code> به‌طور خاص منتظر دریافت پیام می‌ماند، API عمومی‌تر stream بسیار گسترده‌تر است: این API، آیتم بعدی را به همان شیوه‌ای که <code>Iterator</code> فراهم می‌کند، ولی به‌صورت ناهمگام ارائه می‌دهد.</p>
-<figure class="listing" id="listing-17-30">
+                        <p><a id="streams"></a>
+<a id="streams-futures-in-sequence"></a></p>
+<h2 id="جریانها-دنبالهای-از-نتایج-ناهمگام"><a class="header" href="#جریانها-دنبالهای-از-نتایج-ناهمگام">جریان‌ها، دنباله‌ای از نتایج ناهمگام</a></h2>
+<p>در بخش <a href="ch17-02-concurrency-with-async.html#message-passing">«ارسال پیام»</a><!-- ignore --> از گیرندهٔ کانال ناهمگام استفاده کردیم. فراخوانی‌های پیاپی متد ناهمگام <code>recv</code> به‌مرور دنباله‌ای از عناصر را در اختیارمان می‌گذارند. این نمونه‌ای از الگوی کلی‌تری به نام <em>جریان</em> (stream) است. عناصری که به‌تدریج در صف آماده می‌شوند، قطعه‌های داده‌ای که از سامانهٔ فایل می‌خوانیم چون کل مجموعه در حافظه جا نمی‌گیرد، و داده‌هایی که به‌مرور از شبکه می‌رسند، همگی نمونه‌هایی طبیعی از جریان‌اند. انتظار برای عنصر بعدی جریان از راه آینده انجام می‌شود، پس می‌توان آن را با آینده‌های دیگر ترکیب کرد. مثلاً می‌توان رویدادها را دسته‌بندی کرد تا درخواست‌های شبکه بیش از حد زیاد نشوند، برای دنباله‌ای از عملیات طولانی مهلت تعیین کرد یا نرخ پردازش رویدادهای رابط کاربری را محدود کرد تا کار بیهوده انجام نشود.</p>
+<p>در فصل ۱۳، در بخش <a href="ch13-02-iterators.html#the-iterator-trait-and-the-next-method">«صفت <code>Iterator</code> و متد <code>next</code>»</a><!-- ignore --> هم با دنباله‌ای از عناصر سروکار داشتیم. پیمایشگر و گیرندهٔ کانال ناهمگام دو تفاوت دارند. نخست، پیمایشگر همگام است و گیرندهٔ کانال ناهمگام. دوم، در رابط <code>Iterator</code> متد همگام <code>next</code> را فراخوانی می‌کنیم، در حالی که برای <code>trpl::Receiver</code> از متد ناهمگام <code>recv</code> استفاده کردیم. از جنبه‌های دیگر، شباهت این دو رابط تصادفی نیست. جریان شکلی از پیمایش ناهمگام است. گیرندهٔ <code>trpl::Receiver</code> به‌طور خاص منتظر پیام می‌ماند، اما رابط عمومی جریان کاربرد گسترده‌تری دارد و مانند <code>Iterator</code> عنصر بعدی را می‌دهد. این عنصر در جریان به‌صورت ناهمگام در دسترس قرار می‌گیرد.</p>
+<p>به‌دلیل این شباهت، می‌توانیم از هر پیمایشگر یک جریان بسازیم. مانند پیمایشگر، متد <code>next</code> را فراخوانی می‌کنیم و سپس با <code>.await</code> منتظر خروجی آن می‌مانیم. قطعه‌کد ۱۷-۲۱ این روش را نشان می‌دهد، اما هنوز کامپایل نمی‌شود.</p>
+<figure class="listing" id="listing-17-21">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
+</span><span class="boring">    trpl::block_on(async {
 </span>        let values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         let iter = values.iter().map(|n| n * 2);
         let mut stream = trpl::stream_from_iter(iter);
@@ -204,23 +181,21 @@
         }
 <span class="boring">    });
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-30">Listing 17-30</a>: ایجاد یک stream از یک iterator و چاپ مقادیر آن</figcaption>
+<figcaption><a href="#listing-17-21">Listing 17-21</a>: ساخت جریان از پیمایشگر و چاپ مقادیر آن</figcaption>
 </figure>
-<p>ما با یک آرایه از اعداد شروع می‌کنیم، آن را به یک iterator تبدیل کرده و سپس متد <code>map</code> را فراخوانی می‌کنیم تا تمام مقادیر را دو برابر کنیم. سپس با استفاده از تابع <code>trpl::stream_from_iter</code>، این iterator را به یک stream تبدیل می‌کنیم. در ادامه، با استفاده از حلقه <code>while let</code>، بر روی آیتم‌های موجود در stream که به مرور می‌رسند، حلقه می‌زنیم.</p>
-<p>متأسفانه، وقتی سعی می‌کنیم این کد را اجرا کنیم، کامپایل نمی‌شود و به جای آن گزارش می‌دهد که متد <code>next</code> در دسترس نیست:</p>
+<p>کار را با آرایه‌ای از اعداد شروع می‌کنیم و آن را به پیمایشگر تبدیل می‌کنیم. مبدل <code>map</code> هنگام پیمایش هر مقدار را دو برابر می‌کند. سپس با <code>trpl::stream_from_iter</code> از پیمایشگر یک جریان می‌سازیم و در حلقهٔ <code>while let</code> عنصرها را به‌محض آماده شدن دریافت می‌کنیم.</p>
+<p>این کد کامپایل نمی‌شود. پیام خطا می‌گوید متد <code>next</code> در دسترس نیست:</p>
 <!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-30
+cd listings/ch17-async-await/listing-17-21
 cargo build
 copy only the error output
 -->
-<pre><code class="language-console">error[E0599]: no method named `next` found for struct `Iter` in the current scope
+<pre><code class="language-text">error[E0599]: no method named `next` found for struct `tokio_stream::iter::Iter` in the current scope
   --&gt; src/main.rs:10:40
    |
 10 |         while let Some(value) = stream.next().await {
    |                                        ^^^^
    |
-   = note: the full type name has been written to 'file:///projects/async-await/target/debug/deps/async_await-575db3dd3197d257.long-type-14490787947592691573.txt'
-   = note: consider using `--verbose` to print the full type name to the console
    = help: items from traits can only be used if the trait is in scope
 help: the following traits which provide `next` are implemented but not in scope; perhaps you want to import one of them
    |
@@ -237,547 +212,30 @@ help: there is a method `try_next` with a similar name
 10 |         while let Some(value) = stream.try_next().await {
    |                                        ~~~~~~~~
 </code></pre>
-<p>همان‌طور که این خروجی توضیح می‌دهد، دلیل خطای کامپایلر این است که برای استفاده از متد <code>next</code> باید ویژگی مناسب در دامنه باشد. با توجه به بحث‌هایی که تاکنون داشته‌ایم، ممکن است منطقی باشد که انتظار داشته باشید این ویژگی <code>Stream</code> باشد، اما در واقع <code>StreamExt</code> است. <code>Ext</code> که مخفف <em>extension</em> است، یک الگوی رایج در جامعه Rust برای گسترش یک ویژگی با ویژگی دیگر است.</p>
-<p>ما در انتهای این فصل ویژگی‌های <code>Stream</code> و <code>StreamExt</code> را با جزئیات بیشتری توضیح خواهیم داد، اما فعلاً تنها چیزی که باید بدانید این است که ویژگی <code>Stream</code> یک رابط سطح پایین تعریف می‌کند که به طور مؤثری ویژگی‌های <code>Iterator</code> و <code>Future</code> را ترکیب می‌کند. <code>StreamExt</code> مجموعه‌ای از APIهای سطح بالاتر را روی <code>Stream</code> ارائه می‌دهد، از جمله متد <code>next</code> و همچنین متدهای کاربردی دیگر مشابه آنچه ویژگی <code>Iterator</code> ارائه می‌دهد. <code>Stream</code> و <code>StreamExt</code> هنوز بخشی از کتابخانه استاندارد Rust نیستند، اما بیشتر crateهای اکوسیستم از همین تعریف استفاده می‌کنند.</p>
-<p>برای رفع خطای کامپایل، باید یک دستور <code>use</code> برای <code>trpl::StreamExt</code> اضافه کنیم، همان‌طور که در فهرست 17-31 آمده است.</p>
-<figure class="listing" id="listing-17-31">
+<p>برای فراخوانی <code>next</code> باید صفتی را که آن متد را فراهم می‌کند وارد حوزه کنیم. شاید انتظار داشته باشید این صفت <code>Stream</code> باشد، اما متد در <code>StreamExt</code> تعریف شده است. پسوند <code>Ext</code> کوتاه‌شدهٔ <em>extension</em> است و در راست معمولاً برای نام صفتی به کار می‌رود که امکانات صفت دیگری را گسترش می‌دهد.</p>
+<p>صفت <code>Stream</code> رابطی سطح‌پایین دارد که ویژگی‌های پیمایش و نتیجهٔ ناهمگام را با هم ترکیب می‌کند. <code>StreamExt</code> امکانات سطح‌بالاتری روی این رابط فراهم می‌کند، از جمله <code>next</code> و متدهای کمکی‌ای شبیه متدهای <code>Iterator</code>. در نسخهٔ مبنای این کتاب، <code>Stream</code> و <code>StreamExt</code> بخشی از کتابخانهٔ استاندارد نیستند، اما بیشتر کریت‌های این زیست‌بوم تعریف‌های مشابهی به کار می‌برند.</p>
+<p>برای رفع خطا، مانند قطعه‌کد ۱۷-۲۲، با <code>use</code> صفت <code>trpl::StreamExt</code> را وارد حوزه می‌کنیم.</p>
+<figure class="listing" id="listing-17-22">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
 </span><span class="boring">
 </span>use trpl::StreamExt;
 
 fn main() {
-    trpl::run(async {
+    trpl::block_on(async {
         let values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        let iter = values.iter().map(|n| n * 2);
-        let mut stream = trpl::stream_from_iter(iter);
-
-        while let Some(value) = stream.next().await {
-            println!("The value was: {value}");
-        }
-    });
-}</code></pre></pre>
-<figcaption><a href="#listing-17-31">Listing 17-31</a>: استفاده موفق از یک iterator به‌عنوان پایه‌ای برای یک stream</figcaption>
-</figure>
-<p>با قرار دادن همه این قطعات در کنار هم، این کد به همان روشی که می‌خواهیم کار می‌کند! مهم‌تر از همه، اکنون که <code>StreamExt</code> در دامنه داریم، می‌توانیم از تمام متدهای کاربردی آن استفاده کنیم، درست مانند iteratorها. برای مثال، در فهرست 17-32، از متد <code>filter</code> برای فیلتر کردن همه چیز به جز مضرب‌های سه و پنج استفاده می‌کنیم.</p>
-<figure class="listing" id="listing-17-32">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
+        // --snip--
+<span class="boring">        let iter = values.iter().map(|n| n * 2);
+</span><span class="boring">        let mut stream = trpl::stream_from_iter(iter);
 </span><span class="boring">
-</span>use trpl::StreamExt;
-
-fn main() {
-    trpl::run(async {
-        let values = 1..101;
-        let iter = values.map(|n| n * 2);
-        let stream = trpl::stream_from_iter(iter);
-
-        let mut filtered =
-            stream.filter(|value| value % 3 == 0 || value % 5 == 0);
-
-        while let Some(value) = filtered.next().await {
-            println!("The value was: {value}");
-        }
-    });
-}</code></pre></pre>
-<figcaption><a href="#listing-17-32">Listing 17-32</a>: فیلتر کردن یک <code>Stream</code> با استفاده از متد <code>StreamExt::filter</code></figcaption>
-</figure>
-<p>البته این خیلی جالب نیست، چون می‌توانستیم همین کار را با iteratorهای معمولی و بدون هیچ async انجام دهیم. بیایید ببینیم چه کاری می‌توانیم انجام دهیم که <em>منحصربه‌فرد</em> برای stream‌ها باشد.</p>
-<h3 id="ترکیب-streamها"><a class="header" href="#ترکیب-streamها">ترکیب Stream‌ها</a></h3>
-<p>بسیاری از مفاهیم به طور طبیعی به‌عنوان stream‌ها نمایش داده می‌شوند: آیتم‌هایی که در یک صف در دسترس می‌شوند، بخش‌هایی از داده که به صورت تدریجی از سیستم فایل خوانده می‌شوند وقتی مجموعه داده کامل برای حافظه کامپیوتر بیش از حد بزرگ است، یا داده‌هایی که به مرور زمان از طریق شبکه می‌رسند. چون stream‌ها نیز futures هستند، می‌توانیم از آن‌ها با هر نوع دیگر future استفاده کنیم و آن‌ها را به روش‌های جالبی ترکیب کنیم. برای مثال، می‌توانیم رویدادها را به صورت دسته‌ای جمع کنیم تا از ایجاد تعداد زیادی فراخوانی شبکه جلوگیری کنیم، تایم‌اوت‌هایی روی دنباله‌ای از عملیات‌های طولانی تنظیم کنیم، یا رویدادهای رابط کاربری را کنترل کنیم تا از انجام کارهای غیرضروری اجتناب کنیم.</p>
-<p>بیایید با ساخت یک stream کوچک از پیام‌ها شروع کنیم که به‌عنوان یک جایگزین برای یک stream از داده‌هایی که ممکن است از یک WebSocket یا یک پروتکل ارتباطی بلادرنگ دیگر ببینیم، همان‌طور که در لیست ۱۷-۳۳ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-33">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span>use trpl::{ReceiverStream, Stream, StreamExt};
-
-fn main() {
-    trpl::run(async {
-        let mut messages = get_messages();
-
-        while let Some(message) = messages.next().await {
-            println!("{message}");
-        }
-    });
-}
-
-fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-    let (tx, rx) = trpl::channel();
-
-    let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-    for message in messages {
-        tx.send(format!("Message: '{message}'")).unwrap();
-    }
-
-    ReceiverStream::new(rx)
-}</code></pre></pre>
-<figcaption><a href="#listing-17-33">Listing 17-33</a>: استفاده از گیرنده <code>rx</code> به‌عنوان یک <code>ReceiverStream</code></figcaption>
-</figure>
-<p>ابتدا یک تابع به نام <code>get_messages</code> ایجاد می‌کنیم که <code>impl Stream&lt;Item = String&gt;</code> را بازمی‌گرداند. برای پیاده‌سازی آن، یک کانال async ایجاد می‌کنیم، بر روی ۱۰ حرف اول الفبای انگلیسی حلقه می‌زنیم، و آن‌ها را از طریق کانال ارسال می‌کنیم.</p>
-<p>همچنین از یک نوع جدید به نام <code>ReceiverStream</code> استفاده می‌کنیم، که <code>rx</code> گیرنده از <code>trpl::channel</code> را به یک <code>Stream</code> با متد <code>next</code> تبدیل می‌کند. دوباره در <code>main</code>، از یک حلقه <code>while let</code> برای چاپ تمام پیام‌ها از stream استفاده می‌کنیم.</p>
-<p>وقتی این کد را اجرا می‌کنیم، دقیقاً نتایجی را که انتظار داریم دریافت می‌کنیم:</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
-<pre><code class="language-text">Message: 'a'
-Message: 'b'
-Message: 'c'
-Message: 'd'
-Message: 'e'
-Message: 'f'
-Message: 'g'
-Message: 'h'
-Message: 'i'
-Message: 'j'
-</code></pre>
-<p>دوباره، می‌توانستیم این کار را با API معمولی <code>Receiver</code> یا حتی API معمولی <code>Iterator</code> انجام دهیم، اما بیایید ویژگی‌ای اضافه کنیم که نیاز به streams داشته باشد: اضافه کردن یک تایم‌اوت که برای هر آیتم در stream اعمال شود، و یک تأخیر روی آیتم‌هایی که ارسال می‌کنیم، همان‌طور که در لیست ۱۷-۳۴ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-34">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span>use std::{pin::pin, time::Duration};
-use trpl::{ReceiverStream, Stream, StreamExt};
-
-fn main() {
-    trpl::run(async {
-        let mut messages =
-            pin!(get_messages().timeout(Duration::from_millis(200)));
-
-        while let Some(result) = messages.next().await {
-            match result {
-                Ok(message) =&gt; println!("{message}"),
-                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-            }
-        }
-    })
-}
-<span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">    for message in messages {
-</span><span class="boring">        tx.send(format!("Message: '{message}'")).unwrap();
-</span><span class="boring">    }
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
+</span><span class="boring">        while let Some(value) = stream.next().await {
+</span><span class="boring">            println!("The value was: {value}");
+</span><span class="boring">        }
+</span><span class="boring">    });
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-34">Listing 17-34</a>: استفاده از متد <code>StreamExt::timeout</code> برای تعیین یک محدودیت زمانی برای آیتم‌های موجود در یک stream</figcaption>
+<figcaption><a href="#listing-17-22">Listing 17-22</a>: ساخت جریان بر پایهٔ پیمایشگر</figcaption>
 </figure>
-<p>ابتدا یک تایم‌اوت به stream با استفاده از متد <code>timeout</code> اضافه می‌کنیم، که از ویژگی <code>StreamExt</code> می‌آید. سپس بدنه حلقه <code>while let</code> را به‌روزرسانی می‌کنیم، زیرا اکنون stream یک <code>Result</code> بازمی‌گرداند. حالت <code>Ok</code> نشان‌دهنده این است که یک پیام به‌موقع رسیده است؛ حالت <code>Err</code> نشان می‌دهد که تایم‌اوت قبل از رسیدن هر پیامی منقضی شده است. روی این نتیجه یک <code>match</code> انجام می‌دهیم و یا پیام را وقتی با موفقیت دریافت می‌کنیم چاپ می‌کنیم، یا اخطاری درباره تایم‌اوت چاپ می‌کنیم. در نهایت، توجه کنید که پس از اعمال تایم‌اوت به پیام‌ها، آن‌ها را pin می‌کنیم، زیرا ابزار تایم‌اوت یک stream تولید می‌کند که باید pin شود تا بتوان آن را poll کرد.</p>
-<p>با این حال، چون بین پیام‌ها تأخیری وجود ندارد، این تایم‌اوت رفتار برنامه را تغییر نمی‌دهد. بیایید یک تأخیر متغیر به پیام‌هایی که ارسال می‌کنیم اضافه کنیم، همان‌طور که در لیست ۱۷-۳۵ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-35">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let mut messages =
-</span><span class="boring">            pin!(get_messages().timeout(Duration::from_millis(200)));
-</span><span class="boring">
-</span><span class="boring">        while let Some(result) = messages.next().await {
-</span><span class="boring">            match result {
-</span><span class="boring">                Ok(message) =&gt; println!("{message}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    })
-</span><span class="boring">}
-</span><span class="boring">
-</span>fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-    let (tx, rx) = trpl::channel();
-
-    trpl::spawn_task(async move {
-        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-        for (index, message) in messages.into_iter().enumerate() {
-            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-
-            tx.send(format!("Message: '{message}'")).unwrap();
-        }
-    });
-
-    ReceiverStream::new(rx)
-}</code></pre></pre>
-<figcaption><a href="#listing-17-35">Listing 17-35</a>: ارسال پیام‌ها از طریق <code>tx</code> با یک تأخیر async بدون تبدیل <code>get_messages</code> به یک تابع async</figcaption>
-</figure>
-<p>برای خوابیدن بین پیام‌ها در تابع <code>get_messages</code> بدون مسدود کردن، باید از async استفاده کنیم. با این حال، نمی‌توانیم خود <code>get_messages</code> را به یک تابع async تبدیل کنیم، زیرا در این صورت یک <code>Future&lt;Output = Stream&lt;Item = String&gt;&gt;</code> به جای یک <code>Stream&lt;Item = String&gt;</code> بازمی‌گرداند. کاربر باید خود <code>get_messages</code> را منتظر بماند تا به stream دسترسی پیدا کند. اما به یاد داشته باشید: هر چیزی در یک آینده مشخص به‌صورت خطی اتفاق می‌افتد؛ همزمانی <em>بین</em> آینده‌ها اتفاق می‌افتد. انتظار برای <code>get_messages</code> نیاز دارد که تمام پیام‌ها را ارسال کند، از جمله خوابیدن بین ارسال هر پیام، قبل از بازگرداندن stream گیرنده. در نتیجه، زمان محدود بی‌فایده می‌شود. هیچ تأخیری در خود stream وجود نخواهد داشت: تمام تأخیرها قبل از در دسترس قرار گرفتن stream اتفاق می‌افتد.</p>
-<p>در عوض، <code>get_messages</code> را به‌عنوان یک تابع معمولی که یک stream بازمی‌گرداند باقی می‌گذاریم و یک تسک برای مدیریت فراخوانی‌های async <code>sleep</code> ایجاد می‌کنیم.</p>
-<blockquote>
-<p>نکته: فراخوانی <code>spawn_task</code> به این روش کار می‌کند زیرا ما از قبل runtime خود را تنظیم کرده‌ایم. فراخوانی این پیاده‌سازی خاص از <code>spawn_task</code> <em>بدون</em> تنظیم اولیه یک runtime باعث panic می‌شود. پیاده‌سازی‌های دیگر معاملات متفاوتی انتخاب می‌کنند: ممکن است یک runtime جدید ایجاد کنند و بنابراین از panic اجتناب کنند، اما با کمی سربار اضافی مواجه شوند، یا به سادگی راهی مستقل برای ایجاد تسک‌ها بدون ارجاع به یک runtime ارائه ندهند. باید مطمئن شوید که می‌دانید runtime شما چه معامله‌ای انتخاب کرده است و کد خود را بر این اساس بنویسید!</p>
-</blockquote>
-<p>اکنون کد ما نتیجه بسیار جالب‌تری دارد! بین هر جفت پیام، یک خطا گزارش می‌شود: <code>Problem: Elapsed(())</code>.</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
-<pre><code class="language-text">Message: 'a'
-Problem: Elapsed(())
-Message: 'b'
-Message: 'c'
-Problem: Elapsed(())
-Message: 'd'
-Message: 'e'
-Problem: Elapsed(())
-Message: 'f'
-Message: 'g'
-Problem: Elapsed(())
-Message: 'h'
-Message: 'i'
-Problem: Elapsed(())
-Message: 'j'
-</code></pre>
-<p>تایم‌اوت از رسیدن پیام‌ها در نهایت جلوگیری نمی‌کند. ما همچنان تمام پیام‌های اصلی را دریافت می‌کنیم، زیرا کانال ما <em>بدون محدودیت</em> است: می‌تواند به اندازه‌ای که در حافظه جا شود پیام‌ها را نگه دارد. اگر پیام قبل از تایم‌اوت نرسد، handler stream ما آن را مدیریت می‌کند، اما وقتی دوباره stream را poll کند، ممکن است پیام اکنون رسیده باشد.</p>
-<p>اگر به رفتار متفاوتی نیاز دارید، می‌توانید از انواع دیگر کانال‌ها یا به طور کلی انواع دیگر streamها استفاده کنید. بیایید یکی از این موارد را در عمل ببینیم، با ترکیب یک stream از فواصل زمانی با این stream از پیام‌ها.</p>
-<h3 id="ترکیب-streamها-1"><a class="header" href="#ترکیب-streamها-1">ترکیب Streamها</a></h3>
-<p>ابتدا، یک stream دیگر ایجاد می‌کنیم که اگر به طور مستقیم اجرا شود، هر میلی‌ثانیه یک آیتم ارسال می‌کند. برای سادگی، می‌توانیم از تابع <code>sleep</code> برای ارسال یک پیام با تأخیر استفاده کنیم و آن را با همان روشی که در <code>get_messages</code> استفاده کردیم—ایجاد یک stream از یک کانال—ترکیب کنیم. تفاوت این است که این بار، می‌خواهیم تعداد فواصل زمانی که گذشته‌اند را بازگردانیم، بنابراین نوع بازگشتی <code>impl Stream&lt;Item = u32&gt;</code> خواهد بود، و می‌توانیم تابع را <code>get_intervals</code> بنامیم (نگاه کنید به لیست ۱۷-۳۶).</p>
-<figure class="listing" id="listing-17-36">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let mut messages =
-</span><span class="boring">            pin!(get_messages().timeout(Duration::from_millis(200)));
-</span><span class="boring">
-</span><span class="boring">        while let Some(result) = messages.next().await {
-</span><span class="boring">            match result {
-</span><span class="boring">                Ok(message) =&gt; println!("{message}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    })
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">        for (index, message) in messages.into_iter().enumerate() {
-</span><span class="boring">            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-</span><span class="boring">            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-</span><span class="boring">
-</span><span class="boring">            tx.send(format!("Message: '{message}'")).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}
-</span><span class="boring">
-</span>fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-    let (tx, rx) = trpl::channel();
-
-    trpl::spawn_task(async move {
-        let mut count = 0;
-        loop {
-            trpl::sleep(Duration::from_millis(1)).await;
-            count += 1;
-            tx.send(count).unwrap();
-        }
-    });
-
-    ReceiverStream::new(rx)
-}</code></pre></pre>
-<figcaption><a href="#listing-17-36">Listing 17-36</a>: ایجاد یک stream با یک شمارنده که هر میلی‌ثانیه یک بار ارسال می‌شود</figcaption>
-</figure>
-<p>ابتدا یک متغیر <code>count</code> را درون task تعریف می‌کنیم. (می‌توانستیم آن را خارج از task نیز تعریف کنیم، اما محدود کردن دامنه هر متغیر داده‌شده واضح‌تر است.) سپس یک حلقه بی‌نهایت ایجاد می‌کنیم. در هر تکرار حلقه، به صورت ناهمزمان به مدت یک میلی‌ثانیه می‌خوابد، مقدار <code>count</code> را افزایش می‌دهد و سپس آن را از طریق کانال ارسال می‌کند. از آنجا که همه این‌ها درون taskی که توسط <code>spawn_task</code> ایجاد شده است قرار دارد، همه آن—از جمله حلقه بی‌نهایت—همراه با runtime پاک‌سازی می‌شود.</p>
-<p>این نوع حلقه بی‌نهایت، که تنها زمانی به پایان می‌رسد که کل runtime از بین برود، در async Rust نسبتاً رایج است: بسیاری از برنامه‌ها نیاز دارند که به طور نامحدود اجرا شوند. با async، این کار چیزی دیگر را مسدود نمی‌کند، تا زمانی که حداقل یک نقطه انتظار (<em>await point</em>) در هر تکرار از حلقه وجود داشته باشد.</p>
-<p>حالا، درون بلوک async تابع اصلی ما، می‌توانیم تلاش کنیم که streamهای <code>messages</code> و <code>intervals</code> را با هم ترکیب کنیم، همان‌طور که در لیست ۱۷-۳۷ نشان داده شده است.</p>
-<figure class="listing" id="listing-17-37">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let messages = get_messages().timeout(Duration::from_millis(200));
-        let intervals = get_intervals();
-        let merged = messages.merge(intervals);
-
-        while let Some(result) = merged.next().await {
-<span class="boring">            match result {
-</span><span class="boring">                Ok(message) =&gt; println!("{message}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    })
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">        for (index, message) in messages.into_iter().enumerate() {
-</span><span class="boring">            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-</span><span class="boring">            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-</span><span class="boring">
-</span><span class="boring">            tx.send(format!("Message: '{message}'")).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let mut count = 0;
-</span><span class="boring">        loop {
-</span><span class="boring">            trpl::sleep(Duration::from_millis(1)).await;
-</span><span class="boring">            count += 1;
-</span><span class="boring">            tx.send(count).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-37">Listing 17-37</a>: تلاش برای ترکیب streamهای <code>messages</code> و <code>intervals</code></figcaption>
-</figure>
-<p>ابتدا <code>get_intervals</code> را فراخوانی می‌کنیم. سپس streamهای <code>messages</code> و <code>intervals</code> را با استفاده از متد <code>merge</code> ترکیب می‌کنیم. این متد چندین stream را به یک stream ترکیب می‌کند که آیتم‌ها را از هر یک از streamهای منبع، به محض در دسترس بودن، تولید می‌کند، بدون اینکه ترتیب خاصی را اعمال کند. در نهایت، به جای اینکه روی <code>messages</code> حلقه بزنیم، روی این stream ترکیبی حلقه می‌زنیم.</p>
-<p>در این مرحله، نه <code>messages</code> و نه <code>intervals</code> نیازی به pin یا mutable بودن ندارند، زیرا هر دو در یک stream واحد به نام <code>merged</code> ترکیب می‌شوند. با این حال، این فراخوانی به <code>merge</code> کامپایل نمی‌شود! (فراخوانی <code>next</code> در حلقه <code>while let</code> هم کامپایل نمی‌شود، اما به آن برمی‌گردیم.) دلیل آن این است که این دو stream انواع مختلفی دارند. stream <code>messages</code> نوع <code>Timeout&lt;impl Stream&lt;Item = String&gt;&gt;</code> دارد، جایی که <code>Timeout</code> نوعی است که ویژگی <code>Stream</code> را برای فراخوانی <code>timeout</code> پیاده‌سازی می‌کند. stream <code>intervals</code> نوع <code>impl Stream&lt;Item = u32&gt;</code> دارد. برای ترکیب این دو stream، باید یکی از آن‌ها را به نوع دیگری تبدیل کنیم. ما stream <code>intervals</code> را بازبینی می‌کنیم، زیرا <code>messages</code> قبلاً در قالب اصلی مورد نظر ما است و باید خطاهای timeout را مدیریت کند (نگاه کنید به لیست ۱۷-۳۸).</p>
-<!-- We cannot directly test this one, because it never stops. -->
-<figure class="listing" id="listing-17-38">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><code class="language-rust ignore"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let messages = get_messages().timeout(Duration::from_millis(200));
-        let intervals = get_intervals()
-            .map(|count| format!("Interval: {count}"))
-            .timeout(Duration::from_secs(10));
-        let merged = messages.merge(intervals);
-        let mut stream = pin!(merged);
-
-        while let Some(result) = stream.next().await {
-<span class="boring">            match result {
-</span><span class="boring">                Ok(message) =&gt; println!("{message}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    })
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">        for (index, message) in messages.into_iter().enumerate() {
-</span><span class="boring">            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-</span><span class="boring">            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-</span><span class="boring">
-</span><span class="boring">            tx.send(format!("Message: '{message}'")).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let mut count = 0;
-</span><span class="boring">        loop {
-</span><span class="boring">            trpl::sleep(Duration::from_millis(1)).await;
-</span><span class="boring">            count += 1;
-</span><span class="boring">            tx.send(count).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-38">Listing 17-38</a>: هماهنگ کردن نوع‌های stream <code>intervals</code> با نوع stream <code>messages</code></figcaption>
-</figure>
-<p>ابتدا می‌توانیم از متد کمکی <code>map</code> برای تبدیل <code>intervals</code> به یک رشته استفاده کنیم. دوم، نیاز داریم که <code>Timeout</code> از <code>messages</code> را مدیریت کنیم. با این حال، چون واقعاً <em>نمی‌خواهیم</em> تایم‌اوتی برای <code>intervals</code> داشته باشیم، می‌توانیم یک تایم‌اوت ایجاد کنیم که طولانی‌تر از مدت‌های دیگر مورد استفاده ما باشد. در اینجا، یک تایم‌اوت ۱۰ ثانیه‌ای با استفاده از <code>Duration::from_secs(10)</code> ایجاد می‌کنیم. در نهایت، نیاز داریم که <code>stream</code> را متغیر (<code>mutable</code>) کنیم تا فراخوانی‌های <code>next</code> در حلقه <code>while let</code> بتوانند روی stream تکرار کنند و آن را pin کنیم تا این کار ایمن باشد. این ما را <em>تقریباً</em> به جایی که باید برسیم می‌رساند. همه چیز از نظر نوع بررسی می‌شود. اما اگر این کد را اجرا کنید، دو مشکل وجود خواهد داشت. اول، هیچ‌گاه متوقف نمی‌شود! باید با زدن <span class="keystroke">ctrl-c</span> آن را متوقف کنید. دوم، پیام‌های الفبای انگلیسی در میان تمام پیام‌های شمارنده interval دفن خواهند شد:</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the tasks running differently rather than
-changes in the compiler -->
-<pre><code class="language-text">--snip--
-Interval: 38
-Interval: 39
-Interval: 40
-Message: 'a'
-Interval: 41
-Interval: 42
-Interval: 43
---snip--
-</code></pre>
-<p>لیست ۱۷-۳۹ یک روش برای حل این دو مشکل آخر را نشان می‌دهد.</p>
-<figure class="listing" id="listing-17-39">
-<span class="file-name">Filename: src/main.rs</span>
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span>        let messages = get_messages().timeout(Duration::from_millis(200));
-        let intervals = get_intervals()
-            .map(|count| format!("Interval: {count}"))
-            .throttle(Duration::from_millis(100))
-            .timeout(Duration::from_secs(10));
-        let merged = messages.merge(intervals).take(20);
-        let mut stream = pin!(merged);
-<span class="boring">
-</span><span class="boring">        while let Some(result) = stream.next().await {
-</span><span class="boring">            match result {
-</span><span class="boring">                Ok(message) =&gt; println!("{message}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    })
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-</span><span class="boring">        for (index, message) in messages.into_iter().enumerate() {
-</span><span class="boring">            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-</span><span class="boring">            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-</span><span class="boring">
-</span><span class="boring">            tx.send(format!("Message: '{message}'")).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}
-</span><span class="boring">
-</span><span class="boring">fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-</span><span class="boring">    let (tx, rx) = trpl::channel();
-</span><span class="boring">
-</span><span class="boring">    trpl::spawn_task(async move {
-</span><span class="boring">        let mut count = 0;
-</span><span class="boring">        loop {
-</span><span class="boring">            trpl::sleep(Duration::from_millis(1)).await;
-</span><span class="boring">            count += 1;
-</span><span class="boring">            tx.send(count).unwrap();
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">
-</span><span class="boring">    ReceiverStream::new(rx)
-</span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-39">Listing 17-39</a>: استفاده از <code>throttle</code> و <code>take</code> برای مدیریت streams ترکیب‌شده</figcaption>
-</figure>
-<p>ابتدا از متد <code>throttle</code> روی stream <code>intervals</code> استفاده می‌کنیم تا این stream باعث غرق شدن stream <code>messages</code> نشود. <em>Throttling</em> روشی برای محدود کردن نرخ فراخوانی یک تابع است—یا در این مورد، محدود کردن نرخ poll کردن یک stream. یک بار در هر ۱۰۰ میلی‌ثانیه کافی خواهد بود، زیرا تقریباً به همان اندازه پیام‌های ما می‌رسند.</p>
-<p>برای محدود کردن تعداد آیتم‌هایی که از یک stream قبول می‌کنیم، متد <code>take</code> را روی stream <code>merged</code> اعمال می‌کنیم، زیرا می‌خواهیم خروجی نهایی را محدود کنیم، نه فقط یکی از streamها را.</p>
-<p>اکنون وقتی برنامه را اجرا می‌کنیم، پس از دریافت ۲۰ آیتم از stream متوقف می‌شود و intervals باعث غرق شدن messages نمی‌شود. همچنین، ما دیگر <code>Interval: 100</code> یا <code>Interval: 200</code> و موارد مشابه را نمی‌بینیم، بلکه به جای آن <code>Interval: 1</code>، <code>Interval: 2</code> و به همین ترتیب دریافت می‌کنیم—حتی اگر یک stream منبع داریم که <em>می‌تواند</em> هر میلی‌ثانیه یک رویداد تولید کند. دلیل این است که فراخوانی <code>throttle</code> یک stream جدید تولید می‌کند که stream اصلی را بسته‌بندی می‌کند تا stream اصلی فقط با نرخ throttle و نه با نرخ “ذاتی” خود poll شود. ما یک سری پیام interval غیرقابل پردازش نداریم که انتخاب کرده باشیم آن‌ها را نادیده بگیریم. بلکه، ما هرگز آن پیام‌های interval را در وهله اول تولید نمی‌کنیم! این همان “تنبلی” ذاتی futures در Rust است که دوباره به کار گرفته می‌شود و به ما اجازه می‌دهد ویژگی‌های عملکردی خود را انتخاب کنیم.</p>
-<!-- Not extracting output because changes to this output aren't significant;
-the changes are likely to be due to the threads running differently rather than
-changes in the compiler -->
-<pre><code class="language-text">Interval: 1
-Message: 'a'
-Interval: 2
-Interval: 3
-Problem: Elapsed(())
-Interval: 4
-Message: 'b'
-Interval: 5
-Message: 'c'
-Interval: 6
-Interval: 7
-Problem: Elapsed(())
-Interval: 8
-Message: 'd'
-Interval: 9
-Message: 'e'
-Interval: 10
-Interval: 11
-Problem: Elapsed(())
-Interval: 12
-</code></pre>
-<p>تنها یک مورد باقی مانده که باید مدیریت کنیم: خطاها! با هر دو stream مبتنی بر کانال، فراخوانی‌های <code>send</code> ممکن است در صورتی که طرف دیگر کانال بسته شود، با شکست مواجه شوند—و این به نحوه اجرای runtime برای futures که stream را تشکیل می‌دهند بستگی دارد. تاکنون این احتمال را با فراخوانی <code>unwrap</code> نادیده گرفته‌ایم، اما در یک برنامه با رفتار مناسب، باید به‌طور صریح خطا را مدیریت کنیم، حداقل با پایان دادن به حلقه تا دیگر پیام ارسال نکنیم. لیست ۱۷-۴۰ یک استراتژی ساده برای مدیریت خطا را نشان می‌دهد: چاپ مشکل و سپس <code>break</code> از حلقه‌ها.</p>
-<figure class="listing" id="listing-17-40">
-<pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
-</span><span class="boring">
-</span><span class="boring">use std::{pin::pin, time::Duration};
-</span><span class="boring">
-</span><span class="boring">use trpl::{ReceiverStream, Stream, StreamExt};
-</span><span class="boring">
-</span><span class="boring">fn main() {
-</span><span class="boring">    trpl::run(async {
-</span><span class="boring">        let messages = get_messages().timeout(Duration::from_millis(200));
-</span><span class="boring">        let intervals = get_intervals()
-</span><span class="boring">            .map(|count| format!("Interval #{count}"))
-</span><span class="boring">            .throttle(Duration::from_millis(500))
-</span><span class="boring">            .timeout(Duration::from_secs(10));
-</span><span class="boring">        let merged = messages.merge(intervals).take(20);
-</span><span class="boring">        let mut stream = pin!(merged);
-</span><span class="boring">
-</span><span class="boring">        while let Some(result) = stream.next().await {
-</span><span class="boring">            match result {
-</span><span class="boring">                Ok(item) =&gt; println!("{item}"),
-</span><span class="boring">                Err(reason) =&gt; eprintln!("Problem: {reason:?}"),
-</span><span class="boring">            }
-</span><span class="boring">        }
-</span><span class="boring">    });
-</span><span class="boring">}
-</span><span class="boring">
-</span>fn get_messages() -&gt; impl Stream&lt;Item = String&gt; {
-    let (tx, rx) = trpl::channel();
-
-    trpl::spawn_task(async move {
-        let messages = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-
-        for (index, message) in messages.into_iter().enumerate() {
-            let time_to_sleep = if index % 2 == 0 { 100 } else { 300 };
-            trpl::sleep(Duration::from_millis(time_to_sleep)).await;
-
-            if let Err(send_error) = tx.send(format!("Message: '{message}'")) {
-                eprintln!("Cannot send message '{message}': {send_error}");
-                break;
-            }
-        }
-    });
-
-    ReceiverStream::new(rx)
-}
-
-fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
-    let (tx, rx) = trpl::channel();
-
-    trpl::spawn_task(async move {
-        let mut count = 0;
-        loop {
-            trpl::sleep(Duration::from_millis(1)).await;
-            count += 1;
-
-            if let Err(send_error) = tx.send(count) {
-                eprintln!("Could not send interval {count}: {send_error}");
-                break;
-            };
-        }
-    });
-
-    ReceiverStream::new(rx)
-}</code></pre></pre>
-<figcaption><a href="#listing-17-40">Listing 17-40</a>: مدیریت خطاها و خاتمه دادن به حلقه‌ها</figcaption>
-</figure>
-<p>همان‌طور که معمول است، روش درست برای مدیریت یک خطای ارسال پیام می‌تواند متفاوت باشد؛ فقط مطمئن شوید که یک استراتژی دارید.</p>
-<p>اکنون که مقدار زیادی از کد async را در عمل مشاهده کردیم، بیایید کمی به عقب برگردیم و به جزئیات نحوه کارکرد <code>Future</code>، <code>Stream</code> و ویژگی‌های کلیدی دیگر که Rust برای اجرای async استفاده می‌کند، بپردازیم.</p>
+<p>با این تغییر، کد مطابق انتظار کار می‌کند. اکنون که <code>StreamExt</code> در حوزه است، مانند کار با پیمایشگرها، می‌توانیم از متدهای کمکی آن هم استفاده کنیم.</p>
 
                     </main>
 
@@ -808,22 +266,6 @@ fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -842,7 +284,6 @@ fn get_intervals() -&gt; impl Stream&lt;Item = u32&gt; {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

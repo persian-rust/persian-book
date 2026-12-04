@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,27 +160,18 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="اشارهگر-pointerهای-هوشمند-smart-pointers"><a class="header" href="#اشارهگر-pointerهای-هوشمند-smart-pointers">اشاره‌گر (Pointer)های هوشمند (Smart Pointers)</a></h1>
-<p>یک <em>pointer</em> یک مفهوم عمومی برای متغیری است که یک آدرس در حافظه را در خود نگه می‌دارد. این آدرس به داده‌ای دیگر اشاره می‌کند یا به‌عبارتی «نشان می‌دهد». رایج‌ترین نوع pointer در Rust یک رفرنس است، که در فصل ۴ با آن آشنا شدید. رفرنس‌ها با نماد <code>&amp;</code> مشخص می‌شوند و مقدار مورد اشاره را قرض می‌گیرند. آن‌ها هیچ قابلیت ویژه‌ای جز اشاره به داده ندارند و هیچ سرباری نیز ندارند.</p>
-<p>از سوی دیگر، <em>اشاره‌گر (Pointer)های هوشمند</em> ساختارهای داده‌ای هستند که مانند یک اشاره‌گر (Pointer) عمل می‌کنند، اما همچنین دارای
-فرا داده و قابلیت‌های اضافی هستند. مفهوم اشاره‌گر (Pointer)های هوشمند منحصراً به Rust اختصاص ندارد: اشاره‌گر (Pointer)های هوشمند
-در ابتدا در C++ معرفی شدند و در زبان‌های دیگر نیز وجود دارند. Rust مجموعه‌ای از اشاره‌گر (Pointer)های هوشمند در کتابخانه
-استاندارد خود دارد که عملکردی فراتر از آنچه که ارجاعات فراهم می‌کنند، ارائه می‌دهند. برای بررسی مفهوم کلی، به چند
-مثال مختلف از اشاره‌گر (Pointer)های هوشمند نگاهی خواهیم انداخت، از جمله نوع اشاره‌گر (Pointer) هوشمند <em>شمارش ارجاعات</em>. این اشاره‌گر (Pointer)
-به شما امکان می‌دهد تا داده‌ها مالکیت‌های متعددی داشته باشند، با ردیابی تعداد مالکان و پاک کردن داده هنگامی که
-هیچ مالکی باقی نماند.</p>
-<p>زبان Rust با معرفی مفاهیمی مانند مالکیت و قرض‌گرفتن، تفاوت مهمی بین رفرنس‌ها و smart pointerها ایجاد کرده است: در حالی‌که رفرنس‌ها تنها داده را قرض می‌گیرند، در بسیاری از موارد smart pointerها <em>مالکیت</em> داده‌ای را که به آن اشاره می‌کنند در اختیار دارند.</p>
-<p>smart pointerها معمولاً با استفاده از <code>struct</code>ها پیاده‌سازی می‌شوند. برخلاف <code>struct</code>های معمولی، smart pointerها <code>trait</code>های <code>Deref</code> و <code>Drop</code> را پیاده‌سازی می‌کنند. <code>trait</code> مربوط به <code>Deref</code> این امکان را فراهم می‌کند که یک نمونه از smart pointer مانند یک رفرنس رفتار کند، به‌طوری‌که بتوانید کد خود را به‌گونه‌ای بنویسید که با هر دو ــ یعنی هم رفرنس‌ها و هم smart pointerها ــ کار کند. <code>trait</code> مربوط به <code>Drop</code> نیز به شما اجازه می‌دهد کدی را شخصی‌سازی کنید که هنگام خروج یک نمونه از smart pointer از حوزه (scope) اجرا می‌شود. در این فصل، هر دو <code>trait</code> را بررسی خواهیم کرد و نشان خواهیم داد که چرا این ویژگی‌ها برای smart pointerها اهمیت دارند.</p>
-<p>از آنجا که الگوی اشاره‌گر (Pointer) هوشمند یک الگوی طراحی کلی است که به‌طور مکرر در Rust استفاده می‌شود، این فصل تمام
-اشاره‌گر (Pointer)های هوشمند موجود را پوشش نمی‌دهد. بسیاری از کتابخانه‌ها اشاره‌گر (Pointer)های هوشمند خاص خود را دارند و حتی می‌توانید
-اشاره‌گر (Pointer) هوشمند خود را بنویسید. ما رایج‌ترین اشاره‌گر (Pointer)های هوشمند در کتابخانه استاندارد را پوشش خواهیم داد:</p>
+                        <h1 id="اشارهگرهای-هوشمند"><a class="header" href="#اشارهگرهای-هوشمند">اشاره‌گرهای هوشمند</a></h1>
+<p><em>اشاره‌گر</em> (pointer) به‌طور کلی متغیری است که نشانی‌ای در حافظه نگه می‌دارد. این نشانی به داده‌ای دیگر اشاره می‌کند. رایج‌ترین گونهٔ اشاره‌گر در راست همان <em>مرجع</em> (reference) است که در فصل ۴ با آن آشنا شدیم. مرجع‌ها را با نماد <code>&amp;</code> نشان می‌دهیم و آن‌ها مقدار مورد اشاره را قرض می‌گیرند. کارشان فقط ارجاع به داده است و این کار سربار اضافی ندارد.</p>
+<p><em>اشاره‌گرهای هوشمند</em> (smart pointers) ساختارهایی داده‌ای هستند که مانند اشاره‌گر عمل می‌کنند و فراداده و قابلیت‌های بیشتری دارند. این مفهوم نخست در <code>C++</code> پدید آمد و در زبان‌های دیگری هم به کار می‌رود. کتابخانهٔ استاندارد راست چند نوع اشاره‌گر هوشمند با قابلیت‌هایی فراتر از مرجع‌ها دارد. برای آشنایی با این مفهوم، چند نمونه را بررسی می‌کنیم. یکی از آن‌ها اشاره‌گر هوشمندِ <em>شمارش مرجع‌ها</em> (reference counting) است. این اشاره‌گر تعداد مالکان را نگه می‌دارد تا داده بتواند چند مالک داشته باشد و پس از رفتن آخرین مالک آزاد شود.</p>
+<p>مالکیت و قرض‌گیری در راست تفاوت دیگری را هم روشن می‌کنند. مرجع داده را قرض می‌گیرد و بسیاری از اشاره‌گرهای هوشمند <em>مالک</em> داده‌ای هستند که به آن اشاره می‌کنند.</p>
+<p>اشاره‌گرهای هوشمند معمولاً با ساختارها پیاده‌سازی می‌شوند. صفت‌های <code>Deref</code> و <code>Drop</code> دو سازوکار مهم در این پیاده‌سازی‌اند. <code>Deref</code> می‌گذارد نمونهٔ اشاره‌گر هوشمند مانند مرجع رفتار کند تا بتوانید با هر دو در کد کار کنید. <code>Drop</code> به شما اجازه می‌دهد کدی را تعیین کنید که هنگام خروج نمونهٔ اشاره‌گر هوشمند از حوزه اجرا می‌شود. در این فصل هر دو صفت را بررسی می‌کنیم و نقششان را در اشاره‌گرهای هوشمند نشان می‌دهیم.</p>
+<p>اشاره‌گر هوشمند الگویی عمومی و پرکاربرد در راست است. بسیاری از کتابخانه‌ها اشاره‌گرهای هوشمند خودشان را دارند و شما هم می‌توانید نوع تازه‌ای بنویسید. در این فصل رایج‌ترین نمونه‌های کتابخانهٔ استاندارد را بررسی می‌کنیم:</p>
 <ul>
-<li><code>Box&lt;T&gt;</code> برای تخصیص مقادیر در heap</li>
-<li><code>Rc&lt;T&gt;</code>، یک نوع شمارش‌گر رفرنس که امکان مالکیت چندگانه را فراهم می‌کند</li>
-<li><code>Ref&lt;T&gt;</code> و <code>RefMut&lt;T&gt;</code>، که از طریق <code>RefCell&lt;T&gt;</code> قابل دسترسی هستند؛ نوعی که قوانین قرض‌گرفتن را در زمان اجرا به‌جای زمان کامپایل اعمال می‌کند</li>
+<li><code>Box&lt;T&gt;</code> برای تخصیص مقدارها در هیپ (heap)</li>
+<li><code>Rc&lt;T&gt;</code> برای مالکیت مشترک با شمارش مرجع‌ها</li>
+<li><code>Ref&lt;T&gt;</code> و <code>RefMut&lt;T&gt;</code> که از طریق <code>RefCell&lt;T&gt;</code> در دسترس‌اند. <code>RefCell&lt;T&gt;</code> قواعد قرض‌گیری را در زمان اجرا اعمال می‌کند و بررسی این قواعد به زمان کامپایل واگذار نمی‌شود.</li>
 </ul>
-<p>علاوه بر این، الگوی <em>تغییرپذیری درونی</em> (interior mutability) را بررسی خواهیم کرد، جایی که یک نوع غیرقابل‌تغییر، یک API برای تغییر مقدار درونی خود فراهم می‌کند. همچنین به چرخه‌های رفرنس (reference cycles) می‌پردازیم: اینکه چگونه می‌توانند باعث نشت حافظه شوند و چگونه می‌توان از آن‌ها جلوگیری کرد.</p>
-<p>بیایید شروع کنیم!</p>
+<p>همچنین الگوی <em>تغییرپذیری درونی</em> (interior mutability) را بررسی می‌کنیم که در آن نوعی از طریق یک API اجازه می‌دهد مقدار درونش را حتی از راه مرجع تغییرناپذیر تغییر دهیم. سپس می‌بینیم چرخه‌های مرجع چگونه می‌توانند باعث نشت حافظه شوند و چگونه می‌توان از آن‌ها جلوگیری کرد.</p>
 
                     </main>
 
@@ -234,22 +202,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -268,7 +220,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,15 +160,16 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="انواع-جنریک-ویژگیها-traits-و-طول-عمرها-lifetimes"><a class="header" href="#انواع-جنریک-ویژگیها-traits-و-طول-عمرها-lifetimes">انواع جنریک، ویژگی‌ها (Traits)، و طول عمرها (Lifetimes)</a></h1>
-<p>هر زبان برنامه‌نویسی ابزارهایی برای مدیریت موثر تکرار مفاهیم دارد. در Rust، یکی از این ابزارها <em>جنریک‌ها</em> هستند: جایگزین‌های انتزاعی برای انواع مشخص یا ویژگی‌های دیگر. ما می‌توانیم رفتار جنریک‌ها یا نحوه ارتباط آن‌ها با جنریک‌های دیگر را بیان کنیم بدون اینکه بدانیم هنگام کامپایل و اجرای کد چه چیزی جایگزین آن‌ها خواهد شد.</p>
-<p>توابع می‌توانند پارامترهایی از نوع جنریک بگیرند، به جای یک نوع مشخص مانند <code>i32</code> یا <code>String</code>، به همان روشی که پارامترهایی با مقادیر ناشناخته می‌گیرند تا بتوانند کد مشابهی را روی مقادیر مشخص مختلف اجرا کنند. در واقع، ما قبلاً در فصل ۶ با <code>Option&lt;T&gt;</code>، در فصل ۸ با <code>Vec&lt;T&gt;</code> و <code>HashMap&lt;K, V&gt;</code>، و در فصل ۹ با <code>Result&lt;T, E&gt;</code> از جنریک‌ها استفاده کرده‌ایم. در این فصل، یاد خواهید گرفت که چگونه انواع، توابع، و متدهای خود را با جنریک‌ها تعریف کنید!</p>
-<p>ابتدا نحوه استخراج یک تابع برای کاهش تکرار کد را مرور می‌کنیم. سپس از همان تکنیک برای ایجاد یک تابع جنریک از دو تابع که تنها در نوع پارامترهایشان متفاوت هستند استفاده خواهیم کرد. همچنین توضیح خواهیم داد که چگونه می‌توان از انواع جنریک در تعریف ساختار داده‌ها (struct) و شمارش‌ها (enum) استفاده کرد.</p>
-<p>سپس یاد می‌گیرید که چگونه از <em>ویژگی‌ها</em> (Traits) برای تعریف رفتار به صورت جنریک استفاده کنید. می‌توانید ویژگی‌ها را با انواع جنریک ترکیب کنید تا نوع جنریک را محدود کنید که فقط آن نوع‌هایی را بپذیرد که رفتار خاصی دارند، به جای هر نوعی.</p>
-<p>در نهایت، درباره <em>طول عمر‌ها</em> (Lifetimes) صحبت خواهیم کرد: نوعی از جنریک‌ها که به کامپایلر اطلاعاتی درباره نحوه ارتباط مراجع با یکدیگر می‌دهند. طول عمرها به ما اجازه می‌دهند اطلاعات کافی درباره مقادیر قرض گرفته شده به کامپایلر بدهیم تا اطمینان حاصل کند که مراجع در شرایط بیشتری معتبر خواهند بود.</p>
-<h2 id="حذف-تکرار-با-استخراج-یک-تابع"><a class="header" href="#حذف-تکرار-با-استخراج-یک-تابع">حذف تکرار با استخراج یک تابع</a></h2>
-<p>جنریک‌ها به ما اجازه می‌دهند که نوع‌های مشخص را با یک جایگزین که نمایانگر چندین نوع است جایگزین کنیم تا تکرار کد را حذف کنیم. قبل از ورود به نحو جنریک‌ها، ابتدا به نحوه حذف تکرار به روشی که شامل انواع جنریک نمی‌شود، با استخراج یک تابع که مقادیر مشخص را با یک جایگزین که نمایانگر مقادیر چندگانه است جایگزین می‌کند، نگاه خواهیم کرد. سپس از همان تکنیک برای استخراج یک تابع جنریک استفاده خواهیم کرد! با بررسی نحوه تشخیص کد تکراری که می‌توانید به یک تابع استخراج کنید، شروع به تشخیص کد تکراری خواهید کرد که می‌تواند از جنریک‌ها استفاده کند.</p>
-<p>با برنامه کوتاه در لیست ۱۰-۱ که بزرگ‌ترین عدد را در یک لیست پیدا می‌کند، شروع می‌کنیم.</p>
+                        <h1 id="انواع-جنریک-صفتها-و-طول-عمرها"><a class="header" href="#انواع-جنریک-صفتها-و-طول-عمرها">انواع جنریک، صفت‌ها و طول عمرها</a></h1>
+<p>هر زبان برنامه‌نویسی ابزارهایی برای پرهیز از تکرار مفاهیم دارد. یکی از این ابزارها در راست <em>جنریک‌ها</em> (generics) هستند که به‌صورت انتزاعی جای انواع مشخص یا ویژگی‌های دیگر را می‌گیرند. می‌توانیم رفتار جنریک‌ها یا رابطهٔ آن‌ها را با یکدیگر بیان کنیم، بی‌آنکه بدانیم هنگام کامپایل و اجرای کد چه چیزی جای آن‌ها قرار می‌گیرد.</p>
+<p>تابع می‌تواند پارامتری از نوع جنریک بگیرد. همان‌طور که پارامتری با مقدار نامعلوم به ما اجازه می‌دهد همان کد را روی چند مقدار مشخص اجرا کنیم، پارامتری با نوع جنریک هم به ما اجازه می‌دهد از همان کد برای چند نوع مشخص مانند <code>i32</code> و <code>String</code> استفاده کنیم. پیش‌تر در فصل ۶ با <code>Option&lt;T&gt;</code>، در فصل ۸ با <code>Vec&lt;T&gt;</code> و <code>HashMap&lt;K, V&gt;</code> و در فصل ۹ با <code>Result&lt;T, E&gt;</code> از جنریک‌ها استفاده کردیم. در این فصل می‌بینید چگونه نوع‌ها، توابع و متدهای جنریک خودتان را تعریف کنید.</p>
+<p>ابتدا مرور می‌کنیم چگونه با استخراج تابع، تکرار کد را کاهش دهیم. سپس با همین روش، از دو تابع که فقط در نوع پارامترهایشان تفاوت دارند یک تابع جنریک می‌سازیم. همچنین استفاده از انواع جنریک را در تعریف ساختارها و انواع شمارشی توضیح می‌دهیم.</p>
+<p>بعد یاد می‌گیرید چگونه با صفت‌ها (traits) رفتار را به‌صورت جنریک تعریف کنید. با ترکیب صفت‌ها و انواع جنریک می‌توانید نوع جنریک را محدود کنید تا تنها انواعی را بپذیرد که رفتار مشخصی دارند.</p>
+<p>در پایان، به <em>طول عمرها</em> (lifetimes) می‌پردازیم. طول عمر نوعی پارامتر جنریک است که رابطهٔ میان مرجع‌ها را به کامپایلر نشان می‌دهد. با این اطلاعات دربارهٔ مقادیر قرض‌گرفته‌شده، کامپایلر می‌تواند در موقعیت‌های بیشتری اعتبار مرجع‌ها را تضمین کند.</p>
+<p><a id="removing-duplication-by-extracting-a-function"></a></p>
+<h2 id="حذف-تکرار-با-استخراج-تابع"><a class="header" href="#حذف-تکرار-با-استخراج-تابع">حذف تکرار با استخراج تابع</a></h2>
+<p>جنریک‌ها با فراهم کردن جایگاهی برای چند نوع مختلف، به ما اجازه می‌دهند نوع‌های مشخص را از کد کنار بگذاریم و تکرار را حذف کنیم. پیش از بررسی نحو جنریک‌ها، روش حذف تکرار را بدون انواع جنریک بررسی می‌کنیم. تابعی استخراج می‌کنیم و در آن پارامتری می‌گذاریم که می‌تواند چند مقدار مختلف بگیرد. سپس همین روش را برای استخراج یک تابع جنریک به کار می‌بریم. اگر تشخیص دهید چه کد تکراری‌ای را می‌توان به تابع منتقل کرد، آسان‌تر تشخیص می‌دهید کجا می‌توان از جنریک‌ها استفاده کرد.</p>
+<p>از برنامهٔ کوتاه قطعه‌کد ۱۰-۱ آغاز می‌کنیم که بزرگ‌ترین عدد یک فهرست را پیدا می‌کند.</p>
 <figure class="listing" id="listing-10-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -208,10 +186,10 @@
     println!("The largest number is {largest}");
 <span class="boring">    assert_eq!(*largest, 100);
 </span>}</code></pre></pre>
-<figcaption><a href="#listing-10-1">Listing 10-1</a>: یافتن بزرگ‌ترین عدد در یک لیست اعداد</figcaption>
+<figcaption><a href="#listing-10-1">Listing 10-1</a>: یافتن بزرگ‌ترین عدد یک فهرست</figcaption>
 </figure>
-<p>ما یک لیست از اعداد صحیح را در متغیر <code>number_list</code> ذخیره می‌کنیم و یک مرجع به اولین عدد در لیست را در متغیری به نام <code>largest</code> قرار می‌دهیم. سپس تمام اعداد لیست را پیمایش می‌کنیم و اگر عدد فعلی بزرگ‌تر از عدد ذخیره شده در <code>largest</code> باشد، مرجع در آن متغیر را جایگزین می‌کنیم. با این حال، اگر عدد فعلی کوچک‌تر یا مساوی با بزرگ‌ترین عدد دیده شده تاکنون باشد، متغیر تغییری نمی‌کند و کد به عدد بعدی در لیست می‌رود. پس از بررسی تمام اعداد در لیست، <code>largest</code> باید به بزرگ‌ترین عدد اشاره کند که در این مورد ۱۰۰ است.</p>
-<p>اکنون از ما خواسته شده است که بزرگ‌ترین عدد را در دو لیست مختلف اعداد پیدا کنیم. برای انجام این کار، می‌توانیم انتخاب کنیم که کد در لیست ۱۰-۱ را تکرار کنیم و از همان منطق در دو مکان مختلف در برنامه استفاده کنیم، همانطور که در لیست ۱۰-۲ نشان داده شده است.</p>
+<p>فهرستی از اعداد صحیح را در <code>number_list</code> ذخیره می‌کنیم و مرجعی به نخستین عدد را در متغیر <code>largest</code> می‌گذاریم. سپس اعداد فهرست را پیمایش می‌کنیم. اگر عدد فعلی از عددی که <code>largest</code> به آن اشاره می‌کند بزرگ‌تر باشد، مرجع ذخیره‌شده در <code>largest</code> را عوض می‌کنیم. اگر عدد فعلی کوچک‌تر از بزرگ‌ترین عددی باشد که تا آن لحظه دیده‌ایم یا با آن برابر باشد، متغیر را تغییر نمی‌دهیم و به عدد بعدی می‌رویم. پس از بررسی همهٔ اعداد، <code>largest</code> باید به بزرگ‌ترین عدد، یعنی ۱۰۰، اشاره کند.</p>
+<p>حالا می‌خواهیم بزرگ‌ترین عدد را در دو فهرست متفاوت پیدا کنیم. یک راه این است که کد قطعه‌کد ۱۰-۱ را تکرار کنیم و همان منطق را در دو جای برنامه به کار ببریم، همان‌طور که در قطعه‌کد ۱۰-۲ می‌بینید.</p>
 <figure class="listing" id="listing-10-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -239,11 +217,11 @@
 
     println!("The largest number is {largest}");
 }</code></pre></pre>
-<figcaption><a href="#listing-10-2">Listing 10-2</a>: کدی برای یافتن بزرگ‌ترین عدد در <em>دو</em> لیست اعداد</figcaption>
+<figcaption><a href="#listing-10-2">Listing 10-2</a>: یافتن بزرگ‌ترین عدد در هر یک از دو فهرست</figcaption>
 </figure>
-<p>اگرچه این کد کار می‌کند، تکرار کد خسته‌کننده و مستعد خطاست. همچنین وقتی بخواهیم کد را تغییر دهیم، باید به یاد داشته باشیم که آن را در مکان‌های مختلف به‌روزرسانی کنیم.</p>
-<p>برای حذف این تکرار، یک انتزاع ایجاد خواهیم کرد با تعریف یک تابع که روی هر لیستی از اعداد صحیح که به عنوان پارامتر پاس داده می‌شود عمل می‌کند. این راه‌حل کد ما را واضح‌تر می‌کند و به ما اجازه می‌دهد مفهوم یافتن بزرگ‌ترین عدد در یک لیست را به صورت انتزاعی بیان کنیم.</p>
-<p>در لیست ۱۰-۳، کدی که بزرگ‌ترین عدد را پیدا می‌کند در تابعی به نام <code>largest</code> استخراج می‌کنیم. سپس این تابع را فراخوانی می‌کنیم تا بزرگ‌ترین عدد را در دو لیست از لیست ۱۰-۲ پیدا کنیم. همچنین می‌توانیم از این تابع روی هر لیست دیگری از مقادیر <code>i32</code> که ممکن است در آینده داشته باشیم استفاده کنیم.</p>
+<p>این کد کار می‌کند، اما تکرار کد وقت‌گیر است و احتمال خطا را بالا می‌برد. هر بار هم که بخواهیم آن را تغییر دهیم، باید یادمان باشد همهٔ نسخه‌ها را به‌روز کنیم.</p>
+<p>برای حذف تکرار، تابعی تعریف می‌کنیم که روی هر فهرست اعداد صحیحی که به آن می‌دهیم کار کند. با این انتزاع، کد خواناتر می‌شود و می‌توانیم مفهوم یافتن بزرگ‌ترین عدد را مستقل از فهرست مشخص بیان کنیم.</p>
+<p>در قطعه‌کد ۱۰-۳، منطق یافتن بزرگ‌ترین عدد را به تابعی به نام <code>largest</code> منتقل می‌کنیم. سپس تابع را برای یافتن بزرگ‌ترین عدد در هر یک از دو فهرست قطعه‌کد ۱۰-۲ فراخوانی می‌کنیم. در آینده می‌توانیم همین تابع را برای هر فهرست دیگری از مقادیر <code>i32</code> هم به کار ببریم.</p>
 <figure class="listing" id="listing-10-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn largest(list: &amp;[i32]) -&gt; &amp;i32 {
@@ -271,17 +249,17 @@ fn main() {
     println!("The largest number is {result}");
 <span class="boring">    assert_eq!(*result, 6000);
 </span>}</code></pre></pre>
-<figcaption><a href="#listing-10-3">Listing 10-3</a>: کد انتزاعی برای یافتن بزرگ‌ترین عدد در دو لیست</figcaption>
+<figcaption><a href="#listing-10-3">Listing 10-3</a>: استخراج تابعی برای یافتن بزرگ‌ترین عدد در هر فهرست</figcaption>
 </figure>
-<p>تابع <code>largest</code> یک پارامتر به نام <code>list</code> دارد که نمایانگر هر بخش مشخصی از مقادیر <code>i32</code> است که ممکن است به تابع پاس دهیم. در نتیجه، وقتی تابع را فراخوانی می‌کنیم، کد روی مقادیر مشخصی که پاس می‌دهیم اجرا می‌شود.</p>
-<p>به طور خلاصه، مراحل زیر را برای تغییر کد از لیست ۱۰-۲ به لیست ۱۰-۳ طی کردیم:</p>
+<p>تابع <code>largest</code> پارامتری به نام <code>list</code> دارد که نمایندهٔ هر برش مشخصی از مقادیر <code>i32</code> است که به تابع می‌دهیم. هنگام فراخوانی تابع، کد روی همان مقادیری اجرا می‌شود که به آن داده‌ایم.</p>
+<p>برای تبدیل قطعه‌کد ۱۰-۲ به ۱۰-۳، این مراحل را طی کردیم:</p>
 <ol>
-<li>کد تکراری را شناسایی کنید.</li>
-<li>کد تکراری را به بدنه یک تابع استخراج کرده و ورودی‌ها و مقادیر بازگشتی آن کد را در امضای تابع مشخص کنید.</li>
-<li>دو نمونه از کد تکراری را به جای آن با فراخوانی تابع به‌روزرسانی کنید.</li>
+<li>کد تکراری را پیدا کردیم.</li>
+<li>آن را به بدنهٔ تابع منتقل کردیم و ورودی‌ها و مقادیر بازگشتی را در امضای تابع مشخص کردیم.</li>
+<li>هر دو نسخهٔ کد تکراری را با فراخوانی تابع جایگزین کردیم.</li>
 </ol>
-<p>در مرحله بعد، از همین مراحل با جنریک‌ها برای کاهش تکرار کد استفاده خواهیم کرد. همانطور که بدنه تابع می‌تواند روی یک <code>list</code> انتزاعی به جای مقادیر مشخص عمل کند، جنریک‌ها به کد اجازه می‌دهند که روی انواع انتزاعی عمل کند.</p>
-<p>برای مثال، فرض کنید دو تابع داشتیم: یکی که بزرگ‌ترین مورد را در یک بخش از مقادیر <code>i32</code> پیدا می‌کند و دیگری که بزرگ‌ترین مورد را در یک بخش از مقادیر <code>char</code> پیدا می‌کند. چگونه می‌توانیم این تکرار را حذف کنیم؟ بیایید پیدا کنیم!</p>
+<p>در ادامه همین مراحل را با جنریک‌ها برای کاهش تکرار به کار می‌بریم. همان‌طور که بدنهٔ تابع می‌تواند با پارامتر انتزاعیِ <code>list</code> کار کند و به مقادیر مشخص وابسته نباشد، جنریک‌ها هم به کد اجازه می‌دهند با انواع انتزاعی کار کند.</p>
+<p>فرض کنید دو تابع داریم که یکی بزرگ‌ترین عضو برشی از مقادیر <code>i32</code> و دیگری بزرگ‌ترین عضو برشی از مقادیر <code>char</code> را پیدا می‌کند. چطور تکرار میان این دو تابع را حذف می‌کنیم؟ در بخش بعد می‌بینیم.</p>
 
                     </main>
 
@@ -312,22 +290,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -346,7 +308,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

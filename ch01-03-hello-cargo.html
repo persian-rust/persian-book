@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -184,25 +161,49 @@
                 <div id="content" class="content">
                     <main>
                         <h2 id="سلام-cargo"><a class="header" href="#سلام-cargo">سلام، Cargo!</a></h2>
-<p>Cargo سیستم ساخت و مدیر بسته‌های Rust است. بیشتر Rustacean ها از این ابزار برای مدیریت پروژه‌های Rust خود استفاده می‌کنند زیرا Cargo بسیاری از وظایف را برای شما انجام می‌دهد، مانند ساختن کد شما، دانلود کتابخانه‌هایی که کد شما به آن‌ها وابسته است، و ساختن آن کتابخانه‌ها. (ما به کتابخانه‌هایی که کد شما به آن‌ها نیاز دارد <em>وابستگی‌ها</em> می‌گوییم.)</p>
-<p>ساده‌ترین برنامه‌های Rust، مانند برنامه‌ای که تا کنون نوشته‌ایم، هیچ وابستگی‌ای ندارند. اگر پروژه “Hello, world!” را با Cargo می‌ساختیم، فقط از بخشی از Cargo استفاده می‌کرد که مسئول ساختن کد شما است. هنگامی که برنامه‌های پیچیده‌تری در Rust بنویسید، وابستگی‌ها را اضافه خواهید کرد و اگر پروژه‌ای را با استفاده از Cargo شروع کنید، اضافه کردن وابستگی‌ها بسیار راحت‌تر خواهد بود.</p>
-<p>به دلیل اینکه اکثریت عظیم پروژه‌های Rust از Cargo استفاده می‌کنند، بقیه این کتاب فرض می‌کند که شما نیز از Cargo استفاده می‌کنید. Cargo با Rust نصب می‌شود اگر از نصب‌کننده‌های رسمی که در بخش
-[“نصب”][installation]<!-- ignore --> بحث شده‌اند استفاده کرده باشید. اگر Rust را از طریق روش‌های دیگری نصب کرده‌اید، بررسی کنید که آیا Cargo نصب شده است یا نه با وارد کردن دستور زیر در ترمینال خود:</p>
+<p>Cargo سامانهٔ ساخت و مدیر بستهٔ Rust است. بیشتر برنامه‌نویسان Rust
+پروژه‌هایشان را با Cargo مدیریت می‌کنند، چون کارهای بسیاری از جمله
+ساخت کد، دریافت کتابخانه‌های مورد نیاز و ساخت آن کتابخانه‌ها را انجام
+می‌دهد. به کتابخانه‌هایی که کد به آن‌ها نیاز دارد <em>وابستگی</em> می‌گوییم.</p>
+<p>ساده‌ترین برنامه‌های Rust، مانند برنامه‌ای که تا اینجا نوشته‌ایم،
+وابستگی ندارند. اگر پروژهٔ «Hello, world!» را با Cargo ساخته بودیم،
+فقط از بخش ساخت کد استفاده می‌کردیم. با نوشتن برنامه‌های پیچیده‌تر
+به وابستگی‌ها نیاز پیدا می‌کنید و اگر پروژه را با Cargo آغاز کنید،
+افزودن آن‌ها بسیار آسان‌تر خواهد بود.</p>
+<p>چون بیشتر پروژه‌های Rust از Cargo استفاده می‌کنند، در ادامهٔ کتاب
+فرض می‌کنیم شما هم Cargo را به کار می‌برید. اگر از نصب‌کننده‌های رسمی
+معرفی‌شده در بخش <a href="ch01-01-installation.html#installation">«نصب»</a><!-- ignore --> استفاده کرده‌اید،
+Cargo همراه Rust نصب شده است. اگر Rust را به روش دیگری نصب کرده‌اید،
+برای بررسی نصب Cargo دستور زیر را در ترمینال اجرا کنید.</p>
 <pre><code class="language-console">$ cargo --version
 </code></pre>
-<p>اگر شماره نسخه‌ای مشاهده کردید، آن را دارید! اگر خطای <code>command not found</code> را دیدید، به مستندات روش نصب خود مراجعه کنید تا نحوه نصب جداگانه Cargo را پیدا کنید.</p>
+<p>اگر شمارهٔ نسخه را دیدید، Cargo نصب شده است. اگر خطایی مانند
+<code>command not found</code> دریافت کردید، به مستندات روش نصب خود مراجعه
+کنید تا ببینید چطور می‌توانید Cargo را جداگانه نصب کنید.</p>
 <h3 id="ایجاد-یک-پروژه-با-cargo"><a class="header" href="#ایجاد-یک-پروژه-با-cargo">ایجاد یک پروژه با Cargo</a></h3>
-<p>بیایید یک پروژه جدید با استفاده از Cargo بسازیم و ببینیم چگونه از پروژه اولیه “Hello, world!” ما متفاوت است. به دایرکتوری <em>projects</em> خود بروید (یا هر جایی که تصمیم گرفته‌اید کد خود را ذخیره کنید). سپس، در هر سیستم‌عاملی، دستور زیر را وارد کنید:</p>
+<p>پروژهٔ تازه‌ای با Cargo می‌سازیم تا تفاوت آن را با پروژهٔ نخست
+«Hello, world!» ببینیم. به پوشهٔ <em>projects</em> یا پوشه‌ای که برای
+نگه‌داری کد انتخاب کرده‌اید برگردید. سپس در هر سیستم‌عاملی این دو
+دستور را اجرا کنید.</p>
 <pre><code class="language-console">$ cargo new hello_cargo
 $ cd hello_cargo
 </code></pre>
-<p>دستور اول یک دایرکتوری جدید به نام <em>hello_cargo</em> ایجاد می‌کند و پروژه‌ای به همین نام ایجاد می‌کند. ما پروژه خود را <em>hello_cargo</em> نام‌گذاری کرده‌ایم و Cargo فایل‌های خود را در دایرکتوری به همین نام ایجاد می‌کند.</p>
-<p>به دایرکتوری <em>hello_cargo</em> بروید و فایل‌ها را لیست کنید. خواهید دید که Cargo دو فایل و یک دایرکتوری برای ما ایجاد کرده است: یک فایل <em>Cargo.toml</em> و یک دایرکتوری <em>src</em> که داخل آن یک فایل <em>main.rs</em> است.</p>
-<p>همچنین یک مخزن Git جدید به همراه یک فایل <em>.gitignore</em> ایجاد شده است. فایل‌های Git در صورتی که دستور <code>cargo new</code> را در یک مخزن Git موجود اجرا کنید، ایجاد نمی‌شوند؛ می‌توانید این رفتار را با استفاده از <code>cargo new --vcs=git</code> لغو کنید.</p>
+<p>دستور نخست پوشه و پروژه‌ای به نام <em>hello_cargo</em> می‌سازد. نام پروژه را
+<em>hello_cargo</em> گذاشته‌ایم و Cargo فایل‌های پروژه را در پوشه‌ای به همین
+نام قرار می‌دهد.</p>
+<p>در پوشهٔ <em>hello_cargo</em>، فهرست فایل‌ها را ببینید. Cargo دو فایل و یک
+پوشه ساخته است: فایل <em>Cargo.toml</em>، پوشهٔ <em>src</em> و فایل <em>main.rs</em> درون آن.</p>
+<p>Cargo یک مخزن Git تازه و فایل <em>.gitignore</em> نیز ایجاد کرده است. اگر
+<code>cargo new</code> را درون مخزن Git موجود اجرا کنید، فایل‌های Git ساخته
+نمی‌شوند. با <code>cargo new --vcs=git</code> می‌توانید این رفتار را تغییر دهید.</p>
 <blockquote>
-<p>نکته: Git یک سیستم کنترل نسخه رایج است. شما می‌توانید دستور <code>cargo new</code> را تغییر دهید تا از سیستم کنترل نسخه‌ای متفاوت یا هیچ سیستم کنترل نسخه‌ای استفاده کند با استفاده از پرچم <code>--vcs</code>. برای دیدن گزینه‌های موجود، دستور <code>cargo new --help</code> را اجرا کنید.</p>
+<p>نکته: Git سامانهٔ رایجی برای کنترل نسخه است. با گزینهٔ <code>--vcs</code>
+می‌توانید از <code>cargo new</code> بخواهید سامانهٔ دیگری برای کنترل نسخه
+انتخاب کند یا اصلاً از کنترل نسخه استفاده نکند. برای دیدن گزینه‌های
+موجود، دستور <code>cargo new --help</code> را اجرا کنید.</p>
 </blockquote>
-<p>فایل <em>Cargo.toml</em> را در ویرایشگر متن دلخواه خود باز کنید. این فایل باید مشابه کدی باشد که در فهرست 1-2 آمده است.</p>
+<p>فایل <em>Cargo.toml</em> را در ویرایشگر دلخواهتان باز کنید. محتوای فایل باید
+شبیه مثال ۱-۲ باشد.</p>
 <figure class="listing" id="listing-1-2">
 <span class="file-name">Filename: Cargo.toml</span>
 <pre><code class="language-toml">[package]
@@ -212,80 +213,142 @@ edition = "2024"
 
 [dependencies]
 </code></pre>
-<figcaption><a href="#listing-1-2">Listing 1-2</a>: محتویات <em>Cargo.toml</em> که توسط <code>cargo new</code> ایجاد شده است</figcaption>
+<figcaption><a href="#listing-1-2">Listing 1-2</a>: محتوای فایل <em>Cargo.toml</em> که دستور <code>cargo new</code> ساخته است</figcaption>
 </figure>
-<p>این فایل در فرمت [<em>TOML</em>][toml]<!-- ignore --> (<em>زبان ساده و آشکار تام</em>) است که فرمت پیکربندی Cargo است.</p>
-<p>خط اول، <code>[package]</code>، یک عنوان بخش است که نشان می‌دهد بیانیه‌های بعدی در حال پیکربندی یک بسته هستند. همانطور که اطلاعات بیشتری به این فایل اضافه می‌کنیم، بخش‌های دیگری را اضافه خواهیم کرد.</p>
-<p>سه خط بعدی اطلاعات پیکربندی‌ای را تنظیم می‌کنند که Cargo برای کامپایل برنامه شما به آن‌ها نیاز دارد: نام، نسخه و نسخه‌ای از Rust که باید استفاده شود. در مورد کلید <code>edition</code> در [ضمیمه ه][appendix-e]<!-- ignore --> صحبت خواهیم کرد.</p>
-<p>آخرین خط، <code>[dependencies]</code>، شروع یک بخش است که شما باید وابستگی‌های پروژه خود را در آن ذکر کنید. در Rust، بسته‌های کد به نام <em>کرِیت‌ها</em> شناخته می‌شوند. برای این پروژه نیازی به کرِیت‌های دیگر نداریم، اما در پروژه اول فصل 2 به آن‌ها نیاز خواهیم داشت، بنابراین در آن زمان از این بخش وابستگی‌ها استفاده خواهیم کرد.</p>
-<p>حالا فایل <em>src/main.rs</em> را باز کنید و نگاهی بیندازید:</p>
+<p>Cargo از قالب <a href="https://toml.io"><em>TOML</em></a><!-- ignore --> (مخفف <em>Tom’s Obvious,
+Minimal Language</em>) برای پیکربندی استفاده می‌کند.</p>
+<p>خط نخست، <code>[package]</code>، سرآغاز بخشی است که تنظیمات یک بسته را مشخص
+می‌کند. با افزودن اطلاعات بیشتر به این فایل، بخش‌های دیگری هم به
+آن اضافه می‌کنیم.</p>
+<p>سه خط بعدی تنظیماتی را مشخص می‌کنند که Cargo برای کامپایل برنامه
+نیاز دارد: نام و نسخهٔ بسته و نگارش Rust. در <a href="appendix-05-editions.html">ضمیمهٔ هـ</a><!--
+ignore --> دربارهٔ کلید <code>edition</code> صحبت می‌کنیم.</p>
+<p>خط آخر، <code>[dependencies]</code>، آغاز بخشی است که وابستگی‌های پروژه را در
+آن فهرست می‌کنید. در Rust، به بسته‌های کد <em>crate</em> می‌گوییم. این پروژه
+به crate دیگری نیاز ندارد، اما پروژهٔ نخست فصل ۲ به crateهای دیگری
+نیاز دارد و آن‌جا از این بخش استفاده می‌کنیم.</p>
+<p>حالا فایل <em>src/main.rs</em> را باز کنید.</p>
 <p><span class="filename">Filename: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     println!("Hello, world!");
 }</code></pre></pre>
-<p>Cargo یک برنامه “Hello, world!” برای شما ایجاد کرده است، درست مانند برنامه‌ای که در فهرست 1-1 نوشتیم! تا کنون، تفاوت‌های بین پروژه ما و پروژه‌ای که Cargo ایجاد کرده این است که Cargo کد را در دایرکتوری <em>src</em> قرار داده و ما یک فایل پیکربندی <em>Cargo.toml</em> در دایرکتوری بالای پروژه داریم.</p>
-<p>Cargo انتظار دارد که فایل‌های منبع شما داخل دایرکتوری <em>src</em> قرار داشته باشند. دایرکتوری بالای پروژه فقط برای فایل‌های README، اطلاعات مجوز، فایل‌های پیکربندی و هر چیز دیگری که مربوط به کد شما نباشد، استفاده می‌شود. استفاده از Cargo به شما کمک می‌کند پروژه‌هایتان را سازماندهی کنید. برای هر چیز جایی وجود دارد و همه چیز در جای خود قرار دارد.</p>
-<p>اگر پروژه‌ای شروع کرده‌اید که از Cargo استفاده نمی‌کند، همانطور که در پروژه “Hello, world!” انجام دادیم، می‌توانید آن را به پروژه‌ای که از Cargo استفاده می‌کند تبدیل کنید. کد پروژه را به دایرکتوری <em>src</em> منتقل کرده و یک فایل <em>Cargo.toml</em> مناسب ایجاد کنید. یکی از راه‌های آسان برای به‌دست آوردن آن فایل <em>Cargo.toml</em> این است که دستور <code>cargo init</code> را اجرا کنید که به‌طور خودکار آن را برای شما ایجاد می‌کند.</p>
+<p>Cargo برنامه‌ای درست مانند «Hello, world!» در مثال ۱-۱ ساخته است.
+تفاوت تا اینجا این است که Cargo کد را در پوشهٔ <em>src</em> قرار داده و
+فایل پیکربندی <em>Cargo.toml</em> را در پوشهٔ اصلی پروژه ساخته است.</p>
+<p>Cargo انتظار دارد فایل‌های منبع در پوشهٔ <em>src</em> باشند. پوشهٔ اصلی
+پروژه جای فایل‌های README، اطلاعات مجوز، فایل‌های پیکربندی و دیگر
+فایل‌هایی است که بخشی از کد نیستند. با Cargo هر نوع فایل جای مشخصی
+دارد و سازمان‌دهی پروژه آسان‌تر می‌شود.</p>
+<p>اگر پروژه‌ای را بدون Cargo آغاز کرده‌اید، مانند پروژهٔ نخست
+«Hello, world!»، می‌توانید آن را به پروژه‌ای تحت مدیریت Cargo تبدیل
+کنید. کد را به پوشهٔ <em>src</em> منتقل کنید و فایل <em>Cargo.toml</em> مناسبی
+بسازید. راهی ساده برای ساخت خودکار این فایل اجرای دستور <code>cargo init</code>
+است.</p>
 <h3 id="ساخت-و-اجرای-پروژه-با-cargo"><a class="header" href="#ساخت-و-اجرای-پروژه-با-cargo">ساخت و اجرای پروژه با Cargo</a></h3>
-<p>حالا بیایید ببینیم که چه تفاوتی در زمانی که برنامه “Hello, world!” را با Cargo می‌سازیم و اجرا می‌کنیم وجود دارد! از دایرکتوری <em>hello_cargo</em> خود، پروژه را با وارد کردن دستور زیر بسازید:</p>
+<p>حالا تفاوت ساخت و اجرای «Hello, world!» با Cargo را بررسی می‌کنیم.
+در پوشهٔ <em>hello_cargo</em>، پروژه را با دستور زیر بسازید.</p>
 <pre><code class="language-console">$ cargo build
    Compiling hello_cargo v0.1.0 (file:///projects/hello_cargo)
     Finished dev [unoptimized + debuginfo] target(s) in 2.85 secs
 </code></pre>
-<p>این دستور یک فایل اجرایی در <em>target/debug/hello_cargo</em> (یا <em>target\debug\hello_cargo.exe</em> در ویندوز) ایجاد می‌کند به جای این که آن را در دایرکتوری فعلی شما قرار دهد. زیرا ساخت پیش‌فرض یک ساخت دیباگ است، Cargo فایل باینری را در دایرکتوری به نام <em>debug</em> قرار می‌دهد. شما می‌توانید فایل اجرایی را با این دستور اجرا کنید:</p>
-<pre><code class="language-console">$ ./target/debug/hello_cargo # یا .\target\debug\hello_cargo.exe در ویندوز
+<p>این دستور فایل اجرایی را در <em>target/debug/hello_cargo</em> (در ویندوز
+<em>target\debug\hello_cargo.exe</em>) می‌سازد. چون نمایهٔ پیش‌فرض برای
+اشکال‌زدایی است، Cargo فایل دودویی را در پوشهٔ <em>debug</em> قرار می‌دهد.
+برای اجرای فایل از دستور زیر استفاده کنید.</p>
+<pre><code class="language-console">$ ./target/debug/hello_cargo # or .\target\debug\hello_cargo.exe on Windows
 Hello, world!
 </code></pre>
-<p>اگر همه چیز درست پیش رفته باشد، <code>Hello, world!</code> باید در ترمینال چاپ شود. اجرای <code>cargo build</code> برای اولین بار همچنین باعث می‌شود که Cargo یک فایل جدید در بالای دایرکتوری ایجاد کند: <em>Cargo.lock</em>. این فایل نسخه‌های دقیق وابستگی‌های پروژه شما را پیگیری می‌کند. چون این پروژه وابستگی ندارد، این فایل کمی خالی است. شما هیچ‌گاه نیازی به تغییر دستی این فایل نخواهید داشت؛ Cargo محتویات آن را برای شما مدیریت می‌کند.</p>
-<p>ما همین حالا پروژه را با دستور <code>cargo build</code> ساختیم و با <code>./target/debug/hello_cargo</code> اجرا کردیم، اما همچنین می‌توانیم از <code>cargo run</code> برای کامپایل کردن کد و سپس اجرای باینری حاصل در یک دستور استفاده کنیم:</p>
+<p>اگر همه‌چیز درست پیش برود، <code>Hello, world!</code> در ترمینال چاپ می‌شود.
+در نخستین اجرای <code>cargo build</code>، Cargo فایل <em>Cargo.lock</em> را هم در
+پوشهٔ اصلی پروژه ایجاد می‌کند. این فایل نسخهٔ دقیق وابستگی‌های پروژه
+را ثبت می‌کند. چون این پروژه وابستگی ندارد، فایل کوتاه است. نیازی
+به ویرایش دستی آن نیست، چون Cargo محتوایش را مدیریت می‌کند.</p>
+<p>پروژه را با <code>cargo build</code> ساختیم و با <code>./target/debug/hello_cargo</code>
+اجرا کردیم. با <code>cargo run</code> می‌توانیم کد را کامپایل کنیم و فایل
+اجرایی حاصل را با همان یک دستور اجرا کنیم.</p>
 <pre><code class="language-console">$ cargo run
     Finished dev [unoptimized + debuginfo] target(s) in 0.0 secs
      Running `target/debug/hello_cargo`
 Hello, world!
 </code></pre>
-<p>استفاده از <code>cargo run</code> راحت‌تر از این است که بخواهید دستور <code>cargo build</code> را اجرا کرده و سپس مسیر کامل به باینری را استفاده کنید، بنابراین بیشتر توسعه‌دهندگان از <code>cargo run</code> استفاده می‌کنند.</p>
-<p>توجه کنید که این بار، خروجی‌ای که نشان دهد Cargo در حال کامپایل کردن <code>hello_cargo</code> است، مشاهده نکردیم. Cargo متوجه شد که فایل‌ها تغییر نکرده‌اند، بنابراین بازسازی نکرد و فقط باینری را اجرا کرد. اگر کد منبع خود را تغییر داده بودید، Cargo ابتدا پروژه را بازسازی می‌کرد و سپس آن را اجرا می‌کرد، و شما این خروجی را می‌دیدید:</p>
+<p>استفاده از <code>cargo run</code> آسان‌تر است، چون لازم نیست ابتدا <code>cargo build</code>
+را اجرا کنید و بعد مسیر کامل فایل اجرایی را وارد کنید. به همین دلیل،
+بیشتر توسعه‌دهندگان از <code>cargo run</code> استفاده می‌کنند.</p>
+<p>این بار Cargo پیامی دربارهٔ کامپایل <code>hello_cargo</code> نمایش نداد. Cargo
+تشخیص داد فایل‌ها تغییری نکرده‌اند و همان فایل اجرایی را اجرا کرد.
+اگر کد منبع را تغییر داده بودید، ابتدا پروژه را دوباره می‌ساخت و
+سپس آن را اجرا می‌کرد. در آن صورت چنین خروجی‌ای می‌دیدید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling hello_cargo v0.1.0 (file:///projects/hello_cargo)
     Finished dev [unoptimized + debuginfo] target(s) in 0.33 secs
      Running `target/debug/hello_cargo`
 Hello, world!
 </code></pre>
-<p>Cargo همچنین یک دستور به نام <code>cargo check</code> را فراهم می‌کند. این دستور کد شما را به سرعت بررسی می‌کند تا مطمئن شود که کامپایل می‌شود اما هیچ اجرایی تولید نمی‌کند:</p>
+<p>Cargo دستور <code>cargo check</code> را هم دارد. این دستور به‌سرعت بررسی
+می‌کند که کد کامپایل می‌شود و فایل اجرایی تولید نمی‌کند.</p>
 <pre><code class="language-console">$ cargo check
    Checking hello_cargo v0.1.0 (file:///projects/hello_cargo)
     Finished dev [unoptimized + debuginfo] target(s) in 0.32 secs
 </code></pre>
-<p>چرا شما به یک فایل اجرایی نیاز ندارید؟ اغلب، <code>cargo check</code> بسیار سریع‌تر از <code>cargo build</code> است زیرا مرحله تولید یک فایل اجرایی را رد می‌کند. اگر شما به طور مداوم در حال بررسی کد خود هستید، استفاده از <code>cargo check</code> سرعت فرایند اطلاع دادن به شما از این که پروژه هنوز کامپایل می‌شود را افزایش می‌دهد! به همین دلیل، بسیاری از Rustaceans به طور دوره‌ای <code>cargo check</code> را در حین نوشتن کد خود اجرا می‌کنند تا مطمئن شوند که پروژه‌شان کامپایل می‌شود. سپس زمانی که آماده استفاده از باینری شدند، از دستور <code>cargo build</code> استفاده می‌کنند.</p>
-<p>بیایید خلاصه‌ای از آنچه که تا به حال در مورد Cargo آموخته‌ایم مرور کنیم:</p>
+<p>چرا ممکن است فایل اجرایی نخواهید؟ <code>cargo check</code> اغلب بسیار سریع‌تر
+از <code>cargo build</code> است، چون مرحلهٔ تولید فایل اجرایی را انجام نمی‌دهد.
+اگر هنگام نوشتن کد مرتب آن را بررسی می‌کنید، این دستور زودتر به شما
+می‌گوید که پروژه همچنان قابل‌کامپایل است. به همین دلیل، بسیاری از
+برنامه‌نویسان Rust هنگام نوشتن کد هر چند وقت یک‌بار <code>cargo check</code> را
+اجرا می‌کنند و وقتی به فایل اجرایی نیاز دارند، <code>cargo build</code> را
+اجرا می‌کنند.</p>
+<p>آنچه تا اینجا دربارهٔ Cargo آموختیم:</p>
 <ul>
-<li>ما می‌توانیم یک پروژه با استفاده از <code>cargo new</code> بسازیم.</li>
-<li>ما می‌توانیم یک پروژه را با استفاده از <code>cargo build</code> بسازیم.</li>
-<li>ما می‌توانیم یک پروژه را با یک مرحله از ساخت و اجرا با استفاده از <code>cargo run</code> بسازیم و اجرا کنیم.</li>
-<li>ما می‌توانیم یک پروژه را بدون تولید باینری برای بررسی خطاها با استفاده از <code>cargo check</code> بسازیم.</li>
-<li>به جای ذخیره نتیجه ساخت در همان دایرکتوری که کد ما قرار دارد، Cargo آن را در دایرکتوری <em>target/debug</em> ذخیره می‌کند.</li>
+<li>با <code>cargo new</code> پروژه‌ای تازه ایجاد می‌کنیم.</li>
+<li>با <code>cargo build</code> پروژه را می‌سازیم.</li>
+<li>با <code>cargo run</code> پروژه را در یک مرحله می‌سازیم و اجرا می‌کنیم.</li>
+<li>با <code>cargo check</code> خطاهای کامپایل را بدون تولید فایل دودویی بررسی می‌کنیم.</li>
+<li>Cargo خروجی ساخت را در پوشهٔ <em>target/debug</em> ذخیره می‌کند و فایل‌های
+منبع در پوشهٔ خود می‌مانند.</li>
 </ul>
-<p>یک مزیت اضافی استفاده از Cargo این است که دستورات آن در همه سیستم‌عامل‌ها یکسان است. بنابراین، از این پس، دیگر دستورالعمل‌های خاصی برای لینوکس و macOS در مقابل ویندوز ارائه نخواهیم کرد.</p>
+<p>مزیت دیگر Cargo این است که دستورهای آن در همهٔ سیستم‌عامل‌ها یکسان‌اند.
+از اینجا به بعد، دستورهای لینوکس و macOS و ویندوز را جداگانه نمی‌آوریم.</p>
 <h3 id="ساخت-برای-انتشار"><a class="header" href="#ساخت-برای-انتشار">ساخت برای انتشار</a></h3>
-<p>وقتی پروژه شما آماده انتشار است، می‌توانید از دستور <code>cargo build --release</code> برای کامپایل کردن آن با بهینه‌سازی‌ها استفاده کنید. این دستور یک فایل اجرایی در دایرکتوری <em>target/release</em> به جای <em>target/debug</em> ایجاد می‌کند. بهینه‌سازی‌ها باعث می‌شوند که کد Rust شما سریع‌تر اجرا شود، اما فعال کردن آن‌ها زمان کامپایل برنامه را طولانی‌تر می‌کند. به همین دلیل، دو پروفایل مختلف وجود دارد: یکی برای توسعه که شما می‌خواهید سریعاً و به دفعات پروژه را بازسازی کنید، و دیگری برای ساختن برنامه نهایی که به کاربر تحویل خواهید داد، که به دفعات بازسازی نمی‌شود و باید سریع‌ترین اجرا را داشته باشد. اگر در حال اندازه‌گیری زمان اجرای کد خود هستید، حتماً از دستور <code>cargo build --release</code> استفاده کنید و با فایل اجرایی در <em>target/release</em> اندازه‌گیری کنید.</p>
-<h3 id="cargo-به-عنوان-یک-کنوانسیون"><a class="header" href="#cargo-به-عنوان-یک-کنوانسیون">Cargo به عنوان یک کنوانسیون</a></h3>
-<p>در پروژه‌های ساده، Cargo نسبت به استفاده از <code>rustc</code> مزیت زیادی ندارد، اما با پیچیده‌تر شدن برنامه‌ها، ارزش خود را نشان می‌دهد. زمانی که برنامه‌ها به چندین فایل نیاز پیدا می‌کنند یا وابستگی دارند، استفاده از Cargo برای هماهنگ کردن فرایند ساخت بسیار راحت‌تر می‌شود.</p>
-<p>حتی اگر پروژه <code>hello_cargo</code> ساده باشد، اکنون از بسیاری از ابزارهای واقعی استفاده می‌کند که در طول مسیر Rust خود به آن‌ها نیاز خواهید داشت. در واقع، برای کار بر روی هر پروژه موجود، می‌توانید از دستورات زیر برای بررسی کد با استفاده از Git، تغییر به دایرکتوری آن پروژه و ساخت آن استفاده کنید:</p>
+<p>وقتی پروژه برای انتشار آماده شد، با <code>cargo build --release</code>
+می‌توانید آن را با بهینه‌سازی کامپایل کنید. این دستور فایل اجرایی را
+به‌جای <em>target/debug</em> در <em>target/release</em> می‌سازد. بهینه‌سازی‌ها کد
+Rust را سریع‌تر می‌کنند، اما زمان کامپایل را افزایش می‌دهند. به همین
+دلیل دو نمایهٔ ساخت داریم: یکی برای توسعه، زمانی که لازم است برنامه
+را بارها و به‌سرعت بسازید، و دیگری برای ساخت برنامهٔ نهایی که به کاربر
+می‌دهید و قرار است با بیشترین سرعت اجرا شود و پی‌درپی ساخته نشود.
+اگر سرعت اجرای کد را می‌سنجید، حتماً <code>cargo build --release</code> را
+اجرا کنید و فایل اجرایی <em>target/release</em> را بسنجید.</p>
+<p><a id="cargo-as-convention"></a>
+<a id="leveraging-cargos-conventions"></a>
+<a id="cargo-به-عنوان-یک-کنوانسیون"></a></p>
+<h3 id="استفاده-از-قراردادهای-cargo"><a class="header" href="#استفاده-از-قراردادهای-cargo">استفاده از قراردادهای Cargo</a></h3>
+<p>در پروژه‌های ساده، استفاده از Cargo در مقایسه با <code>rustc</code> به‌تنهایی
+مزیت چندانی ندارد. با پیچیده‌تر شدن برنامه، مزیت آن آشکار می‌شود.
+اگر برنامه چند فایل یا وابستگی داشته باشد، سپردن هماهنگی ساخت به
+Cargo بسیار آسان‌تر است.</p>
+<p>پروژهٔ <code>hello_cargo</code> ساده است، اما همین حالا هم از بسیاری از ابزارهایی
+استفاده می‌کند که در کار با Rust به آن‌ها نیاز پیدا می‌کنید. برای کار
+روی پروژه‌ای موجود نیز می‌توانید با دستورهای زیر کد را از طریق Git
+دریافت کنید، به پوشهٔ پروژه بروید و آن را بسازید.</p>
 <pre><code class="language-console">$ git clone example.org/someproject
 $ cd someproject
 $ cargo build
 </code></pre>
-<p>برای اطلاعات بیشتر در مورد Cargo، می‌توانید به <a href="https://doc.rust-lang.org/cargo/">مستندات آن</a> مراجعه کنید.</p>
+<p>برای اطلاعات بیشتر دربارهٔ Cargo، <a href="https://doc.rust-lang.org/cargo/">مستندات آن</a> را ببینید.</p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>شما در حال حاضر شروع بسیار خوبی برای سفر خود در Rust دارید! در این فصل، شما یاد گرفته‌اید که چگونه:</p>
+<p>گام‌های نخست کار با Rust را برداشتید. در این فصل یاد گرفتید چگونه:</p>
 <ul>
-<li>آخرین نسخه پایدار Rust را با استفاده از <code>rustup</code> نصب کنید.</li>
-<li>به نسخه جدیدتر Rust بروزرسانی کنید.</li>
-<li>مستندات محلی نصب‌شده را باز کنید.</li>
-<li>یک برنامه “Hello, world!” را با استفاده از <code>rustc</code> مستقیماً بنویسید و اجرا کنید.</li>
-<li>یک پروژه جدید را با استفاده از کنوانسیون‌های Cargo بسازید و اجرا کنید.</li>
+<li>تازه‌ترین نسخهٔ پایدار Rust را با <code>rustup</code> نصب کنید.</li>
+<li>Rust را به نسخه‌ای جدیدتر به‌روزرسانی کنید.</li>
+<li>مستندات نصب‌شده روی رایانه را باز کنید.</li>
+<li>برنامهٔ «Hello, world!» را بنویسید و آن را مستقیماً با <code>rustc</code> کامپایل
+و سپس اجرا کنید.</li>
+<li>با پیروی از قراردادهای Cargo، پروژه‌ای تازه بسازید و اجرا کنید.</li>
 </ul>
-<p>این زمان بسیار خوبی است که برنامه‌ای بزرگتر بسازید تا با خواندن و نوشتن کد Rust بیشتر آشنا شوید. بنابراین، در فصل 2، یک برنامه بازی حدس زدن خواهیم ساخت. اگر ترجیح می‌دهید ابتدا یاد بگیرید که مفاهیم برنامه‌نویسی رایج در Rust چگونه کار می‌کنند، فصل 3 را مطالعه کنید و سپس به فصل 2 بازگردید.</p>
+<p>اکنون می‌توانید برنامهٔ مفصل‌تری بنویسید تا به خواندن و نوشتن کد Rust
+عادت کنید. در فصل ۲ یک بازی حدس عدد می‌سازیم. اگر ترجیح می‌دهید ابتدا
+با مفاهیم رایج برنامه‌نویسی در Rust آشنا شوید، فصل ۳ را بخوانید و
+سپس به فصل ۲ برگردید.</p>
 
                     </main>
 
@@ -316,22 +379,6 @@ $ cargo build
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -350,7 +397,6 @@ $ cargo build
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

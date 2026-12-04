@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,15 +160,18 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="سازماندهی-تستها"><a class="header" href="#سازماندهی-تستها">سازماندهی تست‌ها</a></h2>
-<p>همانطور که در ابتدای فصل ذکر شد، تست‌نویسی یک رشته پیچیده است، و افراد مختلف از اصطلاحات و سازماندهی متفاوتی استفاده می‌کنند. جامعه Rust تست‌ها را به دو دسته اصلی تقسیم می‌کند: تست‌های واحد و تست‌های یکپارچه. <em>تست‌های واحد</em> کوچک و متمرکزتر هستند، یک ماژول را به طور جداگانه در یک زمان تست می‌کنند و می‌توانند رابط‌های خصوصی را تست کنند. <em>تست‌های یکپارچه</em> کاملاً خارجی نسبت به کتابخانه شما هستند و از کد شما همانطور که هر کد خارجی دیگری استفاده می‌کند، تنها از طریق رابط عمومی استفاده می‌کنند و ممکن است چندین ماژول را در هر تست بررسی کنند.</p>
-<p>نوشتن هر دو نوع تست برای اطمینان از اینکه قطعات کتابخانه شما به صورت جداگانه و با هم کار می‌کنند، مهم است.</p>
-<h3 id="تستهای-واحد"><a class="header" href="#تستهای-واحد">تست‌های واحد</a></h3>
-<p>هدف تست‌های واحد این است که هر واحد کد را به طور جداگانه از سایر کدها تست کنند تا به سرعت مشخص شود که کد کجا به درستی کار می‌کند و کجا نه. تست‌های واحد را در دایرکتوری <em>src</em> در هر فایل با کدی که تست می‌کنند قرار می‌دهید. کنوانسیون این است که یک ماژول به نام <code>tests</code> در هر فایل ایجاد کنید تا توابع تست را در آن قرار دهید و ماژول را با <code>cfg(test)</code> حاشیه‌نویسی کنید.</p>
-<h4 id="ماژول-تستها-و-cfgtest"><a class="header" href="#ماژول-تستها-و-cfgtest">ماژول تست‌ها و <code>#[cfg(test)]</code></a></h4>
-<p>حاشیه‌نویسی <code>#[cfg(test)]</code> روی ماژول <code>tests</code> به Rust می‌گوید که کد تست فقط وقتی که <code>cargo test</code> اجرا شود کامپایل و اجرا شود، نه وقتی که <code>cargo build</code> اجرا شود. این باعث صرفه‌جویی در زمان کامپایل وقتی فقط می‌خواهید کتابخانه را بسازید می‌شود و فضای کمتری در نتیجه کامپایل‌شده می‌گیرد زیرا تست‌ها شامل نمی‌شوند. مشاهده خواهید کرد که چون تست‌های یکپارچه در یک دایرکتوری جداگانه قرار می‌گیرند، نیازی به حاشیه‌نویسی <code>#[cfg(test)]</code> ندارند. با این حال، چون تست‌های واحد در همان فایل‌هایی که کد قرار دارد قرار می‌گیرند، از <code>#[cfg(test)]</code> استفاده می‌کنید تا مشخص کنید که نباید در نتیجه کامپایل‌شده قرار گیرند.</p>
-<p>به یاد بیاورید وقتی پروژه جدید <code>adder</code> را در بخش اول این فصل تولید کردیم، Cargo این کد را برای ما تولید کرد:</p>
-<p><span class="filename">Filename: src/lib.rs</span></p>
+                        <p><a id="test-organization"></a></p>
+<h2 id="سازماندهی-آزمونها"><a class="header" href="#سازماندهی-آزمونها">سازمان‌دهی آزمون‌ها</a></h2>
+<p>همان‌طور که در آغاز فصل گفتیم، آزمون‌نویسی حوزه‌ای پیچیده است و افراد مختلف اصطلاحات و شیوه‌های سازمان‌دهی متفاوتی به کار می‌برند. جامعهٔ راست معمولاً آزمون‌ها را به دو دستهٔ اصلی تقسیم می‌کند. <em>آزمون‌های واحد</em> کوچک و متمرکزند، هر بار یک ماژول را جداگانه می‌آزمایند و می‌توانند رابط‌های خصوصی را هم بررسی کنند. <em>آزمون‌های یکپارچگی</em> بیرون از کتابخانه قرار دارند و مانند هر کد بیرونی دیگری فقط از رابط عمومی کتابخانه استفاده می‌کنند. هر آزمون یکپارچگی می‌تواند چند ماژول را درگیر کند.</p>
+<p>هر دو نوع آزمون اهمیت دارند، چون به ما اطمینان می‌دهند بخش‌های کتابخانه هم جداگانه و هم در کنار هم مطابق انتظار کار می‌کنند.</p>
+<p><a id="unit-tests"></a></p>
+<h3 id="آزمونهای-واحد"><a class="header" href="#آزمونهای-واحد">آزمون‌های واحد</a></h3>
+<p>هدف آزمون واحد بررسی هر واحد کد جدا از بقیهٔ کد است تا به‌سرعت مشخص شود کدام بخش مطابق انتظار کار می‌کند و کدام بخش مشکل دارد. آزمون واحد را در پوشهٔ <em>src</em> و در همان فایلی قرار می‌دهیم که کدِ تحت آزمون در آن است. رسم بر این است که توابع آزمون را در ماژولی به نام <code>tests</code> قرار دهیم و ماژول را با <code>cfg(test)</code> علامت‌گذاری کنیم.</p>
+<p><a id="the-tests-module-and-cfgtest"></a></p>
+<h4 id="ماژول-tests-و-cfgtest"><a class="header" href="#ماژول-tests-و-cfgtest">ماژول <code>tests</code> و <code>#[cfg(test)]</code></a></h4>
+<p>صفت <code>#[cfg(test)]</code> روی ماژول <code>tests</code> به راست می‌گوید این ماژول را هنگام ساخت در حالت آزمون در نظر بگیرد. با <code>cargo test</code> کد آزمون کامپایل و اجرا می‌شود و در ساخت عادی با <code>cargo build</code> وارد محصول کامپایل نمی‌شود. به این ترتیب ساخت کتابخانه زمان کمتری می‌برد و محصول کامپایل فضای کمتری می‌گیرد. آزمون‌های یکپارچگی در پوشه‌ای جداگانه‌اند و به این صفت نیاز ندارند. آزمون‌های واحد کنار کدی هستند که می‌آزمایند، پس با <code>#[cfg(test)]</code> آن‌ها را از ساخت عادی کنار می‌گذاریم.</p>
+<p>وقتی در ابتدای فصل پروژهٔ <code>adder</code> را ساختیم، کارگو این کد را تولید کرد:</p>
+<p><span class="filename">نام فایل: src/lib.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn add(left: u64, right: u64) -&gt; u64 {
     left + right
 }
@@ -206,9 +186,11 @@ mod tests {
         assert_eq!(result, 4);
     }
 }</code></pre>
-<p>روی ماژول <code>tests</code> که به طور خودکار تولید شده است، ویژگی <code>cfg</code> مخفف <em>پیکربندی</em> است و به Rust می‌گوید که آیتم زیر فقط در صورت وجود یک گزینه پیکربندی مشخص گنجانده شود. در این مورد، گزینه پیکربندی <code>test</code> است، که توسط Rust برای کامپایل و اجرای تست‌ها ارائه می‌شود. با استفاده از ویژگی <code>cfg</code>، Cargo کد تست ما را فقط در صورتی که تست‌ها را به طور فعال با <code>cargo test</code> اجرا کنیم، کامپایل می‌کند. این شامل هر تابع کمکی که ممکن است در این ماژول باشد نیز می‌شود، علاوه بر توابعی که با <code>#[test]</code> حاشیه‌نویسی شده‌اند.</p>
-<h4 id="تست-توابع-خصوصی"><a class="header" href="#تست-توابع-خصوصی">تست توابع خصوصی</a></h4>
-<p>در جامعه تست‌نویسی بحث‌هایی درباره اینکه آیا توابع خصوصی باید مستقیماً تست شوند یا نه وجود دارد، و برخی زبان‌ها تست کردن توابع خصوصی را دشوار یا غیرممکن می‌کنند. صرف نظر از اینکه از کدام ایدئولوژی تست‌نویسی پیروی می‌کنید، قوانین خصوصی‌سازی Rust به شما اجازه می‌دهند توابع خصوصی را تست کنید. کدی که در لیست ۱۱-۱۲ با تابع خصوصی <code>internal_adder</code> ارائه شده است را در نظر بگیرید.</p>
+<p>صفت <code>cfg</code> کوتاه‌شدهٔ <em>configuration</em> است و مشخص می‌کند عضو بعدی فقط با برقرار بودن شرط پیکربندی وارد کامپایل شود. در اینجا شرط <code>test</code> است که راست آن را در حالت ساخت آزمون برقرار می‌کند. هنگام اجرای <code>cargo test</code>، این شرط کل ماژول را وارد کامپایل می‌کند، از جمله توابع کمکی ماژول و توابعی که صفت <code>#[test]</code> دارند.</p>
+<p><a id="testing-private-functions"></a>
+<a id="private-function-tests"></a></p>
+<h4 id="آزمودن-توابع-خصوصی"><a class="header" href="#آزمودن-توابع-خصوصی">آزمودن توابع خصوصی</a></h4>
+<p>در جامعهٔ آزمون‌نویسی دربارهٔ آزمودن مستقیم توابع خصوصی اختلاف نظر هست. بعضی زبان‌ها این کار را دشوار یا ناممکن می‌کنند. در راست، قواعد حریم خصوصی ماژول‌ها اجازه می‌دهند توابع خصوصی را بیازمایید. به تابع خصوصی <code>internal_adder</code> در قطعه‌کد ۱۱-۱۲ نگاه کنید.</p>
 <figure class="listing" id="listing-11-12">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub fn add_two(a: u64) -&gt; u64 {
@@ -229,20 +211,16 @@ mod tests {
         assert_eq!(result, 4);
     }
 }</code></pre>
-<figcaption><a href="#listing-11-12">Listing 11-12</a>: تست یک تابع خصوصی</figcaption>
+<figcaption><a href="#listing-11-12">Listing 11-12</a>: آزمودن تابعی خصوصی</figcaption>
 </figure>
-<p>توجه داشته باشید که تابع <code>internal_adder</code> به‌صورت <code>pub</code> علامت‌گذاری نشده است.<br />
-تست‌ها فقط کد Rust هستند و ماژول <code>tests</code> نیز یک ماژول عادی دیگر است.<br />
-همان‌طور که در بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">“مسیرها برای ارجاع به یک آیتم در درخت ماژول”</a><!-- ignore --> بحث کردیم،<br />
-آیتم‌های ماژول‌های فرزند می‌توانند از آیتم‌های ماژول‌های والد خود استفاده کنند.<br />
-در این تست، با استفاده از <code>use super::*</code> تمام آیتم‌های ماژول والد <code>tests</code> وارد حوزه می‌شوند،<br />
-و سپس تست می‌تواند تابع <code>internal_adder</code> را فراخوانی کند.<br />
-اگر فکر می‌کنید توابع خصوصی نباید تست شوند، در Rust هیچ اجباری برای انجام این کار وجود ندارد.</p>
-<h3 id="تستهای-یکپارچه"><a class="header" href="#تستهای-یکپارچه">تست‌های یکپارچه</a></h3>
-<p>در Rust، تست‌های یکپارچه کاملاً خارجی نسبت به کتابخانه شما هستند. آن‌ها از کتابخانه شما همانطور که هر کد دیگری استفاده می‌کند استفاده می‌کنند، که به این معنی است که فقط می‌توانند توابعی را که بخشی از رابط عمومی کتابخانه شما هستند فراخوانی کنند. هدف آن‌ها این است که بررسی کنند آیا قسمت‌های مختلف کتابخانه شما با یکدیگر به درستی کار می‌کنند یا نه. واحدهای کدی که به تنهایی به درستی کار می‌کنند می‌توانند هنگام یکپارچه‌سازی مشکل داشته باشند، بنابراین پوشش تست کد یکپارچه نیز مهم است. برای ایجاد تست‌های یکپارچه، ابتدا به یک دایرکتوری به نام <em>tests</em> نیاز دارید.</p>
-<h4 id="دایرکتوری-tests"><a class="header" href="#دایرکتوری-tests">دایرکتوری <em>tests</em></a></h4>
-<p>ما یک دایرکتوری به نام <em>tests</em> در سطح بالای دایرکتوری پروژه خود، در کنار <em>src</em> ایجاد می‌کنیم. Cargo می‌داند که باید به دنبال فایل‌های تست یکپارچه در این دایرکتوری بگردد. سپس می‌توانیم به هر تعداد فایل تست که می‌خواهیم ایجاد کنیم، و Cargo هر یک از فایل‌ها را به عنوان یک crate جداگانه کامپایل می‌کند.</p>
-<p>بیایید یک تست یکپارچه ایجاد کنیم. با کدی که هنوز در فایل <em>src/lib.rs</em> از لیست ۱۱-۱۲ قرار دارد، یک دایرکتوری <em>tests</em> ایجاد کنید و یک فایل جدید به نام <em>tests/integration_test.rs</em> بسازید. ساختار دایرکتوری شما باید به این صورت باشد:</p>
+<p>تابع <code>internal_adder</code> با <code>pub</code> علامت‌گذاری نشده است. آزمون‌ها کد عادی راست‌اند و <code>tests</code> هم ماژولی عادی است. همان‌طور که در بخش <a href="ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html">«مسیرهای ارجاع به یک عضو در درخت ماژول‌ها»</a><!-- ignore --> دیدیم، اعضای ماژول فرزند می‌توانند از اعضای ماژول‌های بالادست استفاده کنند. در این آزمون با <code>use super::*</code> اعضای ماژول والد را وارد حوزهٔ <code>tests</code> می‌کنیم تا آزمون بتواند <code>internal_adder</code> را فراخوانی کند. تصمیم دربارهٔ آزمودن توابع خصوصی با شماست.</p>
+<p><a id="integration-tests"></a></p>
+<h3 id="آزمونهای-یکپارچگی"><a class="header" href="#آزمونهای-یکپارچگی">آزمون‌های یکپارچگی</a></h3>
+<p>آزمون‌های یکپارچگی بیرون از کتابخانهٔ شما قرار دارند. مانند هر کد بیرونی دیگری از کتابخانه استفاده می‌کنند و فقط می‌توانند توابع API عمومی آن را فراخوانی کنند. هدفشان بررسی این است که بخش‌های مختلف کتابخانه در کنار هم درست کار کنند. واحدهایی که جداگانه درست عمل می‌کنند ممکن است پس از ترکیب مشکل پیدا کنند، پس پوشش آزمون برای کد یکپارچه نیز اهمیت دارد. برای شروع به پوشهٔ <em>tests</em> نیاز داریم.</p>
+<p><a id="the-tests-directory"></a></p>
+<h4 id="پوشهٔ-tests"><a class="header" href="#پوشهٔ-tests">پوشهٔ <em>tests</em></a></h4>
+<p>پوشهٔ <em>tests</em> را در ریشهٔ پروژه، کنار <em>src</em>، می‌سازیم. کارگو فایل‌های آزمون یکپارچگی را در این پوشه پیدا می‌کند. می‌توانیم هر تعداد فایل آزمون بسازیم و کارگو هر فایل آزمونِ سطح اول را به‌صورت کریتی جداگانه کامپایل می‌کند.</p>
+<p>با حفظ کد قطعه‌کد ۱۱-۱۲ در <em>src/lib.rs</em>، پوشهٔ <em>tests</em> و فایل <em>tests/integration_test.rs</em> را بسازید. ساختار پروژه باید چنین باشد:</p>
 <pre><code class="language-text">adder
 ├── Cargo.lock
 ├── Cargo.toml
@@ -251,7 +229,7 @@ mod tests {
 └── tests
     └── integration_test.rs
 </code></pre>
-<p>کد موجود در لیست ۱۱-۱۳ را در فایل <em>tests/integration_test.rs</em> وارد کنید.</p>
+<p>کد قطعه‌کد ۱۱-۱۳ را در <em>tests/integration_test.rs</em> وارد کنید.</p>
 <figure class="listing" id="listing-11-13">
 <span class="file-name">Filename: tests/integration_test.rs</span>
 <pre><code class="language-rust ignore">use adder::add_two;
@@ -261,10 +239,10 @@ fn it_adds_two() {
     let result = add_two(2);
     assert_eq!(result, 4);
 }</code></pre>
-<figcaption><a href="#listing-11-13">Listing 11-13</a>: یک تست یکپارچه برای تابعی در crate <code>adder</code></figcaption>
+<figcaption><a href="#listing-11-13">Listing 11-13</a>: آزمون یکپارچگی برای تابعی از کریت adder</figcaption>
 </figure>
-<p>هر فایل در دایرکتوری <em>tests</em> یک crate جداگانه است، بنابراین باید کتابخانه خود را به دامنه هر crate تست وارد کنیم. به همین دلیل، در بالای کد <code>use adder::add_two;</code> را اضافه می‌کنیم، که در تست‌های واحد نیازی به آن نداشتیم.</p>
-<p>نیازی نیست هیچ کدی در فایل <em>tests/integration_test.rs</em> را با <code>#[cfg(test)]</code> علامت‌گذاری کنیم. Cargo دایرکتوری <em>tests</em> را به طور خاص مدیریت می‌کند و فایل‌های موجود در این دایرکتوری را فقط زمانی که <code>cargo test</code> اجرا کنیم کامپایل می‌کند. اکنون <code>cargo test</code> را اجرا کنید:</p>
+<p>هر فایل آزمون در سطح اول <em>tests</em> کریتی جداگانه است، پس باید اعضای مورد نیاز کتابخانه را وارد حوزهٔ کریت آزمون کنیم. به همین دلیل <code>use adder::add_two;</code> را بالای فایل اضافه می‌کنیم. در آزمون‌های واحد به این دستور نیاز نداشتیم.</p>
+<p>کارگو پوشهٔ <em>tests</em> را به‌عنوان محل آزمون‌های یکپارچگی می‌شناسد و در ساخت عادی این فایل‌ها را کامپایل نمی‌کند. بنابراین در <em>tests/integration_test.rs</em> نیازی به <code>#[cfg(test)]</code> نیست. حالا <code>cargo test</code> را اجرا کنید:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
@@ -289,11 +267,11 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>سه بخش خروجی شامل تست‌های واحد، تست یکپارچه، و تست‌های مستندات هستند. توجه داشته باشید که اگر هر تستی در یک بخش شکست بخورد، بخش‌های بعدی اجرا نخواهند شد. برای مثال، اگر یک تست واحد شکست بخورد، هیچ خروجی‌ای برای تست‌های یکپارچه و مستندات وجود نخواهد داشت زیرا آن تست‌ها فقط در صورتی اجرا می‌شوند که تمام تست‌های واحد پاس شوند.</p>
-<p>بخش اول برای تست‌های واحد همان چیزی است که قبلاً دیده‌ایم: یک خط برای هر تست واحد (یکی به نام <code>internal</code> که در لیست ۱۱-۱۲ اضافه کردیم) و سپس یک خط خلاصه برای تست‌های واحد.</p>
-<p>بخش تست‌های یکپارچه با خط <code>Running tests/integration_test.rs</code> شروع می‌شود. سپس یک خط برای هر تابع تست در آن تست یکپارچه و یک خط خلاصه برای نتایج تست یکپارچه دقیقاً قبل از شروع بخش <code>Doc-tests adder</code> وجود دارد.</p>
-<p>هر فایل تست یکپارچه بخش خاص خود را دارد، بنابراین اگر فایل‌های بیشتری در دایرکتوری <em>tests</em> اضافه کنیم، بخش‌های بیشتری برای تست‌های یکپارچه خواهیم داشت.</p>
-<p>ما هنوز می‌توانیم یک تابع تست خاص در یکپارچه را با مشخص کردن نام تابع تست به عنوان یک آرگومان برای <code>cargo test</code> اجرا کنیم. برای اجرای تمام تست‌های یک فایل تست یکپارچه خاص، از آرگومان <code>--test</code> برای <code>cargo test</code> به همراه نام فایل استفاده کنید:</p>
+<p>خروجی سه بخش دارد که مربوط به آزمون‌های واحد، یکپارچگی و مستندات‌اند. در اجرای پیش‌فرض اگر آزمونی در یکی از بخش‌ها شکست بخورد، بخش‌های بعدی اجرا نمی‌شوند. مثلاً اگر آزمون واحدی شکست بخورد، در خروجی نتیجه‌ای برای آزمون‌های یکپارچگی و مستندات نمی‌بینید.</p>
+<p>در بخش آزمون‌های واحد، مانند قبل، برای هر آزمون یک سطر گزارش و در پایان یک سطر خلاصه داریم. آزمون <code>internal</code> را در قطعه‌کد ۱۱-۱۲ اضافه کردیم.</p>
+<p>بخش آزمون یکپارچگی با <code>Running tests/integration_test.rs</code> آغاز می‌شود. پس از آن نتیجهٔ هر تابع آزمون و سپس خلاصهٔ این بخش می‌آید. بخش بعدی با <code>Doc-tests adder</code> شروع می‌شود.</p>
+<p>هر فایل آزمون یکپارچگی بخش جداگانه‌ای در خروجی دارد. با افزودن فایل‌های آزمون به <em>tests</em>، تعداد این بخش‌ها بیشتر می‌شود.</p>
+<p>برای اجرای تابع آزمون مشخصی می‌توانیم نام آن را به <code>cargo test</code> بدهیم. برای اجرای همهٔ آزمون‌های یک فایل مشخص، گزینهٔ <code>--test</code> را همراه با نام هدف آزمون، یعنی نام فایل بدون پسوند <code>.rs</code>، به <code>cargo test</code> می‌دهیم:</p>
 <pre><code class="language-console">$ cargo test --test integration_test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
@@ -305,15 +283,16 @@ test it_adds_two ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>این فرمان فقط تست‌های موجود در فایل <em>tests/integration_test.rs</em> را اجرا می‌کند.</p>
-<h4 id="زیرماژولها-در-تستهای-یکپارچه"><a class="header" href="#زیرماژولها-در-تستهای-یکپارچه">زیرماژول‌ها در تست‌های یکپارچه</a></h4>
-<p>با اضافه کردن تست‌های یکپارچه بیشتر، ممکن است بخواهید فایل‌های بیشتری در دایرکتوری <em>tests</em> برای کمک به سازماندهی آن‌ها ایجاد کنید؛ برای مثال، می‌توانید توابع تست را بر اساس عملکردی که تست می‌کنند گروه‌بندی کنید. همانطور که قبلاً ذکر شد، هر فایل در دایرکتوری <em>tests</em> به عنوان یک crate جداگانه کامپایل می‌شود، که برای ایجاد دامنه‌های جداگانه مفید است تا بیشتر شبیه نحوه استفاده کاربران نهایی از crate شما باشد. با این حال، این به این معنی است که فایل‌های موجود در دایرکتوری <em>tests</em> رفتار یکسانی با فایل‌های موجود در <em>src</em> ندارند، همانطور که در فصل ۷ درباره جدا کردن کد به ماژول‌ها و فایل‌ها آموختید.</p>
-<p>این رفتار متفاوت فایل‌های دایرکتوری <em>tests</em> بیشترین توجه را زمانی جلب می‌کند که مجموعه‌ای از توابع کمکی برای استفاده در چندین فایل تست یکپارچه دارید و سعی می‌کنید مراحل بخش <a href="ch07-05-separating-modules-into-different-files.html">“جدا کردن ماژول‌ها به فایل‌های مختلف”</a><!-- ignore --> در فصل ۷ را برای استخراج آن‌ها به یک ماژول مشترک دنبال کنید. برای مثال، اگر <em>tests/common.rs</em> ایجاد کنیم و یک تابع به نام <code>setup</code> در آن قرار دهیم، می‌توانیم کدی به <code>setup</code> اضافه کنیم که می‌خواهیم از چندین تابع تست در چندین فایل تست فراخوانی کنیم:</p>
-<p><span class="filename">Filename: tests/common.rs</span></p>
+<p>این فرمان فقط آزمون‌های <em>tests/integration_test.rs</em> را اجرا می‌کند.</p>
+<p><a id="submodules-in-integration-tests"></a></p>
+<h4 id="زیرماژولها-در-آزمونهای-یکپارچگی"><a class="header" href="#زیرماژولها-در-آزمونهای-یکپارچگی">زیرماژول‌ها در آزمون‌های یکپارچگی</a></h4>
+<p>با بیشتر شدن آزمون‌ها می‌توانید برای سازمان‌دهی آن‌ها فایل‌های بیشتری در <em>tests</em> بسازید و مثلاً توابع آزمون را بر اساس قابلیتی که می‌آزمایند گروه‌بندی کنید. کارگو هر فایل آزمون در سطح اول <em>tests</em> را به‌صورت کریتی جداگانه کامپایل می‌کند. حوزه‌های جداگانه کمک می‌کنند شیوهٔ استفادهٔ کاربران از کریت را بهتر شبیه‌سازی کنیم. به همین دلیل رفتار این فایل‌ها با فایل‌های <em>src</em> که در فصل ۷ به‌عنوان ماژول معرفی کردیم فرق دارد.</p>
+<p>این تفاوت زمانی روشن می‌شود که بخواهیم توابع کمکی مشترک چند آزمون را طبق بخش <a href="ch07-05-separating-modules-into-different-files.html">«جدا کردن ماژول‌ها در فایل‌های مختلف»</a><!-- ignore --> در ماژولی مشترک بگذاریم. مثلاً اگر <em>tests/common.rs</em> را بسازیم و تابع <code>setup</code> را در آن تعریف کنیم، می‌توانیم کد آماده‌سازی مشترک چند تابع در فایل‌های آزمون مختلف را در آن قرار دهیم:</p>
+<p><span class="filename">نام فایل: tests/common.rs</span></p>
 <pre><code class="language-rust noplayground">pub fn setup() {
     // setup code specific to your library's tests would go here
 }</code></pre>
-<p>وقتی دوباره تست‌ها را اجرا می‌کنیم، یک بخش جدید در خروجی تست برای فایل <em>common.rs</em> خواهیم دید، حتی اگر این فایل هیچ تابع تستی ندارد و تابع <code>setup</code> را از هیچ جایی فراخوانی نکرده‌ایم:</p>
+<p>با اجرای دوبارهٔ آزمون‌ها، بخش تازه‌ای برای <em>common.rs</em> در خروجی ظاهر می‌شود، با اینکه این فایل تابع آزمون ندارد و هنوز هیچ‌جا <code>setup</code> را فراخوانی نکرده‌ایم:</p>
 <pre><code class="language-console">$ cargo test
    Compiling adder v0.1.0 (file:///projects/adder)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.89s
@@ -344,7 +323,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 </code></pre>
-<p>داشتن <code>common</code> در نتایج تست با <code>running 0 tests</code> نمایش داده شده برای آن، چیزی نبود که می‌خواستیم. ما فقط می‌خواستیم برخی کدها را با دیگر فایل‌های تست یکپارچه به اشتراک بگذاریم. برای جلوگیری از نمایش <code>common</code> در خروجی تست، به جای ایجاد <em>tests/common.rs</em>، فایل <em>tests/common/mod.rs</em> را ایجاد می‌کنیم. اکنون ساختار دایرکتوری پروژه به این شکل است:</p>
+<p>ما فقط می‌خواستیم کدی را بین فایل‌های آزمون به اشتراک بگذاریم، اما کارگو برای <code>common</code> بخشی با عبارت <code>running 0 tests</code> نشان می‌دهد. برای جلوگیری از این رفتار، <em>tests/common/mod.rs</em> را به‌جای <em>tests/common.rs</em> می‌سازیم. ساختار پروژه اکنون چنین است:</p>
 <pre><code class="language-text">├── Cargo.lock
 ├── Cargo.toml
 ├── src
@@ -354,14 +333,9 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
     │   └── mod.rs
     └── integration_test.rs
 </code></pre>
-<p>این روش نام‌گذاری قدیمی‌تر است که Rust نیز آن را می‌شناسد و در بخش <a href="ch07-05-separating-modules-into-different-files.html#alternate-file-paths">“مسیرهای فایل جایگزین”</a><!-- ignore --> در فصل ۷ به آن اشاره کردیم.<br />
-نام‌گذاری فایل به این صورت به Rust می‌گوید که ماژول <code>common</code> را به عنوان یک فایل تست یکپارچه (integration test) در نظر نگیرد.<br />
-وقتی کد تابع <code>setup</code> را به فایل <em>tests/common/mod.rs</em> منتقل کنیم و فایل <em>tests/common.rs</em> را حذف کنیم،<br />
-بخش مربوطه در خروجی تست دیگر ظاهر نخواهد شد.<br />
-فایل‌های موجود در زیرشاخه‌های دایرکتوری <em>tests</em> به صورت crateهای جداگانه کامپایل نمی‌شوند<br />
-و در خروجی تست نیز بخش مجزایی ندارند.</p>
-<p>پس از ایجاد <em>tests/common/mod.rs</em>، می‌توانیم از آن به عنوان یک ماژول در هر یک از فایل‌های تست یکپارچه استفاده کنیم. در اینجا یک مثال از فراخوانی تابع <code>setup</code> از تست <code>it_adds_two</code> در <em>tests/integration_test.rs</em> آمده است:</p>
-<p><span class="filename">Filename: tests/integration_test.rs</span></p>
+<p>این همان قرارداد قدیمی نام‌گذاری است که در فصل ۷، بخش <a href="ch07-05-separating-modules-into-different-files.html#alternate-file-paths">«مسیرهای جایگزین فایل»</a><!-- ignore -->، معرفی کردیم. با انتقال <code>setup</code> به <em>tests/common/mod.rs</em> و حذف <em>tests/common.rs</em>، بخش مربوط به <code>common</code> از خروجی حذف می‌شود. کارگو فایل‌های زیرپوشه‌های <em>tests</em> را به‌طور خودکار به‌عنوان کریت‌های آزمون مستقل نمی‌سازد، بنابراین این فایل‌ها بخش جداگانه‌ای در گزارش ندارند.</p>
+<p>پس از ساخت <em>tests/common/mod.rs</em>، می‌توانیم آن را در هر فایل آزمون یکپارچگی به‌عنوان ماژول استفاده کنیم. برای نمونه، آزمون <code>it_adds_two</code> در <em>tests/integration_test.rs</em> تابع <code>setup</code> را این‌گونه فراخوانی می‌کند:</p>
+<p><span class="filename">نام فایل: tests/integration_test.rs</span></p>
 <pre><code class="language-rust ignore">use adder::add_two;
 
 mod common;
@@ -373,13 +347,15 @@ fn it_adds_two() {
     let result = add_two(2);
     assert_eq!(result, 4);
 }</code></pre>
-<p>توجه داشته باشید که اعلان <code>mod common;</code> مشابه اعلان ماژولی است که در لیست ۷-۲۱ نشان دادیم. سپس، در تابع تست، می‌توانیم تابع <code>common::setup()</code> را فراخوانی کنیم.</p>
-<h4 id="تستهای-یکپارچه-برای-crateهای-دودویی"><a class="header" href="#تستهای-یکپارچه-برای-crateهای-دودویی">تست‌های یکپارچه برای crate‌های دودویی</a></h4>
-<p>اگر پروژه ما یک crate دودویی باشد که فقط شامل یک فایل <em>src/main.rs</em> است و فایل <em>src/lib.rs</em> ندارد، نمی‌توانیم تست‌های یکپارچه را در دایرکتوری <em>tests</em> ایجاد کنیم و توابع تعریف‌شده در فایل <em>src/main.rs</em> را با یک عبارت <code>use</code> به دامنه وارد کنیم. فقط crate‌های کتابخانه‌ای توابعی را که سایر crate‌ها می‌توانند استفاده کنند در معرض قرار می‌دهند؛ crate‌های دودویی برای اجرای مستقل طراحی شده‌اند.</p>
-<p>این یکی از دلایلی است که پروژه‌های Rust که یک دودویی ارائه می‌دهند، معمولاً یک فایل <em>src/main.rs</em> ساده دارند که به منطق موجود در فایل <em>src/lib.rs</em> فراخوانی می‌کند. با استفاده از این ساختار، تست‌های یکپارچه می‌توانند crate کتابخانه‌ای را با <code>use</code> تست کنند تا قابلیت مهم را در دسترس قرار دهند. اگر قابلیت مهم کار کند، مقدار کمی کد در فایل <em>src/main.rs</em> نیز کار خواهد کرد، و نیازی به تست آن مقدار کم از کد نیست.</p>
+<p>اعلان <code>mod common;</code> همان نحوی را دارد که در قطعه‌کد ۷-۲۱ دیدیم. سپس در تابع آزمون <code>common::setup()</code> را فراخوانی می‌کنیم.</p>
+<p><a id="integration-tests-for-binary-crates"></a></p>
+<h4 id="آزمونهای-یکپارچگی-برای-کریتهای-اجرایی"><a class="header" href="#آزمونهای-یکپارچگی-برای-کریتهای-اجرایی">آزمون‌های یکپارچگی برای کریت‌های اجرایی</a></h4>
+<p>اگر پروژه فقط کریت اجراییِ <em>src/main.rs</em> را داشته باشد و <em>src/lib.rs</em> نداشته باشد، آزمون یکپارچگی در <em>tests</em> نمی‌تواند توابع <em>src/main.rs</em> را با <code>use</code> وارد حوزه کند. فقط کریت‌های کتابخانه‌ای توابع را برای استفاده در کریت‌های دیگر در دسترس می‌گذارند. کریت اجرایی برای اجرا به‌صورت برنامه‌ای مستقل ساخته می‌شود.</p>
+<p>به همین دلیل، در بسیاری از پروژه‌های راست، <em>src/main.rs</em> ساده است و منطق اصلی را از <em>src/lib.rs</em> فراخوانی می‌کند. در این ساختار، آزمون‌های یکپارچگی با <code>use</code> به قابلیت‌های مهم کریت کتابخانه‌ای دسترسی دارند. اگر منطق اصلی درست کار کند و <em>src/main.rs</em> صرفاً همان منطق را فراخوانی کند، نیازی به آزمودن جداگانهٔ این بخش کوچک نیست.</p>
+<p><a id="chapter-11-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>ویژگی‌های تست‌نویسی در Rust راهی برای مشخص کردن نحوه عملکرد کد فراهم می‌کنند تا اطمینان حاصل شود که کد همانطور که انتظار می‌رود کار می‌کند، حتی زمانی که تغییراتی در آن ایجاد می‌کنید. تست‌های واحد بخش‌های مختلف یک کتابخانه را به طور جداگانه آزمایش می‌کنند و می‌توانند جزئیات پیاده‌سازی خصوصی را تست کنند. تست‌های یکپارچه بررسی می‌کنند که آیا بخش‌های مختلف کتابخانه به درستی با یکدیگر کار می‌کنند یا نه، و از رابط عمومی کتابخانه برای تست کد به همان روشی که کد خارجی از آن استفاده می‌کند، استفاده می‌کنند. حتی با وجود اینکه سیستم نوع‌ها و قوانین مالکیت در Rust به جلوگیری از برخی انواع باگ‌ها کمک می‌کند، تست‌ها همچنان برای کاهش باگ‌های منطقی که به نحوه عملکرد مورد انتظار کد مربوط می‌شوند، مهم هستند.</p>
-<p>بیایید دانش خود را که در این فصل و فصل‌های قبلی یاد گرفتید، ترکیب کرده و روی یک پروژه کار کنیم!</p>
+<p>امکانات آزمون راست به شما اجازه می‌دهند رفتار مورد انتظار کد را مشخص کنید و بعد از تغییر کد مطمئن شوید که همچنان همان‌طور عمل می‌کند. آزمون واحد بخش‌های کتابخانه را جداگانه می‌آزماید و می‌تواند جزئیات خصوصی پیاده‌سازی را بررسی کند. آزمون یکپارچگی از طریق API عمومی کتابخانه، درست مانند کد بیرونی، بررسی می‌کند که بخش‌ها در کنار هم درست کار کنند. سامانهٔ نوع و قواعد مالکیت راست از برخی اشکال‌ها جلوگیری می‌کنند، اما برای کاهش خطاهای منطقی در رفتار برنامه همچنان به آزمون نیاز داریم.</p>
+<p>در فصل بعد، آموخته‌های این فصل و فصل‌های پیش را در یک پروژه به کار می‌گیریم.</p>
 
                     </main>
 
@@ -410,22 +386,6 @@ fn it_adds_two() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -444,7 +404,6 @@ fn it_adds_two() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

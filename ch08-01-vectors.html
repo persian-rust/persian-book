@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,48 +160,49 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ذخیره-لیستهایی-از-مقادیر-با-بردارها"><a class="header" href="#ذخیره-لیستهایی-از-مقادیر-با-بردارها">ذخیره لیست‌هایی از مقادیر با بردارها</a></h2>
-<p>اولین نوع مجموعه‌ای که به آن خواهیم پرداخت، <code>Vec&lt;T&gt;</code> یا همان <em>بردار</em> است.
-بردارها به شما اجازه می‌دهند که بیش از یک مقدار را در یک ساختار داده ذخیره کنید
-که تمامی مقادیر را در کنار یکدیگر در حافظه قرار می‌دهد. بردارها فقط می‌توانند
-مقادیر از یک نوع را ذخیره کنند. این ابزار زمانی مفید است که لیستی از آیتم‌ها
-مانند خطوط متنی در یک فایل یا قیمت آیتم‌ها در یک سبد خرید داشته باشید.</p>
-<h3 id="ایجاد-یک-بردار-جدید"><a class="header" href="#ایجاد-یک-بردار-جدید">ایجاد یک بردار جدید</a></h3>
-<p>برای ایجاد یک بردار خالی جدید، از تابع <code>Vec::new</code> استفاده می‌کنیم، همانطور که
-در لیست ۸-۱ نشان داده شده است.</p>
+                        <p><a id="storing-lists-of-values-with-vectors"></a></p>
+<h2 id="نگهداری-فهرست-مقدارها-با-بردار"><a class="header" href="#نگهداری-فهرست-مقدارها-با-بردار">نگه‌داری فهرست مقدارها با بردار</a></h2>
+<p>نخستین مجموعه‌ای که بررسی می‌کنیم <code>Vec&lt;T&gt;</code> یا <em>بردار</em> است.
+بردار چند مقدار را در یک ساختار داده نگه می‌دارد و آن‌ها را در
+حافظه کنار هم می‌چیند. همهٔ عناصر بردار باید هم‌نوع باشند.
+بردار برای فهرست‌هایی مانند خط‌های یک فایل متنی یا قیمت کالاهای
+سبد خرید مفید است.</p>
+<h3 id="ساخت-بردار-تازه"><a class="header" href="#ساخت-بردار-تازه">ساخت بردار تازه</a></h3>
+<p>برای ساخت بردار خالی، تابع <code>Vec::new</code> را فرا می‌خوانیم،
+مانند مثال ۸-۱.</p>
 <figure class="listing" id="listing-8-1">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let v: Vec&lt;i32&gt; = Vec::new();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-1">Listing 8-1</a>: ایجاد یک بردار جدید و خالی برای نگهداری مقادیر نوع <code>i32</code></figcaption>
+<figcaption><a href="#listing-8-1">Listing 8-1</a>: ساخت بردار خالی برای مقدارهای <code>i32</code></figcaption>
 </figure>
-<p>توجه داشته باشید که ما یک توضیح نوع اضافه کرده‌ایم. چون ما هیچ مقداری به این بردار
-اضافه نکرده‌ایم، Rust نمی‌داند چه نوع عناصری را قصد داریم ذخیره کنیم. این نکته
-مهمی است. بردارها با استفاده از جنریک‌ها پیاده‌سازی شده‌اند؛ در فصل ۱۰ خواهیم دید
-که چگونه می‌توان جنریک‌ها را در انواع خودتان استفاده کرد. در حال حاضر بدانید که
-نوع <code>Vec&lt;T&gt;</code> ارائه شده توسط کتابخانه استاندارد می‌تواند هر نوعی را نگهداری کند.
-وقتی یک بردار برای نگهداری نوع خاصی ایجاد می‌کنیم، می‌توانیم نوع موردنظر را داخل
-براکت‌های زاویه‌ای مشخص کنیم. در لیست ۸-۱، ما به Rust اعلام کرده‌ایم که بردار <code>Vec&lt;T&gt;</code>
-در <code>v</code> عناصر نوع <code>i32</code> را نگهداری خواهد کرد.</p>
-<p>بیشتر اوقات، شما یک <code>Vec&lt;T&gt;</code> با مقادیر اولیه ایجاد خواهید کرد و Rust نوع مقادیر
-را از روی آنها استنتاج خواهد کرد، بنابراین به ندرت نیاز به توضیح نوع خواهید داشت.
-Rust به راحتی ماکروی <code>vec!</code> را فراهم می‌کند که یک بردار جدید ایجاد کرده و مقادیر
-مورد نظر شما را در آن قرار می‌دهد. لیست ۸-۲ یک بردار جدید <code>Vec&lt;i32&gt;</code> را ایجاد می‌کند
-که مقادیر <code>1</code>، <code>2</code> و <code>3</code> را نگهداری می‌کند. نوع عدد صحیح <code>i32</code> است چون این نوع
-پیش‌فرض برای اعداد صحیح است، همانطور که در بخش <a href="ch03-02-data-types.html#data-types">“انواع داده‌ها”</a><!-- ignore -->
-فصل ۳ بحث کردیم.</p>
+<p>اینجا نوع را صریح نوشته‌ایم. چون مقداری به بردار نداده‌ایم،
+Rust نمی‌داند می‌خواهیم چه نوع عنصری ذخیره کنیم. بردارها با
+نوع‌های جنریک پیاده‌سازی شده‌اند. در فصل ۱۰ می‌بینیم چگونه
+برای نوع‌های خودمان از قابلیت جنریک استفاده کنیم. فعلاً
+کافی است بدانید <code>Vec&lt;T&gt;</code> در کتابخانهٔ استاندارد می‌تواند
+عنصری از هر نوع مناسب نگه دارد. نوع عنصر را میان علامت‌های
+زاویه‌ای می‌نویسیم. در مثال ۸-۱ مشخص کرده‌ایم که عناصر
+بردارِ <code>v</code> از نوع <code>i32</code> هستند.</p>
+<p>معمولاً بردار را با چند مقدار اولیه می‌سازیم و Rust نوع
+عنصر را استنباط می‌کند. پس به‌ندرت لازم است نوع را صریح
+بنویسیم. ماکروی <code>vec!</code> بردار تازه‌ای با مقدارهای داده‌شده
+می‌سازد. در مثال ۸-۲، بردار <code>Vec&lt;i32&gt;</code> شامل <code>1</code>، <code>2</code>
+و <code>3</code> است. همان‌طور که در بخش
+<a href="ch03-02-data-types.html#data-types">«نوع‌های داده»</a><!-- ignore --> فصل ۳ دیدیم،
+<code>i32</code> نوع پیش‌فرض اعداد صحیح است.</p>
 <figure class="listing" id="listing-8-2">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let v = vec![1, 2, 3];
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-2">Listing 8-2</a>: ایجاد یک بردار جدید شامل مقادیر</figcaption>
+<figcaption><a href="#listing-8-2">Listing 8-2</a>: ساخت بردار با مقدارهای اولیه</figcaption>
 </figure>
-<p>چون مقادیر اولیه <code>i32</code> داده‌ایم، Rust می‌تواند استنتاج کند که نوع <code>v</code>
-<code>Vec&lt;i32&gt;</code> است و نیازی به توضیح نوع نیست. حالا به نحوه به‌روزرسانی یک بردار
-خواهیم پرداخت.</p>
-<h3 id="بهروزرسانی-یک-بردار"><a class="header" href="#بهروزرسانی-یک-بردار">به‌روزرسانی یک بردار</a></h3>
-<p>برای ایجاد یک بردار و سپس اضافه کردن عناصر به آن، می‌توانیم از متد <code>push</code> استفاده کنیم،
-همانطور که در لیست ۸-۳ نشان داده شده است.</p>
+<p>چون مقدارهای اولیه <code>i32</code> هستند، Rust نوع <code>v</code> را
+<code>Vec&lt;i32&gt;</code> استنباط می‌کند. حالا می‌بینیم چگونه بردار را
+تغییر دهیم.</p>
+<h3 id="بهروزرسانی-بردار"><a class="header" href="#بهروزرسانی-بردار">به‌روزرسانی بردار</a></h3>
+<p>برای افزودن عنصر به بردار پس از ساخت آن، می‌توانیم از متد
+<code>push</code> استفاده کنیم، مانند مثال ۸-۳.</p>
 <figure class="listing" id="listing-8-3">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut v = Vec::new();
@@ -234,18 +212,15 @@ Rust به راحتی ماکروی <code>vec!</code> را فراهم می‌کن�
     v.push(7);
     v.push(8);
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-3">Listing 8-3</a>: استفاده از متد <code>push</code> برای اضافه کردن مقادیر به یک بردار</figcaption>
+<figcaption><a href="#listing-8-3">Listing 8-3</a>: افزودن مقدار به بردار با متد <code>push</code></figcaption>
 </figure>
-<p>همانطور که با هر متغیری دیگر انجام می‌دهیم، اگر بخواهیم بتوانیم مقدار آن را تغییر دهیم،
-باید آن را با استفاده از کلیدواژه <code>mut</code> قابل تغییر کنیم، همانطور که در فصل ۳ بحث شد.
-اعدادی که در داخل بردار قرار می‌دهیم همه از نوع <code>i32</code> هستند و Rust این نوع را از داده‌ها
-استنتاج می‌کند، بنابراین نیازی به توضیح نوع <code>Vec&lt;i32&gt;</code> نیست.</p>
+<p>همان‌طور که در فصل ۳ دیدیم، برای تغییر مقدار متغیر، آن را با
+<code>mut</code> تغییرپذیر می‌کنیم. Rust نوع <code>i32</code> را از مقدارهایی که
+اضافه می‌کنیم استنباط می‌کند، پس نیازی به نوشتن <code>Vec&lt;i32&gt;</code> نیست.</p>
 <h3 id="خواندن-عناصر-بردار"><a class="header" href="#خواندن-عناصر-بردار">خواندن عناصر بردار</a></h3>
-<p>دو روش برای ارجاع به یک مقدار ذخیره شده در بردار وجود دارد: از طریق استفاده از اندیس (index)یا
-با استفاده از متد <code>get</code>. در مثال‌های زیر، انواع مقادیر بازگشتی از این توابع برای وضوح بیشتر
-مشخص شده‌اند.</p>
-<p>لیست ۸-۴ هر دو روش دسترسی به یک مقدار در بردار، با استفاده از سینتکس اندیس (index)و متد <code>get</code>
-را نشان می‌دهد.</p>
+<p>برای گرفتن ارجاع به عنصر بردار دو راه داریم: اندیس‌گذاری و
+متد <code>get</code>. در نمونه‌ها نوع نتیجه را صریح نوشته‌ایم تا تفاوت
+دو روش روشن باشد. مثال ۸-۴ هر دو روش را نشان می‌دهد.</p>
 <figure class="listing" id="listing-8-4">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let v = vec![1, 2, 3, 4, 5];
@@ -259,16 +234,15 @@ Rust به راحتی ماکروی <code>vec!</code> را فراهم می‌کن�
         None =&gt; println!("There is no third element."),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-4">Listing 8-4</a>: استفاده از سینتکس اندیس (index)و متد <code>get</code> برای دسترسی به یک آیتم در بردار</figcaption>
+<figcaption><a href="#listing-8-4">Listing 8-4</a>: دسترسی به عنصر بردار با اندیس‌گذاری و با متد <code>get</code></figcaption>
 </figure>
-<p>به چند جزئیات اینجا توجه کنید. ما از مقدار اندیس (index)<code>2</code> برای دسترسی به عنصر سوم استفاده می‌کنیم
-زیرا بردارها با شماره از صفر اندیس‌گذاری می‌شوند. استفاده از <code>&amp;</code> و <code>[]</code> یک مرجع به عنصر
-در مقدار اندیس (index)را به ما می‌دهد. وقتی از متد <code>get</code> با اندیسی که به عنوان آرگومان داده می‌شود
-استفاده می‌کنیم، یک <code>Option&lt;&amp;T&gt;</code> دریافت می‌کنیم که می‌توانیم با <code>match</code> از آن استفاده کنیم.</p>
-<p>Rust این دو روش ارجاع به یک عنصر را ارائه می‌دهد تا بتوانید انتخاب کنید که برنامه شما چگونه رفتار کند
-وقتی تلاش می‌کنید از یک مقدار اندیس (index)خارج از محدوده عناصر موجود استفاده کنید. به عنوان یک مثال،
-بیایید ببینیم چه اتفاقی می‌افتد وقتی یک بردار با پنج عنصر داشته باشیم و سپس تلاش کنیم به یک عنصر
-در اندیس (index)۱۰۰ با هر دو تکنیک دسترسی پیدا کنیم، همانطور که در لیست ۸-۵ نشان داده شده است.</p>
+<p>اندیس‌ها از صفر آغاز می‌شوند، پس اندیس <code>2</code> به عنصر سوم
+می‌رسد. با <code>&amp;</code> و <code>[]</code> ارجاعی به عنصر در آن اندیس می‌گیریم.
+متد <code>get</code> اندیس را به‌عنوان آرگومان می‌گیرد و <code>Option&lt;&amp;T&gt;</code>
+برمی‌گرداند که می‌توانیم با <code>match</code> بررسی‌اش کنیم.</p>
+<p>این دو روش اجازه می‌دهند رفتار برنامه را برای اندیس خارج از
+بازه انتخاب کنید. مثال ۸-۵ هر دو روش را با اندیس ۱۰۰ در
+برداری پنج‌عنصری نشان می‌دهد.</p>
 <figure class="listing" id="listing-8-5">
 <pre><pre class="playground"><code class="language-rust should_panic panics edition2024"><span class="boring">fn main() {
 </span>    let v = vec![1, 2, 3, 4, 5];
@@ -276,25 +250,26 @@ Rust به راحتی ماکروی <code>vec!</code> را فراهم می‌کن�
     let does_not_exist = &amp;v[100];
     let does_not_exist = v.get(100);
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-5">Listing 8-5</a>: تلاش برای دسترسی به عنصر در اندیس (index)۱۰۰ در یک بردار شامل پنج عنصر</figcaption>
+<figcaption><a href="#listing-8-5">Listing 8-5</a>: تلاش برای دسترسی به اندیس ۱۰۰ در برداری پنج‌عنصری</figcaption>
 </figure>
-<p>وقتی این کد را اجرا می‌کنیم، روش اول <code>[]</code> باعث می‌شود برنامه متوقف شود زیرا به یک
-عنصر غیرموجود اشاره می‌کند. این روش زمانی بهترین استفاده را دارد که بخواهید برنامه‌تان
-در صورت تلاش برای دسترسی به عنصری خارج از انتهای بردار، متوقف شود.</p>
-<p>وقتی متد <code>get</code> یک اندیس (index)خارج از بردار دریافت می‌کند، مقدار <code>None</code> را بدون متوقف کردن
-برنامه بازمی‌گرداند. شما از این روش استفاده می‌کنید اگر دسترسی به عنصری خارج از محدوده بردار
-ممکن است گاه‌به‌گاه در شرایط عادی رخ دهد. کد شما سپس منطق لازم برای مدیریت داشتن
-<code>Some(&amp;element)</code> یا <code>None</code> را خواهد داشت، همانطور که در فصل ۶ بحث شد. برای مثال،
-اندیس (index)ممکن است از یک عدد ورودی توسط کاربر بیاید. اگر کاربر تصادفاً عددی وارد کند که بیش از حد
-بزرگ باشد و برنامه مقدار <code>None</code> دریافت کند، شما می‌توانید به کاربر اطلاع دهید که چند آیتم
-در بردار موجود است و به او فرصت دیگری برای وارد کردن یک مقدار معتبر بدهید. این راهکار برای
-کاربر پسندتر است تا این که برنامه به دلیل یک اشتباه تایپی متوقف شود!</p>
-<p>وقتی برنامه یک مرجع معتبر دارد، بررسی‌کننده قرض قوانین مالکیت و قرض‌گیری (که در فصل ۴ پوشش داده شد)
-را اعمال می‌کند تا اطمینان حاصل کند که این مرجع و هر مرجع دیگری به محتوای بردار معتبر باقی می‌مانند.
-به یاد بیاورید که قانون بیان می‌کند نمی‌توانید مرجع‌های قابل تغییر و غیرقابل تغییر را در یک حوزه
-داشته باشید. این قانون در لیست ۸-۶ اعمال می‌شود، جایی که یک مرجع غیرقابل تغییر به اولین عنصر
-در یک بردار نگه داشته شده است و سعی داریم یک عنصر به انتها اضافه کنیم. این برنامه زمانی کار نخواهد کرد
-اگر همچنین بخواهیم بعداً در تابع به آن عنصر ارجاع دهیم.</p>
+<p>هنگام اجرای این کد، نخستین دسترسی با <code>[]</code> به عنصری ناموجود
+می‌رسد و برنامه دچار panic می‌شود. این روش وقتی مناسب است
+که بخواهید برنامه در صورت دسترسی خارج از بازه متوقف شود.</p>
+<p>در مقابل، <code>get</code> برای اندیس خارج از بازه بدون panic مقدار
+<code>None</code> برمی‌گرداند. اگر چنین اندیسی ممکن است در اجرای عادی
+پیش بیاید، از این روش استفاده کنید. سپس مانند فصل ۶ برای هر
+دو حالت <code>Some(&amp;element)</code> و <code>None</code> کد بنویسید. مثلاً اندیس
+ممکن است ورودی کاربر باشد. اگر کاربر اشتباهی عدد بزرگی وارد
+کرد و <code>None</code> گرفتید، می‌توانید تعداد عناصر بردار را اعلام
+کنید و فرصت ورود اندیس معتبر بدهید. این رفتار از توقف برنامه
+به‌دلیل اشتباه تایپی مناسب‌تر است.</p>
+<p>وقتی ارجاعی معتبر داریم، بررسی‌کنندهٔ قرض قواعد مالکیت و
+قرض گرفتن فصل ۴ را اعمال می‌کند تا ارجاع‌ها به محتوای بردار
+معتبر بمانند. قرض تغییرپذیر و قرض تغییرناپذیر از یک مقدار
+نمی‌توانند هم‌پوشانی داشته باشند. در مثال ۸-۶، ارجاعی
+تغییرناپذیر به عنصر نخست نگه می‌داریم و می‌کوشیم عنصری به
+انتها اضافه کنیم. اگر بعد از افزودن عنصر دوباره از همان ارجاع
+استفاده کنیم، کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-8-6">
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let mut v = vec![1, 2, 3, 4, 5];
@@ -305,9 +280,9 @@ Rust به راحتی ماکروی <code>vec!</code> را فراهم می‌کن�
 
     println!("The first element is: {first}");
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-8-6">Listing 8-6</a>: تلاش برای اضافه کردن یک عنصر به یک بردار در حالی که یک مرجع به یک آیتم نگه داشته شده است</figcaption>
+<figcaption><a href="#listing-8-6">Listing 8-6</a>: تلاش برای افزودن عنصر در حالی که ارجاعی به یکی از عناصر هنوز استفاده می‌شود</figcaption>
 </figure>
-<p>کامپایل کردن این کد به این خطا منجر می‌شود:</p>
+<p>کامپایلر این خطا را گزارش می‌کند.</p>
 <pre><code class="language-console">$ cargo run
    Compiling collections v0.1.0 (file:///projects/collections)
 error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
@@ -320,26 +295,24 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
   |     ^^^^^^^^^ mutable borrow occurs here
 7 |
 8 |     println!("The first element is: {first}");
-  |                                     ------- immutable borrow later used here
+  |                                      ----- immutable borrow later used here
 
 For more information about this error, try `rustc --explain E0502`.
 error: could not compile `collections` (bin "collections") due to 1 previous error
 </code></pre>
-<p>کد در لیست ۸-۶ ممکن است به نظر بیاید که باید کار کند: چرا یک مرجع به اولین عنصر باید
-به تغییرات انتهای بردار اهمیت دهد؟ این خطا به نحوه کار بردارها مربوط است: چون بردارها مقادیر
-را در کنار یکدیگر در حافظه قرار می‌دهند، اضافه کردن یک عنصر جدید به انتهای بردار ممکن است نیازمند
-اختصاص حافظه جدید و کپی کردن عناصر قدیمی به مکان جدید باشد، اگر فضای کافی برای قرار دادن
-همه عناصر در کنار یکدیگر در محل کنونی بردار وجود نداشته باشد. در این حالت، مرجع به اولین
-عنصر به حافظه‌ای اشاره می‌کند که آزاد شده است. قوانین قرض‌گیری از به وجود آمدن این شرایط
-در برنامه‌ها جلوگیری می‌کنند.</p>
+<p>شاید بپرسید افزودن عنصر به انتهای بردار چه ربطی به ارجاع
+عنصر نخست دارد. عناصر در حافظه کنار هم قرار دارند. اگر
+محل فعلی برای همهٔ عناصر جا نداشته باشد، افزودن عنصر ممکن
+است به تخصیص فضای تازه و انتقال عناصر قبلی به آن نیاز داشته
+باشد. در این صورت ارجاع به عنصر نخست به حافظهٔ آزادشده
+اشاره خواهد کرد. قواعد قرض گرفتن از این وضعیت جلوگیری می‌کنند.</p>
 <blockquote>
-<p>نکته: برای اطلاعات بیشتر درباره جزئیات پیاده‌سازی نوع <code>Vec&lt;T&gt;</code>، به <a href="../nomicon/vec/vec.html">“The Rustonomicon”</a> مراجعه کنید.</p>
+<p>نکته: برای جزئیات پیاده‌سازی <code>Vec&lt;T&gt;</code>، <a href="https://doc.rust-lang.org/nomicon/vec/vec.html"><em>The Rustonomicon</em></a> را ببینید.</p>
 </blockquote>
-<h3 id="پیمایش-بر-روی-مقادیر-در-یک-بردار"><a class="header" href="#پیمایش-بر-روی-مقادیر-در-یک-بردار">پیمایش بر روی مقادیر در یک بردار</a></h3>
-<p>برای دسترسی به هر عنصر در یک بردار به ترتیب، می‌توانیم به جای استفاده از اندیس‌ها
-برای دسترسی به یک عنصر در هر بار، بر روی تمامی عناصر پیمایش کنیم. لیست ۸-۷ نشان می‌دهد
-چگونه می‌توان از یک حلقه <code>for</code> برای گرفتن مرجع‌های غیرقابل تغییر به هر عنصر در یک بردار
-از مقادیر <code>i32</code> استفاده کرد و آنها را چاپ کرد.</p>
+<h3 id="پیمایش-مقدارهای-بردار"><a class="header" href="#پیمایش-مقدارهای-بردار">پیمایش مقدارهای بردار</a></h3>
+<p>برای دسترسی به تک‌تک عناصر می‌توانیم خود بردار را پیمایش
+کنیم. در مثال ۸-۷، حلقهٔ <code>for</code> ارجاعی تغییرناپذیر به هر
+عنصرِ بردار اعداد <code>i32</code> می‌گیرد و آن را چاپ می‌کند.</p>
 <figure class="listing" id="listing-8-7">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let v = vec![100, 32, 57];
@@ -347,10 +320,11 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
         println!("{i}");
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-7">Listing 8-7</a>: چاپ هر عنصر در یک بردار با پیمایش بر روی عناصر با استفاده از یک حلقه <code>for</code></figcaption>
+<figcaption><a href="#listing-8-7">Listing 8-7</a>: چاپ عناصر بردار با حلقهٔ <code>for</code></figcaption>
 </figure>
-<p>همچنین می‌توانیم بر روی مرجع‌های قابل تغییر به هر عنصر در یک بردار قابل تغییر پیمایش کنیم
-تا تغییراتی روی تمام عناصر اعمال کنیم. حلقه <code>for</code> در لیست ۸-۸ مقدار <code>50</code> را به هر عنصر اضافه می‌کند.</p>
+<p>می‌توانیم ارجاع‌های تغییرپذیر به عناصر یک بردار تغییرپذیر
+را هم پیمایش کنیم تا همهٔ مقدارها را عوض کنیم. حلقهٔ نمونهٔ
+۸-۸ به هر عنصر <code>50</code> اضافه می‌کند.</p>
 <figure class="listing" id="listing-8-8">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut v = vec![100, 32, 57];
@@ -358,31 +332,27 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
         *i += 50;
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-8">Listing 8-8</a>: پیمایش بر روی مرجع‌های قابل تغییر به عناصر در یک بردار</figcaption>
+<figcaption><a href="#listing-8-8">Listing 8-8</a>: پیمایش ارجاع‌های تغییرپذیر به عناصر بردار</figcaption>
 </figure>
-<p>برای تغییر مقداری که رفرنس قابل‌تغییر به آن اشاره می‌کند،
-باید از عملگر <code>*</code> برای dereference کردن استفاده کنیم تا به مقدار درون <code>i</code> دسترسی پیدا کنیم
-و سپس بتوانیم از عملگر <code>+=</code> استفاده کنیم.
-در بخش <a href="ch15-02-deref.html#following-the-pointer-to-the-value-with-the-dereference-operator">“دنبال کردن رفرنس تا رسیدن به مقدار”</a><!-- ignore --> در فصل ۱۵،
-بیشتر درباره‌ی عملگر dereference صحبت خواهیم کرد.</p>
-<p>پیمایش بر روی یک بردار، چه به صورت غیرقابل تغییر و چه به صورت قابل تغییر، امن است
-زیرا از قوانین بررسی‌کننده قرض پیروی می‌کند. اگر بخواهیم در بدنه حلقه‌های <code>for</code> در لیست ۸-۷
-و لیست ۸-۸ آیتم‌ها را درج یا حذف کنیم، با خطای کامپایل مشابهی با کدی که در لیست ۸-۶ دیدیم
-روبرو خواهیم شد. مرجع به برداری که حلقه <code>for</code> نگه می‌دارد از تغییر همزمان کل بردار
-جلوگیری می‌کند.</p>
-<h3 id="استفاده-از-enum-برای-ذخیره-انواع-مختلف"><a class="header" href="#استفاده-از-enum-برای-ذخیره-انواع-مختلف">استفاده از Enum برای ذخیره انواع مختلف</a></h3>
-<p>بردارها فقط می‌توانند مقادیر از یک نوع را ذخیره کنند. این موضوع ممکن است گاهی
-ناخوشایند باشد؛ مطمئناً موارد استفاده‌ای وجود دارند که نیاز به ذخیره یک لیست
-از آیتم‌ها با انواع مختلف دارید. خوشبختانه، متغیرهای یک <code>enum</code> تحت یک نوع
-<code>enum</code> تعریف شده‌اند، بنابراین وقتی نیاز به یک نوع برای نمایش عناصر از انواع
-مختلف دارید، می‌توانید یک <code>enum</code> تعریف کرده و از آن استفاده کنید!</p>
-<p>برای مثال، فرض کنید می‌خواهیم مقادیر یک ردیف از یک صفحه گسترده را که برخی از
-ستون‌های آن شامل اعداد صحیح، برخی شامل اعداد اعشاری و برخی شامل رشته‌ها
-می‌باشند، دریافت کنیم. می‌توانیم یک <code>enum</code> تعریف کنیم که متغیرهای آن انواع
-مختلف مقادیر را نگهداری کنند، و تمام متغیرهای <code>enum</code> به عنوان یک نوع مشابه
-(یعنی نوع <code>enum</code>) در نظر گرفته می‌شوند. سپس می‌توانیم یک بردار ایجاد کنیم
-که این <code>enum</code> را نگهداری کند و در نتیجه انواع مختلف را ذخیره کند. این موضوع
-در لیست ۸-۹ نمایش داده شده است.</p>
+<p>برای تغییر مقدار مورد اشارهٔ <code>i</code>، با عملگر ارجاع‌زدایی
+<code>*</code> به خود مقدار دسترسی پیدا می‌کنیم و سپس <code>+=</code> را به کار
+می‌بریم. در بخش <a href="ch15-02-deref.html#following-the-pointer-to-the-value-with-the-dereference-operator">«رسیدن از ارجاع به مقدار»</a><!-- ignore -->
+از فصل ۱۵ دربارهٔ این عملگر بیشتر می‌خوانید.</p>
+<p>قواعد قرض گرفتن، هر دو شیوهٔ پیمایش را ایمن می‌کنند. اگر
+در بدنهٔ حلقه‌های مثال‌های ۸-۷ و ۸-۸ بخواهیم عنصری درج یا
+حذف کنیم، خطایی مانند مثال ۸-۶ می‌گیریم. ارجاعی که حلقه
+به بردار نگه می‌دارد، جلوی تغییر هم‌زمان کل بردار را می‌گیرد.</p>
+<p><a id="using-an-enum-to-store-multiple-types"></a></p>
+<h3 id="نگه-داشتن-دادههای-چند-نوع-با-نوع-شمارشی"><a class="header" href="#نگه-داشتن-دادههای-چند-نوع-با-نوع-شمارشی">نگه داشتن داده‌های چند نوع با نوع شمارشی</a></h3>
+<p>بردار فقط عناصر هم‌نوع می‌پذیرد، اما گاهی به فهرستی از داده‌های
+ناهم‌نوع نیاز داریم. گونه‌های یک نوع شمارشی همگی از همان نوع
+شمارشی‌اند، پس می‌توانیم برای نمایش هر نوع داده گونه‌ای جدا
+تعریف کنیم و همه را در یک بردار بگذاریم.</p>
+<p>برای نمونه، فرض کنید سطری از صفحه‌گسترده داریم که ستون‌هایش
+عدد صحیح، عدد ممیز شناور یا رشته دارند. می‌توانیم برای هر
+یک از این داده‌ها گونه‌ای از یک نوع شمارشی تعریف کنیم. چون
+همهٔ گونه‌ها از همان نوع‌اند، یک بردار می‌تواند آن‌ها را کنار
+هم نگه دارد. مثال ۸-۹ این روش را نشان می‌دهد.</p>
 <figure class="listing" id="listing-8-9">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    enum SpreadsheetCell {
@@ -397,27 +367,24 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
         SpreadsheetCell::Float(10.12),
     ];
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-9">Listing 8-9</a>: تعریف یک <code>enum</code> برای ذخیره انواع مختلف در یک بردار</figcaption>
+<figcaption><a href="#listing-8-9">Listing 8-9</a>: تعریف نوع شمارشی برای نگه داشتن داده‌های چند نوع در یک بردار</figcaption>
 </figure>
-<p>Rust باید بداند چه انواعی در بردار خواهند بود تا بتواند در زمان کامپایل
-دقیقاً مشخص کند چه مقدار حافظه در heap برای ذخیره هر عنصر نیاز است.
-همچنین باید به طور صریح مشخص کنیم که چه انواعی در این بردار مجاز هستند.
-اگر Rust اجازه می‌داد که بردار هر نوعی را نگهداری کند، احتمال داشت که
-یک یا چند نوع باعث ایجاد خطا در عملیات انجام شده روی عناصر بردار شوند.
-استفاده از یک <code>enum</code> به علاوه یک عبارت <code>match</code> به این معنی است که Rust
-در زمان کامپایل اطمینان حاصل خواهد کرد که تمام حالت‌های ممکن مدیریت شده‌اند،
-همانطور که در فصل ۶ بحث شد.</p>
-<p>اگر مجموعه جامعی از انواعی که برنامه در زمان اجرا دریافت می‌کند و باید
-در بردار ذخیره شود را نمی‌دانید، تکنیک <code>enum</code> کار نخواهد کرد. به جای آن،
-می‌توانید از یک شیء ویژگی (<code>trait object</code>) استفاده کنید که در فصل ۱۸
-مورد بررسی قرار خواهد گرفت.</p>
-<p>اکنون که برخی از رایج‌ترین روش‌های استفاده از بردارها را بحث کردیم، مطمئن شوید
-که <a href="https://doc.rust-lang.org/std/vec/struct.Vec.html">مستندات API</a><!-- ignore --> را برای تمام متدهای مفیدی که کتابخانه
-استاندارد روی <code>Vec&lt;T&gt;</code> تعریف کرده است مرور کنید. برای مثال، علاوه بر <code>push</code>،
-متد <code>pop</code> عنصر آخر را حذف کرده و بازمی‌گرداند.</p>
-<h3 id="حذف-یک-بردار-عناصر-آن-را-نیز-حذف-میکند"><a class="header" href="#حذف-یک-بردار-عناصر-آن-را-نیز-حذف-میکند">حذف یک بردار، عناصر آن را نیز حذف می‌کند</a></h3>
-<p>مانند هر <code>struct</code> دیگری، یک بردار وقتی از محدوده خارج می‌شود آزاد می‌شود،
-همانطور که در لیست ۸-۱۰ نشان داده شده است.</p>
+<p>Rust باید نوع عناصر را هنگام کامپایل بداند تا اندازهٔ لازم
+برای هر عنصر روی هیپ را تعیین کند. باید نوع‌های مجاز را هم
+صریح مشخص کنیم. اگر هر نوعی در بردار مجاز بود، ممکن بود
+عملیاتی که روی عناصر انجام می‌دهیم برای بعضی نوع‌ها معتبر نباشد.
+با نوع شمارشی و عبارت <code>match</code>، کامپایلر مانند فصل ۶ بررسی
+می‌کند که همهٔ حالت‌های ممکن را پوشش داده‌ایم.</p>
+<p>اگر همهٔ نوع‌هایی را که برنامه هنگام اجرا در بردار خواهد
+گذاشت از پیش نمی‌دانید، این روش مناسب نیست. می‌توانید از
+شیء صفت (trait object) استفاده کنید که در فصل ۱۸ بررسی می‌کنیم.</p>
+<p>برای آشنایی با متدهای دیگر <code>Vec&lt;T&gt;</code> در کتابخانهٔ استاندارد،
+<a href="https://doc.rust-lang.org/std/vec/struct.Vec.html">مستندات API</a><!-- ignore --> را ببینید. مثلاً در
+کنار <code>push</code>، متد <code>pop</code> هم هست که آخرین عنصر را برمی‌دارد
+و برمی‌گرداند.</p>
+<h3 id="پاکسازی-بردار-و-عناصر-آن"><a class="header" href="#پاکسازی-بردار-و-عناصر-آن">پاک‌سازی بردار و عناصر آن</a></h3>
+<p>مانند هر ساختار دیگری، بردار هنگام خروج از دامنه پاک‌سازی
+می‌شود. توضیح‌های مثال ۸-۱۰ این نقطه را نشان می‌دهند.</p>
 <figure class="listing" id="listing-8-10">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    {
@@ -426,12 +393,13 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
         // do stuff with v
     } // &lt;- v goes out of scope and is freed here
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-10">Listing 8-10</a>: نمایش زمان حذف بردار و عناصر آن</figcaption>
+<figcaption><a href="#listing-8-10">Listing 8-10</a>: نشان دادن محل پاک‌سازی بردار و عناصر آن</figcaption>
 </figure>
-<p>وقتی بردار حذف می‌شود، تمام محتوای آن نیز حذف می‌شوند، به این معنی که اعداد
-صحیحی که نگهداری می‌کند تمیزکاری می‌شوند. بررسی‌کننده قرض اطمینان حاصل می‌کند
-که هر مرجع به محتوای یک بردار فقط تا زمانی که خود بردار معتبر است استفاده شود.</p>
-<p>حال به نوع مجموعه بعدی می‌پردازیم: <code>String</code>!</p>
+<p>با پاک‌سازی بردار، همهٔ عناصرش هم پاک‌سازی می‌شوند. در این
+نمونه، این عناصر عدد صحیح‌اند. بررسی‌کنندهٔ قرض تضمین می‌کند
+ارجاع به عناصر فقط تا زمانی استفاده شود که خود بردار معتبر
+است.</p>
+<p>حالا سراغ مجموعهٔ بعدی، <code>String</code>، می‌رویم.</p>
 
                     </main>
 
@@ -462,22 +430,6 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -496,7 +448,6 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

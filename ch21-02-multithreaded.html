@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>تبدیل وب‌سرور تک‌نخی به وب‌سرور چندنخی - The Rust Programming Language</title>
+        <title>از سرور تک‌ریسه‌ای به سرور چندریسه‌ای - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,18 +160,14 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="تبدیل-سرور-single-threaded-به-یک-سرور-multithreaded"><a class="header" href="#تبدیل-سرور-single-threaded-به-یک-سرور-multithreaded">تبدیل سرور Single-Threaded به یک سرور Multithreaded</a></h2>
-<p>در حال حاضر، سرور هر درخواست را به‌صورت ترتیبی پردازش می‌کند،<br />
-یعنی تا زمانی که پردازش درخواست اول به پایان نرسد، درخواست دوم پردازش نخواهد شد.<br />
-اگر سرور درخواست‌های بیشتری دریافت کند، این اجرای سریالی به مرور زمان کمتر بهینه خواهد بود.<br />
-اگر سروری درخواستی دریافت کند که پردازش آن زمان زیادی ببرد،<br />
-درخواست‌های بعدی باید تا پایان پردازش آن درخواست طولانی صبر کنند،<br />
-حتی اگر درخواست‌های جدید بتوانند سریع‌تر پردازش شوند.<br />
-ما باید این مشکل را برطرف کنیم، اما ابتدا مشکل را به صورت عملی بررسی می‌کنیم.</p>
+                        <p><a id="turning-our-single-threaded-server-into-a-multithreaded-server"></a>
+<a id="from-single-threaded-to-multithreaded-server"></a></p>
+<h2 id="از-سرور-تکریسهای-به-سرور-چندریسهای"><a class="header" href="#از-سرور-تکریسهای-به-سرور-چندریسهای">از سرور تک‌ریسه‌ای به سرور چندریسه‌ای</a></h2>
+<p>سرور فعلی درخواست‌ها را یکی‌یکی پردازش می‌کند. رسیدگی به اتصال دوم تا پایان پردازش اتصال اول آغاز نمی‌شود. هرچه درخواست‌های بیشتری برسند، این اجرای ترتیبی ناکارآمدتر می‌شود. اگر پردازش درخواستی طول بکشد، درخواست‌های بعدی، حتی اگر بتوان به‌سرعت به آن‌ها پاسخ داد، باید تا پایان آن صبر کنند. پیش از رفع مشکل، آن را در عمل بررسی می‌کنیم.</p>
+<p><a id="simulating-a-slow-request-in-the-current-server-implementation"></a>
+<a id="simulating-a-slow-request"></a></p>
 <h3 id="شبیهسازی-یک-درخواست-کند"><a class="header" href="#شبیهسازی-یک-درخواست-کند">شبیه‌سازی یک درخواست کند</a></h3>
-<p>می‌خواهیم ببینیم چگونه یک درخواست با پردازش کند می‌تواند بر درخواست‌های دیگر به سرور فعلی ما تأثیر بگذارد.<br />
-لیستینگ 21-10 نحوه‌ی رسیدگی به درخواستی به مسیر <em>/sleep</em> را پیاده‌سازی می‌کند<br />
-که با یک پاسخ شبیه‌سازی شده‌ی کند، باعث می‌شود سرور پنج ثانیه قبل از پاسخ دادن بخوابد.</p>
+<p>می‌خواهیم ببینیم کندی پردازش یک درخواست چه اثری بر درخواست‌های دیگر به سرور فعلی دارد. در کد ۲۱-۱۰، سرور برای شبیه‌سازی پاسخ کند به مسیر <bdi dir="ltr"><code>/sleep</code></bdi>، پیش از پاسخ دادن پنج ثانیه می‌خوابد.</p>
 <figure class="listing" id="listing-21-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024">use std::{
@@ -241,53 +214,26 @@ fn handle_connection(mut stream: TcpStream) {
 </span><span class="boring">
 </span><span class="boring">    stream.write_all(response.as_bytes()).unwrap();
 </span>}</code></pre></pre>
-<figcaption><a href="#listing-21-10">Listing 21-10</a>: شبیه‌سازی یک درخواست کند با خوابیدن به مدت پنج ثانیه</figcaption>
+<figcaption><a href="#listing-21-10">Listing 21-10</a>: شبیه‌سازی درخواست کند با پنج ثانیه تأخیر</figcaption>
 </figure>
-<p>حالا که سه حالت داریم، به جای <code>if</code> از <code>match</code> استفاده کرده‌ایم.
-باید صریحاً روی یک <code>slice</code> از <code>request_line</code> تطبیق الگو (pattern matching) انجام دهیم
-تا بتوانیم با مقادیر رشته‌ای literal تطبیق دهیم؛
-چون <code>match</code> مانند متد برابری به‌صورت خودکار رفرنس‌گذاری و dereference نمی‌کند.</p>
-<p>بازوی اول مشابه بلاک <code>if</code> در لیستینگ 21-9 است.
-بازوی دوم با درخواستی به مسیر <em>/sleep</em> مطابقت دارد.
-وقتی این درخواست دریافت شود، سرور به مدت پنج ثانیه می‌خوابد
-و سپس صفحه‌ی HTML موفقیت‌آمیز را رندر می‌کند.
-بازوی سوم همانند بلاک <code>else</code> در لیستینگ 21-9 است.</p>
-<p>می‌توانید ببینید که سرور ما چقدر ابتدایی است: کتابخانه‌های واقعی مدیریت تشخیص درخواست‌های متعدد را به روشی بسیار کمتر پرحرف انجام می‌دهند!</p>
-<p>سرور را با دستور <code>cargo run</code> اجرا کنید.<br />
-سپس دو پنجره‌ی مرورگر باز کنید: یکی برای آدرس <em>http://127.0.0.1:7878</em> و دیگری برای <em>http://127.0.0.1:7878/sleep</em>.<br />
-اگر چند بار آدرس <em>/</em> را وارد کنید، مانند قبل پاسخ سریع دریافت خواهید کرد.<br />
-اما اگر ابتدا آدرس <em>/sleep</em> را وارد کنید و سپس آدرس <em>/</em> را بارگذاری کنید،<br />
-خواهید دید که <em>/</em> تا پایان پنج ثانیه خوابیدن <code>sleep</code> منتظر می‌ماند و سپس بارگذاری می‌شود.</p>
-<h3 id="بهبود-توان-عملیاتی-با-یک-thread-pool"><a class="header" href="#بهبود-توان-عملیاتی-با-یک-thread-pool">بهبود توان عملیاتی با یک Thread Pool</a></h3>
-<p>یک <em>Thread Pool</em> گروهی از Threadهای ایجادشده است که منتظر و آماده برای مدیریت یک وظیفه هستند. وقتی برنامه یک وظیفه جدید دریافت می‌کند، یکی از Threadهای موجود در Pool به وظیفه اختصاص داده می‌شود و آن Thread وظیفه را پردازش می‌کند. Threadهای باقی‌مانده در Pool در دسترس هستند تا هر وظیفه دیگری که وارد شود را در حالی که Thread اول وظیفه خود را پردازش می‌کند، مدیریت کنند. وقتی Thread اول پردازش وظیفه خود را به پایان می‌رساند، به Pool Threadهای بیکار بازمی‌گردد و آماده برای مدیریت یک وظیفه جدید است. یک Thread Pool به شما امکان می‌دهد اتصالات را به صورت همزمان پردازش کنید و توان عملیاتی سرور خود را افزایش دهید.</p>
-<p>ما تعداد Threadهای موجود در Pool را به یک عدد کوچک محدود خواهیم کرد تا از حملات Denial of Service (DoS) محافظت کنیم؛ اگر برنامه ما برای هر درخواست جدید یک Thread ایجاد کند، کسی که ۱۰ میلیون درخواست به سرور ما ارسال کند می‌تواند با استفاده از تمام منابع سرور، پردازش درخواست‌ها را متوقف کند.</p>
-<p>برای محافظت در برابر حملات DoS، تعداد threadهای موجود در thread pool را محدود می‌کنیم؛
-زیرا اگر برنامه‌ی ما برای هر درخواست یک thread جدید بسازد،
-کسی که ۱۰ میلیون درخواست به سرور ما ارسال کند می‌تواند با مصرف همه‌ی منابع سرور،
-عملیات پردازش درخواست‌ها را کاملاً متوقف کند.</p>
-<p>به جای ایجاد threadهای نامحدود، یک تعداد ثابت thread در pool خواهیم داشت که منتظر می‌مانند.
-درخواست‌های ورودی به این pool ارسال می‌شوند تا پردازش شوند.
-pool صفی از درخواست‌های ورودی را نگه می‌دارد.
-هر یک از threadهای pool یک درخواست را از صف بیرون می‌کشد، آن را پردازش می‌کند،
-و سپس درخواست بعدی را از صف دریافت می‌کند.
-با این طراحی، می‌توانیم تا <em><code>N</code></em> درخواست را به‌صورت همزمان پردازش کنیم،
-که <em><code>N</code></em> برابر با تعداد threadها است.
-اگر هر thread در حال پاسخ دادن به یک درخواست طولانی باشد،
-درخواست‌های بعدی می‌توانند در صف منتظر بمانند،
-اما ما تعداد درخواست‌های طولانی که می‌توانیم قبل از رسیدن به این نقطه پردازش کنیم را افزایش داده‌ایم.</p>
-<p>این تکنیک یکی از روش‌های متعددی است که برای افزایش throughput یک وب سرور وجود دارد.
-گزینه‌های دیگری که می‌توانید بررسی کنید عبارت‌اند از مدل fork/join،
-مدل async I/O تک‌نخی، و مدل async I/O چندنخی.
-اگر به این موضوع علاقه‌مند هستید، می‌توانید درباره‌ی راه‌حل‌های دیگر مطالعه کنید و سعی کنید آن‌ها را پیاده‌سازی کنید؛
-با زبانی سطح پایین مانند Rust، تمام این گزینه‌ها ممکن هستند.</p>
-<p>مشابه روش توسعه مبتنی بر تست که در پروژه فصل ۱۲ استفاده کردیم، اینجا از توسعه مبتنی بر کامپایلر استفاده می‌کنیم. کدی را که توابع مورد نظرمان را فراخوانی می‌کند، می‌نویسیم و سپس به خطاهای کامپایلر نگاه می‌کنیم تا مشخص کنیم چه تغییراتی باید انجام دهیم تا کد کار کند. با این حال، پیش از انجام این کار، روش دیگری را که قرار نیست استفاده کنیم، به عنوان نقطه شروع بررسی خواهیم کرد.</p>
-<p><a id="code-structure-if-we-could-spawn-a-thread-for-each-request"></a></p>
-<h4 id="ایجاد-یک-thread-برای-هر-درخواست"><a class="header" href="#ایجاد-یک-thread-برای-هر-درخواست">ایجاد یک thread برای هر درخواست</a></h4>
-<p>ابتدا بیایید ببینیم کد ما چگونه خواهد بود اگر برای هر اتصال یک thread جدید ایجاد کند.
-همان‌طور که قبلاً گفته شد، این برنامه‌ی نهایی ما نیست به دلیل مشکلات احتمالی ایجاد تعداد نامحدود thread،
-اما نقطه‌ی شروع خوبی برای داشتن یک سرور چندنخی عملی است.
-سپس به‌عنوان بهبود، thread pool را اضافه خواهیم کرد و مقایسه‌ی این دو راه‌حل ساده‌تر خواهد بود.</p>
-<p>لیستینگ 21-11 تغییرات لازم در تابع <code>main</code> را نشان می‌دهد تا برای هر stream در حلقه‌ی <code>for</code> یک thread جدید ایجاد کند و آن را مدیریت نماید.</p>
+<p>حالا که سه حالت داریم، از <code>match</code> استفاده می‌کنیم. برای تطبیق با الگوهای لفظی رشته‌ای، باید صریحاً برشی از <code>request_line</code> بگیریم. در این مورد، <code>match</code> مانند متد برابری ارجاع‌گیری و ارجاع‌زدایی خودکار انجام نمی‌دهد.</p>
+<p>شاخهٔ اول همان بلوک <code>if</code> در کد ۲۱-۹ است. شاخهٔ دوم درخواست مسیر <bdi dir="ltr"><code>/sleep</code></bdi> را تشخیص می‌دهد. سرور پس از دریافت آن، پنج ثانیه می‌خوابد و سپس صفحهٔ HTML مربوط به پاسخ موفق را برمی‌گرداند. شاخهٔ سوم همان بلوک <code>else</code> در کد ۲۱-۹ است.</p>
+<p>سرور ما هنوز ابتدایی است. کتابخانه‌های واقعی مسیر درخواست‌ها را با کد بسیار کم‌تری تشخیص می‌دهند.</p>
+<p>سرور را با <code>cargo run</code> اجرا کنید. در دو پنجرهٔ مرورگر، یکی نشانی <bdi dir="ltr"><code>http://127.0.0.1:7878</code></bdi> و دیگری <bdi dir="ltr"><code>http://127.0.0.1:7878/sleep</code></bdi> را باز کنید. اگر چند بار مسیر <bdi dir="ltr"><code>/</code></bdi> را باز کنید، مثل قبل به‌سرعت پاسخ می‌گیرید. اگر ابتدا <bdi dir="ltr"><code>/sleep</code></bdi> و بلافاصله بعد از آن <bdi dir="ltr"><code>/</code></bdi> را باز کنید، بارگذاری <bdi dir="ltr"><code>/</code></bdi> تا پایان انتظار پنج‌ثانیه‌ای <code>sleep</code> عقب می‌افتد.</p>
+<p>برای جلوگیری از انباشته شدن درخواست‌ها پشت یک درخواست کند، چند راه داریم. یکی از آن‌ها استفاده از قابلیت‌های ناهمگام فصل ۱۷ است. در اینجا یک استخر ریسه پیاده‌سازی می‌کنیم.</p>
+<p><a id="improving-throughput-with-a-thread-pool"></a></p>
+<h3 id="افزایش-توان-عملیاتی-با-استخر-ریسه"><a class="header" href="#افزایش-توان-عملیاتی-با-استخر-ریسه">افزایش توان عملیاتی با استخر ریسه</a></h3>
+<p><em>استخر ریسه</em> (thread pool) مجموعه‌ای از ریسه‌هایی است که از قبل ایجاد شده‌اند و آمادهٔ انجام کارند. با رسیدن هر کار تازه، یکی از ریسه‌ها آن را انجام می‌دهد. در این فاصله، ریسه‌های آزاد می‌توانند کارهای دیگری را که می‌رسند انجام دهند. ریسه پس از پایان کار دوباره آزاد می‌شود و می‌تواند کار بعدی را بگیرد. استخر ریسه امکان پردازش هم‌روند اتصال‌ها را فراهم می‌کند و توان عملیاتی سرور را بالا می‌برد.</p>
+<p>تعداد ریسه‌های استخر را محدود می‌کنیم تا مصرف منابع در برابر حملهٔ محروم‌سازی از سرویس (DoS) مهار شود. اگر برنامه برای هر درخواست یک ریسه ایجاد کند، ده میلیون درخواست می‌تواند منابع سرور را تمام کند و پردازش درخواست‌ها را از کار بیندازد.</p>
+<p>تعداد ثابتی ریسه در استخر منتظر کار می‌مانند. استخر درخواست‌های ورودی را در صف نگه می‌دارد. هر ریسه یک درخواست از صف برمی‌دارد، آن را پردازش می‌کند و سراغ درخواست بعدی می‌رود. با این طراحی، حداکثر <code>N</code> درخواست را می‌توان هم‌روند پردازش کرد که <code>N</code> تعداد ریسه‌هاست. وقتی همهٔ ریسه‌ها مشغول درخواست‌های طولانی‌اند، درخواست‌های بعدی همچنان در صف می‌مانند، اما تعداد درخواست‌های طولانی‌ای که پیش از رسیدن به این وضعیت می‌توانیم هم‌روند پردازش کنیم بیشتر شده است.</p>
+<p>استخر ریسه یکی از چند راه افزایش توان عملیاتی وب‌سرور است. مدل انشعاب و الحاق (fork/join) و مدل‌های ورودی‌وخروجی ناهمگام تک‌ریسه‌ای و چندریسه‌ای نیز از گزینه‌های دیگرند. اگر به این موضوع علاقه دارید، می‌توانید دربارهٔ این راه‌ها بخوانید و پیاده‌سازی‌شان را امتحان کنید. در زبانی سطح‌پایین مانند راست، همهٔ این گزینه‌ها عملی‌اند.</p>
+<p>پیش از پیاده‌سازی استخر، ببینیم کد استفاده‌کننده باید چطور با آن کار کند. طراحی رابط از دید استفاده‌کننده می‌تواند مسیر پیاده‌سازی را روشن کند. ابتدا API را به شکلی بنویسید که می‌خواهید آن را فراخوانی کنید و سپس رفتار موردنیاز را در همان چارچوب پیاده کنید.</p>
+<p>در پروژهٔ فصل ۱۲ از توسعهٔ آزمون‌محور استفاده کردیم. اینجا خطاهای کامپایلر راهنمای توسعه‌اند. ابتدا کدی می‌نویسیم که توابع موردنیاز را فراخوانی کند. سپس از خطاهای کامپایلر برای تعیین تغییر بعدی کمک می‌گیریم. پیش از آن، روش ساده‌تری را امتحان می‌کنیم که نقطهٔ شروع ماست.</p>
+<p><a id="code-structure-if-we-could-spawn-a-thread-for-each-request"></a>
+<a id="spawning-a-thread-for-each-request"></a></p>
+<h4 id="ایجاد-یک-ریسه-برای-هر-درخواست"><a class="header" href="#ایجاد-یک-ریسه-برای-هر-درخواست">ایجاد یک ریسه برای هر درخواست</a></h4>
+<p>ابتدا ببینیم کد سروری که برای هر اتصال ریسه‌ای تازه می‌سازد چگونه است. این روش ممکن است تعداد نامحدودی ریسه ایجاد کند، ولی برای شروع یک سرور چندریسه‌ای عملی به دست می‌دهد. سپس با افزودن استخر ریسه می‌توانیم تفاوت دو روش را آسان‌تر ببینیم.</p>
+<p>کد ۲۱-۱۱ تغییرات <code>main</code> را نشان می‌دهد. حلقهٔ <code>for</code> برای پردازش هر جریان ریسه‌ای تازه می‌سازد.</p>
 <figure class="listing" id="listing-21-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust no_run edition2024"><span class="boring">use std::{
@@ -331,18 +277,14 @@ pool صفی از درخواست‌های ورودی را نگه می‌دارد.
 </span><span class="boring">
 </span><span class="boring">    stream.write_all(response.as_bytes()).unwrap();
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-21-11">Listing 21-11</a>: ایجاد یک Thread جدید برای هر جریان</figcaption>
+<figcaption><a href="#listing-21-11">Listing 21-11</a>: ایجاد ریسه‌ای تازه برای هر جریان</figcaption>
 </figure>
-<p>همان‌طور که در فصل ۱۶ یاد گرفتید، <code>thread::spawn</code> یک Thread جدید ایجاد کرده و سپس کد موجود در کلوزر را در Thread جدید اجرا می‌کند. اگر این کد را اجرا کنید و در مرورگر خود <em>/sleep</em> را باز کنید، سپس <em>/</em> را در دو تب دیگر باز کنید، خواهید دید که درخواست‌های <em>/</em> لازم نیست منتظر پایان درخواست <em>/sleep</em> باشند. با این حال، همان‌طور که ذکر شد، این روش در نهایت سیستم را تحت فشار قرار می‌دهد زیرا شما تعداد نامحدودی Thread بدون محدودیت ایجاد می‌کنید.</p>
-<p>ممکن است به یاد بیاورید که این دقیقاً همان شرایطی است که async و await در آن می‌درخشند! این نکته را در ذهن داشته باشید در حالی که Thread Pool را می‌سازیم و به این فکر کنید که چگونه این شرایط با async متفاوت یا مشابه خواهد بود.</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="creating-a-similar-interface-for-a-finite-number-of-threads"></a></p>
-<h4 id="creating-a-finite-number-of-threads"><a class="header" href="#creating-a-finite-number-of-threads">Creating a Finite Number of Threads</a></h4>
-<p>می‌خواهیم thread pool ما به روشی مشابه و آشنا کار کند،<br />
-به‌طوری که تغییر از استفاده‌ی مستقیم از threadها به استفاده از thread pool<br />
-نیاز به تغییرات بزرگ در کدی که از API ما استفاده می‌کند نداشته باشد.<br />
-لیستینگ 21-12 رابط فرضی ساختار <code>ThreadPool</code> را نشان می‌دهد<br />
-که می‌خواهیم به جای <code>thread::spawn</code> از آن استفاده کنیم.</p>
+<p>همان‌طور که در فصل ۱۶ دیدید، <code>thread::spawn</code> ریسه‌ای تازه می‌سازد و کد بستار را در آن اجرا می‌کند. این کد را اجرا کنید. در مرورگر ابتدا <bdi dir="ltr"><code>/sleep</code></bdi> و سپس در دو زبانهٔ دیگر <bdi dir="ltr"><code>/</code></bdi> را باز کنید. درخواست‌های <bdi dir="ltr"><code>/</code></bdi> دیگر منتظر پایان <bdi dir="ltr"><code>/sleep</code></bdi> نمی‌مانند. البته ایجاد ریسه بدون سقف سرانجام بیش از ظرفیت سیستم به آن فشار می‌آورد.</p>
+<p>از فصل ۱۷ به یاد دارید که <code>async</code> و <code>await</code> برای چنین موقعیتی مناسب‌اند. هنگام ساخت استخر ریسه، به شباهت‌ها و تفاوت‌های این راه‌حل با پیاده‌سازی ناهمگام فکر کنید.</p>
+<p><a id="creating-a-similar-interface-for-a-finite-number-of-threads"></a>
+<a id="creating-a-finite-number-of-threads"></a></p>
+<h4 id="ایجاد-تعداد-محدودی-ریسه"><a class="header" href="#ایجاد-تعداد-محدودی-ریسه">ایجاد تعداد محدودی ریسه</a></h4>
+<p>می‌خواهیم طرز استفاده از استخر آشنا باشد تا جایگزین کردن ریسه‌ها با استخر ریسه تغییر زیادی در کد استفاده‌کننده از API نخواهد. کد ۲۱-۱۲ رابط فرضی ساختار <code>ThreadPool</code> را نشان می‌دهد که می‌خواهیم به‌جای <code>thread::spawn</code> به کار ببریم.</p>
 <figure class="listing" id="listing-21-12">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::{
@@ -387,20 +329,13 @@ pool صفی از درخواست‌های ورودی را نگه می‌دارد.
 </span><span class="boring">
 </span><span class="boring">    stream.write_all(response.as_bytes()).unwrap();
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-12">Listing 21-12</a>: رابط ایده‌آل برای <code>ThreadPool</code></figcaption>
+<figcaption><a href="#listing-21-12">Listing 21-12</a>: رابط موردنظر برای ThreadPool</figcaption>
 </figure>
-<p>ما با استفاده از <code>ThreadPool::new</code> یک thread pool جدید با تعداد قابل تنظیم thread ایجاد می‌کنیم،
-در این مثال تعداد چهار thread است.
-سپس در حلقه‌ی <code>for</code>، متد <code>pool.execute</code> رابطی مشابه با <code>thread::spawn</code> دارد،
-که یک closure می‌گیرد و pool باید آن را برای هر stream اجرا کند.
-ما باید <code>pool.execute</code> را پیاده‌سازی کنیم تا این closure را بگیرد
-و به یک thread در pool بدهد تا اجرا شود.
-این کد هنوز کامپایل نخواهد شد، اما این کار را انجام می‌دهیم تا کامپایلر ما را در رفع خطاها راهنمایی کند.</p>
-<p><a id="building-the-threadpool-struct-using-compiler-driven-development"></a></p>
-<h4 id="ساخت-threadpool-با-استفاده-از-توسعهی-مبتنی-بر-خطاهای-کامپایلر"><a class="header" href="#ساخت-threadpool-با-استفاده-از-توسعهی-مبتنی-بر-خطاهای-کامپایلر">ساخت <code>ThreadPool</code> با استفاده از توسعه‌ی مبتنی بر خطاهای کامپایلر</a></h4>
-<p>تغییرات لیستینگ 21-12 را در فایل <em>src/main.rs</em> اعمال کنید،
-سپس اجازه دهید خطاهای کامپایلر از دستور <code>cargo check</code> روند توسعه‌ی ما را هدایت کنند.
-در اینجا اولین خطایی که دریافت می‌کنیم آمده است:</p>
+<p>با <code>ThreadPool::new</code> استخری می‌سازیم که تعداد ریسه‌هایش قابل تنظیم است. در این مثال چهار ریسه داریم. در حلقهٔ <code>for</code>، رابط <code>pool.execute</code> شبیه <code>thread::spawn</code> است. بستاری را می‌گیرد که استخر باید برای هر جریان اجرا کند. باید <code>pool.execute</code> را طوری پیاده کنیم که بستار را بگیرد و برای اجرا به یکی از ریسه‌های استخر بسپارد. کد هنوز کامپایل نمی‌شود، ولی با کامپایل کردن آن می‌توانیم از خطاها برای ادامهٔ کار کمک بگیریم.</p>
+<p><a id="building-the-threadpool-struct-using-compiler-driven-development"></a>
+<a id="building-threadpool-using-compiler-driven-development"></a></p>
+<h4 id="ساخت-threadpool-با-راهنمایی-خطاهای-کامپایلر"><a class="header" href="#ساخت-threadpool-با-راهنمایی-خطاهای-کامپایلر">ساخت <code>ThreadPool</code> با راهنمایی خطاهای کامپایلر</a></h4>
+<p>تغییرات کد ۲۱-۱۲ را در <em>src/main.rs</em> اعمال کنید. سپس از خطاهای <code>cargo check</code> برای تعیین گام بعدی کمک می‌گیریم. نخستین خطا چنین است:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
 error[E0433]: failed to resolve: use of undeclared type `ThreadPool`
@@ -412,20 +347,13 @@ error[E0433]: failed to resolve: use of undeclared type `ThreadPool`
 For more information about this error, try `rustc --explain E0433`.
 error: could not compile `hello` (bin "hello") due to 1 previous error
 </code></pre>
-<p>عالی! این خطا به ما می‌گوید که به یک نوع یا ماژول <code>ThreadPool</code> نیاز داریم،
-پس اکنون یکی می‌سازیم. پیاده‌سازی <code>ThreadPool</code> ما مستقل از نوع کاری است که وب‌سرور انجام می‌دهد.
-بنابراین، بیایید crate <code>hello</code> را از یک crate دودویی به یک crate کتابخانه‌ای تبدیل کنیم
-تا پیاده‌سازی <code>ThreadPool</code> را در آن قرار دهیم.
-پس از تبدیل به crate کتابخانه‌ای، می‌توانیم از این کتابخانه‌ی thread pool جداگانه برای هر کاری که می‌خواهیم با thread pool انجام دهیم استفاده کنیم،
-نه فقط برای سرویس‌دهی به درخواست‌های وب.</p>
-<p>یک فایل <em>src/lib.rs</em> ایجاد کنید که شامل کد زیر باشد،
-که ساده‌ترین تعریف ممکن برای <code>ThreadPool</code> است که فعلاً می‌توانیم داشته باشیم:</p>
+<p>از این خطا می‌فهمیم که به نوع یا ماژولی به‌نام <code>ThreadPool</code> نیاز داریم. پیاده‌سازی <code>ThreadPool</code> به کاری که وب‌سرور انجام می‌دهد وابسته نیست. بنابراین به کریت اجرایی <code>hello</code> یک کریت کتابخانه‌ای اضافه می‌کنیم تا پیاده‌سازی استخر را در آن قرار دهیم. از این کتابخانه می‌توانیم برای هر کاری که به استخر ریسه نیاز دارد استفاده کنیم، از جمله پاسخ‌گویی به درخواست‌های وب.</p>
+<p>فایل <em>src/lib.rs</em> را بسازید و ساده‌ترین تعریف ممکن برای ساختار <code>ThreadPool</code> را در آن قرار دهید:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub struct ThreadPool;</code></pre>
 </figure>
-<p>سپس فایل <em>main.rs</em> را ویرایش کنید تا با افزودن کد زیر به بالای فایل <em>src/main.rs</em>،
-<code>ThreadPool</code> را از crate کتابخانه‌ای وارد حوزه (scope) کنید:</p>
+<p>سپس خط زیر را به ابتدای <em>src/main.rs</em> اضافه کنید تا <code>ThreadPool</code> را از کریت کتابخانه‌ای به دامنه بیاورید:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use hello::ThreadPool;
@@ -472,7 +400,7 @@ error: could not compile `hello` (bin "hello") due to 1 previous error
 </span><span class="boring">    stream.write_all(response.as_bytes()).unwrap();
 </span><span class="boring">}</span></code></pre>
 </figure>
-<p>این کد همچنان کار نخواهد کرد، اما بیایید دوباره آن را بررسی کنیم تا خطای بعدی که باید برطرف کنیم را ببینیم:</p>
+<p>کد هنوز کامپایل نمی‌شود. دوباره آن را بررسی می‌کنیم تا خطای بعدی را ببینیم:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
 error[E0599]: no function or associated item named `new` found for struct `ThreadPool` in the current scope
@@ -484,7 +412,7 @@ error[E0599]: no function or associated item named `new` found for struct `Threa
 For more information about this error, try `rustc --explain E0599`.
 error: could not compile `hello` (bin "hello") due to 1 previous error
 </code></pre>
-<p>این خطا نشان می‌دهد که باید تابع وابسته‌ای به نام <code>new</code> برای <code>ThreadPool</code> ایجاد کنیم. همچنین می‌دانیم که <code>new</code> باید یک پارامتر داشته باشد که بتواند مقدار <code>4</code> را به عنوان آرگومان بپذیرد و یک نمونه از <code>ThreadPool</code> بازگرداند. بیایید ساده‌ترین تابع <code>new</code> که این خصوصیات را دارد پیاده‌سازی کنیم:</p>
+<p>این خطا نشان می‌دهد که باید تابع وابسته‌ای به‌نام <code>new</code> برای <code>ThreadPool</code> بسازیم. این تابع باید پارامتری داشته باشد که مقدار <code>4</code> را بپذیرد و نمونه‌ای از <code>ThreadPool</code> برگرداند. ساده‌ترین پیاده‌سازی با این ویژگی‌ها چنین است:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub struct ThreadPool;
@@ -495,11 +423,8 @@ impl ThreadPool {
     }
 }</code></pre>
 </figure>
-<p>ما نوع پارامتر <code>size</code> را <code>usize</code> انتخاب کردیم چون می‌دانیم تعداد منفی thread منطقی نیست.
-همچنین می‌دانیم که این مقدار <code>4</code> را به‌عنوان تعداد عناصر در یک مجموعه از threadها استفاده خواهیم کرد،
-که برای همین منظور نوع <code>usize</code> مناسب است،
-همان‌طور که در بخش <a href="ch03-02-data-types.html#integer-types">“انواع عدد صحیح”</a><!-- ignore --> در فصل ۳ توضیح داده شده است.</p>
-<p>بیایید دوباره کد را بررسی کنیم:</p>
+<p>برای پارامتر <code>size</code> نوع <code>usize</code> را انتخاب کردیم، چون تعداد ریسه‌ها نمی‌تواند منفی باشد. عدد <code>4</code> نیز قرار است تعداد اعضای مجموعهٔ ریسه‌ها باشد و، همان‌طور که در بخش <a href="ch03-02-data-types.html#integer-types">«انواع صحیح»</a> فصل ۳ دیدیم، <code>usize</code> برای چنین کاربردی مناسب است.</p>
+<p>دوباره کد را بررسی می‌کنیم:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
 error[E0599]: no method named `execute` found for struct `ThreadPool` in the current scope
@@ -511,25 +436,15 @@ error[E0599]: no method named `execute` found for struct `ThreadPool` in the cur
 For more information about this error, try `rustc --explain E0599`.
 error: could not compile `hello` (bin "hello") due to 1 previous error
 </code></pre>
-<p>اکنون خطا رخ می‌دهد چون متد <code>execute</code> روی <code>ThreadPool</code> تعریف نشده است.<br />
-به یاد بیاورید از بخش <a href="#creating-a-finite-number-of-threads">“ایجاد تعداد محدودی thread”</a><!-- ignore --><br />
-که تصمیم گرفتیم رابط کاربری thread pool ما شبیه به <code>thread::spawn</code> باشد.<br />
-علاوه بر این، متد <code>execute</code> را پیاده‌سازی خواهیم کرد تا closure دریافت‌شده را بگیرد<br />
-و آن را به یک thread بیکار در pool بدهد تا اجرا کند.</p>
-<p>متد <code>execute</code> را روی <code>ThreadPool</code> تعریف می‌کنیم تا یک closure را به‌عنوان پارامتر بگیرد.<br />
-به یاد بیاورید از بخش <a href="ch13-01-closures.html#moving-captured-values-out-of-the-closure-and-the-fn-traits">“انتقال مقادیر گرفته‌شده از closure و traitهای <code>Fn</code>”</a><!-- ignore --> در فصل ۱۳<br />
-که می‌توانیم closureها را با سه trait مختلف به‌عنوان پارامتر بگیریم: <code>Fn</code>، <code>FnMut</code> و <code>FnOnce</code>.<br />
-باید تصمیم بگیریم در اینجا از کدام نوع closure استفاده کنیم.<br />
-می‌دانیم که قرار است کاری مشابه پیاده‌سازی <code>thread::spawn</code> در کتابخانه استاندارد انجام دهیم،<br />
-پس می‌توانیم به محدودیت‌هایی که امضای تابع <code>thread::spawn</code> روی پارامترش دارد نگاه کنیم.<br />
-مستندات به ما موارد زیر را نشان می‌دهد:</p>
+<p>این بار خطا به این دلیل است که <code>ThreadPool</code> متد <code>execute</code> ندارد. در بخش <a href="#creating-a-finite-number-of-threads">«ایجاد تعداد محدودی ریسه»</a> تصمیم گرفتیم رابط استخر شبیه <code>thread::spawn</code> باشد. متد <code>execute</code> بستار ورودی را می‌گیرد و برای اجرا به ریسه‌ای آزاد در استخر می‌سپارد.</p>
+<p>در بخش <a href="ch13-01-closures.html#moving-captured-values-out-of-closures">«انتقال مقادیر گرفته‌شده به بیرون از بستار»</a> فصل ۱۳ دیدیم که برای پذیرش بستار می‌توانیم از سه تریت <code>Fn</code>، <code>FnMut</code> و <code>FnOnce</code> استفاده کنیم. برای انتخاب قید مناسب، امضای <code>thread::spawn</code> را در مستندات کتابخانهٔ استاندارد بررسی می‌کنیم:</p>
 <pre><code class="language-rust ignore">pub fn spawn&lt;F, T&gt;(f: F) -&gt; JoinHandle&lt;T&gt;
     where
         F: FnOnce() -&gt; T,
         F: Send + 'static,
         T: Send + 'static,</code></pre>
-<p>نوع پارامتر <code>F</code> همان چیزی است که در اینجا به آن توجه داریم؛ پارامتر نوع <code>T</code> مربوط به مقدار بازگشتی است و ما به آن توجه نداریم. می‌توانیم ببینیم که <code>spawn</code> از <code>FnOnce</code> به عنوان محدودیت ویژگی روی <code>F</code> استفاده می‌کند. این احتمالاً چیزی است که ما نیز می‌خواهیم، زیرا در نهایت آرگومان دریافتی در <code>execute</code> را به <code>spawn</code> پاس می‌دهیم. ما اطمینان بیشتری داریم که <code>FnOnce</code> همان ویژگی مورد نظر ما است، زیرا Thread برای اجرای یک درخواست فقط Closure مربوط به آن درخواست را یک بار اجرا می‌کند، که با “Once” در <code>FnOnce</code> مطابقت دارد.</p>
-<p>پارامتر نوع <code>F</code> همچنین دارای محدودیت ویژگی <code>Send</code> و محدودیت طول عمر <code>'static</code> است، که در وضعیت ما مفید هستند: ما به <code>Send</code> نیاز داریم تا Closure را از یک Thread به Thread دیگر منتقل کنیم و به <code>'static</code> نیاز داریم زیرا نمی‌دانیم اجرای Thread چه مدت طول می‌کشد. بیایید یک متد <code>execute</code> روی <code>ThreadPool</code> ایجاد کنیم که یک پارامتر عمومی از نوع <code>F</code> با این محدودیت‌ها بپذیرد:</p>
+<p>اینجا پارامتر نوع <code>F</code> برایمان مهم است. پارامتر <code>T</code> به مقدار بازگشتی مربوط می‌شود. <code>spawn</code> نوع <code>F</code> را به <code>FnOnce</code> مقید می‌کند. استخر هم بستار هر درخواست را فقط یک بار در یکی از ریسه‌ها اجرا می‌کند، پس این قید برای کار ما نیز مناسب است.</p>
+<p><code>F</code> قید تریت <code>Send</code> و قید طول عمر <code>'static</code> را هم دارد. اولی اجازه می‌دهد بستار را به ریسه‌ای دیگر منتقل کنیم. دومی تضمین می‌کند بستار ارجاعی با طول عمر کوتاه‌تر از <code>'static</code> در خود ندارد، چون زمان اجرای کار از پیش معلوم نیست. متد <code>execute</code> را با پارامتر جنریک <code>F</code> و همین قیدها تعریف می‌کنیم:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct ThreadPool;
@@ -547,31 +462,20 @@ error: could not compile `hello` (bin "hello") due to 1 previous error
     }
 }</code></pre>
 </figure>
-<p>ما همچنان از <code>()</code> پس از <code>FnOnce</code> استفاده می‌کنیم زیرا این <code>FnOnce</code> نشان‌دهنده یک Closure است که هیچ پارامتری نمی‌گیرد و نوع <code>()</code> را بازمی‌گرداند. درست مانند تعریف توابع، می‌توان نوع بازگشتی را از امضا حذف کرد، اما حتی اگر هیچ پارامتری نداشته باشیم، همچنان به پرانتزها نیاز داریم.</p>
-<p>دوباره، این ساده‌ترین پیاده‌سازی متد <code>execute</code> است: هیچ کاری انجام نمی‌دهد،
-اما هدف ما فقط این است که کدمان کامپایل شود.
-بیایید دوباره آن را بررسی کنیم:</p>
+<p>پرانتزهای پس از <code>FnOnce</code> نشان می‌دهند بستار آرگومانی نمی‌گیرد و چون نوع خروجی را ننوشته‌ایم، نوع واحد <code>()</code> را برمی‌گرداند. همانند تعریف تابع، نوشتن نوع خروجی در این حالت اختیاری است، ولی پرانتزها لازم‌اند.</p>
+<p>این ساده‌ترین پیاده‌سازی <code>execute</code> است. بدنه هنوز کاری نمی‌کند و فعلاً فقط می‌خواهیم کد کامپایل شود. دوباره آن را بررسی می‌کنیم:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
 </code></pre>
-<p>کد کامپایل می‌شود! اما توجه داشته باشید که اگر <code>cargo run</code> را اجرا کنید و در مرورگر یک درخواست ارسال کنید، خطاهایی را در مرورگر خواهید دید که در ابتدای فصل دیده بودیم. کتابخانه ما هنوز Closure پاس‌داده‌شده به <code>execute</code> را فراخوانی نمی‌کند!</p>
+<p>کد کامپایل می‌شود. اما اگر <code>cargo run</code> را اجرا کنید و از مرورگر درخواستی بفرستید، همان خطاهای ابتدای فصل را می‌بینید. کتابخانه هنوز بستاری را که به <code>execute</code> داده‌ایم فراخوانی نمی‌کند.</p>
 <blockquote>
-<p>نکته: یک ضرب‌المثل درباره زبان‌هایی با کامپایلرهای سخت‌گیر، مانند Haskell و Rust، این است که “اگر کد کامپایل شود، کار می‌کند.” اما این ضرب‌المثل همیشه درست نیست. پروژه ما کامپایل می‌شود، اما هیچ کاری انجام نمی‌دهد! اگر در حال ساخت یک پروژه واقعی و کامل بودیم، اکنون زمان خوبی برای شروع نوشتن تست‌های واحد بود تا بررسی کنیم که کد هم کامپایل می‌شود <em>و</em> رفتار مورد نظر ما را دارد.</p>
+<p>نکته: دربارهٔ زبان‌هایی با کامپایلر سخت‌گیر، مانند هسکل و راست، گاهی می‌گویند «اگر کد کامپایل شود، کار می‌کند.» این گفته همیشه درست نیست. پروژهٔ ما کامپایل می‌شود، اما هنوز کاری انجام نمی‌دهد. در یک پروژهٔ واقعی، اکنون زمان مناسبی بود که نوشتن آزمون‌های واحد را شروع کنیم تا رفتار مورد انتظار را هم بسنجیم.</p>
 </blockquote>
-<p>فرض کنید: اگر قرار بود به جای closure، یک future اجرا کنیم،
-چه تفاوت‌هایی در اینجا وجود داشت؟</p>
-<h4 id="اعتبارسنجی-تعداد-threadها-در-new"><a class="header" href="#اعتبارسنجی-تعداد-threadها-در-new">اعتبارسنجی تعداد Threadها در <code>new</code></a></h4>
-<p>فعلاً با پارامترهای <code>new</code> و <code>execute</code> کاری انجام نمی‌دهیم.
-بیایید بدنه‌ی این توابع را با رفتار مورد نظر پیاده‌سازی کنیم.
-برای شروع، به تابع <code>new</code> فکر کنیم.
-قبلاً برای پارامتر <code>size</code> نوع بدون علامت (unsigned) را انتخاب کردیم،
-چون یک pool با تعداد منفی thread منطقی نیست.
-اما یک pool با صفر thread نیز منطقی نیست،
-با این‌که صفر یک مقدار معتبر از نوع <code>usize</code> است.
-ما کدی اضافه خواهیم کرد که بررسی کند مقدار <code>size</code> بزرگ‌تر از صفر باشد،
-و اگر صفر دریافت شد، با استفاده از ماکروی <code>assert!</code> برنامه panic کند،
-همان‌طور که در لیستینگ 21-13 نشان داده شده است.</p>
+<p>فکر کنید اگر قرار بود به‌جای بستار یک آینده (future) اجرا کنیم، چه چیزهایی تغییر می‌کرد؟</p>
+<p><a id="validating-the-number-of-threads-in-new"></a></p>
+<h4 id="اعتبارسنجی-تعداد-ریسهها-در-new"><a class="header" href="#اعتبارسنجی-تعداد-ریسهها-در-new">اعتبارسنجی تعداد ریسه‌ها در <code>new</code></a></h4>
+<p>هنوز از پارامترهای <code>new</code> و <code>execute</code> استفاده نمی‌کنیم. از بدنهٔ <code>new</code> شروع می‌کنیم. برای <code>size</code> نوع بدون علامت برگزیدیم، چون تعداد ریسه‌ها نمی‌تواند منفی باشد. استخری با صفر ریسه هم بی‌معناست، اما صفر مقدار معتبری از نوع <code>usize</code> است. در کد ۲۱-۱۳، پیش از برگرداندن نمونهٔ <code>ThreadPool</code> بررسی می‌کنیم که <code>size</code> بزرگ‌تر از صفر باشد. ماکروی <code>assert!</code> در صورت دریافت صفر باعث پنیک می‌شود.</p>
 <figure class="listing" id="listing-21-13">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub struct ThreadPool;
@@ -597,20 +501,21 @@ error: could not compile `hello` (bin "hello") due to 1 previous error
 </span><span class="boring">    {
 </span><span class="boring">    }
 </span>}</code></pre>
-<figcaption><a href="#listing-21-13">Listing 21-13</a>: پیاده‌سازی <code>ThreadPool::new</code> برای توقف برنامه در صورت صفر بودن <code>size</code></figcaption>
+<figcaption><a href="#listing-21-13">Listing 21-13</a>: پنیک در ThreadPool::new در صورت صفر بودن size</figcaption>
 </figure>
-<p>ما همچنین برخی مستندات برای <code>ThreadPool</code> خود با استفاده از نظرات داکیومنت (<em>doc comments</em>) اضافه کرده‌ایم. توجه داشته باشید که ما از اصول خوب مستندسازی پیروی کرده‌ایم و بخشی را اضافه کرده‌ایم که شرایطی که تابع ما ممکن است به وحشت بیفتد (<em>panic</em>) را توضیح می‌دهد، همان‌طور که در فصل ۱۴ مورد بحث قرار گرفت. دستور <code>cargo doc --open</code> را اجرا کنید و روی ساختار <code>ThreadPool</code> کلیک کنید تا ببینید مستندات تولیدشده برای <code>new</code> چگونه به نظر می‌رسند!</p>
-<p>به جای اضافه کردن ماکروی <code>assert!</code> همان‌طور که اینجا انجام دادیم، می‌توانستیم <code>new</code> را به <code>build</code> تغییر دهیم و یک <code>Result</code> بازگردانیم، مانند آنچه با <code>Config::build</code> در پروژه I/O در لیست ۱۲-۹ انجام دادیم. اما در این مورد تصمیم گرفته‌ایم که تلاش برای ایجاد یک Thread Pool بدون هیچ Threadی باید یک خطای غیرقابل بازیابی باشد. اگر احساس جاه‌طلبی می‌کنید، سعی کنید تابعی به نام <code>build</code> با امضای زیر بنویسید تا با تابع <code>new</code> مقایسه کنید:</p>
+<p>برای <code>ThreadPool</code> توضیحات مستندات هم نوشته‌ایم. همان‌طور که در فصل ۱۴ دیدیم، در مستندات تابع بهتر است شرایط پنیک را مشخص کنیم. دستور <code>cargo doc --open</code> را اجرا کنید و روی ساختار <code>ThreadPool</code> کلیک کنید تا مستندات تولیدشده برای <code>new</code> را ببینید.</p>
+<p>می‌توانستیم به‌جای <code>assert!</code>، مانند <code>Config::build</code> در کد ۱۲-۹ پروژهٔ ورودی‌وخروجی، تابع <code>build</code> را تعریف کنیم و <code>Result</code> برگردانیم. در این مثال تصمیم گرفته‌ایم ساخت استخر بدون ریسه خطایی بازیابی‌ناپذیر باشد. اگر می‌خواهید این دو رویکرد را مقایسه کنید، خودتان تابعی به‌نام <code>build</code> با این امضا بنویسید:</p>
 <pre><code class="language-rust ignore">pub fn build(size: usize) -&gt; Result&lt;ThreadPool, PoolCreationError&gt; {</code></pre>
-<h4 id="ایجاد-فضایی-برای-ذخیره-threadها"><a class="header" href="#ایجاد-فضایی-برای-ذخیره-threadها">ایجاد فضایی برای ذخیره Threadها</a></h4>
-<p>اکنون که روشی برای اطمینان از تعداد معتبر Threadهایی که در Pool ذخیره می‌شوند داریم، می‌توانیم این Threadها را ایجاد کرده و آن‌ها را در ساختار <code>ThreadPool</code> قبل از بازگرداندن ساختار ذخیره کنیم. اما چگونه می‌توانیم یک Thread را “ذخیره” کنیم؟ بیایید دوباره به امضای <code>thread::spawn</code> نگاه کنیم:</p>
+<p><a id="creating-space-to-store-the-threads"></a></p>
+<h4 id="فراهم-کردن-فضا-برای-نگهداری-ریسهها"><a class="header" href="#فراهم-کردن-فضا-برای-نگهداری-ریسهها">فراهم کردن فضا برای نگه‌داری ریسه‌ها</a></h4>
+<p>حالا که می‌توانیم اعتبار تعداد ریسه‌ها را بررسی کنیم، می‌توانیم آن‌ها را بسازیم و پیش از بازگرداندن ساختار <code>ThreadPool</code> در آن نگه داریم. اما منظور از نگه‌داری یک ریسه چیست؟ دوباره به امضای <code>thread::spawn</code> نگاه کنید:</p>
 <pre><code class="language-rust ignore">pub fn spawn&lt;F, T&gt;(f: F) -&gt; JoinHandle&lt;T&gt;
     where
         F: FnOnce() -&gt; T,
         F: Send + 'static,
         T: Send + 'static,</code></pre>
-<p>تابع <code>spawn</code> یک <code>JoinHandle&lt;T&gt;</code> بازمی‌گرداند، جایی که <code>T</code> نوعی است که Closure بازمی‌گرداند. بیایید ما هم از <code>JoinHandle</code> استفاده کنیم و ببینیم چه اتفاقی می‌افتد. در مورد ما، Closureهایی که به Thread Pool ارسال می‌کنیم اتصال را مدیریت کرده و چیزی بازنمی‌گردانند، بنابراین <code>T</code> برابر با نوع واحد <code>()</code> خواهد بود.</p>
-<p>کد موجود در لیست ۲۱-۱۴ کامپایل می‌شود اما هنوز هیچ Threadی ایجاد نمی‌کند. ما تعریف <code>ThreadPool</code> را تغییر داده‌ایم تا یک بردار از نمونه‌های <code>thread::JoinHandle&lt;()&gt;</code> را نگه دارد، بردار را با ظرفیتی برابر با <code>size</code> مقداردهی اولیه کرده‌ایم، یک حلقه <code>for</code> تنظیم کرده‌ایم که کدی برای ایجاد Threadها اجرا می‌کند، و یک نمونه از <code>ThreadPool</code> که آن‌ها را در خود دارد بازمی‌گرداند.</p>
+<p>تابع <code>spawn</code> یک <code>JoinHandle&lt;T&gt;</code> برمی‌گرداند که در آن <code>T</code> نوع خروجی بستار است. بستارهایی که به استخر می‌دهیم به اتصال رسیدگی می‌کنند و خروجی مفیدی ندارند، پس <code>T</code> همان نوع واحد <code>()</code> است. بیایید از <code>JoinHandle</code> استفاده کنیم.</p>
+<p>کد ۲۱-۱۴ کامپایل می‌شود، اما هنوز ریسه‌ای ایجاد نمی‌کند. <code>ThreadPool</code> را طوری تغییر داده‌ایم که برداری از نمونه‌های <code>thread::JoinHandle&lt;()&gt;</code> داشته باشد. بردار را با ظرفیت <code>size</code> می‌سازیم، حلقهٔ <code>for</code> را برای قرار دادن کد ایجاد ریسه‌ها آماده می‌کنیم و نمونهٔ <code>ThreadPool</code> حاوی بردار را برمی‌گردانیم.</p>
 <figure class="listing" id="listing-21-14">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore not_desired_behavior">use std::thread;
@@ -647,44 +552,27 @@ impl ThreadPool {
 </span><span class="boring">    {
 </span><span class="boring">    }
 </span>}</code></pre>
-<figcaption><a href="#listing-21-14">Listing 21-14</a>: ایجاد یک بردار برای <code>ThreadPool</code> برای نگهداری Threadها</figcaption>
+<figcaption><a href="#listing-21-14">Listing 21-14</a>: ایجاد برداری برای نگه‌داری ریسه‌ها در ThreadPool</figcaption>
 </figure>
-<p>ما <code>std::thread</code> را در crate کتابخانه‌ای وارد حوزه کرده‌ایم،
-چون از <code>thread::JoinHandle</code> به‌عنوان نوع آیتم‌های موجود در بردار داخل <code>ThreadPool</code> استفاده می‌کنیم.</p>
-<p>پس از دریافت مقدار معتبر برای <code>size</code>، <code>ThreadPool</code> ما یک بردار جدید ایجاد می‌کند
-که می‌تواند <code>size</code> آیتم را در خود نگه دارد.
-تابع <code>with_capacity</code> همان کاری را انجام می‌دهد که <code>Vec::new</code> انجام می‌دهد،
-اما با یک تفاوت مهم: فضای لازم را از پیش در بردار تخصیص می‌دهد.
-از آن‌جایی که می‌دانیم باید <code>size</code> عنصر در بردار ذخیره کنیم،
-انجام این تخصیص پیشاپیش کمی کارآمدتر از استفاده از <code>Vec::new</code> است،
-که هنگام وارد کردن عناصر، اندازه‌ی خود را تغییر می‌دهد.</p>
-<p>وقتی دوباره <code>cargo check</code> را اجرا کنید، باید با موفقیت انجام شود.</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id ="a-worker-struct-responsible-for-sending-code-from-the-threadpool-to-a-thread"></a></p>
-<h4 id="ساختار-worker-مسئول-ارسال-کد-از-threadpool-به-یک-thread"><a class="header" href="#ساختار-worker-مسئول-ارسال-کد-از-threadpool-به-یک-thread">ساختار <code>Worker</code> مسئول ارسال کد از <code>ThreadPool</code> به یک Thread</a></h4>
-<p>در حلقه <code>for</code> در لیست ۲۱-۱۴، نظری در مورد ایجاد Threadها گذاشتیم. در اینجا بررسی خواهیم کرد که چگونه واقعاً Threadها را ایجاد می‌کنیم. کتابخانه استاندارد <code>thread::spawn</code> را به عنوان روشی برای ایجاد Threadها ارائه می‌دهد، و <code>thread::spawn</code> انتظار دارد کدی دریافت کند که Thread بلافاصله پس از ایجاد اجرا کند. با این حال، در مورد ما، می‌خواهیم Threadها را ایجاد کنیم و آن‌ها را منتظر نگه داریم تا کدی که بعداً ارسال می‌کنیم را اجرا کنند. پیاده‌سازی Threadها در کتابخانه استاندارد هیچ راهی برای انجام این کار ارائه نمی‌دهد؛ بنابراین باید آن را به صورت دستی پیاده‌سازی کنیم.</p>
-<p>این رفتار را با معرفی یک ساختار داده‌ی جدید بین <code>ThreadPool</code> و threadها پیاده‌سازی می‌کنیم که این رفتار جدید را مدیریت کند.
-این ساختار داده را <em>Worker</em> می‌نامیم که اصطلاح رایجی در پیاده‌سازی‌های pooling است.
-<code>Worker</code> کدی که باید اجرا شود را دریافت می‌کند و آن را در thread خودش اجرا می‌کند.</p>
-<p>این را مانند افرادی در آشپزخانه‌ی یک رستوران تصور کنید:
-کارگران منتظر می‌مانند تا سفارش‌ها از مشتریان برسد،
-سپس مسئول پذیرش و آماده‌سازی آن سفارش‌ها هستند.</p>
-<p>به جای نگه‌داشتن یک بردار از نمونه‌های <code>JoinHandle&lt;()&gt;</code> در thread pool،
-نمونه‌های <code>Worker</code> را ذخیره خواهیم کرد.
-هر <code>Worker</code> یک نمونه‌ی تک <code>JoinHandle&lt;()&gt;</code> نگه می‌دارد.
-سپس متدی روی <code>Worker</code> پیاده‌سازی می‌کنیم که یک closure از کد برای اجرا بگیرد
-و آن را به thread در حال اجرای مربوطه برای اجرا ارسال کند.
-همچنین به هر <code>Worker</code> یک <code>id</code> اختصاص می‌دهیم تا بتوانیم هنگام لاگ‌گیری یا اشکال‌زدایی،
-بین نمونه‌های مختلف <code>Worker</code> در pool تمایز قائل شویم.</p>
-<p>این فرآیند جدیدی است که هنگام ایجاد یک <code>ThreadPool</code> اتفاق می‌افتد. کدی که Closure را به Thread ارسال می‌کند، پس از تنظیم <code>Worker</code> به این شکل پیاده‌سازی خواهد شد:</p>
-<p>۱. یک <code>struct</code> به نام <code>Worker</code> تعریف کنید که شامل یک فیلد <code>id</code> و یک <code>JoinHandle&lt;()&gt;</code> باشد.
-۲. ساختار <code>ThreadPool</code> را تغییر دهید تا یک بردار از نمونه‌های <code>Worker</code> نگه دارد.
-۳. تابعی به نام <code>Worker::new</code> تعریف کنید که یک شماره‌ی <code>id</code> بگیرد و یک نمونه <code>Worker</code> بازگرداند
-که شامل آن <code>id</code> و یک thread ساخته شده با یک closure خالی باشد.
-۴. در تابع <code>ThreadPool::new</code>، از شمارنده حلقه‌ی <code>for</code> برای تولید <code>id</code> استفاده کنید،
-یک <code>Worker</code> جدید با آن <code>id</code> بسازید و آن را در بردار ذخیره کنید.</p>
-<p>اگر آماده یک چالش هستید، سعی کنید این تغییرات را خودتان پیاده‌سازی کنید قبل از اینکه به کد موجود در لیست ۲۱-۱۵ نگاه کنید.</p>
-<p>آماده‌اید؟ در اینجا لیست ۲۱-۱۵ با یک روش برای انجام اصلاحات قبلی آورده شده است.</p>
+<p>در کریت کتابخانه‌ای، <code>std::thread</code> را به دامنه آورده‌ایم تا بتوانیم نوع عناصر بردار <code>ThreadPool</code> را <code>thread::JoinHandle</code> بنویسیم.</p>
+<p>با دریافت اندازه‌ای معتبر، <code>ThreadPool</code> برداری می‌سازد که برای <code>size</code> عنصر جا دارد. <code>with_capacity</code> مانند <code>Vec::new</code> برداری خالی می‌سازد، اما فضای لازم را از پیش تخصیص می‌دهد. چون تعداد عناصر را می‌دانیم، این کار کمی کارآمدتر است و هنگام افزودن عناصر نیازی به افزایش ظرفیت بردار نداریم.</p>
+<p>اگر دوباره <code>cargo check</code> را اجرا کنید، کد باید کامپایل شود.</p>
+<p><a id="a-worker-struct-responsible-for-sending-code-from-the-threadpool-to-a-thread"></a>
+<a id="sending-code-from-the-threadpool-to-a-thread"></a></p>
+<h4 id="فرستادن-کد-از-threadpool-به-یک-ریسه"><a class="header" href="#فرستادن-کد-از-threadpool-به-یک-ریسه">فرستادن کد از <code>ThreadPool</code> به یک ریسه</a></h4>
+<p>در حلقهٔ <code>for</code> کد ۲۱-۱۴، یادداشتی برای ایجاد ریسه‌ها گذاشتیم. حالا خود ریسه‌ها را می‌سازیم. کتابخانهٔ استاندارد تابع <code>thread::spawn</code> را برای این کار فراهم می‌کند. این تابع کدی می‌گیرد که ریسه باید به‌محض ایجاد اجرا کند. ما می‌خواهیم ریسه پس از ایجاد منتظر کدی بماند که بعداً برایش می‌فرستیم. کتابخانهٔ استاندارد این سازوکار را آماده در اختیارمان نمی‌گذارد و باید خودمان آن را پیاده کنیم.</p>
+<p>برای مدیریت این رفتار، ساختار داده‌ای میان <code>ThreadPool</code> و ریسه‌ها قرار می‌دهیم. آن را <code>Worker</code> (کارگر) می‌نامیم، اصطلاحی رایج در پیاده‌سازی استخرها. کارگر کدی را که باید اجرا شود می‌گیرد و در ریسهٔ خودش اجرا می‌کند.</p>
+<p>آشپزخانهٔ رستورانی را تصور کنید که کارکنانش منتظر سفارش مشتری می‌مانند. وقتی سفارشی می‌رسد، یکی از آن‌ها سفارش را می‌گیرد و آماده می‌کند.</p>
+<p>در استخر، به‌جای برداری از نمونه‌های <code>JoinHandle&lt;()&gt;</code>، برداری از نمونه‌های ساختار <code>Worker</code> نگه می‌داریم. هر <code>Worker</code> یک <code>JoinHandle&lt;()&gt;</code> دارد. سپس سازوکاری برای رساندن بستار به ریسه‌ای که از قبل راه افتاده است پیاده می‌کنیم. به هر <code>Worker</code> یک شناسهٔ <code>id</code> هم می‌دهیم تا هنگام ثبت رویدادها یا اشکال‌زدایی بتوانیم کارگرها را از هم تشخیص دهیم.</p>
+<p>ترتیب ساخت <code>ThreadPool</code> را به شکل زیر تغییر می‌دهیم. پس از آماده شدن <code>Worker</code>، کد فرستادن بستار به ریسه را می‌نویسیم.</p>
+<ol>
+<li>ساختار <code>Worker</code> را با دو فیلد برای <code>id</code> و <code>JoinHandle&lt;()&gt;</code> تعریف می‌کنیم.</li>
+<li><code>ThreadPool</code> را طوری تغییر می‌دهیم که برداری از نمونه‌های <code>Worker</code> داشته باشد.</li>
+<li>تابع <code>Worker::new</code> را تعریف می‌کنیم. این تابع شناسه‌ای عددی می‌گیرد و نمونه‌ای از <code>Worker</code> را برمی‌گرداند که شناسه و دستگیرهٔ ریسه‌ای را نگه می‌دارد که با بستاری خالی ایجاد شده است.</li>
+<li>در <code>ThreadPool::new</code>، شمارندهٔ حلقهٔ <code>for</code> را شناسه می‌گیریم، با آن کارگری تازه می‌سازیم و کارگر را در بردار می‌گذاریم.</li>
+</ol>
+<p>برای تمرین، پیش از دیدن کد ۲۱-۱۵ این تغییرها را خودتان پیاده کنید.</p>
+<p>کد ۲۱-۱۵ یکی از راه‌های اعمال این تغییرها را نشان می‌دهد.</p>
 <figure class="listing" id="listing-21-15">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::thread;
@@ -734,26 +622,27 @@ impl Worker {
         Worker { id, thread }
     }
 }</code></pre>
-<figcaption><a href="#listing-21-15">Listing 21-15</a>: تغییر <code>ThreadPool</code> برای نگهداری نمونه‌های <code>Worker</code> به جای نگهداری مستقیم Threadها</figcaption>
+<figcaption><a href="#listing-21-15">Listing 21-15</a>: نگه‌داری نمونه‌های Worker در ThreadPool</figcaption>
 </figure>
-<p>ما نام فیلد موجود در <code>ThreadPool</code> را از <code>threads</code> به <code>workers</code> تغییر داده‌ایم زیرا اکنون نمونه‌های <code>Worker</code> را نگه می‌دارد، نه نمونه‌های <code>JoinHandle&lt;()&gt;</code>. از شمارنده حلقه <code>for</code> به عنوان آرگومان برای <code>Worker::new</code> استفاده می‌کنیم و هر <code>Worker</code> جدید را در بردار به نام <code>workers</code> ذخیره می‌کنیم.</p>
-<p>کد خارجی (مانند سرور ما در <em>src/main.rs</em>) نیازی ندارد جزئیات پیاده‌سازی مربوط به استفاده از ساختار <code>Worker</code> در داخل <code>ThreadPool</code> را بداند، بنابراین ساختار <code>Worker</code> و تابع <code>new</code> آن را خصوصی می‌کنیم. تابع <code>Worker::new</code> از <code>id</code> داده‌شده استفاده کرده و یک نمونه <code>JoinHandle&lt;()&gt;</code> ایجاد می‌کند که با ایجاد یک Thread جدید با یک Closure خالی تولید می‌شود.</p>
+<p>نام فیلد <code>threads</code> در <code>ThreadPool</code> به <code>workers</code> تغییر کرده است، چون حالا نمونه‌های <code>Worker</code> را نگه می‌دارد. شمارندهٔ حلقهٔ <code>for</code> را به <code>Worker::new</code> می‌دهیم و هر کارگر تازه را در بردار <code>workers</code> قرار می‌دهیم.</p>
+<p>کد بیرونی، از جمله سرور ما در <em>src/main.rs</em>، نیازی ندارد از جزئیات استفاده از <code>Worker</code> درون <code>ThreadPool</code> باخبر باشد. بنابراین ساختار <code>Worker</code> و تابع <code>new</code> آن خصوصی‌اند. <code>Worker::new</code> شناسهٔ ورودی و دستگیرهٔ <code>JoinHandle&lt;()&gt;</code> ریسه‌ای را نگه می‌دارد که با بستاری خالی ایجاد کرده است.</p>
 <blockquote>
-<p>نکته: اگر سیستم‌عامل نتواند به دلیل کمبود منابع سیستم، یک Thread ایجاد کند، <code>thread::spawn</code> به وحشت خواهد افتاد (<em>panic</em>). این باعث می‌شود کل سرور ما به وحشت بیفتد، حتی اگر ایجاد برخی Threadها موفق باشد. برای سادگی، این رفتار مشکلی ندارد، اما در یک پیاده‌سازی تولیدی برای Thread Pool، احتمالاً از <a href="https://doc.rust-lang.org/std/thread/struct.Builder.html"><code>std::thread::Builder</code></a><!-- ignore --> و متد <a href="https://doc.rust-lang.org/std/thread/struct.Builder.html#method.spawn"><code>spawn</code></a><!-- ignore --> که یک <code>Result</code> بازمی‌گرداند، استفاده می‌کنید.</p>
+<p>نکته: اگر سیستم‌عامل منابع کافی برای ایجاد ریسه نداشته باشد، <code>thread::spawn</code> پنیک می‌کند. در نتیجه، حتی اگر بعضی ریسه‌ها با موفقیت ایجاد شده باشند، کل سرور پنیک می‌کند. برای ساده نگه داشتن مثال این رفتار پذیرفتنی است. برای یک استخر ریسه در محیط عملیاتی احتمالاً از <a href="https://doc.rust-lang.org/std/thread/struct.Builder.html"><code>std::thread::Builder</code></a> و متد <a href="https://doc.rust-lang.org/std/thread/struct.Builder.html#method.spawn"><code>spawn</code></a> آن استفاده می‌کنید که <code>Result</code> برمی‌گرداند.</p>
 </blockquote>
-<p>این کد کامپایل خواهد شد و تعداد نمونه‌های <code>Worker</code> را که به عنوان آرگومان به <code>ThreadPool::new</code> مشخص کرده‌ایم ذخیره می‌کند. اما ما <em>هنوز</em> Closureی که در <code>execute</code> دریافت می‌کنیم را پردازش نمی‌کنیم. بیایید بررسی کنیم چگونه این کار را انجام دهیم.</p>
-<h4 id="ارسال-درخواستها-به-threadها-از-طریق-channelها"><a class="header" href="#ارسال-درخواستها-به-threadها-از-طریق-channelها">ارسال درخواست‌ها به Threadها از طریق Channelها</a></h4>
-<p>مشکل بعدی که به آن می‌پردازیم این است که Closureهایی که به <code>thread::spawn</code> داده شده‌اند، هیچ کاری انجام نمی‌دهند. در حال حاضر، Closureی که می‌خواهیم اجرا کنیم را در متد <code>execute</code> دریافت می‌کنیم. اما نیاز داریم که یک Closure به <code>thread::spawn</code> بدهیم تا در هنگام ایجاد هر <code>Worker</code> در حین ایجاد <code>ThreadPool</code> اجرا شود.</p>
-<p>می‌خواهیم ساختارهای <code>Worker</code> که به تازگی ایجاد کرده‌ایم، کدی را که باید اجرا شود از یک صف که در <code>ThreadPool</code> نگهداری می‌شود دریافت کرده و آن کد را به Thread خود برای اجرا ارسال کنند.</p>
-<p>Channelهایی که در فصل ۱۶ یاد گرفتیم—راهی ساده برای ارتباط بین دو Thread—برای این مورد استفاده مناسب هستند. ما از یک Channel به عنوان صف کارها استفاده خواهیم کرد و <code>execute</code> یک کار را از <code>ThreadPool</code> به نمونه‌های <code>Worker</code> ارسال می‌کند، که این کار را به Thread خود ارسال می‌کنند. برنامه به شرح زیر خواهد بود:</p>
+<p>کد کامپایل می‌شود و به تعداد تعیین‌شده در آرگومان <code>ThreadPool::new</code>، نمونهٔ <code>Worker</code> نگه می‌دارد. هنوز بستاری را که به <code>execute</code> می‌دهیم اجرا نمی‌کند. در ادامه این بخش را پیاده می‌کنیم.</p>
+<p><a id="sending-requests-to-threads-via-channels"></a></p>
+<h4 id="فرستادن-درخواستها-به-ریسهها-از-طریق-کانال"><a class="header" href="#فرستادن-درخواستها-به-ریسهها-از-طریق-کانال">فرستادن درخواست‌ها به ریسه‌ها از طریق کانال</a></h4>
+<p>بستارهایی که اکنون به <code>thread::spawn</code> می‌دهیم خالی‌اند. بستار حاوی کار واقعی را در <code>execute</code> دریافت می‌کنیم، اما هنگام ساخت هر <code>Worker</code> در <code>ThreadPool</code> باید بستاری به <code>thread::spawn</code> بدهیم که ریسه بتواند از همان ابتدا اجرا کند.</p>
+<p>می‌خواهیم کارگرها کد آمادهٔ اجرا را از صف استخر بگیرند و آن را در ریسهٔ خود اجرا کنند.</p>
+<p>کانال‌ها که در فصل ۱۶ برای ارتباط میان ریسه‌ها دیدیم، برای این کار مناسب‌اند. کانال نقش صف کارها را دارد و <code>execute</code> هر کار را برای اجرا به یکی از کارگرها می‌رساند. طرح کار به این ترتیب است:</p>
 <ol>
-<li><code>ThreadPool</code> یک Channel ایجاد کرده و نگهدارنده sender آن خواهد بود.</li>
-<li>هر <code>Worker</code> نگهدارنده receiver خواهد بود.</li>
-<li>یک ساختار <code>Job</code> جدید ایجاد خواهیم کرد که Closureهایی که می‌خواهیم از طریق Channel ارسال کنیم را نگه می‌دارد.</li>
-<li>متد <code>execute</code> کاری که می‌خواهد اجرا کند را از طریق sender ارسال خواهد کرد.</li>
-<li>در Thread خود، <code>Worker</code> بر receiver خود حلقه زده و Closureهای هر کاری که دریافت می‌کند را اجرا خواهد کرد.</li>
+<li><code>ThreadPool</code> کانالی می‌سازد و فرستندهٔ آن را نگه می‌دارد.</li>
+<li>کارگرها به گیرندهٔ کانال دسترسی دارند.</li>
+<li>ساختار تازه‌ای به‌نام <code>Job</code> می‌سازیم که بستارهای ارسالی از کانال را نگه دارد.</li>
+<li>متد <code>execute</code> کار را از طریق فرستنده به کانال می‌فرستد.</li>
+<li>هر کارگر در ریسهٔ خود، در یک حلقه از گیرنده کار می‌گیرد و بستار کار دریافتی را اجرا می‌کند.</li>
 </ol>
-<p>بیایید با ایجاد یک Channel در <code>ThreadPool::new</code> و نگهداری sender در نمونه <code>ThreadPool</code> شروع کنیم، همان‌طور که در لیست ۲۱-۱۶ نشان داده شده است. ساختار <code>Job</code> در حال حاضر چیزی نگه نمی‌دارد، اما نوع آیتمی خواهد بود که از طریق Channel ارسال می‌کنیم.</p>
+<p>در کد ۲۱-۱۶، ابتدا در <code>ThreadPool::new</code> کانال را می‌سازیم و فرستنده را در نمونهٔ <code>ThreadPool</code> نگه می‌داریم. ساختار <code>Job</code> فعلاً خالی است، اما نوع پیام‌های کانال را مشخص می‌کند.</p>
 <figure class="listing" id="listing-21-16">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::{sync::mpsc, thread};
@@ -808,13 +697,10 @@ impl ThreadPool {
 </span><span class="boring">        Worker { id, thread }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-16">Listing 21-16</a>: تغییر <code>ThreadPool</code> برای ذخیره sender یک Channel که نمونه‌های <code>Job</code> را منتقل می‌کند</figcaption>
+<figcaption><a href="#listing-21-16">Listing 21-16</a>: نگه‌داری فرستندهٔ کانال Job در ThreadPool</figcaption>
 </figure>
-<p>در <code>ThreadPool::new</code>، یک Channel جدید ایجاد می‌کنیم و Pool نگهدارنده sender خواهد بود. این کد با موفقیت کامپایل می‌شود.</p>
-<p>بیایید هنگام ایجاد کانال توسط thread pool، <code>receiver</code> کانال را به هر <code>Worker</code> ارسال کنیم.
-می‌دانیم که می‌خواهیم از <code>receiver</code> در threadی که نمونه‌های <code>Worker</code> ایجاد می‌کنند استفاده کنیم،
-پس در closure به پارامتر <code>receiver</code> رفرنس می‌دهیم.
-کد موجود در لیستینگ 21-17 هنوز به‌طور کامل کامپایل نمی‌شود.</p>
+<p>در <code>ThreadPool::new</code> کانال تازه را ایجاد می‌کنیم و فرستنده را در استخر نگه می‌داریم. کد در این مرحله کامپایل می‌شود.</p>
+<p>حالا هنگام ایجاد کارگرها گیرندهٔ کانال را به هر <code>Worker</code> می‌دهیم. گیرنده باید در ریسه‌ای استفاده شود که <code>Worker</code> ایجاد می‌کند، پس در بستار به پارامتر <code>receiver</code> اشاره می‌کنیم. کد ۲۱-۱۷ هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-21-17">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::{sync::mpsc, thread};
@@ -874,10 +760,10 @@ impl ThreadPool {
         Worker { id, thread }
     }
 }</code></pre>
-<figcaption><a href="#listing-21-17">Listing 21-17</a>: ارسال <code>receiver</code> به هر <code>Worker</code></figcaption>
+<figcaption><a href="#listing-21-17">Listing 21-17</a>: دادن گیرنده به هر Worker</figcaption>
 </figure>
-<p>ما تغییرات کوچک و واضحی ایجاد کرده‌ایم: receiver را به <code>Worker::new</code> ارسال کرده‌ایم و سپس از آن در داخل Closure استفاده کرده‌ایم.</p>
-<p>هنگامی که تلاش می‌کنیم این کد را بررسی کنیم، با این خطا مواجه می‌شویم:</p>
+<p>تغییرها ساده‌اند. گیرنده را به <code>Worker::new</code> می‌دهیم و درون بستار از آن استفاده می‌کنیم.</p>
+<p>با بررسی کد این خطا را می‌گیریم:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
 error[E0382]: use of moved value: `receiver`
@@ -906,19 +792,9 @@ help: consider moving the expression out of the loop so it is only moved once
 For more information about this error, try `rustc --explain E0382`.
 error: could not compile `hello` (lib) due to 1 previous error
 </code></pre>
-<p>کد در تلاش است تا <code>receiver</code> را به چند نمونه‌ی مختلف از <code>Worker</code> ارسال کند.<br />
-این کار عملی نیست، همان‌طور که در فصل ۱۶ یاد گرفتیم: پیاده‌سازی کانال در Rust به صورت multiple <em>producer</em> و single <em>consumer</em> است.<br />
-یعنی نمی‌توانیم انتهای مصرف‌کننده‌ی کانال را clone کنیم تا این کد را اصلاح کنیم.<br />
-همچنین نمی‌خواهیم یک پیام را چند بار به چند مصرف‌کننده ارسال کنیم؛<br />
-هدف این است که یک لیست از پیام‌ها داشته باشیم که چند نمونه <code>Worker</code> آن را دریافت کنند،<br />
-طوری که هر پیام فقط یک بار پردازش شود.</p>
-<p>علاوه بر این، برداشتن یک کار از صف کانال شامل تغییر <code>receiver</code> می‌شود، بنابراین Threadها به یک روش امن برای اشتراک و تغییر <code>receiver</code> نیاز دارند؛ در غیر این صورت، ممکن است با شرایط رقابتی (<em>race conditions</em>) مواجه شویم (همان‌طور که در فصل ۱۶ توضیح داده شد).</p>
-<p>به یاد بیاورید اشاره‌گرهای هوشمند ایمن در برابر thread که در فصل ۱۶ بحث شدند:
-برای اشتراک مالکیت بین چند thread و اجازه دادن به تغییر مقدار توسط threadها،
-باید از <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> استفاده کنیم.
-نوع <code>Arc</code> اجازه می‌دهد چند نمونه‌ی <code>Worker</code> مالک <code>receiver</code> باشند،
-و <code>Mutex</code> تضمین می‌کند که در هر لحظه فقط یک <code>Worker</code> بتواند از <code>receiver</code> یک کار دریافت کند.
-لیستینگ 21-18 تغییراتی را که باید انجام دهیم نشان می‌دهد.</p>
+<p>کد می‌کوشد مالکیت <code>receiver</code> را به چند نمونهٔ <code>Worker</code> منتقل کند. همان‌طور که در فصل ۱۶ دیدیم، کانال استانداردی که اینجا به کار می‌بریم چند تولیدکننده و یک مصرف‌کننده دارد. بنابراین نمی‌توانیم گیرنده را با <code>clone</code> تکثیر کنیم. همچنین نمی‌خواهیم یک پیام را چند بار برای مصرف‌کننده‌های مختلف بفرستیم. یک صف مشترک می‌خواهیم که چند کارگر از آن کار بگیرند و هر پیام فقط یک بار پردازش شود.</p>
+<p>برداشتن پیام وضعیت داخلی صف کانال را تغییر می‌دهد. خودِ <code>recv</code> یک ارجاع مشترک به گیرنده می‌گیرد، اما گیرنده <code>Sync</code> نیست و ریسه‌ها نمی‌توانند بدون همگام‌سازی آن را به اشتراک بگذارند. فصل ۱۶ توضیح می‌دهد چرا دسترسی هم‌روند به وضعیت مشترک به همگام‌سازی نیاز دارد.</p>
+<p>از اشاره‌گرهای هوشمند فصل ۱۶، <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> این دو نیاز را برآورده می‌کند. <code>Arc</code> مالکیت گیرنده را میان کارگرها مشترک می‌کند و <code>Mutex</code> تضمین می‌کند در هر لحظه فقط یک کارگر بتواند از گیرنده کار بگیرد. تغییرها در کد ۲۱-۱۸ آمده‌اند.</p>
 <figure class="listing" id="listing-21-18">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::{
@@ -985,19 +861,12 @@ error: could not compile `hello` (lib) due to 1 previous error
 </span><span class="boring">        Worker { id, thread }
 </span>    }
 }</code></pre>
-<figcaption><a href="#listing-21-18">Listing 21-18</a>: اشتراک‌گذاری receiver بین نمونه‌های <code>Worker</code> با استفاده از <code>Arc</code> و <code>Mutex</code></figcaption>
+<figcaption><a href="#listing-21-18">Listing 21-18</a>: اشتراک گیرنده میان کارگرها با Arc و Mutex</figcaption>
 </figure>
-<p>در تابع <code>ThreadPool::new</code>، <code>receiver</code> را داخل یک <code>Arc</code> و یک <code>Mutex</code> قرار می‌دهیم.
-برای هر نمونه‌ی جدید از <code>Worker</code>، <code>Arc</code> را clone می‌کنیم تا شمارنده‌ی رفرنس افزایش یابد،
-به‌طوری که نمونه‌های <code>Worker</code> بتوانند مالکیت مشترک <code>receiver</code> را داشته باشند.</p>
-<p>با این تغییرات، کد کامپایل می‌شود! به نتیجه نزدیک‌تر می‌شویم!</p>
+<p>در <code>ThreadPool::new</code> گیرنده را در <code>Mutex</code> و سپس در <code>Arc</code> قرار می‌دهیم. برای هر کارگر تازه، با <code>clone</code> کردن <code>Arc</code> شمار ارجاع‌ها را بالا می‌بریم تا کارگرها مالکیت همان گیرنده را به اشتراک بگذارند. اکنون کد کامپایل می‌شود.</p>
+<p><a id="implementing-the-execute-method"></a></p>
 <h4 id="پیادهسازی-متد-execute"><a class="header" href="#پیادهسازی-متد-execute">پیاده‌سازی متد <code>execute</code></a></h4>
-<p>بیایید در نهایت متد <code>execute</code> را روی <code>ThreadPool</code> پیاده‌سازی کنیم.<br />
-همچنین <code>Job</code> را از یک <code>struct</code> به یک type alias برای یک trait object تبدیل می‌کنیم<br />
-که نوع closure ای را که <code>execute</code> دریافت می‌کند نگه می‌دارد.<br />
-همان‌طور که در بخش <a href="ch20-03-advanced-types.html#creating-type-synonyms-with-type-aliases">“ایجاد مترادف‌های نوع با type alias”</a><!-- ignore --> در فصل ۲۰ بحث شد،<br />
-type alias به ما اجازه می‌دهد تا انواع طولانی را کوتاه‌تر کنیم و استفاده از آن‌ها را آسان‌تر سازیم.<br />
-به لیستینگ 21-19 نگاه کنید.</p>
+<p>حالا <code>execute</code> را در <code>ThreadPool</code> پیاده می‌کنیم. <code>Job</code> را از ساختار به نام مستعاری برای یک <code>Box</code> حاوی شیء تریت تبدیل می‌کنیم. این شیء تریت بستاری را نگه می‌دارد که <code>execute</code> می‌گیرد. همان‌طور که در بخش <a href="ch20-03-advanced-types.html#type-synonyms-and-type-aliases">«نام‌های مترادف و نام‌های مستعار نوع»</a> فصل ۲۰ دیدیم، نام مستعار استفاده از نوع‌های طولانی را آسان‌تر می‌کند. کد ۲۱-۱۹ را ببینید.</p>
 <figure class="listing" id="listing-21-19">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">use std::{
@@ -1065,14 +934,10 @@ impl ThreadPool {
 </span><span class="boring">        Worker { id, thread }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-19">Listing 21-19</a>: ایجاد یک نام مستعار <code>Job</code> برای یک <code>Box</code> که هر Closure را نگه می‌دارد و سپس ارسال کار از طریق کانال</figcaption>
+<figcaption><a href="#listing-21-19">Listing 21-19</a>: تعریف Job برای بستار بسته‌بندی‌شده در Box و فرستادن کار از طریق کانال</figcaption>
 </figure>
-<p>پس از ایجاد یک نمونه جدید <code>Job</code> با استفاده از Closureی که در <code>execute</code> دریافت می‌کنیم، آن کار را از طریق بخش ارسال‌کننده کانال ارسال می‌کنیم. ما برای حالتی که ارسال شکست بخورد، روی <code>send</code> از <code>unwrap</code> استفاده می‌کنیم. این حالت ممکن است رخ دهد، اگر مثلاً همه Threadهای ما از اجرا متوقف شوند، به این معنی که بخش دریافت‌کننده دیگر پیام‌های جدید را دریافت نمی‌کند. در حال حاضر، نمی‌توانیم Threadهای خود را از اجرا متوقف کنیم: Threadهای ما تا زمانی که Pool وجود دارد اجرا می‌شوند. دلیل استفاده از <code>unwrap</code> این است که می‌دانیم حالت شکست رخ نخواهد داد، اما کامپایلر این موضوع را نمی‌داند.</p>
-<p>اما هنوز کار تمام نشده است! در <code>Worker</code>، closure که به <code>thread::spawn</code> داده می‌شود<br />
-هنوز فقط به انتهای دریافت‌کننده‌ی کانال <em>رفرنس</em> می‌دهد.<br />
-در عوض، نیاز داریم که closure به‌طور پیوسته در حلقه‌ای بی‌نهایت اجرا شود،<br />
-از انتهای دریافت‌کننده‌ی کانال درخواست کار کند و هرگاه کار دریافت کرد آن را اجرا نماید.<br />
-بیایید تغییرات نشان‌داده شده در لیستینگ 21-20 را در <code>Worker::new</code> اعمال کنیم.</p>
+<p>بستار دریافتی در <code>execute</code> را در یک <code>Job</code> قرار می‌دهیم و آن را از سمت فرستنده به کانال می‌فرستیم. روی نتیجهٔ <code>send</code>، متد <code>unwrap</code> را فراخوانی می‌کنیم تا در صورت شکست ارسال، برنامه پنیک کند. اگر همهٔ ریسه‌های کارگر پایان یابند و گیرنده آزاد شود، ارسال شکست می‌خورد. فعلاً سازوکاری برای پایان عادی ریسه‌ها نداریم و انتظار داریم تا وقتی استخر پابرجاست بتوانند کار بگیرند. کامپایلر این فرض را از روی کد استنباط نمی‌کند.</p>
+<p>هنوز یک گام مانده است. بستاری که در <code>Worker</code> به <code>thread::spawn</code> می‌دهیم فقط به گیرندهٔ کانال اشاره می‌کند. بستار باید پیوسته از گیرنده کار بگیرد و به‌محض دریافت هر کار، آن را اجرا کند. کد ۲۱-۲۰ تغییر لازم در <code>Worker::new</code> را نشان می‌دهد.</p>
 <figure class="listing" id="listing-21-20">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">use std::{
@@ -1143,12 +1008,12 @@ impl Worker {
         Worker { id, thread }
     }
 }</code></pre>
-<figcaption><a href="#listing-21-20">Listing 21-20</a>: دریافت و اجرای کارها در thread نمونه‌ی <code>Worker</code></figcaption>
+<figcaption><a href="#listing-21-20">Listing 21-20</a>: دریافت و اجرای کارها در ریسهٔ Worker</figcaption>
 </figure>
-<p>در اینجا، ابتدا <code>lock</code> را روی <code>receiver</code> فراخوانی می‌کنیم تا mutex را به دست آوریم، و سپس <code>unwrap</code> را فراخوانی می‌کنیم تا در صورت بروز هرگونه خطا، برنامه متوقف شود. به دست آوردن یک قفل ممکن است شکست بخورد اگر mutex در یک وضعیت <em>poisoned</em> باشد، که ممکن است اتفاق بیفتد اگر یک Thread دیگر در حالی که قفل را نگه داشته است به جای آزاد کردن آن متوقف شده باشد. در این شرایط، فراخوانی <code>unwrap</code> برای متوقف کردن این Thread اقدام درستی است. می‌توانید این <code>unwrap</code> را به یک <code>expect</code> با یک پیام خطای معنادار برای خود تغییر دهید.</p>
-<p>اگر قفل روی mutex را به دست آوریم، <code>recv</code> را فراخوانی می‌کنیم تا یک <code>Job</code> را از کانال دریافت کنیم. یک <code>unwrap</code> نهایی نیز در اینجا هر گونه خطا را برطرف می‌کند، که ممکن است رخ دهد اگر Threadی که sender را نگه داشته است خاموش شود، مشابه نحوه‌ای که متد <code>send</code> در صورت خاموش شدن receiver یک <code>Err</code> بازمی‌گرداند.</p>
-<p>فراخوانی <code>recv</code> مسدود می‌شود، بنابراین اگر هنوز هیچ کاری وجود نداشته باشد، Thread فعلی منتظر می‌ماند تا یک کار در دسترس قرار گیرد. <code>Mutex&lt;T&gt;</code> تضمین می‌کند که در هر لحظه فقط یک Thread <code>Worker</code> در تلاش برای درخواست یک کار است.</p>
-<p>Thread Pool ما اکنون در وضعیت کاری قرار دارد! دستور <code>cargo run</code> را اجرا کنید و چندین درخواست ارسال کنید:</p>
+<p>ابتدا <code>lock</code> را روی <code>receiver</code> فراخوانی می‌کنیم تا قفل را بگیریم. سپس با <code>unwrap</code> در صورت خطا پنیک می‌کنیم. اگر ریسه‌ای هنگام در اختیار داشتن قفل پنیک کرده باشد، ممکن است موتکس در وضعیت <em>مسموم</em> باشد و <code>lock</code> خطا برگرداند. در این مثال، پنیک کردن این ریسه هم رفتار موردنظر است. می‌توانید به‌جای <code>unwrap</code> از <code>expect</code> و یک پیام خطای روشن استفاده کنید.</p>
+<p>پس از گرفتن قفل، با <code>recv</code> یک <code>Job</code> از کانال می‌گیریم. <code>unwrap</code> آخر خطای دریافت را به پنیک تبدیل می‌کند. برای نمونه اگر فرستنده آزاد شود و پیام دیگری در صف نمانده باشد، <code>recv</code> خطا می‌دهد. به همین ترتیب، اگر گیرنده آزاد شده باشد، <code>send</code> مقدار <code>Err</code> برمی‌گرداند.</p>
+<p><code>recv</code> مسدودکننده است. اگر کاری در صف نباشد، ریسه تا رسیدن کار یا قطع شدن کانال منتظر می‌ماند. <code>Mutex&lt;T&gt;</code> تضمین می‌کند در هر لحظه فقط یک ریسهٔ کارگر در حال گرفتن کار از گیرنده باشد.</p>
+<p>استخر ریسه حالا کار می‌کند. با <code>cargo run</code> سرور را اجرا کنید و چند درخواست بفرستید:</p>
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-20
 cargo run
@@ -1191,15 +1056,12 @@ Worker 3 got a job; executing.
 Worker 0 got a job; executing.
 Worker 2 got a job; executing.
 </code></pre>
-<p>موفقیت! اکنون یک Thread Pool داریم که اتصالات را به صورت همزمان اجرا می‌کند. هرگز بیش از چهار Thread ایجاد نمی‌شود، بنابراین اگر سرور درخواست‌های زیادی دریافت کند، سیستم ما بارگذاری بیش از حد نخواهد شد. اگر یک درخواست به <em>/sleep</em> ارسال کنیم، سرور می‌تواند با استفاده از یک Thread دیگر به سایر درخواست‌ها پاسخ دهد.</p>
+<p>اکنون چند اتصال می‌توانند هم‌روند پردازش شوند. استخر حداکثر چهار ریسهٔ کارگر دارد، پس بالا رفتن شمار درخواست‌ها باعث ایجاد بی‌رویهٔ ریسه نمی‌شود. هنگام رسیدگی به درخواست <bdi dir="ltr"><code>/sleep</code></bdi>، کارگر دیگری می‌تواند به درخواست‌های دیگر پاسخ دهد.</p>
 <blockquote>
-<p>توجه: اگر مسیر <em>/sleep</em> را هم‌زمان در چندین پنجره‌ی مرورگر باز کنید، ممکن است درخواست‌ها به‌صورت پشت سر هم و با فاصله‌های پنج ثانیه‌ای بارگذاری شوند.
-برخی مرورگرها به دلایل کش، چندین نمونه از یک درخواست مشابه را به‌صورت ترتیبی اجرا می‌کنند.
-این محدودیت ناشی از سرور وب ما نیست.</p>
+<p>نکته: اگر <bdi dir="ltr"><code>/sleep</code></bdi> را هم‌زمان در چند پنجرهٔ مرورگر باز کنید، ممکن است صفحه‌ها یکی‌یکی و با فاصلهٔ پنج ثانیه بارگذاری شوند. بعضی مرورگرها برای استفاده از حافظهٔ نهان، درخواست‌های یکسان را پشت‌سرهم اجرا می‌کنند. این محدودیت از وب‌سرور ما نمی‌آید.</p>
 </blockquote>
-<p>این زمان خوبی است که مکث کنیم و بررسی کنیم چگونه کدهای لیست‌های ۲۱-۱۸، ۲۱-۱۹ و ۲۱-۲۰ اگر به جای Closure از futures برای انجام کار استفاده می‌کردیم، متفاوت می‌بود. چه نوع‌هایی تغییر می‌کردند؟ آیا امضاهای متدها تغییر می‌کردند؟ کدام بخش‌های کد همان‌گونه باقی می‌ماندند؟</p>
-<p>بعد از آشنایی با حلقه‌ی <code>while let</code> در فصل‌های ۱۷ و ۱۹،
-ممکن است این سؤال برایتان پیش آمده باشد که چرا کد thread مربوط به <code>Worker</code> را مانند آنچه در لیستینگ 21-21 نشان داده شده ننوشته‌ایم.</p>
+<p>دربارهٔ کدهای ۲۱-۱۸ تا ۲۱-۲۰ فکر کنید. اگر قرار بود کارها را به‌صورت آینده به استخر بسپاریم، کدام نوع‌ها و امضاها تغییر می‌کردند و کدام بخش‌ها همان‌طور می‌ماندند؟</p>
+<p>پس از دیدن حلقهٔ <code>while let</code> در فصل‌های ۱۷ و ۱۹، شاید بپرسید چرا کد ریسهٔ <code>Worker</code> را مانند کد ۲۱-۲۱ ننوشته‌ایم.</p>
 <figure class="listing" id="listing-21-21">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore not_desired_behavior"><span class="boring">use std::{
@@ -1267,16 +1129,10 @@ impl Worker {
         Worker { id, thread }
     }
 }</code></pre>
-<figcaption><a href="#listing-21-21">Listing 21-21</a>: یک پیاده‌سازی جایگزین برای <code>Worker::new</code> با استفاده از <code>while let</code></figcaption>
+<figcaption><a href="#listing-21-21">Listing 21-21</a>: پیاده‌سازی جایگزین Worker::new با while let</figcaption>
 </figure>
-<p>این کد کامپایل می‌شود و اجرا می‌شود، اما منجر به رفتار مورد نظر برای threading نمی‌شود: یک درخواست کند همچنان باعث می‌شود سایر درخواست‌ها برای پردازش منتظر بمانند. دلیل آن کمی ظریف است: ساختار <code>Mutex</code> متد عمومی <code>unlock</code> ندارد، زیرا مالکیت قفل بر اساس طول عمر <code>MutexGuard&lt;T&gt;</code> درون <code>LockResult&lt;MutexGuard&lt;T&gt;&gt;</code> که متد <code>lock</code> بازمی‌گرداند است. در زمان کامپایل، بررسی‌کننده وام می‌تواند این قانون را اعمال کند که منبعی که توسط یک <code>Mutex</code> محافظت می‌شود نمی‌تواند دسترسی پیدا کند مگر اینکه قفل را نگه داشته باشیم. با این حال، این پیاده‌سازی همچنین می‌تواند منجر به نگه‌داشتن قفل بیش از حد انتظار شود اگر به طول عمر <code>MutexGuard&lt;T&gt;</code> توجه نکنیم.</p>
-<p>کدی که در لیستینگ 21-20 با عبارت
-<code>let job = receiver.lock().unwrap().recv().unwrap();</code> نوشته شده است، کار می‌کند زیرا در استفاده از <code>let</code>،
-هر مقدار موقتی که در سمت راست علامت مساوی به کار رفته باشد،
-بلافاصله پس از پایان دستور <code>let</code> رها (drop) می‌شود.
-اما در <code>while let</code> (و همچنین <code>if let</code> و <code>match</code>) مقدارهای موقتی تا پایان بلاک مربوطه رها نمی‌شوند.
-در لیستینگ 21-21، قفل (<code>lock</code>) تا پایان فراخوانی <code>job()</code> نگه داشته می‌شود،
-که این یعنی سایر نمونه‌های <code>Worker</code> نمی‌توانند در آن مدت کار دریافت کنند.</p>
+<p>این کد کامپایل و اجرا می‌شود، اما یک درخواست کند همچنان پردازش درخواست‌های دیگر را عقب می‌اندازد. ساختار <code>Mutex</code> متد عمومی <code>unlock</code> ندارد. مدت نگه‌داری قفل به طول عمر محافظ <code>MutexGuard&lt;T&gt;</code> در مقدار <code>LockResult&lt;MutexGuard&lt;T&gt;&gt;</code> وابسته است که <code>lock</code> برمی‌گرداند. بررسی‌کنندهٔ قرض‌گیری در زمان کامپایل تضمین می‌کند که برای دسترسی به دادهٔ محافظت‌شده، محافظ قفل را داشته باشیم. اگر به زمان آزاد شدن محافظ توجه نکنیم، ممکن است قفل بیش از مدت لازم در اختیار یک ریسه بماند.</p>
+<p>در کد ۲۱-۲۰، دستور <code>let job = receiver.lock().unwrap().recv().unwrap();</code> درست کار می‌کند، چون مقدارهای موقتیِ عبارت سمت راست، از جمله محافظ قفل، در پایان همین دستور آزاد می‌شوند. در کد ۲۱-۲۱، مقدار موقت در سرآیند <code>while let</code> تا پایان اجرای بدنه پس از تطبیق موفق زنده می‌ماند. بنابراین در تمام مدت اجرای <code>job()</code>، کارگرهای دیگر نمی‌توانند کار تازه‌ای بگیرند. در <code>match</code> نیز مقدار موقت در عبارت مورد تطبیق می‌تواند تا پایان کل عبارت زنده بماند. در ویرایش ۲۰۲۴، در <code>if let</code> اگر تطبیق ناموفق باشد، موقتی‌های عبارت مورد تطبیق پیش از ورود به <code>else</code> آزاد می‌شوند.</p>
 
                     </main>
 
@@ -1307,22 +1163,6 @@ impl Worker {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -1341,7 +1181,6 @@ impl Worker {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>خاموشی ملایم و پاک‌سازی - The Rust Programming Language</title>
+        <title>خاموشی کنترل‌شده و پاک‌سازی - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,12 +160,14 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="خاموشی-و-پاکسازی-منظم"><a class="header" href="#خاموشی-و-پاکسازی-منظم">خاموشی و پاک‌سازی منظم</a></h2>
-<p>کدی که در فهرست 21-20 آمده است، همان‌طور که انتظار داشتیم، با استفاده از یک thread pool به‌صورت asynchronous به درخواست‌ها پاسخ می‌دهد. در این میان، هشدارهایی در مورد فیلدهای <code>workers</code>، <code>id</code> و <code>thread</code> دریافت می‌کنیم که به‌طور مستقیم از آن‌ها استفاده نمی‌شود و این موضوع به ما یادآوری می‌کند که عملیات پاک‌سازی یا مدیریت پایانی انجام نشده است. زمانی که از روش نه‌چندان ظریف <kbd>Ctrl</kbd>+<kbd>C</kbd> برای متوقف کردن thread اصلی استفاده می‌کنیم، تمام threadهای دیگر نیز بلافاصله متوقف می‌شوند، حتی اگر در حال پردازش یک درخواست باشند.</p>
-<p>سپس، ما <code>Drop</code> trait را پیاده‌سازی خواهیم کرد تا <code>join</code> را روی هر یک از نخ‌های موجود در مجموعه نخ فراخوانی کنیم تا بتوانند درخواست‌هایی که در حال کار روی آن‌ها هستند را قبل از بسته‌شدن تکمیل کنند. سپس روشی برای اطلاع به نخ‌ها که نباید درخواست‌های جدید بپذیرند و باید خاموش شوند، پیاده‌سازی خواهیم کرد. برای مشاهده عملکرد این کد، سرور خود را تغییر می‌دهیم تا فقط دو درخواست را قبل از خاموشی منظم مجموعه نخ‌ها بپذیرد.</p>
-<p>چیزی که باید توجه داشته باشید این است که هیچ‌کدام از این موارد بخش‌هایی از کد را که مدیریت اجرای closureها را بر عهده دارند، تحت تأثیر قرار نمی‌دهند، بنابراین همه چیز در اینجا همان‌طور باقی می‌ماند اگر از یک مجموعه نخ برای یک runtime غیرهمزمان استفاده می‌کردیم.</p>
-<h3 id="پیادهسازی-drop-trait-روی-threadpool"><a class="header" href="#پیادهسازی-drop-trait-روی-threadpool">پیاده‌سازی <code>Drop</code> Trait روی <code>ThreadPool</code></a></h3>
-<p>بیایید با پیاده‌سازی <code>Drop</code> روی مجموعه نخ شروع کنیم. وقتی مجموعه نخ حذف می‌شود، تمام نخ‌های ما باید به یکدیگر ملحق شوند تا مطمئن شویم کار خود را تکمیل می‌کنند. لیستینگ 21-22 اولین تلاش برای پیاده‌سازی <code>Drop</code> را نشان می‌دهد؛ این کد هنوز به درستی کار نخواهد کرد.</p>
+                        <p><a id="graceful-shutdown-and-cleanup"></a></p>
+<h2 id="خاموشی-کنترلشده-و-پاکسازی"><a class="header" href="#خاموشی-کنترلشده-و-پاکسازی">خاموشی کنترل‌شده و پاک‌سازی</a></h2>
+<p>در کد ۲۱-۲۰، استخر ریسه به سرور اجازه می‌دهد هم‌روند به درخواست‌ها پاسخ دهد. هشدارهای مربوط به فیلدهای <code>workers</code>، <code>id</code> و <code>thread</code> که هنوز مستقیماً از آن‌ها استفاده نمی‌کنیم، یادآوری می‌کنند که پاک‌سازی را پیاده نکرده‌ایم. اگر با <kbd>Ctrl</kbd>+<kbd>C</kbd> برنامه را متوقف کنیم، همهٔ ریسه‌ها بی‌درنگ متوقف می‌شوند، حتی اگر در حال پاسخ دادن به درخواستی باشند.</p>
+<p>ابتدا تریت <code>Drop</code> را پیاده می‌کنیم تا برای هر ریسهٔ استخر <code>join</code> را فراخوانی کنیم و فرصت بدهیم کار جاری‌اش را تمام کند. سپس راهی فراهم می‌کنیم که ریسه‌ها بفهمند دیگر نباید منتظر کار تازه بمانند و می‌توانند پایان یابند. برای دیدن نتیجه، سرور را طوری تغییر می‌دهیم که فقط دو اتصال بپذیرد و سپس استخر را به‌شکل کنترل‌شده خاموش کند.</p>
+<p>این تغییرها به کدی که بستارها را اجرا می‌کند کاری ندارند. اگر از استخر ریسه برای یک محیط اجرای ناهمگام هم استفاده می‌کردیم، همین روند برقرار بود.</p>
+<p><a id="implementing-the-drop-trait-on-threadpool"></a></p>
+<h3 id="پیادهسازی-تریت-drop-برای-threadpool"><a class="header" href="#پیادهسازی-تریت-drop-برای-threadpool">پیاده‌سازی تریت <code>Drop</code> برای <code>ThreadPool</code></a></h3>
+<p>با پیاده‌سازی <code>Drop</code> شروع می‌کنیم. هنگام آزادسازی استخر باید منتظر پایان همهٔ ریسه‌ها بمانیم تا مطمئن شویم کارشان را تمام می‌کنند. کد ۲۱-۲۲ نخستین تلاش ما برای پیاده‌سازی <code>Drop</code> است و هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-21-22">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::{
@@ -267,10 +246,10 @@
 </span><span class="boring">        Worker { id, thread }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-22">Listing 21-22</a>: ملحق کردن هر نخ وقتی مجموعه نخ از محدوده خارج می‌شود</figcaption>
+<figcaption><a href="#listing-21-22">Listing 21-22</a>: انتظار برای پایان هر ریسه هنگام خروج استخر از دامنه</figcaption>
 </figure>
-<p>ابتدا، از میان تمام <code>worker</code>های موجود در thread pool یک حلقه اجرا می‌کنیم. از <code>&amp;mut</code> استفاده می‌کنیم، زیرا <code>self</code> یک ارجاع قابل‌تغییر است و همچنین باید بتوانیم <code>worker</code> را نیز تغییر دهیم. برای هر <code>worker</code>، پیامی چاپ می‌کنیم که نشان دهد این نمونه‌ی خاص از <code>Worker</code> در حال خاموش شدن است، و سپس روی thread مربوط به همان <code>Worker</code> تابع <code>join</code> را فراخوانی می‌کنیم. اگر فراخوانی <code>join</code> با شکست مواجه شود، از <code>unwrap</code> استفاده می‌کنیم تا باعث panic در برنامه شود و خاموش شدن برنامه به‌صورت نامناسب انجام گیرد.</p>
-<p>اینجا خطایی که هنگام کامپایل این کد دریافت می‌کنیم آمده است:</p>
+<p>ابتدا در حلقه‌ای روی <code>workers</code> استخر پیمایش می‌کنیم. از <code>&amp;mut</code> استفاده می‌کنیم، چون <code>self</code> یک ارجاع تغییرپذیر است و می‌خواهیم بتوانیم <code>worker</code> را هم تغییر دهیم. برای هر کارگر، پیام شروع خاموشی آن را چاپ می‌کنیم و سپس <code>join</code> را روی دستگیرهٔ ریسه‌اش فراخوانی می‌کنیم. اگر <code>join</code> خطا برگرداند، <code>unwrap</code> باعث پنیک می‌شود و خاموشی کنترل‌شده نخواهد بود.</p>
+<p>هنگام کامپایل این خطا را می‌گیریم:</p>
 <pre><code class="language-console">$ cargo check
     Checking hello v0.1.0 (file:///projects/hello)
 error[E0507]: cannot move out of `worker.thread` which is behind a mutable reference
@@ -287,10 +266,10 @@ note: `JoinHandle::&lt;T&gt;::join` takes ownership of the receiver `self`, whic
 For more information about this error, try `rustc --explain E0507`.
 error: could not compile `hello` (lib) due to 1 previous error
 </code></pre>
-<p>این خطا به ما می‌گوید که نمی‌توانیم <code>join</code> را فراخوانی کنیم زیرا فقط یک قرض قابل تغییر از هر <code>worker</code> داریم و <code>join</code> مالکیت آرگومان خود را می‌گیرد. برای حل این مشکل، باید نخ را از نمونه <code>Worker</code> که مالک <code>thread</code> است خارج کنیم تا <code>join</code> بتواند نخ را مصرف کند. یک راه برای انجام این کار استفاده از همان رویکردی است که در لیستینگ 18-15 استفاده کردیم. اگر <code>Worker</code> یک <code>Option&lt;thread::JoinHandle&lt;()&gt;&gt;</code> نگه می‌داشت، می‌توانستیم با استفاده از متد <code>take</code> مقدار را از نوع <code>Some</code> به نوع <code>None</code> منتقل کنیم.</p>
-<p>با این حال، تنها زمانی که این مسئله مطرح می‌شود زمانی است که <code>Worker</code> حذف می‌شود. در عوض، باید با یک <code>Option&lt;thread::JoinHandle&lt;()&gt;&gt;</code> در همه جا سر و کار داشته باشیم. Rust ایدئوماتیک اغلب از <code>Option</code> استفاده می‌کند، اما زمانی که متوجه شوید چیزی را در <code>Option</code> قرار می‌دهید به عنوان یک راه‌حل موقت، حتی اگر بدانید آن مورد همیشه حضور دارد، ایده خوبی است که به دنبال روش‌های جایگزین باشید.</p>
-<p>در این حالت، یک جایگزین بهتر استفاده از متد <code>Vec::drain</code> است. این متد یک پارامتر محدوده می‌گیرد تا مشخص کند کدام آیتم‌ها باید از <code>Vec</code> حذف شوند و یک تکرارگر از آن آیتم‌ها بازمی‌گرداند. استفاده از <code>..</code> برای محدوده تمام مقادیر را از <code>Vec</code> حذف خواهد کرد.</p>
-<p>بنابراین باید پیاده‌سازی <code>drop</code> در <code>ThreadPool</code> را به این صورت به‌روزرسانی کنیم:</p>
+<p>ما فقط یک قرض تغییرپذیر از هر <code>worker</code> داریم، اما <code>join</code> مالکیت دستگیرهٔ ریسه را می‌گیرد. بنابراین باید بتوانیم فیلد <code>thread</code> را از نمونهٔ <code>Worker</code> بیرون منتقل کنیم. یک راه همان روشی است که در کد ۱۸-۱۵ به کار بردیم. اگر <code>Worker</code> یک <code>Option&lt;thread::JoinHandle&lt;()&gt;&gt;</code> نگه می‌داشت، با <code>take</code> می‌توانستیم مقدار درون <code>Some</code> را بیرون بیاوریم و <code>None</code> را جایش بگذاریم. در نتیجه کارگری که هنوز دستگیرهٔ ریسه را دارد، در فیلد <code>thread</code> مقدار <code>Some</code> خواهد داشت و هنگام پاک‌سازی، آن را با <code>None</code> جایگزین می‌کنیم.</p>
+<p>این وضعیت فقط هنگام آزادسازی <code>Worker</code> پیش می‌آید، اما در عوض باید در تمام جاهایی که به <code>worker.thread</code> دسترسی داریم، با <code>Option&lt;thread::JoinHandle&lt;()&gt;&gt;</code> سروکار داشته باشیم. استفاده از <code>Option</code> در راست رایج است، ولی اگر صرفاً برای دور زدن چنین مشکلی مقداری را که می‌دانیم همواره حاضر است در <code>Option</code> بگذاریم، بهتر است به‌دنبال راهی ساده‌تر و کم‌خطاتر بگردیم.</p>
+<p>اینجا متد <code>Vec::drain</code> انتخاب بهتری است. این متد بازه‌ای می‌گیرد که مشخص می‌کند کدام عناصر از بردار خارج شوند و پیمایشگری از همان عناصر برمی‌گرداند. با بازهٔ <code>..</code>، <em>تمام</em> عناصر از بردار خارج می‌شوند.</p>
+<p>پیاده‌سازی <code>drop</code> برای <code>ThreadPool</code> را به این شکل تغییر می‌دهیم:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
@@ -373,37 +352,12 @@ error: could not compile `hello` (lib) due to 1 previous error
 </span><span class="boring">}
 </span><span class="boring">}</span></code></pre></pre>
 </figure>
-<p>این کار خطای کامپایلر را برطرف می‌کند و نیازی
-به هیچ تغییر دیگری در کد ما ندارد. توجه داشته باشید
-که از آن‌جا که drop می‌تواند هنگام panic فراخوانی شود،
-تابع unwrap نیز ممکن است panic ایجاد کند و
-باعث double panic شود که در نتیجه، برنامه
-بلافاصله crash می‌کند و هرگونه عملیات پاک‌سازی
-در حال انجام را متوقف می‌سازد. این موضوع برای یک
-برنامه‌ی نمونه قابل قبول است، اما برای کدهای
-محصولی توصیه نمی‌شود.</p>
-<h3 id="علامتدهی-به-نخها-برای-توقف-گوش-دادن-به-وظایف"><a class="header" href="#علامتدهی-به-نخها-برای-توقف-گوش-دادن-به-وظایف">علامت‌دهی به نخ‌ها برای توقف گوش دادن به وظایف</a></h3>
-<p>با تمام تغییراتی که اعمال کرده‌ایم، کد ما بدون هیچ
-هشداری کامپایل می‌شود. اما خبر بد این است که
-این کد هنوز آن‌طور که می‌خواهیم عمل نمی‌کند. نکته‌ی
-کلیدی در منطق closureهایی است که توسط threadهای
-نمونه‌های <code>Worker</code> اجرا می‌شوند: در حال حاضر
-ما تابع <code>join</code> را فراخوانی می‌کنیم، اما این باعث
-خاموش شدن threadها نمی‌شود، چون آن‌ها
-به‌صورت بی‌پایان در حال <code>loop</code> برای یافتن job هستند.
-اگر سعی کنیم <code>ThreadPool</code> را با پیاده‌سازی فعلی
-تابع <code>drop</code> حذف کنیم، thread اصلی برای همیشه
-در حالت انتظار باقی می‌ماند تا اولین thread به پایان برسد.</p>
-<p>برای حل این مشکل، باید تغییری در پیاده‌سازی <code>drop</code> در <code>ThreadPool</code> و سپس تغییری در حلقه <code>Worker</code> ایجاد کنیم.</p>
-<p>ابتدا پیاده‌سازی تابع <code>drop</code> برای <code>ThreadPool</code> را
-تغییر می‌دهیم تا پیش از منتظر ماندن برای پایان یافتن
-threadها، به‌صورت صریح <code>sender</code> را حذف کند.
-فهرست 21-23 تغییرات اعمال‌شده روی <code>ThreadPool</code> را
-نشان می‌دهد که در آن <code>sender</code> به‌طور صریح
-حذف می‌شود. برخلاف thread، در این‌جا نیاز داریم
-که از یک <code>Option</code> استفاده کنیم تا بتوانیم
-<code>sender</code> را با استفاده از <code>Option::take</code> از
-ساختار <code>ThreadPool</code> بیرون بکشیم.</p>
+<p>این تغییر خطای کامپایل را برطرف می‌کند و به تغییر دیگری نیاز ندارد. البته <code>drop</code> ممکن است در جریان پنیک فراخوانی شود. اگر همان موقع <code>unwrap</code> هم پنیک کند، پنیک دوم برنامه را بی‌درنگ متوقف می‌کند و پاک‌سازی ناتمام می‌ماند. این رفتار برای مثال پذیرفتنی است، ولی برای کد عملیاتی توصیه نمی‌شود.</p>
+<p><a id="signaling-to-the-threads-to-stop-listening-for-jobs"></a></p>
+<h3 id="اعلام-پایان-کار-به-ریسهها"><a class="header" href="#اعلام-پایان-کار-به-ریسهها">اعلام پایان کار به ریسه‌ها</a></h3>
+<p>کد اکنون بدون هشدار کامپایل می‌شود، اما رفتار موردنظر را ندارد. بستارهای ریسه‌های <code>Worker</code> در حلقه‌ای بی‌پایان دنبال کار می‌گردند. <code>join</code> ریسه را متوقف نمی‌کند و فقط منتظر پایانش می‌ماند. با پیاده‌سازی فعلی <code>drop</code>، اگر <code>ThreadPool</code> آزاد شود، ریسهٔ اصلی برای همیشه منتظر پایان نخستین ریسهٔ کارگر می‌ماند.</p>
+<p>برای رفع مشکل، ابتدا پیاده‌سازی <code>drop</code> در <code>ThreadPool</code> و سپس حلقهٔ <code>Worker</code> را تغییر می‌دهیم.</p>
+<p>در کد ۲۱-۲۳، پیش از انتظار برای پایان ریسه‌ها، <code>sender</code> را صریحاً آزاد می‌کنیم. اینجا به <code>Option</code> نیاز داریم تا بتوانیم با <code>Option::take</code>، <code>sender</code> را از <code>ThreadPool</code> بیرون منتقل کنیم.</p>
 <figure class="listing" id="listing-21-23">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground not_desired_behavior"><span class="boring">use std::{
@@ -490,18 +444,9 @@ impl Drop for ThreadPool {
 </span><span class="boring">        Worker { id, thread }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-23">Listing 21-23</a>: Explicitly dropping <code>sender</code> before joining the <code>Worker</code> threads</figcaption>
+<figcaption><a href="#listing-21-23">Listing 21-23</a>: آزادسازی صریح sender پیش از انتظار برای پایان ریسه‌های Worker</figcaption>
 </figure>
-<p>حذف کردن <code>sender</code> باعث بسته شدن channel می‌شود،<br />
-که این موضوع نشان می‌دهد دیگر هیچ پیامی ارسال<br />
-نخواهد شد. در این حالت، تمام فراخوانی‌های <code>recv</code><br />
-که نمونه‌های <code>Worker</code> درون حلقه‌ی بی‌نهایت انجام<br />
-می‌دهند با خطا بازمی‌گردند. در فهرست 21-24،<br />
-حلقه‌ی <code>Worker</code> را طوری تغییر می‌دهیم که<br />
-در چنین حالتی به‌صورت مناسب از حلقه خارج شود،<br />
-که به این معناست threadها زمانی پایان می‌یابند که<br />
-تابع <code>drop</code> مربوط به <code>ThreadPool</code> تابع <code>join</code> را<br />
-روی آن‌ها فراخوانی کند.</p>
+<p>با آزاد شدن <code>sender</code>، دیگر پیامی به کانال نمی‌رسد. پس از دریافت همهٔ پیام‌های باقی‌مانده، فراخوانی‌های <code>recv</code> در حلقه‌های کارگرها خطا برمی‌گردانند. در کد ۲۱-۲۴، حلقهٔ <code>Worker</code> را طوری تغییر می‌دهیم که با دریافت این خطا به‌طور عادی پایان یابد. به این ترتیب، <code>join</code> در پیاده‌سازی <code>drop</code> می‌تواند پس از پایان هر ریسه برگردد.</p>
 <figure class="listing" id="listing-21-24">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">use std::{
@@ -593,9 +538,9 @@ impl Drop for ThreadPool {
         Worker { id, thread }
     }
 }</code></pre>
-<figcaption><a href="#listing-21-24">Listing 21-24</a>: خروج صریح از حلقه زمانی که <code>recv</code> با خطا بازمی‌گردد</figcaption>
+<figcaption><a href="#listing-21-24">Listing 21-24</a>: خروج صریح از حلقه وقتی recv خطا برمی‌گرداند</figcaption>
 </figure>
-<p>برای دیدن این کد در عمل، بیایید <code>main</code> را تغییر دهیم تا فقط دو درخواست را قبل از خاموش‌شدن منظم سرور بپذیرد، همان‌طور که در لیستینگ 21-25 نشان داده شده است.</p>
+<p>برای دیدن این رفتار، در کد ۲۱-۲۵، <code>main</code> را طوری تغییر می‌دهیم که تنها دو اتصال بپذیرد و سپس سرور را به‌شکل کنترل‌شده خاموش کند.</p>
 <figure class="listing" id="listing-21-25">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use hello::ThreadPool;
@@ -643,11 +588,11 @@ impl Drop for ThreadPool {
 </span><span class="boring">
 </span><span class="boring">    stream.write_all(response.as_bytes()).unwrap();
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-21-25">Listing 21-25</a>: خاموش کردن سرور پس از پاسخ‌گویی به دو درخواست از طریق خروج از حلقه</figcaption>
+<figcaption><a href="#listing-21-25">Listing 21-25</a>: خاموش کردن سرور با خروج از حلقه پس از پذیرش دو اتصال</figcaption>
 </figure>
-<p>شما نمی‌خواهید یک سرور وب واقعی پس از فقط دو درخواست خاموش شود. این کد فقط نشان می‌دهد که خاموشی منظم و پاک‌سازی به درستی کار می‌کند.</p>
-<p>متد <code>take</code> که در trait <code>Iterator</code> تعریف شده است، تکرار را به حداکثر دو آیتم محدود می‌کند. <code>ThreadPool</code> در انتهای <code>main</code> از محدوده خارج می‌شود و پیاده‌سازی <code>drop</code> اجرا خواهد شد.</p>
-<p>سرور را با دستور <code>cargo run</code> راه‌اندازی کنید و سه درخواست ارسال کنید. درخواست سوم باید با خطا مواجه شود و در ترمینال خود باید خروجی مشابه زیر را ببینید:</p>
+<p>وب‌سرور واقعی معمولاً پس از دو درخواست خاموش نمی‌شود. این محدودیت فقط برای نمایش خاموشی کنترل‌شده و پاک‌سازی است.</p>
+<p>متد <code>take</code> در تریت <code>Iterator</code> تعریف شده است و پیمایش را حداکثر به دو عنصر نخست محدود می‌کند. در پایان <code>main</code>، نمونهٔ <code>ThreadPool</code> از دامنه خارج می‌شود و پیاده‌سازی <code>drop</code> اجرا می‌شود.</p>
+<p>سرور را با <code>cargo run</code> راه بیندازید و سه درخواست بفرستید. درخواست سوم باید با خطا روبه‌رو شود. در ترمینال خروجی‌ای شبیه نمونهٔ زیر می‌بینید:</p>
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-25
 cargo run
@@ -674,34 +619,10 @@ Shutting down worker 1
 Shutting down worker 2
 Shutting down worker 3
 </code></pre>
-<p>ممکن است ترتیب نمایش شناسه‌های <code>Worker</code> و
-پیام‌های چاپ‌شده متفاوت باشد. از طریق این پیام‌ها
-می‌توانیم بفهمیم کد چگونه کار می‌کند: نمونه‌های
-<code>Worker</code> با شناسه‌های 0 و 3 اولین دو درخواست را
-دریافت کرده‌اند. سرور پس از اتصال دوم،
-پذیرفتن ارتباط‌های جدید را متوقف کرده و پیاده‌سازی
-<code>Drop</code> برای <code>ThreadPool</code> پیش از آن‌که <code>Worker</code> 3
-کار خود را آغاز کند اجرا شده است. حذف کردن
-<code>sender</code> باعث قطع ارتباط تمامی نمونه‌های
-<code>Worker</code> می‌شود و به آن‌ها اطلاع می‌دهد که
-باید خاموش شوند. هر <code>Worker</code> هنگام قطع اتصال،
-پیامی چاپ می‌کند و سپس thread pool تابع <code>join</code>
-را فراخوانی می‌کند تا منتظر پایان thread مربوط به
-هر <code>Worker</code> بماند.</p>
-<p>به نکته‌ای جالب در این اجرای خاص توجه کنید:
-<code>ThreadPool</code> ابتدا <code>sender</code> را حذف کرده و پیش از
-آن‌که هیچ‌کدام از <code>Worker</code>ها خطایی دریافت کنند،
-تلاش کرده‌ایم تا <code>Worker</code> 0 را join کنیم. در آن لحظه،
-<code>Worker</code> 0 هنوز خطایی از <code>recv</code> دریافت نکرده
-بود، بنابراین thread اصلی منتظر ماند تا <code>Worker</code> 0
-به کار خود پایان دهد. در این فاصله، <code>Worker</code> 3
-یک job دریافت کرد و سپس همه‌ی threadها
-خطا دریافت کردند. وقتی <code>Worker</code> 0 به پایان رسید،
-thread اصلی منتظر پایان سایر <code>Worker</code>ها ماند.
-در آن لحظه، همه‌ی آن‌ها از حلقه‌ی خود خارج شده
-و متوقف شده بودند.</p>
-<p>تبریک می‌گویم! پروژه خود را کامل کردید؛ ما یک سرور وب ساده داریم که از یک مجموعه نخ برای پاسخ‌دهی غیرهمزمان استفاده می‌کند. ما توانستیم سرور را به صورت منظم خاموش کنیم و تمام نخ‌ها در مجموعه را پاک‌سازی کنیم.</p>
-<p>در اینجا کد کامل برای مرجع آورده شده است:</p>
+<p>ترتیب پیام‌ها و شناسهٔ کارگرها ممکن است فرق کند. در این اجرا، کارگرهای ۰ و ۳ دو درخواست نخست را گرفته‌اند. سرور پس از اتصال دوم دیگر اتصالی نمی‌پذیرد و پیاده‌سازی <code>Drop</code> در <code>ThreadPool</code> حتی پیش از شروع کارِ کارگر ۳ اجرا می‌شود. با آزاد شدن <code>sender</code>، کارگرها پس از تخلیهٔ صف از قطع شدن کانال باخبر می‌شوند و پیام پایان کارشان را چاپ می‌کنند. استخر با <code>join</code> منتظر پایان هر ریسهٔ کارگر می‌ماند.</p>
+<p>در این اجرای خاص، استخر ابتدا <code>sender</code> را آزاد کرد و پیش از اینکه کارگری از <code>recv</code> خطا بگیرد، <code>join</code> را برای کارگر ۰ فراخواند. ریسهٔ اصلی منتظر ماند تا کارگر ۰ پایان یابد. در همین فاصله کارگر ۳ کارش را گرفت و سرانجام همهٔ کارگرها از <code>recv</code> خطا گرفتند. پس از پایان کارگر ۰، ریسهٔ اصلی برای پایان سایر کارگرها هم <code>join</code> را فراخواند. آن‌ها تا آن زمان از حلقه‌هایشان بیرون آمده و متوقف شده بودند.</p>
+<p>پروژه کامل شد. اکنون وب‌سروری ساده داریم که با استخر ریسه هم‌روند پاسخ می‌دهد و هنگام خاموشی کنترل‌شده، برای پایان همهٔ ریسه‌های استخر صبر می‌کند.</p>
+<p>کد کامل را در ادامه می‌بینید.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use hello::ThreadPool;
@@ -847,23 +768,17 @@ impl Worker {
     }
 }</code></pre>
 </figure>
-<p>می‌توانستیم بیشتر اینجا انجام دهیم! اگر می‌خواهید این پروژه را بیشتر گسترش دهید، اینجا چند ایده آمده است:</p>
+<p>اگر می‌خواهید پروژه را گسترش دهید، چند پیشنهاد داریم:</p>
 <ul>
-<li>مستندات بیشتری به <code>ThreadPool</code> و متدهای عمومی آن اضافه کنید.</li>
-<li>تست‌هایی برای عملکرد کتابخانه اضافه کنید.</li>
-<li>فراخوانی‌های <code>unwrap</code> را به مدیریت خطای قوی‌تر تغییر دهید.</li>
-<li>از <code>ThreadPool</code> برای انجام برخی کارها به غیر از ارائه درخواست‌های وب استفاده کنید.</li>
-<li>یک crate مجموعه نخ از <a href="https://crates.io/">crates.io</a> پیدا کنید و یک سرور وب مشابه با استفاده از آن crate پیاده‌سازی کنید. سپس API و مقاومت آن را با مجموعه نخی که ما پیاده‌سازی کردیم مقایسه کنید.</li>
+<li>مستندات <code>ThreadPool</code> و متدهای عمومی آن را کامل‌تر کنید.</li>
+<li>برای رفتار کتابخانه آزمون بنویسید.</li>
+<li>فراخوانی‌های <code>unwrap</code> را با مدیریت مطمئن‌تر خطا جایگزین کنید.</li>
+<li>از <code>ThreadPool</code> برای کاری غیر از پاسخ‌گویی به درخواست‌های وب استفاده کنید.</li>
+<li>در <a href="https://crates.io/">crates.io</a> کریتی برای استخر ریسه پیدا کنید و با آن وب‌سروری مشابه بسازید. سپس API و پایداری آن را با استخر خودمان مقایسه کنید.</li>
 </ul>
-<h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>آفرین! شما تا پایان این کتاب پیش آمده‌اید!
-از اینکه در این سفر با ما همراه بودید صمیمانه
-سپاسگزاریم. اکنون آماده‌اید تا پروژه‌های Rust
-خودتان را پیاده‌سازی کنید و در پروژه‌های دیگران
-نیز مشارکت داشته باشید. فراموش نکنید که
-جامعه‌ای گرم و صمیمی از دیگر Rustaceanها
-وجود دارد که با آغوش باز آماده‌اند در مسیر
-یادگیری Rust به شما کمک کنند.</p>
+<p><a id="chapter-21-summary"></a></p>
+<h2 id="جمعبندی"><a class="header" href="#جمعبندی">جمع‌بندی</a></h2>
+<p>آفرین، به پایان کتاب رسیدید! از اینکه در یادگیری راست با ما همراه بودید سپاسگزاریم. اکنون آماده‌اید پروژه‌های خودتان را با راست پیاده کنید و در پروژه‌های دیگران مشارکت داشته باشید. جامعهٔ راست پذیرای شماست و اعضای آن با خوشحالی در رویارویی با دشواری‌های این مسیر به شما کمک می‌کنند.</p>
 
                     </main>
 
@@ -894,22 +809,6 @@ impl Worker {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -928,7 +827,6 @@ impl Worker {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

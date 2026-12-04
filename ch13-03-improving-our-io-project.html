@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,12 +160,14 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="بهبود-پروژه-io"><a class="header" href="#بهبود-پروژه-io">بهبود پروژه I/O</a></h2>
-<p>با این دانش جدید درباره iteratorها، می‌توانیم پروژه I/O در فصل ۱۲ را با استفاده از iteratorها بهبود بخشیم تا بخش‌هایی از کد واضح‌تر و مختصرتر شوند. بیایید ببینیم چگونه iteratorها می‌توانند پیاده‌سازی تابع <code>Config::build</code> و تابع <code>search</code> را بهبود دهند.</p>
-<h3 id="حذف-یک-clone-با-استفاده-از-یک-iterator"><a class="header" href="#حذف-یک-clone-با-استفاده-از-یک-iterator">حذف یک <code>clone</code> با استفاده از یک Iterator</a></h3>
-<p>در لیست 12-6، کدی اضافه کردیم که یک برش از مقادیر <code>String</code> را گرفته و یک نمونه از ساختار <code>Config</code> ایجاد می‌کرد. این کار با شاخص‌گذاری در برش و کلون کردن مقادیر انجام شد تا ساختار <code>Config</code> مالک آن مقادیر شود. در لیست 13-17، پیاده‌سازی تابع <code>Config::build</code> را همانطور که در لیست 12-23 بود بازتولید کرده‌ایم:</p>
+                        <p><a id="improving-our-io-project"></a></p>
+<h2 id="بهبود-پروژهٔ-ورودی-و-خروجی"><a class="header" href="#بهبود-پروژهٔ-ورودی-و-خروجی">بهبود پروژهٔ ورودی و خروجی</a></h2>
+<p>حالا که با پیمایشگرها آشنا شده‌ایم، می‌توانیم بخش‌هایی از پروژهٔ فصل ۱۲ را کوتاه‌تر و خواناتر کنیم. به سراغ پیاده‌سازی‌های <code>Config::build</code> و <code>search</code> می‌رویم.</p>
+<p><a id="removing-a-clone-using-an-iterator"></a></p>
+<h3 id="حذف-clone-با-پیمایشگر"><a class="header" href="#حذف-clone-با-پیمایشگر">حذف <code>clone</code> با پیمایشگر</a></h3>
+<p>در قطعه‌کد ۱۲-۶ با اندیس‌گذاری روی برشی از مقادیر <code>String</code> و تکثیر آن‌ها، نمونه‌ای از <code>Config</code> ساختیم که مالک مقادیرش باشد. قطعه‌کد ۱۳-۱۷ پیاده‌سازی <code>Config::build</code> را از قطعه‌کد ۱۲-۲۳ دوباره نشان می‌دهد.</p>
 <figure class="listing" id="listing-13-17">
-<span class="file-name">Filename: src/lib.rs</span>
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use std::env;
 </span><span class="boring">use std::error::Error;
 </span><span class="boring">use std::fs;
@@ -250,14 +229,15 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-17">Listing 13-17</a>: بازتولید تابع <code>Config::build</code> از لیست 12-23</figcaption>
+<figcaption><a href="#listing-13-17">Listing 13-17</a>: پیاده‌سازی Config::build از قطعه‌کد ۱۲-۲۳</figcaption>
 </figure>
-<p>در آن زمان گفتیم که نگران تماس‌های ناکارآمد <code>clone</code> نباشید زیرا در آینده آن‌ها را حذف خواهیم کرد. خب، اکنون زمان آن فرا رسیده است!</p>
-<p>ما در اینجا به <code>clone</code> نیاز داشتیم زیرا در پارامتر <code>args</code> یک برش با عناصر <code>String</code> داریم، اما تابع <code>build</code> مالک <code>args</code> نیست. برای بازگرداندن مالکیت یک نمونه <code>Config</code>، مجبور بودیم مقادیر فیلدهای <code>query</code> و <code>file_path</code> را از <code>Config</code> کلون کنیم تا نمونه <code>Config</code> بتواند مالک مقادیرش باشد.</p>
-<p>با دانش جدیدمان درباره iteratorها، می‌توانیم تابع <code>build</code> را تغییر دهیم تا مالکیت یک iterator را به عنوان آرگومان خود بگیرد، به جای اینکه یک برش را قرض بگیرد. ما از قابلیت‌های iterator به جای کدی که طول برش را بررسی می‌کند و به مکان‌های خاص شاخص می‌زند، استفاده خواهیم کرد. این کار مشخص می‌کند که تابع <code>Config::build</code> چه کاری انجام می‌دهد زیرا iterator به مقادیر دسترسی پیدا خواهد کرد.</p>
-<p>زمانی که <code>Config::build</code> مالکیت iterator را به دست آورد و استفاده از عملیات شاخص‌گذاری که قرض می‌گیرند را متوقف کرد، می‌توانیم مقادیر <code>String</code> را از iterator به <code>Config</code> منتقل کنیم به جای اینکه <code>clone</code> را فراخوانی کنیم و تخصیص جدیدی ایجاد کنیم.</p>
-<h4 id="استفاده-مستقیم-از-iterator-بازگرداندهشده"><a class="header" href="#استفاده-مستقیم-از-iterator-بازگرداندهشده">استفاده مستقیم از Iterator بازگردانده‌شده</a></h4>
-<p>فایل <em>src/main.rs</em> پروژه I/O خود را باز کنید، که باید به این شکل باشد:</p>
+<p>پیش‌تر قرار شد فعلاً از هزینهٔ فراخوانی‌های <code>clone</code> بگذریم و بعداً آن‌ها را حذف کنیم. اکنون وقت این تغییر است.</p>
+<p><code>args</code> برشی از مقادیر <code>String</code> است و <code>build</code> مالک آن مقادیر نیست. برای بازگرداندن نمونه‌ای از <code>Config</code> که خودش مالک داده‌هایش باشد، مقادیر مورد نیاز برای فیلدهای <code>query</code> و <code>file_path</code> را با <code>clone</code> تکثیر می‌کردیم.</p>
+<p>حالا می‌توانیم به‌جای قرض گرفتن برش، مالکیت پیمایشگری را به <code>build</code> بدهیم. پیمایشگر مقادیر را به‌ترتیب در اختیار تابع می‌گذارد. با این کار، نیاز به بررسی طول برش و دسترسی به اندیس‌های مشخص از بین می‌رود و کار تابع روشن‌تر می‌شود.</p>
+<p>وقتی <code>Config::build</code> مالک پیمایشگر باشد و عناصر را با اندیس‌گذاری قرض نگیرد، می‌تواند مالکیت مقادیر <code>String</code> را از پیمایشگر به <code>Config</code> منتقل کند. به این ترتیب به <code>clone</code> و تخصیص حافظهٔ تازه نیازی نیست.</p>
+<p><a id="using-the-returned-iterator-directly"></a></p>
+<h4 id="استفادهٔ-مستقیم-از-پیمایشگر-بازگشتی"><a class="header" href="#استفادهٔ-مستقیم-از-پیمایشگر-بازگشتی">استفادهٔ مستقیم از پیمایشگر بازگشتی</a></h4>
+<p>فایل <em>src/main.rs</em> پروژه را باز کنید. باید چنین باشد:</p>
 <p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><code class="language-rust ignore"><span class="boring">use std::env;
 </span><span class="boring">use std::error::Error;
@@ -322,7 +302,7 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>ابتدا شروع تابع <code>main</code> که در لیست 12-24 داشتیم را به کدی که در لیست 13-18 است تغییر می‌دهیم، که این بار از یک iterator استفاده می‌کند. این کد تا زمانی که <code>Config::build</code> را نیز به‌روزرسانی کنیم، کامپایل نخواهد شد.</p>
+<p>ابتدای تابع <code>main</code> را از شکل قطعه‌کد ۱۲-۲۴ به شکل قطعه‌کد ۱۳-۱۸ تغییر می‌دهیم که از پیمایشگر استفاده می‌کند. تا وقتی <code>Config::build</code> را به‌روز نکنیم، این کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-13-18">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::env;
@@ -386,12 +366,12 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-18">Listing 13-18</a>: ارسال مقدار بازگردانده‌شده توسط <code>env::args</code> به <code>Config::build</code></figcaption>
+<figcaption><a href="#listing-13-18">Listing 13-18</a>: دادن مقدار بازگشتی env::args به Config::build</figcaption>
 </figure>
-<p>تابع <code>env::args</code> یک iterator بازمی‌گرداند! به جای جمع‌آوری مقادیر iterator در یک وکتور و سپس ارسال یک برش به <code>Config::build</code>، اکنون ما مالکیت iterator بازگردانده‌شده از <code>env::args</code> را مستقیماً به <code>Config::build</code> ارسال می‌کنیم.</p>
-<p>سپس باید تعریف تابع <code>Config::build</code> را به‌روزرسانی کنیم. در فایل <em>src/lib.rs</em> پروژه I/O خود، امضای تابع <code>Config::build</code> را به شکلی که در لیست 13-19 نشان داده شده تغییر دهید. این کد هنوز کامپایل نخواهد شد زیرا باید بدنه تابع را نیز به‌روزرسانی کنیم.</p>
+<p><code>env::args</code> یک پیمایشگر برمی‌گرداند. اکنون مستقیماً مالکیت این پیمایشگر را به <code>Config::build</code> می‌دهیم. پیش‌تر مقادیر را در بردار جمع می‌کردیم و برشی از آن را به تابع می‌دادیم.</p>
+<p>سپس امضای <code>Config::build</code> را مطابق قطعه‌کد ۱۳-۱۹ تغییر می‌دهیم. هنوز باید بدنهٔ تابع را به‌روز کنیم تا کد کامپایل شود.</p>
 <figure class="listing" id="listing-13-19">
-<span class="file-name">Filename: src/lib.rs</span>
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::env;
 </span><span class="boring">use std::error::Error;
 </span><span class="boring">use std::fs;
@@ -454,15 +434,17 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-19">Listing 13-19</a>: به‌روزرسانی امضای <code>Config::build</code> برای انتظار یک iterator</figcaption>
+<figcaption><a href="#listing-13-19">Listing 13-19</a>: تغییر امضای Config::build برای دریافت پیمایشگر</figcaption>
 </figure>
-<p>مستندات کتابخانه استاندارد برای تابع <code>env::args</code> نشان می‌دهد که نوع iterator بازگردانده‌شده <code>std::env::Args</code> است، و این نوع صفت <code>Iterator</code> را پیاده‌سازی کرده و مقادیر <code>String</code> بازمی‌گرداند.</p>
-<p>ما امضای تابع <code>Config::build</code> را به‌روزرسانی کرده‌ایم تا پارامتر <code>args</code> یک نوع جنریک با محدودیت‌های صفت <code>impl Iterator&lt;Item = String&gt;</code> باشد به جای <code>&amp;[String]</code>. این استفاده از نحو <code>impl Trait</code> که در بخش <a href="ch10-02-traits.html#traits-as-parameters">“Traits به عنوان پارامترها”</a><!-- ignore --> فصل 10 بحث شد، به این معناست که <code>args</code> می‌تواند هر نوعی باشد که صفت <code>Iterator</code> را پیاده‌سازی کرده و آیتم‌های <code>String</code> بازمی‌گرداند.</p>
-<p>از آنجا که مالکیت <code>args</code> را به دست می‌آوریم و با پیمایش در آن، <code>args</code> را تغییر خواهیم داد، می‌توانیم کلمه کلیدی <code>mut</code> را به مشخصات پارامتر <code>args</code> اضافه کنیم تا آن را قابل تغییر کنیم.</p>
-<h4 id="استفاده-از-متدهای-صفت-iterator-به-جای-شاخصگذاری"><a class="header" href="#استفاده-از-متدهای-صفت-iterator-به-جای-شاخصگذاری">استفاده از متدهای صفت <code>Iterator</code> به جای شاخص‌گذاری</a></h4>
-<p>سپس بدنه تابع <code>Config::build</code> را اصلاح می‌کنیم. از آنجا که <code>args</code> صفت <code>Iterator</code> را پیاده‌سازی کرده است، می‌دانیم که می‌توانیم متد <code>next</code> را روی آن فراخوانی کنیم! لیست 13-20 کد لیست 12-23 را برای استفاده از متد <code>next</code> به‌روزرسانی می‌کند:</p>
+<p>طبق مستندات کتابخانهٔ استاندارد، نوع پیمایشگر بازگشتی <code>env::args</code> برابر با <code>std::env::Args</code> است. این نوع صفت <code>Iterator</code> را پیاده‌سازی می‌کند و مقادیری از نوع <code>String</code> تولید می‌کند.</p>
+<p>نوع پارامتر <code>args</code> اکنون به‌جای <code>&amp;[String]</code> با قید <code>impl Iterator&lt;Item = String&gt;</code> مشخص شده است. طبق نحو <code>impl Trait</code> که در <a href="ch10-02-traits.html#traits-as-parameters">بخش «استفاده از صفت در نوع پارامتر»</a><!-- ignore --> در فصل ۱۰ دیدیم، <code>args</code> می‌تواند هر نوعی باشد که <code>Iterator</code> را با عناصر <code>String</code> پیاده‌سازی کند.</p>
+<p>تابع مالکیت <code>args</code> را می‌گیرد و با پیش بردن پیمایشگر وضعیت آن را عوض می‌کند. بنابراین پارامتر را با <code>mut</code> تغییرپذیر تعریف می‌کنیم.</p>
+<p><a id="using-iterator-trait-methods-instead-of-indexing"></a>
+<a id="using-iterator-trait-methods"></a></p>
+<h4 id="استفاده-از-متدهای-صفت-iterator"><a class="header" href="#استفاده-از-متدهای-صفت-iterator">استفاده از متدهای صفت <code>Iterator</code></a></h4>
+<p>حالا بدنهٔ <code>Config::build</code> را اصلاح می‌کنیم. چون <code>args</code> صفت <code>Iterator</code> را پیاده‌سازی می‌کند، می‌توانیم <code>next</code> را روی آن فراخوانی کنیم. قطعه‌کد ۱۳-۲۰ نسخهٔ ۱۲-۲۳ را با این تغییر نشان می‌دهد.</p>
 <figure class="listing" id="listing-13-20">
-<span class="file-name">Filename: src/lib.rs</span>
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore noplayground"><span class="boring">use std::env;
 </span><span class="boring">use std::error::Error;
 </span><span class="boring">use std::fs;
@@ -529,11 +511,13 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-20">Listing 13-20</a>: تغییر بدنه <code>Config::build</code> برای استفاده از متدهای iterator</figcaption>
+<figcaption><a href="#listing-13-20">Listing 13-20</a>: استفاده از متدهای پیمایشگر در بدنهٔ Config::build</figcaption>
 </figure>
-<p>به یاد داشته باشید که اولین مقدار در مقدار بازگردانده‌شده از <code>env::args</code> نام برنامه است. ما می‌خواهیم آن را نادیده بگیریم و به مقدار بعدی برسیم، بنابراین ابتدا <code>next</code> را فراخوانی می‌کنیم و هیچ کاری با مقدار بازگشتی انجام نمی‌دهیم. سپس، <code>next</code> را فراخوانی می‌کنیم تا مقداری که می‌خواهیم در فیلد <code>query</code> از <code>Config</code> قرار دهیم را دریافت کنیم. اگر <code>next</code> یک <code>Some</code> بازگرداند، از یک <code>match</code> برای استخراج مقدار استفاده می‌کنیم. اگر <code>None</code> بازگرداند، به این معنی است که آرگومان‌های کافی ارائه نشده‌اند و با مقدار <code>Err</code> زودتر بازمی‌گردیم. همین کار را برای مقدار <code>file_path</code> انجام می‌دهیم.</p>
-<h3 id="واضحتر-کردن-کد-با-تطبیقدهندههای-iterator"><a class="header" href="#واضحتر-کردن-کد-با-تطبیقدهندههای-iterator">واضح‌تر کردن کد با تطبیق‌دهنده‌های Iterator</a></h3>
-<p>ما همچنین می‌توانیم از iteratorها در تابع <code>search</code> پروژه I/O خود بهره ببریم. این تابع در لیست 13-21 به همان شکلی که در لیست 12-19 بود بازتولید شده است:</p>
+<p>نخستین مقدار پیمایشگر <code>env::args</code> نام برنامه است. یک بار <code>next</code> را فراخوانی می‌کنیم و از نتیجه می‌گذریم. سپس دوباره <code>next</code> را فراخوانی می‌کنیم تا مقدار فیلد <code>query</code> را بگیریم. اگر نتیجه <code>Some</code> باشد، با <code>match</code> مقدار درون آن را بیرون می‌آوریم. اگر <code>None</code> باشد، آرگومان کافی نداریم و همان‌جا <code>Err</code> برمی‌گردانیم. برای <code>file_path</code> نیز همین کار را انجام می‌دهیم.</p>
+<p><a id="making-code-clearer-with-iterator-adapters"></a>
+<a id="clarifying-code-with-iterator-adapters"></a></p>
+<h3 id="خواناتر-کردن-کد-با-مبدلهای-پیمایشگر"><a class="header" href="#خواناتر-کردن-کد-با-مبدلهای-پیمایشگر">خواناتر کردن کد با مبدل‌های پیمایشگر</a></h3>
+<p>پیمایشگرها در تابع <code>search</code> هم به کار می‌آیند. قطعه‌کد ۱۳-۲۱ پیاده‌سازی این تابع را از قطعه‌کد ۱۲-۱۹ تکرار می‌کند.</p>
 <figure class="listing" id="listing-13-21">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -563,9 +547,9 @@
 </span><span class="boring">        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-21">Listing 13-21</a>: پیاده‌سازی تابع <code>search</code> از لیست 12-19</figcaption>
+<figcaption><a href="#listing-13-21">Listing 13-21</a>: پیاده‌سازی search از قطعه‌کد ۱۲-۱۹</figcaption>
 </figure>
-<p>ما می‌توانیم این کد را با استفاده از متدهای تطبیق‌دهنده iterator به شکلی مختصرتر بنویسیم. این کار همچنین به ما اجازه می‌دهد که از داشتن یک وکتور میانی قابل تغییر به نام <code>results</code> اجتناب کنیم. سبک برنامه‌نویسی تابعی ترجیح می‌دهد مقدار حالت‌های قابل تغییر را به حداقل برساند تا کد واضح‌تر شود. حذف حالت قابل تغییر ممکن است امکان ارتقاء آینده را فراهم کند تا جستجو به صورت موازی انجام شود، زیرا نیازی به مدیریت دسترسی همزمان به وکتور <code>results</code> نخواهیم داشت. لیست 13-22 این تغییر را نشان می‌دهد:</p>
+<p>با متدهای مبدل پیمایشگر می‌توان این کد را کوتاه‌تر نوشت و بردار میانیِ تغییرپذیر <code>results</code> را حذف کرد. در سبک تابعی برای خواناتر کردن کد، وضعیت تغییرپذیر را تا حد امکان کم می‌کنند. حذف بردار مشترک می‌تواند در آینده جست‌وجوی موازی را آسان‌تر کند، چون دیگر نیازی به مدیریت دسترسی هم‌زمان به <code>results</code> نخواهیم داشت. قطعه‌کد ۱۳-۲۲ این تغییر را نشان می‌دهد.</p>
 <figure class="listing" id="listing-13-22">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
@@ -622,14 +606,15 @@
 </span><span class="boring">        );
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-13-22">Listing 13-22</a>: استفاده از متدهای تطبیق‌دهنده iterator در پیاده‌سازی تابع <code>search</code></figcaption>
+<figcaption><a href="#listing-13-22">Listing 13-22</a>: استفاده از مبدل‌های پیمایشگر در پیاده‌سازی search</figcaption>
 </figure>
-<p>به یاد دارید که هدف تابع <code>search</code> این است که تمام خطوط موجود در <code>contents</code> را که شامل <code>query</code> هستند برگرداند. مشابه با مثال <code>filter</code> در لیستینگ 13-16، این کد از آداپتور <code>filter</code> استفاده می‌کند تا فقط خطوطی را نگه دارد که در آن‌ها <code>line.contains(query)</code> مقدار <code>true</code> را بازمی‌گرداند. سپس خطوط مطابق را با استفاده از <code>collect</code> در یک وکتور جدید جمع‌آوری می‌کنیم. خیلی ساده‌تر! شما می‌توانید همین تغییر را در تابع <code>search_case_insensitive</code> نیز اعمال کرده و از متدهای پیمایشگر استفاده کنید.</p>
-<p>برای بهبود بیشتر، مقدار بازگشتی تابع <code>search</code> را به‌جای وکتور، یک پیمایشگر قرار دهید؛ با حذف فراخوانی <code>collect</code> و تغییر نوع بازگشتی به <code>impl Iterator&lt;Item = &amp;'a str&gt;</code>، این تابع به یک آداپتور پیمایشگر تبدیل می‌شود. توجه داشته باشید که باید تست‌ها را نیز مطابق این تغییر به‌روزرسانی کنید! یک فایل بزرگ را با ابزار <code>minigrep</code> خود، قبل و بعد از این تغییر جست‌وجو کنید تا تفاوت رفتار را مشاهده نمایید. قبل از این تغییر، برنامه تا زمانی که تمام نتایج جمع‌آوری نشده‌اند چیزی چاپ نمی‌کند، اما پس از این تغییر، نتایج به‌محض یافتن هر خط مطابق چاپ می‌شوند، زیرا حلقه <code>for</code> در تابع <code>run</code> می‌تواند از ویژگی تنبلی پیمایشگر استفاده کند.</p>
-<p><a id="choosing-between-loops-or-iterators"></a></p>
-<h3 id="انتخاب-بین-حلقهها-و-پیمایشگرها"><a class="header" href="#انتخاب-بین-حلقهها-و-پیمایشگرها">انتخاب بین حلقه‌ها و پیمایشگرها</a></h3>
-<p>سؤال منطقی بعدی این است که کدام سبک را در کد خود انتخاب کنیم و چرا: پیاده‌سازی اولیه در لیستینگ 13-21 یا نسخه‌ای که از پیمایشگرها استفاده می‌کند در لیستینگ 13-22 (با فرض اینکه تمام نتایج را پیش از بازگرداندن جمع‌آوری می‌کنیم و نه اینکه خود پیمایشگر را بازگردانیم). بیشتر برنامه‌نویسان Rust ترجیح می‌دهند از سبک پیمایشگر استفاده کنند. در ابتدا ممکن است درک آن کمی دشوارتر باشد، اما زمانی که با آداپتورهای مختلف پیمایشگر و عملکرد آن‌ها آشنا شدید، کار با آن‌ها آسان‌تر خواهد بود. به جای کلنجار رفتن با بخش‌های مختلف حلقه و ساخت وکتورهای جدید، کد روی هدف سطح بالای حلقه تمرکز می‌کند. این امر باعث پنهان شدن بخشی از کدهای تکراری شده و فهم مفاهیم خاص این کد (مانند شرط فیلتر شدن هر عنصر پیمایشگر) را آسان‌تر می‌کند.</p>
-<p>اما آیا این دو پیاده‌سازی واقعاً معادل هم هستند؟ فرض شهودی ممکن است این باشد که حلقه سطح پایین‌تر سریع‌تر است. بیایید درباره عملکرد صحبت کنیم.</p>
+<p>هدف <code>search</code> بازگرداندن همهٔ سطرهای <code>contents</code> است که <code>query</code> را در خود دارند. مانند قطعه‌کد ۱۳-۱۶ از <code>filter</code> استفاده می‌کنیم تا فقط سطرهایی بمانند که <code>line.contains(query)</code> برایشان <code>true</code> برمی‌گرداند. سپس با <code>collect</code> سطرهای منطبق را در برداری جمع می‌کنیم. می‌توانید همین تغییر را در <code>search_case_insensitive</code> هم انجام دهید.</p>
+<p>برای بهبود بیشتر، فراخوانی <code>collect</code> را حذف کنید و نوع بازگشتی <code>search</code> را به <code>impl Iterator&lt;Item = &amp;'a str&gt;</code> تغییر دهید تا تابع پیمایشگرِ حاصل از مبدل را برگرداند. آزمون‌ها را هم باید به‌روز کنید. برای مشاهدهٔ تفاوت، پیش و پس از تغییر با <code>minigrep</code> در فایلی بزرگ جست‌وجو کنید. پیش از تغییر، برنامه پس از گردآوری همهٔ نتایج شروع به چاپ می‌کند. پس از تغییر، حلقهٔ <code>for</code> در <code>run</code> از تنبلی پیمایشگر بهره می‌برد و هر سطر منطبق را به‌محض پیدا شدن چاپ می‌کند.</p>
+<p><a id="choosing-between-loops-or-iterators"></a>
+<a id="choosing-between-loops-and-iterators"></a></p>
+<h3 id="انتخاب-میان-حلقه-و-پیمایشگر"><a class="header" href="#انتخاب-میان-حلقه-و-پیمایشگر">انتخاب میان حلقه و پیمایشگر</a></h3>
+<p>در کد خود کدام سبک را انتخاب می‌کنید و چرا؟ می‌توانیم از نسخهٔ اولیهٔ قطعه‌کد ۱۳-۲۱ یا نسخهٔ مبتنی بر پیمایشگر در قطعه‌کد ۱۳-۲۲ استفاده کنیم، با این فرض که هر دو پیش از بازگشت، همهٔ نتایج را جمع می‌کنند. بیشتر برنامه‌نویسان راست سبک پیمایشگر را ترجیح می‌دهند. یادگیری آن در ابتدا کمی دشوارتر است، اما پس از آشنایی با مبدل‌ها و کاربردشان، فهم این کد آسان‌تر می‌شود. جزئیات حلقه و ساخت بردار از متن کد کنار می‌روند و توجه خواننده به هدف اصلی، مانند شرط پذیرش هر عنصر، معطوف می‌شود.</p>
+<p>آیا دو پیاده‌سازی از نظر کارایی هم‌ارزند؟ شاید در نگاه اول حلقهٔ سطح پایین‌تر سریع‌تر به نظر برسد. در بخش بعد کارایی را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -660,22 +645,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -694,7 +663,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

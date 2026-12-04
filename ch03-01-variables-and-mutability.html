@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,18 +160,29 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="متغیرها-و-تغییرپذیری"><a class="header" href="#متغیرها-و-تغییرپذیری">متغیرها و تغییرپذیری</a></h2>
-<p>همان‌طور که در بخش [“ذخیره مقادیر با استفاده از متغیرها”][storing-values-with-variables]<!-- ignore --> ذکر شد، به طور پیش‌فرض متغیرها در Rust غیرقابل‌تغییر هستند. این یکی از راه‌هایی است که Rust شما را به نوشتن کدی که از ایمنی و همزمانی آسان ارائه‌شده توسط این زبان بهره می‌برد، تشویق می‌کند. با این حال، شما همچنان گزینه‌ای دارید تا متغیرهای خود را قابل‌تغییر کنید. بیایید بررسی کنیم که چگونه و چرا Rust شما را تشویق به استفاده از غیرقابل‌تغییر بودن می‌کند و چرا ممکن است گاهی بخواهید این حالت را تغییر دهید.</p>
-<p>وقتی یک متغیر غیرقابل‌تغییر است، وقتی مقداری به یک نام متصل شد، نمی‌توانید آن مقدار را تغییر دهید. برای نشان دادن این موضوع، یک پروژه جدید به نام <em>variables</em> در دایرکتوری <em>projects</em> خود ایجاد کنید با استفاده از دستور <code>cargo new variables</code>.</p>
-<p>سپس، در دایرکتوری جدید <em>variables</em> خود، فایل <em>src/main.rs</em> را باز کنید و کد آن را با کد زیر جایگزین کنید، که هنوز کامپایل نخواهد شد:</p>
-<p><span class="filename">تام فایل: src/main.rs</span></p>
+                        <p><a id="variables-and-mutability"></a></p>
+<h2 id="متغیرها-و-تغییرپذیری"><a class="header" href="#متغیرها-و-تغییرپذیری">متغیرها و تغییرپذیری</a></h2>
+<p>در بخش <a href="ch02-00-guessing-game-tutorial.html#storing-values-with-variables">«ذخیرهٔ مقادیر در متغیرها»</a><!-- ignore -->
+دیدیم که متغیرها به‌طور پیش‌فرض تغییرناپذیرند. Rust از این راه شما را
+تشویق می‌کند کدی بنویسید که از ایمنی و امکانات هم‌زمانی این زبان بهره
+ببرد. با این حال می‌توانید متغیرها را تغییرپذیر کنید. در این بخش
+می‌بینیم Rust چگونه و چرا تغییرناپذیری را ترجیح می‌دهد و چرا گاهی
+تغییرپذیری انتخاب مناسب‌تری است.</p>
+<p>وقتی متغیری تغییرناپذیر است، پس از پیوند مقدار به نام متغیر دیگر
+نمی‌توانید آن مقدار را تغییر دهید. برای دیدن این رفتار، در پوشهٔ
+<em>projects</em> با دستور <code>cargo new variables</code> پروژه‌ای به نام <em>variables</em>
+بسازید.</p>
+<p>در پوشهٔ تازهٔ <em>variables</em> فایل <em>src/main.rs</em> را باز کنید و محتوای آن
+را با نمونهٔ زیر جایگزین کنید. این کد فعلاً کامپایل نمی‌شود.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
     let x = 5;
     println!("The value of x is: {x}");
     x = 6;
     println!("The value of x is: {x}");
 }</code></pre>
-<p>فایل را ذخیره کنید و برنامه را با استفاده از <code>cargo run</code> اجرا کنید. باید یک پیام خطا در مورد غیرقابل‌تغییر بودن دریافت کنید، همان‌طور که در این خروجی نشان داده شده است:</p>
+<p>فایل را ذخیره کنید و برنامه را با <code>cargo run</code> اجرا کنید. باید پیامی
+دربارهٔ تغییرناپذیری دریافت کنید، مانند خروجی زیر.</p>
 <pre><code class="language-console">$ cargo run
    Compiling variables v0.1.0 (file:///projects/variables)
 error[E0384]: cannot assign twice to immutable variable `x`
@@ -214,18 +202,36 @@ help: consider making this binding mutable
 For more information about this error, try `rustc --explain E0384`.
 error: could not compile `variables` (bin "variables") due to 1 previous error
 </code></pre>
-<p>این مثال نشان می‌دهد که چگونه کامپایلر به شما کمک می‌کند تا خطاها را در برنامه‌های خود پیدا کنید. خطاهای کامپایلر ممکن است ناامیدکننده باشند، اما در واقع به این معنا هستند که برنامه شما هنوز به طور ایمن کاری را که می‌خواهید انجام نمی‌دهد؛ این به هیچ وجه به این معنا نیست که شما برنامه‌نویس خوبی نیستید! حتی برنامه‌نویسان باتجربه Rust نیز همچنان خطاهای کامپایلر دریافت می‌کنند.</p>
-<p>شما پیام خطای <code>cannot assign twice to immutable variable `x`</code> را دریافت کردید زیرا سعی کردید مقدار دوم را به متغیر غیرقابل‌تغییر <code>x</code> تخصیص دهید.</p>
-<p>این بسیار مهم است که ما خطاهای زمان کامپایل را دریافت کنیم وقتی سعی می‌کنیم مقدار یک متغیر غیرقابل‌تغییر را تغییر دهیم زیرا این وضعیت می‌تواند به باگ منجر شود. اگر یک بخش از کد ما با این فرض عمل کند که یک مقدار هرگز تغییر نمی‌کند و بخش دیگری از کد آن مقدار را تغییر دهد، ممکن است بخش اول کد کاری که برای انجام آن طراحی شده بود را به درستی انجام ندهد. علت این نوع باگ می‌تواند بعد از وقوع به سختی قابل‌ردیابی باشد، به‌ویژه وقتی که بخش دوم کد فقط <em>گاهی اوقات</em> مقدار را تغییر می‌دهد. کامپایلر Rust تضمین می‌کند که وقتی بیان می‌کنید یک مقدار تغییر نخواهد کرد، واقعاً تغییر نخواهد کرد، بنابراین نیازی نیست که خودتان این موضوع را پیگیری کنید. به این ترتیب کد شما راحت‌تر قابل‌درک خواهد بود.</p>
-<p>اما قابلیت تغییر می‌تواند بسیار مفید باشد و نوشتن کد را راحت‌تر کند. اگرچه متغیرها به طور پیش‌فرض غیرقابل‌تغییر هستند، می‌توانید با اضافه کردن <code>mut</code> قبل از نام متغیر آنها را قابل‌تغییر کنید، همان‌طور که در [فصل ۲][storing-values-with-variables]<!-- ignore --> انجام دادید. اضافه کردن <code>mut</code> همچنین به خوانندگان آینده کد نیت شما را نشان می‌دهد که قسمت‌های دیگر کد مقدار این متغیر را تغییر خواهند داد.</p>
-<p>برای مثال، بیایید فایل <em>src/main.rs</em> را به کد زیر تغییر دهیم:</p>
+<p>این مثال نشان می‌دهد کامپایلر چگونه به پیدا کردن خطاهای برنامه کمک
+می‌کند. خطاهای کامپایلر ممکن است دلسردکننده باشند، اما فقط نشان می‌دهند
+برنامه هنوز نمی‌تواند خواستهٔ شما را به‌صورت ایمن انجام دهد. این خطاها
+معیاری برای سنجش مهارت برنامه‌نویسی نیستند. حتی برنامه‌نویسان باتجربهٔ
+Rust هم با آن‌ها روبه‌رو می‌شوند.</p>
+<p>پیام <code>cannot assign twice to immutable variable `x`</code> را دیدید
+چون تلاش کردید مقدار دیگری را به متغیر تغییرناپذیر <code>x</code> نسبت دهید.</p>
+<p>مهم است که تلاش برای تغییر مقداری که آن را تغییرناپذیر اعلام کرده‌ایم
+در زمان کامپایل خطا بدهد، چون چنین تغییری ممکن است به اشکال در برنامه
+منجر شود. اگر بخشی از کد بر این فرض کار کند که مقداری هرگز عوض نمی‌شود
+و بخش دیگری آن مقدار را تغییر دهد، بخش اول ممکن است وظیفه‌اش را درست
+انجام ندهد. یافتن علت چنین اشکالی پس از وقوع دشوار است، به‌ویژه اگر
+بخش دوم فقط <em>گاهی</em> مقدار را تغییر دهد. وقتی اعلام می‌کنید مقداری تغییر
+نخواهد کرد، کامپایلر Rust این رفتار را تضمین می‌کند. بنابراین لازم نیست
+خودتان تغییرات را زیر نظر بگیرید و دنبال کردن رفتار کد آسان‌تر می‌شود.</p>
+<p>تغییرپذیری هم می‌تواند مفید باشد و نوشتن کد را آسان‌تر کند. با اینکه
+متغیرها به‌طور پیش‌فرض تغییرناپذیرند، مانند
+<a href="ch02-00-guessing-game-tutorial.html#storing-values-with-variables">فصل ۲</a><!-- ignore --> می‌توانید با
+افزودن <code>mut</code> پیش از نام متغیر، آن را تغییرپذیر کنید. <code>mut</code> مقصود شما
+را برای خوانندگان بعدی کد هم روشن می‌کند و نشان می‌دهد بخش‌های دیگر
+کد مقدار متغیر را تغییر خواهند داد.</p>
+<p>برای نمونه، فایل <em>src/main.rs</em> را به شکل زیر تغییر دهید.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let mut x = 5;
     println!("The value of x is: {x}");
     x = 6;
     println!("The value of x is: {x}");
 }</code></pre></pre>
-<p>وقتی اکنون برنامه را اجرا می‌کنیم، این خروجی را دریافت می‌کنیم:</p>
+<p>حالا با اجرای برنامه، این خروجی را می‌بینیم.</p>
 <pre><code class="language-console">$ cargo run
    Compiling variables v0.1.0 (file:///projects/variables)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
@@ -233,23 +239,60 @@ error: could not compile `variables` (bin "variables") due to 1 previous error
 The value of x is: 5
 The value of x is: 6
 </code></pre>
-<p>ما اجازه داریم مقدار مرتبط با <code>x</code> را از <code>5</code> به <code>6</code> تغییر دهیم وقتی که از <code>mut</code> استفاده شود. در نهایت، تصمیم‌گیری در مورد استفاده یا عدم استفاده از قابلیت تغییر به عهده شما است و به این بستگی دارد که در آن موقعیت خاص چه چیزی واضح‌تر به نظر می‌رسد.</p>
-<h3 id="ثابت-ها"><a class="header" href="#ثابت-ها">ثابت ها</a></h3>
-<p>مانند متغیرهای غیرقابل‌تغییر، <em>ثابت‌ها</em> مقادیری هستند که به یک نام متصل می‌شوند و اجازه تغییر ندارند، اما چند تفاوت بین ثابت‌ها و متغیرها وجود دارد.</p>
-<p>اول، شما نمی‌توانید از <code>mut</code> با ثابت‌ها استفاده کنید. ثابت‌ها نه تنها به طور پیش‌فرض غیرقابل‌تغییر هستند، بلکه همیشه غیرقابل‌تغییر هستند. شما ثابت‌ها را با استفاده از کلیدواژه <code>const</code> به جای کلیدواژه <code>let</code> تعریف می‌کنید و نوع مقدار <em>باید</em> مشخص شود. ما در بخش بعدی [“انواع داده”][data-types]<!-- ignore --> درباره انواع و حاشیه‌نویسی نوع صحبت خواهیم کرد، بنابراین نگران جزئیات آن در حال حاضر نباشید. فقط بدانید که همیشه باید نوع را مشخص کنید.</p>
-<p>ثابت‌ها می‌توانند در هر دامنه‌ای، از جمله دامنه‌ی جهانی، تعریف شوند، که این ویژگی آنها را برای مقادیری که بخش‌های مختلف کد باید بدانند مفید می‌سازد.</p>
-<p>آخرین تفاوت این است که ثابت‌ها فقط می‌توانند به یک عبارت ثابت تنظیم شوند، نه نتیجه‌ای که فقط می‌تواند در زمان اجرا محاسبه شود.</p>
-<p>در اینجا یک مثال از تعریف ثابت آورده شده است:</p>
+<p>با <code>mut</code> می‌توانیم مقدار متغیر <code>x</code> را از <code>5</code> به <code>6</code> تغییر دهیم.
+انتخاب میان متغیر تغییرپذیر و تغییرناپذیر با شماست و به این بستگی دارد
+که در هر موقعیت کدام‌یک کد را روشن‌تر می‌کند.</p>
+<p><a id="constants"></a>
+<a id="declaring-constants"></a>
+<a id="ثابت-ها"></a></p>
+<h3 id="اعلان-ثابتها"><a class="header" href="#اعلان-ثابتها">اعلان ثابت‌ها</a></h3>
+<p><em>ثابت‌ها</em> هم مانند متغیرهای تغییرناپذیر مقدارهایی هستند که نامی به
+آن‌ها پیوند خورده و نمی‌توان آن‌ها را تغییر داد. میان ثابت‌ها و
+متغیرها چند تفاوت هست.</p>
+<p>نخست، نمی‌توانید برای ثابت‌ها از <code>mut</code> استفاده کنید. ثابت‌ها همیشه
+تغییرناپذیرند. برای اعلان ثابت به‌جای <code>let</code> از کلیدواژهٔ <code>const</code>
+استفاده می‌کنید و <em>باید</em> نوع مقدار را صریح بنویسید. در بخش بعد،
+<a href="ch03-02-data-types.html#data-types">«نوع‌های داده»</a><!-- ignore -->، نوع‌ها و مشخص کردن صریح
+آن‌ها را بررسی می‌کنیم. فعلاً کافی است بدانید که نوع ثابت را همیشه
+باید بنویسید.</p>
+<p>می‌توان ثابت‌ها را در هر دامنه‌ای، از جمله دامنهٔ سراسری، اعلان کرد.
+به همین دلیل، برای مقدارهایی که بخش‌های گوناگون کد به آن‌ها نیاز
+دارند مناسب‌اند.</p>
+<p>تفاوت آخر این است که مقدار ثابت فقط می‌تواند حاصل یک عبارت ثابت باشد.
+نتیجه‌ای که تنها در زمان اجرا قابل‌محاسبه است، نمی‌تواند مقدار یک ثابت
+باشد.</p>
+<p>نمونه‌ای از اعلان ثابت را ببینید.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
 <span class="boring">}</span></code></pre></pre>
-<p>نام ثابت <code>THREE_HOURS_IN_SECONDS</code> است و مقدار آن برابر با نتیجه ضرب ۶۰ (تعداد ثانیه‌ها در یک دقیقه) در ۶۰ (تعداد دقیقه‌ها در یک ساعت) در ۳ (تعداد ساعت‌هایی که می‌خواهیم در این برنامه شمارش کنیم) تنظیم شده است. قانون نام‌گذاری ثابت‌ها در Rust استفاده از حروف بزرگ با خط زیر (_) بین کلمات است. کامپایلر قادر است مجموعه محدودی از عملیات را در زمان کامپایل ارزیابی کند، که به ما این امکان را می‌دهد تا این مقدار را به صورتی بنویسیم که آسان‌تر قابل‌درک و بررسی باشد، به جای تنظیم این ثابت به مقدار ۱۰،۸۰۰. برای اطلاعات بیشتر در مورد اینکه چه عملیات‌هایی می‌توانند در زمان تعریف ثابت‌ها استفاده شوند، به [بخش ارزیابی ثابت‌ها در مرجع Rust][const-eval] مراجعه کنید.</p>
-<p>ثابت‌ها برای تمام مدت اجرای یک برنامه، در دامنه‌ای که در آن تعریف شده‌اند، معتبر هستند. این ویژگی، ثابت‌ها را برای مقادیر موجود در دامنه برنامه شما که ممکن است بخش‌های مختلف برنامه نیاز به دانستن آنها داشته باشند، مانند حداکثر تعداد امتیازاتی که هر بازیکن یک بازی می‌تواند کسب کند یا سرعت نور، مفید می‌سازد.</p>
-<p>نام‌گذاری مقادیر ثابت در سراسر برنامه شما به عنوان ثابت‌ها، در انتقال معنی آن مقدار به نگهدارندگان آینده کد شما مفید است. همچنین این کمک می‌کند که فقط یک مکان در کد وجود داشته باشد که اگر مقدار ثابت نیاز به به‌روزرسانی داشت، باید تغییر کند.</p>
-<h3 id="shadowing"><a class="header" href="#shadowing">Shadowing</a></h3>
-<p>همان‌طور که در آموزش بازی حدس زدن در [فصل ۲][comparing-the-guess-to-the-secret-number]<!-- ignore --> دیدید، شما می‌توانید یک متغیر جدید با همان نام متغیر قبلی تعریف کنید. Rustaceanها می‌گویند که متغیر اول توسط متغیر دوم <em>سایه انداخته شده است</em>، به این معنا که متغیر دوم چیزی است که کامپایلر وقتی از نام متغیر استفاده می‌کنید می‌بیند. در واقع، متغیر دوم متغیر اول را تحت‌الشعاع قرار می‌دهد، استفاده‌های مربوط به نام متغیر را به خود اختصاص می‌دهد تا زمانی که یا خودش تحت‌الشعاع قرار بگیرد یا دامنه تمام شود. ما می‌توانیم یک متغیر را با استفاده از همان نام متغیر و تکرار استفاده از کلیدواژه <code>let</code> به شرح زیر سایه‌اندازی کنیم:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>نام ثابت <code>THREE_HOURS_IN_SECONDS</code> و مقدارش حاصل ضرب ۶۰ (تعداد
+ثانیه‌های یک دقیقه) در ۶۰ (تعداد دقیقه‌های یک ساعت) در ۳ (تعداد
+ساعت‌هایی که می‌خواهیم بشماریم) است. طبق قرارداد Rust، نام ثابت‌ها
+با حروف بزرگ نوشته می‌شود و میان واژه‌ها زیرخط می‌آید. کامپایلر
+می‌تواند در زمان کامپایل مجموعهٔ محدودی از عملیات را ارزیابی کند.
+به همین دلیل می‌توانیم مقدار را طوری بنویسیم که فهم و بررسی آن
+آسان‌تر باشد، بی‌آنکه لازم باشد ۱۰٬۸۰۰ را مستقیم بنویسیم. برای اطلاع
+از عملیات مجاز در اعلان ثابت، به
+<a href="https://doc.rust-lang.org/reference/const_eval.html">بخش ارزیابی ثابت‌ها در مرجع Rust</a> مراجعه کنید.</p>
+<p>ثابت‌ها در تمام مدت اجرای برنامه، در دامنه‌ای که در آن اعلان
+شده‌اند، معتبرند. این ویژگی برای مقدارهای مربوط به حوزهٔ کاربرد
+برنامه که چند بخش به آن‌ها نیاز دارند مفید است. بیشترین امتیازی که
+هر بازیکن می‌تواند بگیرد یا سرعت نور، نمونه‌هایی از این مقدارها هستند.</p>
+<p>اگر برای مقدارهایی که در سراسر برنامه مستقیماً در کد نوشته شده‌اند
+ثابت نام‌دار تعریف کنید، نگه‌دارندگان بعدی کد معنای آن‌ها را راحت‌تر
+می‌فهمند. اگر بعداً یکی از این مقدارها عوض شود، فقط یک جای کد را
+تغییر می‌دهید.</p>
+<p><a id="shadowing"></a></p>
+<h3 id="پوشاندن-تعریف-پیشین"><a class="header" href="#پوشاندن-تعریف-پیشین">پوشاندن تعریف پیشین</a></h3>
+<p>در بازی حدس عدد در <a href="ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number">فصل ۲</a><!-- ignore -->
+دیدید که می‌توان متغیر تازه‌ای را با نام یکی از متغیرهای قبلی اعلان
+کرد. برنامه‌نویسان Rust می‌گویند متغیر دوم متغیر اول را می‌پوشاند
+(shadowing). وقتی آن نام را به کار می‌برید، کامپایلر متغیر دوم را
+در نظر می‌گیرد. این نام به متغیر دوم اشاره می‌کند تا دامنه پایان
+یابد یا تعریف تازه‌ای خود متغیر دوم را بپوشاند. برای این کار، همان
+نام را دوباره با کلیدواژهٔ <code>let</code> تعریف می‌کنیم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let x = 5;
 
@@ -262,7 +305,14 @@ The value of x is: 6
 
     println!("The value of x is: {x}");
 }</code></pre></pre>
-<p>این برنامه ابتدا <code>x</code> را به مقدار <code>۵</code> متصل می‌کند. سپس یک متغیر جدید <code>x</code> با تکرار <code>let x =</code> ایجاد می‌کند و مقدار اصلی را می‌گیرد و <code>۱</code> اضافه می‌کند، بنابراین مقدار <code>x</code> به <code>۶</code> تغییر می‌کند. سپس، در یک دامنه داخلی که با آکولادها ایجاد شده است، عبارت سوم <code>let</code> نیز <code>x</code> را سایه‌اندازی می‌کند و یک متغیر جدید ایجاد می‌کند که مقدار قبلی را در <code>۲</code> ضرب می‌کند و به <code>x</code> مقدار <code>۱۲</code> می‌دهد. وقتی آن دامنه تمام می‌شود، سایه‌اندازی داخلی پایان می‌یابد و <code>x</code> به مقدار <code>۶</code> بازمی‌گردد. وقتی این برنامه را اجرا می‌کنیم، خروجی زیر را دریافت می‌کنیم:</p>
+<p>برنامه ابتدا مقدار <code>5</code> را به <code>x</code> پیوند می‌دهد. سپس با تکرار
+<code>let x =</code> متغیر تازه‌ای به همین نام می‌سازد، <code>1</code> به مقدار قبلی
+می‌افزاید و به <code>x</code> تازه مقدار <code>6</code> می‌دهد. سپس داخل دامنه‌ای که
+آکولادها می‌سازند، دستور سوم <code>let</code> تعریف قبلی <code>x</code> را می‌پوشاند
+و متغیر تازه‌ای می‌سازد. مقدار قبلی را در <code>2</code> ضرب می‌کند و <code>12</code>
+را به <code>x</code> داخلی می‌دهد. با پایان دامنه، تعریف داخلی دیگر در دسترس
+نیست و <code>x</code> دوباره به متغیری با مقدار <code>6</code> اشاره می‌کند. خروجی اجرا
+چنین است.</p>
 <pre><code class="language-console">$ cargo run
    Compiling variables v0.1.0 (file:///projects/variables)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
@@ -270,18 +320,29 @@ The value of x is: 6
 The value of x in the inner scope is: 12
 The value of x is: 6
 </code></pre>
-<p>سایه‌اندازی با علامت‌گذاری متغیر به‌عنوان <code>mut</code> متفاوت است، زیرا اگر به طور تصادفی سعی کنید به این متغیر بدون استفاده از کلیدواژه <code>let</code> مقدار جدیدی تخصیص دهید، یک خطای زمان کامپایل دریافت می‌کنید. با استفاده از <code>let</code>، ما می‌توانیم چند تبدیل روی یک مقدار انجام دهیم، اما متغیر بعد از اتمام این تبدیل‌ها غیرقابل تغییر باقی می‌ماند.</p>
-<p>تفاوت دیگر بین <code>mut</code> و سایه‌اندازی این است که به دلیل اینکه ما عملاً یک متغیر جدید ایجاد می‌کنیم وقتی دوباره از کلیدواژه <code>let</code> استفاده می‌کنیم، می‌توانیم نوع مقدار را تغییر دهیم اما همان نام را دوباره استفاده کنیم. برای مثال، فرض کنید برنامه ما از یک کاربر می‌خواهد تا نشان دهد که چند فاصله می‌خواهد بین متن‌های خاص داشته باشد با وارد کردن کاراکترهای فاصله، و سپس می‌خواهیم آن ورودی را به‌عنوان یک عدد ذخیره کنیم:</p>
+<p>در پوشاندن تعریف پیشین، برخلاف استفاده از <code>mut</code>، اگر سهواً بدون
+کلیدواژهٔ <code>let</code> مقداری تازه به متغیر نسبت دهیم، در زمان کامپایل
+خطا می‌گیریم. با <code>let</code> می‌توانیم چند تبدیل پیاپی روی یک مقدار انجام
+دهیم و متغیر حاصل از آخرین تبدیل را تغییرناپذیر نگه داریم.</p>
+<p>تفاوت دیگر با <code>mut</code> این است که کاربرد دوبارهٔ <code>let</code> متغیر
+تازه‌ای می‌سازد. بنابراین می‌توانیم همان نام را برای مقداری از
+نوع دیگر به کار ببریم. فرض کنید برنامه از کاربر می‌خواهد برای
+تعیین تعداد فاصله‌های میان بخش‌های متن، همان تعداد نویسهٔ فاصله
+را وارد کند. سپس می‌خواهیم این ورودی را به‌شکل یک عدد ذخیره کنیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let spaces = "   ";
     let spaces = spaces.len();
 <span class="boring">}</span></code></pre></pre>
-<p>اولین متغیر <code>spaces</code> یک نوع رشته است و دومین متغیر <code>spaces</code> یک نوع عدد است. سایه‌اندازی در نتیجه ما را از نیاز به یافتن نام‌های مختلف، مانند <code>spaces_str</code> و <code>spaces_num</code> نجات می‌دهد. به جای آن، می‌توانیم از نام ساده‌تر <code>spaces</code> استفاده کنیم. با این حال، اگر سعی کنیم برای این کار از <code>mut</code> استفاده کنیم، همان‌طور که در اینجا نشان داده شده است، یک خطای زمان کامپایل دریافت می‌کنیم:</p>
+<p>متغیر اول <code>spaces</code> رشته است و متغیر دوم <code>spaces</code> عدد. با
+پوشاندن تعریف قبلی، به دو نام مانند <code>spaces_str</code> و <code>spaces_num</code>
+نیاز نداریم و می‌توانیم همان نام سادهٔ <code>spaces</code> را دوباره به کار
+ببریم. اگر برای همین کار از <code>mut</code> استفاده کنیم، همان‌طور که در
+نمونهٔ زیر می‌بینید، در زمان کامپایل خطا می‌گیریم.</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let mut spaces = "   ";
     spaces = spaces.len();
 <span class="boring">}</span></code></pre>
-<p>خطا می‌گوید که مجاز نیستیم نوع متغیر را تغییر دهیم:</p>
+<p>پیام خطا می‌گوید نمی‌توانیم نوع متغیر را تغییر دهیم.</p>
 <pre><code class="language-console">$ cargo run
    Compiling variables v0.1.0 (file:///projects/variables)
 error[E0308]: mismatched types
@@ -295,7 +356,8 @@ error[E0308]: mismatched types
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `variables` (bin "variables") due to 1 previous error
 </code></pre>
-<p>حال که بررسی کردیم متغیرها چگونه کار می‌کنند، بیایید نگاهی به انواع داده‌های بیشتری بیندازیم که متغیرها می‌توانند داشته باشند.</p>
+<p>حالا که سازوکار متغیرها را دیدیم، با نوع‌های دیگری آشنا می‌شویم
+که متغیرها می‌توانند داشته باشند.</p>
 
                     </main>
 
@@ -326,22 +388,6 @@ error: could not compile `variables` (bin "variables") due to 1 previous error
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -360,7 +406,6 @@ error: could not compile `variables` (bin "variables") due to 1 previous error
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

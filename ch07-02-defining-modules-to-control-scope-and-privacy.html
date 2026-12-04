@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,32 +160,62 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="تعریف-ماژولها-برای-کنترل-محدوده-و-حریم-خصوصی"><a class="header" href="#تعریف-ماژولها-برای-کنترل-محدوده-و-حریم-خصوصی">تعریف ماژول‌ها برای کنترل محدوده و حریم خصوصی</a></h2>
-<p>در این بخش، ما درباره ماژول‌ها و سایر بخش‌های سیستم ماژول صحبت خواهیم کرد، یعنی <em>مسیرها</em> که به شما امکان می‌دهند آیتم‌ها را نام‌گذاری کنید؛ کلمه کلیدی <code>use</code> که مسیر را به محدوده وارد می‌کند؛ و کلمه کلیدی <code>pub</code> برای عمومی کردن آیتم‌ها. همچنین درباره کلمه کلیدی <code>as</code>، بسته‌های خارجی، و عملگر <code>glob</code> صحبت خواهیم کرد.</p>
-<h3 id="خلاصهای-از-ماژولها"><a class="header" href="#خلاصهای-از-ماژولها">خلاصه‌ای از ماژول‌ها</a></h3>
-<p>قبل از اینکه به جزئیات ماژول‌ها و مسیرها بپردازیم، اینجا یک مرجع سریع در مورد نحوه عملکرد ماژول‌ها، مسیرها، کلمه کلیدی <code>use</code> و کلمه کلیدی <code>pub</code> در کامپایلر ارائه می‌دهیم و همچنین نحوه سازماندهی کد توسط اکثر توسعه‌دهندگان را نشان می‌دهیم. ما در طول این فصل به مثال‌هایی از هر یک از این قواعد خواهیم پرداخت، اما این یک مکان عالی برای یادآوری نحوه عملکرد ماژول‌ها است.</p>
+                        <p><a id="defining-modules-to-control-scope-and-privacy"></a>
+<a id="control-scope-and-privacy-with-modules"></a></p>
+<h2 id="کنترل-دامنه-و-سطح-دسترسی-با-ماژولها"><a class="header" href="#کنترل-دامنه-و-سطح-دسترسی-با-ماژولها">کنترل دامنه و سطح دسترسی با ماژول‌ها</a></h2>
+<p>در این بخش، ماژول‌ها و بخش‌های دیگر سامانهٔ ماژول‌ها را بررسی
+می‌کنیم. <em>مسیر</em> نام یک جزء را مشخص می‌کند. <code>use</code> مسیر را به
+دامنه می‌آورد و <code>pub</code> جزء را عمومی می‌کند. دربارهٔ کلیدواژهٔ
+<code>as</code>، بسته‌های بیرونی و عملگر <em>glob</em> هم صحبت می‌کنیم.</p>
+<p><a id="modules-cheat-sheet"></a></p>
+<h3 id="راهنمای-سریع-ماژولها"><a class="header" href="#راهنمای-سریع-ماژولها">راهنمای سریع ماژول‌ها</a></h3>
+<p>پیش از پرداختن به جزئیات ماژول‌ها و مسیرها، این راهنمای کوتاه
+شیوهٔ کار ماژول‌ها، مسیرها، <code>use</code> و <code>pub</code> در کامپایلر و شیوهٔ
+رایج سازمان‌دهی کد را مرور می‌کند. در طول فصل برای هر قاعده
+مثال می‌بینید و برای یادآوری می‌توانید به اینجا برگردید.</p>
 <ul>
-<li><strong>شروع از ریشه جعبه (crate):</strong> هنگام کامپایل یک جعبه (crate)، کامپایلر ابتدا در فایل ریشه جعبه (crate) (معمولاً <em>src/lib.rs</em> برای یک جعبه (crate) کتابخانه‌ای یا <em>src/main.rs</em> برای یک جعبه (crate) باینری) به دنبال کد برای کامپایل می‌گردد.</li>
-<li><strong>تعریف ماژول‌ها:</strong> در فایل ریشه جعبه (crate)، می‌توانید ماژول‌های جدید تعریف کنید؛ مثلاً می‌توانید یک ماژول “garden” با <code>mod garden;</code> تعریف کنید. کامپایلر کد ماژول را در مکان‌های زیر جستجو می‌کند:
+<li><strong>آغاز از ریشهٔ crate</strong>: هنگام کامپایل crate، کامپایلر ابتدا
+در فایل ریشه به دنبال کد می‌گردد. این فایل معمولاً برای crate
+کتابخانه‌ای <em>src/lib.rs</em> و برای crate دودویی <em>src/main.rs</em> است.</li>
+<li><strong>اعلان ماژول</strong>: در فایل ریشه می‌توانید ماژول تازه اعلان کنید.
+فرض کنید با <code>mod garden;</code> ماژول <code>garden</code> را اعلان کرده‌اید.
+کامپایلر کد آن را در این مکان‌ها می‌جوید:
 <ul>
-<li>به صورت درون‌خطی، داخل براکت‌های موج‌دار که به جای علامت نقطه‌ویرگول بعد از <code>mod garden</code> قرار می‌گیرند.</li>
+<li>در همان فایل، میان آکولادهایی که به‌جای نقطه‌ویرگول پس از
+<code>mod garden</code> می‌آیند</li>
 <li>در فایل <em>src/garden.rs</em></li>
 <li>در فایل <em>src/garden/mod.rs</em></li>
 </ul>
 </li>
-<li><strong>تعریف زیرماژول‌ها:</strong> در هر فایلی به جز فایل ریشه جعبه (crate)، می‌توانید زیرماژول‌ها تعریف کنید. برای مثال، ممکن است <code>mod vegetables;</code> را در فایل <em>src/garden.rs</em> تعریف کنید. کامپایلر کد زیرماژول را در دایرکتوری‌ای که به نام ماژول والد است، در مکان‌های زیر جستجو می‌کند:
+<li><strong>اعلان زیرماژول</strong>: در فایل ماژولی غیر از ریشه می‌توانید
+زیرماژول اعلان کنید. مثلاً در <em>src/garden.rs</em> می‌توانید
+<code>mod vegetables;</code> بنویسید. کامپایلر کد زیرماژول را در شکل
+درون‌خطی یا در پوشهٔ هم‌نام با ماژول والد جست‌وجو می‌کند:
 <ul>
-<li>به صورت درون‌خطی، مستقیماً بعد از <code>mod vegetables</code>، داخل براکت‌های موج‌دار به جای نقطه‌ویرگول</li>
+<li>در همان فایل، بلافاصله پس از <code>mod vegetables</code>، میان
+آکولادهایی که جای نقطه‌ویرگول می‌آیند</li>
 <li>در فایل <em>src/garden/vegetables.rs</em></li>
 <li>در فایل <em>src/garden/vegetables/mod.rs</em></li>
 </ul>
 </li>
-<li><strong>مسیرها به کد در ماژول‌ها:</strong> وقتی یک ماژول بخشی از جعبه (crate) شما باشد، می‌توانید از هر جای دیگر در همان جعبه (crate) (تا زمانی که قواعد حریم خصوصی اجازه دهند) با استفاده از مسیر به کد آن ارجاع دهید. برای مثال، یک نوع <code>Asparagus</code> در ماژول vegetables در garden به این صورت پیدا می‌شود:
+<li><strong>مسیر دسترسی به کد ماژول</strong>: وقتی ماژول بخشی از crate شد،
+از هر بخش دیگر همان crate که قواعد دسترسی اجازه دهند،
+می‌توانید با مسیر به کد ماژول ارجاع دهید. مثلاً مسیر نوع
+<code>Asparagus</code> در زیرماژول <code>vegetables</code> چنین است:
 <code>crate::garden::vegetables::Asparagus</code>.</li>
-<li><strong>خصوصی در مقابل عمومی:</strong> کد درون یک ماژول به صورت پیش‌فرض برای ماژول‌های والد خصوصی است. برای عمومی کردن یک ماژول، آن را با <code>pub mod</code> به جای <code>mod</code> تعریف کنید. برای عمومی کردن آیتم‌های داخل یک ماژول عمومی، از <code>pub</code> قبل از اعلان آن‌ها استفاده کنید.</li>
-<li><strong>کلمه کلیدی <code>use</code>:</strong> در یک محدوده، کلمه کلیدی <code>use</code> میانبری به آیتم‌ها ایجاد می‌کند تا تکرار مسیرهای طولانی کاهش یابد. در هر محدوده‌ای که می‌تواند به <code>crate::garden::vegetables::Asparagus</code> ارجاع دهد، می‌توانید یک میانبر با <code>use crate::garden::vegetables::Asparagus;</code> ایجاد کنید و از آن به بعد فقط کافی است <code>Asparagus</code> را در آن محدوده استفاده کنید.</li>
+<li><strong>خصوصی و عمومی</strong>: کد درون ماژول به‌طور پیش‌فرض برای ماژول
+والد خصوصی است. برای عمومی کردن ماژول، به‌جای <code>mod</code> از
+<code>pub mod</code> استفاده کنید. برای عمومی کردن اجزای درون ماژول
+عمومی نیز پیش از اعلانشان <code>pub</code> بیاورید.</li>
+<li><strong>کلیدواژهٔ <code>use</code></strong>: در هر دامنه، <code>use</code> نام کوتاه‌تری
+برای یک جزء فراهم می‌کند تا مسیر بلند را تکرار نکنید. در
+دامنه‌ای که به <code>crate::garden::vegetables::Asparagus</code>
+دسترسی دارد، با <code>use crate::garden::vegetables::Asparagus;</code>
+آن را وارد کنید. از آن پس برای استفاده از نوع در همان
+دامنه کافی است <code>Asparagus</code> بنویسید.</li>
 </ul>
-<p>اینجا، ما یک جعبه (crate) باینری به نام <code>backyard</code> ایجاد می‌کنیم که این قواعد را نشان می‌دهد. دایرکتوری جعبه (crate) که آن هم <code>backyard</code> نامیده می‌شود شامل این فایل‌ها و دایرکتوری‌ها است:</p>
+<p>برای نمایش این قواعد، crate دودویی <code>backyard</code> را می‌سازیم.
+پوشهٔ <em>backyard</em> این فایل‌ها و پوشه‌ها را دارد.</p>
 <pre><code class="language-text">backyard
 ├── Cargo.lock
 ├── Cargo.toml
@@ -218,7 +225,7 @@
     ├── garden.rs
     └── main.rs
 </code></pre>
-<p>فایل ریشه جعبه (crate) در اینجا <em>src/main.rs</em> است و حاوی موارد زیر است:</p>
+<p>فایل ریشهٔ crate در این مثال <em>src/main.rs</em> است.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust noplayground ignore">use crate::garden::vegetables::Asparagus;
@@ -230,20 +237,38 @@ fn main() {
     println!("I'm growing {plant:?}!");
 }</code></pre>
 </figure>
-<p>خط <code>pub mod garden;</code> به کامپایلر می‌گوید که کدی را که در <em>src/garden.rs</em> پیدا می‌کند وارد کند، که شامل موارد زیر است:</p>
+<p>خط <code>pub mod garden;</code> به کامپایلر می‌گوید کد ماژول را از
+<em>src/garden.rs</em> بگیرد. محتوای این فایل چنین است.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/garden.rs</span>
 <pre><code class="language-rust noplayground ignore">pub mod vegetables;</code></pre>
 </figure>
-<p>اینجا، <code>pub mod vegetables;</code> به این معنا است که کد موجود در <em>src/garden/vegetables.rs</em> نیز وارد می‌شود. آن کد به صورت زیر است:</p>
+<p>اینجا <code>pub mod vegetables;</code> یعنی کد فایل
+<em>src/garden/vegetables.rs</em> هم وارد می‌شود.</p>
 <pre><code class="language-rust noplayground ignore">#[derive(Debug)]
 pub struct Asparagus {}</code></pre>
-<p>حالا بیایید به جزئیات این قواعد بپردازیم و آن‌ها را در عمل نشان دهیم!</p>
-<h3 id="گروهبندی-کدهای-مرتبط-در-ماژولها"><a class="header" href="#گروهبندی-کدهای-مرتبط-در-ماژولها">گروه‌بندی کدهای مرتبط در ماژول‌ها</a></h3>
-<p><em>ماژول‌ها</em> به ما امکان می‌دهند کد را در یک جعبه (crate) برای خوانایی و بازاستفاده آسان سازماندهی کنیم. ماژول‌ها همچنین به ما امکان کنترل <em>حریم خصوصی</em> آیتم‌ها را می‌دهند زیرا کد درون یک ماژول به صورت پیش‌فرض خصوصی است. آیتم‌های خصوصی جزئیات پیاده‌سازی داخلی هستند که برای استفاده خارجی در دسترس نیستند. ما می‌توانیم انتخاب کنیم که ماژول‌ها و آیتم‌های درون آن‌ها عمومی باشند، که این موارد را برای استفاده خارجی آشکار می‌کند.</p>
-<p>برای مثال، بیایید یک جعبه (crate) کتابخانه‌ای بنویسیم که عملکرد یک رستوران را ارائه دهد. امضای توابع را تعریف می‌کنیم اما بدنه آن‌ها را خالی می‌گذاریم تا بیشتر بر سازماندهی کد تمرکز کنیم تا پیاده‌سازی عملکرد یک رستوران.</p>
-<p>در صنعت رستوران، برخی قسمت‌های یک رستوران به عنوان <em>جلوی خانه</em> و دیگر قسمت‌ها به عنوان <em>پشت خانه</em> شناخته می‌شوند. جلوی خانه جایی است که مشتریان هستند؛ این شامل جایی است که میزبان‌ها مشتریان را می‌نشانند، گارسون‌ها سفارش می‌گیرند و پرداخت‌ها را انجام می‌دهند، و بارتندرها نوشیدنی درست می‌کنند. پشت خانه جایی است که سرآشپزها و آشپزها در آشپزخانه کار می‌کنند، ظرف‌شورها ظروف را تمیز می‌کنند، و مدیران کارهای اداری انجام می‌دهند.</p>
-<p>برای ساختاردهی جعبه (crate) خود به این روش، می‌توانیم عملکردها را در ماژول‌های تو در تو سازماندهی کنیم. یک کتابخانه جدید به نام <code>restaurant</code> با اجرای دستور <code>cargo new restaurant --lib</code> ایجاد کنید. سپس کد لیستینگ 7-1 را در <em>src/lib.rs</em> وارد کنید تا برخی ماژول‌ها و امضای توابع تعریف شود. این کد بخش جلوی خانه را تعریف می‌کند.</p>
+<p>حالا قواعد را دقیق‌تر بررسی می‌کنیم و کاربردشان را می‌بینیم.</p>
+<p><a id="grouping-related-code-in-modules"></a></p>
+<h3 id="گروهبندی-کد-مرتبط-در-ماژولها"><a class="header" href="#گروهبندی-کد-مرتبط-در-ماژولها">گروه‌بندی کد مرتبط در ماژول‌ها</a></h3>
+<p>با <em>ماژول</em> کد را درون crate سازمان می‌دهیم تا خواندن و استفادهٔ
+دوباره از آن آسان‌تر شود. ماژول‌ها به ما امکان می‌دهند سطح دسترسی
+اجزا را هم کنترل کنیم، چون کد در ماژول به‌طور پیش‌فرض خصوصی است.
+اجزای خصوصی جزئیات داخلی پیاده‌سازی هستند و بیرون از محدودهٔ
+مجاز در دسترس نیستند. می‌توانیم ماژول و اجزای آن را عمومی
+کنیم تا کد بیرونی بتواند از آن‌ها استفاده کند و به آن‌ها وابسته شود.</p>
+<p>برای نمونه، crate کتابخانه‌ای می‌نویسیم که کارهای یک رستوران را
+مدل کند. تنها امضای توابع را تعریف می‌کنیم و بدنه را خالی
+می‌گذاریم تا روی سازمان‌دهی کد تمرکز کنیم.</p>
+<p>در رستوران، بخشی برای خدمت‌رسانی به مشتریان و بخشی برای کارهای
+پشت‌صحنه وجود دارد. در <em>بخش پذیرایی</em> (front of house)، کارکنان
+مشتریان را به میز راهنمایی می‌کنند، سفارش و وجه را می‌گیرند و
+نوشیدنی آماده می‌کنند. <em>بخش پشتیبانی</em> (back of house) جایی است که
+سرآشپز و آشپزها کار می‌کنند، ظرف‌ها شسته می‌شوند و مدیران
+کارهای اداری را انجام می‌دهند.</p>
+<p>برای سازمان‌دهی crate به همین شکل، توابع را در ماژول‌های
+تودرتو قرار می‌دهیم. با <code>cargo new restaurant --lib</code> کتابخانه‌ای
+به نام <code>restaurant</code> بسازید. کد مثال ۷-۱ را در <em>src/lib.rs</em>
+بگذارید تا ماژول‌ها و امضای توابع بخش پذیرایی تعریف شوند.</p>
 <figure class="listing" id="listing-7-1">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">mod front_of_house {
@@ -261,19 +286,23 @@ pub struct Asparagus {}</code></pre>
         fn take_payment() {}
     }
 }</code></pre>
-<figcaption><a href="#listing-7-1">Listing 7-1</a>: یک ماژول <code>front_of_house</code> که شامل ماژول‌های دیگر است که سپس شامل توابع می‌شوند</figcaption>
+<figcaption><a href="#listing-7-1">Listing 7-1</a>: ماژول <code>front_of_house</code> با زیرماژول‌هایی که تابع دارند</figcaption>
 </figure>
-<p>ماژولی را با استفاده از کلیدواژه‌ی <code>mod</code> و به‌دنبال آن نام ماژول تعریف می‌کنیم<br />
-(در این مثال، <code>front_of_house</code>). بدنه‌ی ماژول درون آکولاد قرار می‌گیرد.<br />
-درون ماژول‌ها می‌توان ماژول‌های دیگری نیز قرار داد، همان‌طور که در این مثال،<br />
-ماژول‌های <code>hosting</code> و <code>serving</code> درون <code>front_of_house</code> قرار گرفته‌اند.<br />
-ماژول‌ها همچنین می‌توانند شامل تعریف آیتم‌های دیگر نیز باشند،<br />
-مانند <code>struct</code>ها، <code>enum</code>ها، ثابت‌ها (constants)، <code>trait</code>ها،<br />
-و همان‌طور که در لیستینگ 7-1 می‌بینید، توابع.</p>
-<p>با استفاده از ماژول‌ها، می‌توانیم تعاریف مرتبط را با هم گروه‌بندی کنیم و دلیل ارتباط آن‌ها را نام‌گذاری کنیم. برنامه‌نویسانی که از این کد استفاده می‌کنند می‌توانند بر اساس گروه‌ها کد را مرور کنند، به جای اینکه مجبور باشند تمام تعاریف را بخوانند. این کار پیدا کردن تعاریف مرتبط با آن‌ها را آسان‌تر می‌کند. برنامه‌نویسانی که عملکرد جدیدی به این کد اضافه می‌کنند می‌دانند که کد را کجا قرار دهند تا برنامه سازماندهی شده باقی بماند.</p>
-<h3 id="درخت-ماژول"><a class="header" href="#درخت-ماژول">درخت ماژول</a></h3>
-<p>قبلاً اشاره کردیم که <em>src/main.rs</em> و <em>src/lib.rs</em> به نام ریشه جعبه (crate) شناخته می‌شوند. دلیل نام‌گذاری آن‌ها این است که محتوای هر یک از این دو فایل یک ماژول به نام <code>crate</code> را در ریشه ساختار ماژول جعبه (crate) تشکیل می‌دهند، که به عنوان <em>درخت ماژول</em> شناخته می‌شود.</p>
-<p>لیستینگ 7-2 درخت ماژول را برای ساختار موجود در لیستینگ 7-1 نشان می‌دهد.</p>
+<p>ماژول را با کلیدواژهٔ <code>mod</code> و سپس نامش، در اینجا
+<code>front_of_house</code>، تعریف می‌کنیم. بدنه میان آکولادها قرار
+می‌گیرد. می‌توانیم درون آن ماژول‌های دیگری مانند <code>hosting</code>
+و <code>serving</code> بگذاریم. ماژول می‌تواند تعریف اجزای دیگری مانند
+ساختار، نوع شمارشی، ثابت، صفت و مانند مثال ۷-۱، تابع را هم داشته باشد.</p>
+<p>ماژول‌ها تعریف‌های مرتبط را گرد هم می‌آورند و نامشان علت
+این ارتباط را روشن می‌کند. خواننده می‌تواند به‌جای بررسی همهٔ
+تعریف‌ها از روی گروه‌ها راهش را پیدا کند. کسی که قابلیت تازه‌ای
+می‌افزاید هم می‌داند کد را کجا قرار دهد تا نظم برنامه حفظ شود.</p>
+<p><a id="درخت-ماژول"></a></p>
+<p>پیش‌تر گفتیم <em>src/main.rs</em> و <em>src/lib.rs</em> را ریشهٔ crate
+می‌نامیم. محتوای هر یک از این فایل‌ها ماژول <code>crate</code> را
+در ریشهٔ ساختار ماژول‌های همان crate می‌سازد. به این ساختار
+<em>درخت ماژول‌ها</em> می‌گوییم.</p>
+<p>مثال ۷-۲ درخت ماژول‌های کد مثال ۷-۱ را نشان می‌دهد.</p>
 <figure class="listing" id="listing-7-2">
 <pre><code class="language-text">crate
  └── front_of_house
@@ -285,10 +314,17 @@ pub struct Asparagus {}</code></pre>
          ├── serve_order
          └── take_payment
 </code></pre>
-<figcaption><a href="#listing-7-2">Listing 7-2</a>: درخت ماژول برای کد موجود در لیستینگ 7-1</figcaption>
+<figcaption><a href="#listing-7-2">Listing 7-2</a>: درخت ماژول‌های کد مثال ۷-۱</figcaption>
 </figure>
-<p>این درخت نشان می‌دهد که برخی از ماژول‌ها در داخل ماژول‌های دیگر قرار دارند؛ برای مثال، <code>hosting</code> در داخل <code>front_of_house</code> قرار دارد. درخت همچنین نشان می‌دهد که برخی از ماژول‌ها <em>هم‌سطح</em> هستند، به این معنی که در همان ماژول تعریف شده‌اند؛ <code>hosting</code> و <code>serving</code> هم‌سطح هستند و درون <code>front_of_house</code> تعریف شده‌اند. اگر ماژول A درون ماژول B قرار گیرد، می‌گوییم ماژول A <em>فرزند</em> ماژول B است و ماژول B <em>والد</em> ماژول A است. توجه کنید که کل درخت ماژول در زیر ماژول ضمنی به نام <code>crate</code> ریشه دارد.</p>
-<p>درخت ماژول ممکن است شما را به یاد درخت دایرکتوری‌های فایل‌سیستم کامپیوتر بیندازد؛ این مقایسه بسیار مناسبی است! درست همان‌طور که دایرکتوری‌ها در فایل‌سیستم کد را سازماندهی می‌کنند، شما می‌توانید از ماژول‌ها برای سازماندهی کد خود استفاده کنید. و درست مانند فایل‌ها در یک دایرکتوری، ما نیاز به روشی برای پیدا کردن ماژول‌ها داریم.</p>
+<p>درخت نشان می‌دهد که ماژول‌ها چگونه درون هم قرار می‌گیرند.
+مثلاً <code>hosting</code> درون <code>front_of_house</code> است. <code>hosting</code> و
+<code>serving</code> هم‌سطح‌اند، چون هر دو در همان ماژول تعریف شده‌اند.
+اگر ماژول A درون B باشد، A <em>فرزند</em> B و B <em>والد</em> A است.
+ریشهٔ کل درخت، ماژول ضمنی <code>crate</code> است.</p>
+<p>درخت ماژول‌ها شبیه درخت پوشه‌های سامانهٔ فایل است. همان‌طور
+که پوشه‌ها به سازمان‌دهی فایل‌ها کمک می‌کنند، ماژول‌ها هم
+کد را سازمان می‌دهند. همان‌طور که برای یافتن فایل در یک پوشه
+به مسیر نیاز داریم، باید راهی برای یافتن ماژول‌ها هم داشته باشیم.</p>
 
                     </main>
 
@@ -319,22 +355,6 @@ pub struct Asparagus {}</code></pre>
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -353,7 +373,6 @@ pub struct Asparagus {}</code></pre>
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

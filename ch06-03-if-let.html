@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>جریان کنترل مختصر با if let و let else - The Rust Programming Language</title>
+        <title>ساده‌سازی جریان کنترل با if let و let...else - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,8 +160,12 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="جریان-کنترلی-مختصر-با-if-let-و-let-else"><a class="header" href="#جریان-کنترلی-مختصر-با-if-let-و-let-else">جریان کنترلی مختصر با <code>if let</code> و <code>let else</code></a></h2>
-<p>دستور <code>if let</code> به شما اجازه می‌دهد که <code>if</code> و <code>let</code> را ترکیب کنید و به شکلی کمتر پرحجم، مقادیر مطابق با یک الگو را مدیریت کنید و سایر مقادیر را نادیده بگیرید. برنامه‌ای که در لیستینگ 6-6 نشان داده شده است، بر روی یک مقدار <code>Option&lt;u8&gt;</code> در متغیر <code>config_max</code> مطابقت دارد، اما تنها زمانی که مقدار <code>Some</code> باشد کد را اجرا می‌کند.</p>
+                        <p><a id="concise-control-flow-with-if-let-and-letelse"></a></p>
+<h2 id="سادهسازی-جریان-کنترل-با-if-let-و-letelse"><a class="header" href="#سادهسازی-جریان-کنترل-با-if-let-و-letelse">ساده‌سازی جریان کنترل با <code>if let</code> و <code>let...else</code></a></h2>
+<p>نحو <code>if let</code>، ترکیب کوتاه‌تری از <code>if</code> و <code>let</code> برای
+رسیدگی به مقدارهای مطابق با یک الگو و نادیده گرفتن بقیه است.
+در مثال ۶-۶، <code>config_max</code> مقداری از نوع <code>Option&lt;u8&gt;</code> دارد،
+اما فقط وقتی از گونهٔ <code>Some</code> باشد، می‌خواهیم کدی اجرا کنیم.</p>
 <figure class="listing" id="listing-6-6">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let config_max = Some(3u8);
@@ -193,23 +174,39 @@
         _ =&gt; (),
     }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-6-6">Listing 6-6</a>: یک <code>match</code> که تنها به اجرای کد زمانی که مقدار <code>Some</code> است اهمیت می‌دهد</figcaption>
+<figcaption><a href="#listing-6-6">Listing 6-6</a>: عبارت <code>match</code> که فقط برای گونهٔ <code>Some</code> کدی اجرا می‌کند</figcaption>
 </figure>
-<p>اگر مقدار <code>Some</code> باشد، مقدار موجود در متغیر <code>Some</code> را با اتصال به متغیر <code>max</code> در الگو چاپ می‌کنیم. ما نمی‌خواهیم با مقدار <code>None</code> کاری انجام دهیم. برای برآورده کردن دستور <code>match</code>، باید <code>_ =&gt; ()</code> را بعد از پردازش تنها یک مورد اضافه کنیم، که کد اضافی آزاردهنده‌ای است.</p>
-<p>در عوض، می‌توانیم این کد را به شکلی کوتاه‌تر با استفاده از <code>if let</code> بنویسیم. کد زیر به همان شکل <code>match</code> در لیستینگ 6-6 عمل می‌کند:</p>
+<p>اگر مقدار <code>Some</code> باشد، مقدار درون آن را با الگو به <code>max</code>
+پیوند می‌دهیم و چاپ می‌کنیم. برای <code>None</code> کاری نداریم، اما
+برای پوشش همهٔ حالت‌های <code>match</code> ناچاریم بازوی اضافی
+<code>_ =&gt; ()</code> را بنویسیم.</p>
+<p>با <code>if let</code> می‌توانیم همین کار را کوتاه‌تر بنویسیم. کد
+زیر همان رفتار <code>match</code> در مثال ۶-۶ را دارد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let config_max = Some(3u8);
     if let Some(max) = config_max {
         println!("The maximum is configured to be {max}");
     }
 <span class="boring">}</span></code></pre></pre>
-<p>دستور <code>if let</code> یک الگو و یک عبارت را می‌گیرد که با یک علامت مساوی جدا شده‌اند. این دستور همانند <code>match</code> عمل می‌کند، جایی که عبارت به <code>match</code> داده می‌شود و الگو بازوی اول آن است. در این مورد، الگو <code>Some(max)</code> است و متغیر <code>max</code> مقدار داخل <code>Some</code> را می‌گیرد. سپس می‌توانیم از <code>max</code> در بدنه بلوک <code>if let</code> همان‌طور که در بازوی متناظر <code>match</code> استفاده کردیم، استفاده کنیم. کد در بلوک <code>if let</code> تنها در صورتی اجرا می‌شود که مقدار با الگو مطابقت داشته باشد.</p>
-<p>استفاده از <code>if let</code> به معنای تایپ کمتر، تورفتگی کمتر، و کدنویسی قالبی (boilerplate) کمتر است.<br />
-با این حال، بررسی جامع‌ای که <code>match</code> تحمیل می‌کند را از دست می‌دهید؛ این بررسی تضمین می‌کند<br />
-که هیچ حالتی را فراموش نکرده باشید. انتخاب بین <code>match</code> و <code>if let</code> بستگی به کاری دارد که<br />
-در موقعیت خاص خود انجام می‌دهید و این‌که آیا دستیابی به اختصار، مبادله‌ای مناسب در برابر از دست دادن بررسی جامع است یا خیر.</p>
-<p>به عبارت دیگر، می‌توانید <code>if let</code> را به عنوان یک قند سینتکس برای <code>match</code> تصور کنید که کد را زمانی که مقدار با یک الگو مطابقت دارد اجرا می‌کند و سپس تمام مقادیر دیگر را نادیده می‌گیرد.</p>
-<p>ما می‌توانیم یک <code>else</code> با یک <code>if let</code> اضافه کنیم. بلوک کدی که با <code>else</code> همراه می‌شود همان بلوک کدی است که با مورد <code>_</code> در دستور <code>match</code> که معادل <code>if let</code> و <code>else</code> است همراه می‌شود. دستور <code>Coin</code> را در لیستینگ 6-4 به یاد بیاورید، جایی که نوع <code>Quarter</code> یک مقدار <code>UsState</code> را نیز در خود جای داده بود. اگر می‌خواستیم تمام سکه‌های غیر <code>Quarter</code> را که می‌بینیم بشماریم، هم‌زمان ایالت‌های سکه‌های <code>Quarter</code> را اعلام کنیم، می‌توانستیم این کار را با یک دستور <code>match</code> انجام دهیم، مانند این:</p>
+<p>در <code>if let</code>، علامت مساوی الگو را از عبارت جدا می‌کند.
+عبارت مانند مقدار ورودی <code>match</code> و الگو مانند بازوی نخست
+آن است. اینجا الگوی <code>Some(max)</code>، مقدار درون <code>Some</code> را به
+<code>max</code> پیوند می‌دهد. در بلوک <code>if let</code> می‌توانیم مانند
+بازوی متناظر <code>match</code> از <code>max</code> استفاده کنیم. این بلوک
+فقط در صورت مطابقت مقدار با الگو اجرا می‌شود.</p>
+<p>با <code>if let</code> کد تکراری و تورفتگی کمتری داریم. در عوض،
+کامپایلر مانند <code>match</code> بررسی نمی‌کند که همهٔ حالت‌ها پوشش
+داده شده‌اند. انتخاب میان این دو به مسئله بستگی دارد و
+به اینکه اختصار برایتان ارزش صرف‌نظر کردن از بررسی کامل را دارد یا نه.</p>
+<p>می‌توان <code>if let</code> را صورت کوتاه‌شدهٔ نحوی (syntactic sugar)
+برای <code>match</code> دانست که فقط برای یک الگو کد اجرا می‌کند و
+بقیهٔ مقدارها را نادیده می‌گیرد.</p>
+<p>می‌توانیم به <code>if let</code> یک <code>else</code> هم اضافه کنیم. بلوک
+<code>else</code> همان کاری را انجام می‌دهد که بازوی <code>_</code> در
+<code>match</code> معادل انجام می‌داد. در مثال ۶-۴، گونهٔ
+<code>Quarter</code> از نوع <code>Coin</code> مقداری از نوع <code>UsState</code> داشت.
+اگر بخواهیم نام ایالت سکه‌های ۲۵ سنتی را اعلام کنیم و
+سکه‌های دیگر را بشماریم، می‌توانیم چنین <code>match</code> بنویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)]
 </span><span class="boring">enum UsState {
 </span><span class="boring">    Alabama,
@@ -232,7 +229,7 @@
         _ =&gt; count += 1,
     }
 <span class="boring">}</span></code></pre></pre>
-<p>یا می‌توانستیم از یک عبارت <code>if let</code> و <code>else</code> استفاده کنیم، مانند این:</p>
+<p>همین کار را با <code>if let</code> و <code>else</code> هم می‌توانیم انجام دهیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)]
 </span><span class="boring">enum UsState {
 </span><span class="boring">    Alabama,
@@ -256,12 +253,13 @@
         count += 1;
     }
 <span class="boring">}</span></code></pre></pre>
-<h2 id="ماندن-در-مسیر-خوشحال-با-letelse"><a class="header" href="#ماندن-در-مسیر-خوشحال-با-letelse">ماندن در «مسیر خوشحال» با <code>let...else</code></a></h2>
-<p>الگوی رایج این است که وقتی یک مقدار موجود است، عملیاتی را انجام دهیم و در غیر این صورت،
-یک مقدار پیش‌فرض را بازگردانیم. با ادامه دادن مثال سکه‌ها با یک مقدار <code>UsState</code>،
-اگر بخواهیم بر اساس قدمت ایالتی که روی سکه‌ی ۲۵ سنتی (quarter) است،
-چیزی خنده‌دار بگوییم، می‌توانیم یک متد روی <code>UsState</code> تعریف کنیم تا سن ایالت را بررسی کند،
-مانند مثال زیر:</p>
+<p><a id="staying-on-the-happy-path-with-letelse"></a></p>
+<h2 id="دنبال-کردن-مسیر-موفقیت-با-letelse"><a class="header" href="#دنبال-کردن-مسیر-موفقیت-با-letelse">دنبال کردن «مسیر موفقیت» با <code>let...else</code></a></h2>
+<p>الگوی رایجی داریم که اگر مقداری وجود داشته باشد، محاسبه‌ای
+انجام دهیم و در غیر این صورت مقدار پیش‌فرضی برگردانیم. به
+مثال سکه و <code>UsState</code> برگردیم. اگر بخواهیم بسته به قدمت
+ایالتی که نامش روی سکهٔ ۲۵ سنتی آمده شوخی کنیم، می‌توانیم
+متدی برای سنجیدن قدمت ایالت در <code>UsState</code> تعریف کنیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)] // so we can inspect the state in a minute
 </span><span class="boring">enum UsState {
 </span><span class="boring">    Alabama,
@@ -303,7 +301,8 @@
 </span><span class="boring">        println!("{desc}");
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre></pre>
-<p>سپس ممکن است از <code>if let</code> برای مطابقت با نوع سکه استفاده کنیم، متغیری به نام <code>state</code> را در بدنه شرط معرفی کنیم، همان‌طور که در لیستینگ 6-7 نشان داده شده است.</p>
+<p>سپس می‌توانیم مانند مثال ۶-۷، نوع سکه را با <code>if let</code>
+بررسی کنیم و متغیر <code>state</code> را در بدنهٔ شرط در اختیار داشته باشیم.</p>
 <figure class="listing" id="listing-6-7">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)] // so we can inspect the state in a minute
 </span><span class="boring">enum UsState {
@@ -346,13 +345,14 @@
 </span><span class="boring">        println!("{desc}");
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-6-7">Listing 6-7</a>: بررسی این‌که آیا یک ایالت در سال ۱۹۰۰ وجود داشته است، با استفاده از شرط‌هایی که درون یک <code>if let</code> تو در تو قرار  دارند.</figcaption>
+<figcaption><a href="#listing-6-7">Listing 6-7</a>: بررسی وجود ایالت در سال ۱۹۰۰ با شرط‌های تودرتو در یک <code>if let</code></figcaption>
 </figure>
-<p>این کار انجام می‌شود، اما منطق اجرا را به درون بدنه‌ی عبارت <code>if let</code> منتقل کرده‌ایم،
-و اگر کار مورد نظر پیچیده‌تر باشد، ممکن است دنبال کردن ارتباط شاخه‌های سطح بالا دشوار شود.
-همچنین می‌توانیم از این واقعیت بهره ببریم که عبارات یک مقدار تولید می‌کنند—
-یا برای تولید <code>state</code> از <code>if let</code> استفاده کنیم یا زودتر بازگردیم، همان‌طور که در لیستینگ 6-8 نشان داده شده است.
-(می‌توانید کار مشابهی را با <code>match</code> نیز انجام دهید.)</p>
+<p>این روش کار می‌کند، اما محاسبه را به بدنهٔ <code>if let</code>
+می‌برد. با پیچیده‌تر شدن محاسبه، دنبال کردن ارتباط مسیرهای
+اصلی اجرا دشوار می‌شود. چون عبارت‌ها مقدار دارند، می‌توانیم
+از <code>if let</code> مقدار <code>state</code> را به دست آوریم یا زودتر از
+تابع خارج شویم، مانند مثال ۶-۸. با <code>match</code> هم می‌توان
+کار مشابهی انجام داد.</p>
 <figure class="listing" id="listing-6-8">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)] // so we can inspect the state in a minute
 </span><span class="boring">enum UsState {
@@ -397,17 +397,18 @@
 </span><span class="boring">        println!("{desc}");
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-6-8">Listing 6-8</a>: استفاده از <code>if let</code> برای تولید یک مقدار یا بازگشت زودهنگام.</figcaption>
+<figcaption><a href="#listing-6-8">Listing 6-8</a>: گرفتن مقدار یا خروج زودهنگام از تابع با <code>if let</code></figcaption>
 </figure>
-<p>این تا حدی آزاردهنده است! یک شاخه <code>if let</code> یک مقدار تولید می‌کند و دیگری کاملاً از تابع بازمی‌گردد.</p>
-<p>برای بیان ساده‌تر این الگوی رایج، Rust ساختار <code>let...else</code> را ارائه داده است.
-سینتکس <code>let...else</code> یک الگو در سمت چپ و یک عبارت در سمت راست می‌گیرد،
-که بسیار شبیه به <code>if let</code> است، اما شاخه‌ی <code>if</code> ندارد و تنها یک شاخه‌ی <code>else</code> دارد.
-اگر الگو با مقدار مطابقت داشته باشد، مقدار از درون الگو در حوزه‌ی بیرونی (outer scope) بایند خواهد شد.
-اگر الگو <em>مطابقت نداشته باشد</em>، برنامه وارد شاخه‌ی <code>else</code> خواهد شد،
-که باید از تابع بازگردد.</p>
-<p>در لیستینگ 6-9 می‌توانید ببینید که چگونه لیستینگ 6-8 با استفاده از <code>let...else</code>
-به جای <code>if let</code> بازنویسی شده است.</p>
+<p>خواندن این نسخه هم دشواری خودش را دارد. یک شاخهٔ
+<code>if let</code> مقدار می‌دهد و شاخهٔ دیگر اجرای تابع را پایان می‌دهد.</p>
+<p>Rust برای بیان ساده‌تر این الگو سازهٔ <code>let...else</code> را
+دارد. مانند <code>if let</code>، الگو در سمت چپ و عبارت در سمت راست
+قرار می‌گیرد. تنها بازوی صریح آن <code>else</code> است. در صورت
+مطابقت، متغیرهای الگو در دامنهٔ بیرونی در دسترس‌اند.
+اگر مقدار مطابقت نداشته باشد، بازوی <code>else</code> اجرا می‌شود.
+این بازو باید جریان اجرا را از ادامهٔ همان مسیر خارج کند.
+در این مثال، این کار را با بازگشت از تابع انجام می‌دهیم.</p>
+<p>مثال ۶-۹ همان مثال ۶-۸ را این بار با <code>let...else</code> نشان می‌دهد.</p>
 <figure class="listing" id="listing-6-9">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#[derive(Debug)] // so we can inspect the state in a minute
 </span><span class="boring">enum UsState {
@@ -450,16 +451,26 @@
 </span><span class="boring">        println!("{desc}");
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-6-9">Listing 6-9</a>: استفاده از <code>let...else</code> برای شفاف‌سازی جریان اجرای تابع.</figcaption>
+<figcaption><a href="#listing-6-9">Listing 6-9</a>: روشن‌تر کردن جریان اجرای تابع با <code>let...else</code></figcaption>
 </figure>
-<p>توجه داشته باشید که با این روش، بدنه‌ی اصلی تابع در «مسیر خوشحال» باقی می‌ماند،
-بدون آن‌که مانند <code>if let</code> جریان کنترل متفاوت و قابل‌توجهی بین دو شاخه ایجاد کند.</p>
-<p>اگر در موقعیتی هستید که منطق برنامه‌تان برای بیان با استفاده از <code>match</code> بیش از حد مفصل است،
-به یاد داشته باشید که <code>if let</code> و <code>let...else</code> نیز در جعبه‌ابزار Rust شما قرار دارند.</p>
+<p>در این روش، بدنهٔ اصلی تابع «مسیر موفقیت» را دنبال می‌کند.
+در مثال <code>if let</code>، دو شاخه جریان اجرای بسیار متفاوتی داشتند.</p>
+<p>وقتی نوشتن منطق برنامه با <code>match</code> بیش از اندازه مفصل
+می‌شود، <code>if let</code> و <code>let...else</code> را هم در نظر بگیرید.</p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>ما اکنون پوشش داده‌ایم که چگونه از enumها برای ایجاد انواع سفارشی که می‌توانند یکی از مجموعه مقادیر شمارش‌شده باشند استفاده کنید. ما نشان داده‌ایم که چگونه نوع <code>Option&lt;T&gt;</code> از کتابخانه استاندارد به شما کمک می‌کند از سیستم نوع برای جلوگیری از خطاها استفاده کنید. وقتی مقادیر enum داده‌هایی درون خود دارند، می‌توانید از <code>match</code> یا <code>if let</code> برای استخراج و استفاده از آن مقادیر استفاده کنید، بسته به تعداد مواردی که باید مدیریت کنید.</p>
-<p>برنامه‌های Rust شما اکنون می‌توانند مفاهیمی را در حوزه خود بیان کنند و از ساختارها و enumها استفاده کنند. ایجاد انواع سفارشی برای استفاده در API شما ایمنی نوع را تضمین می‌کند: کامپایلر مطمئن می‌شود که توابع شما فقط مقادیری از نوعی که هر تابع انتظار دارد دریافت می‌کنند.</p>
-<p>برای ارائه یک API سازمان‌یافته به کاربران خود که استفاده از آن ساده باشد و فقط دقیقاً آنچه کاربران شما نیاز دارند را آشکار کند، حالا به ماژول‌های Rust می‌پردازیم.</p>
+<p>دیدیم چگونه با نوع شمارشی، نوع سفارشی‌ای تعریف کنیم که
+هر مقدار آن یکی از گونه‌های فهرست‌شده باشد. همچنین دیدیم
+<code>Option&lt;T&gt;</code> از کتابخانهٔ استاندارد چگونه از سامانهٔ نوع
+برای جلوگیری از خطا استفاده می‌کند. اگر گونه‌ای داده‌ای
+در خود داشته باشد، بسته به تعداد حالت‌ها می‌توانیم با
+<code>match</code> یا <code>if let</code> آن داده را بیرون بیاوریم و به کار ببریم.</p>
+<p>اکنون می‌توانید مفاهیم حوزهٔ برنامه‌تان را با ساختارها و
+نوع‌های شمارشی بیان کنید. نوع‌های سفارشی در API به ایمنی
+نوع کمک می‌کنند: کامپایلر مطمئن می‌شود هر تابع فقط مقدارهایی
+از نوع مورد انتظارش دریافت می‌کند.</p>
+<p>برای اینکه بتوانیم API منظم و ساده‌ای ارائه کنیم و فقط
+آنچه کاربران لازم دارند در دسترسشان بگذاریم، در فصل بعد
+به ماژول‌های Rust می‌پردازیم.</p>
 
                     </main>
 
@@ -490,22 +501,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -524,7 +519,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

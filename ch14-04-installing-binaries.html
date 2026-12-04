@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,12 +160,12 @@
 
                 <div id="content" class="content">
                     <main>
-                        <!-- لینک قدیمی، حذف نکنید -->
-<p><a id="installing-binaries-from-cratesio-with-cargo-install"></a></p>
-<h2 id="نصب-باینریها-با-استفاده-از-cargo-install"><a class="header" href="#نصب-باینریها-با-استفاده-از-cargo-install">نصب باینری‌ها با استفاده از <code>cargo install</code></a></h2>
-<p>دستور <code>cargo install</code> به شما این امکان را می‌دهد که crate‌های باینری را به صورت محلی نصب و استفاده کنید. این دستور به‌منظور جایگزینی بسته‌های سیستمی طراحی نشده است؛ بلکه یک راه آسان برای توسعه‌دهندگان Rust فراهم می‌کند تا ابزارهایی که دیگران در <a href="https://crates.io/">crates.io</a><!-- ignore --> به اشتراک گذاشته‌اند را نصب کنند. توجه داشته باشید که فقط پکیج‌هایی را که دارای هدف باینری هستند می‌توانید نصب کنید. <em>هدف باینری</em> برنامه قابل‌اجرا است که در صورتی ایجاد می‌شود که crate شامل یک فایل <em>src/main.rs</em> یا فایل دیگری باشد که به عنوان باینری مشخص شده است. این در مقابل هدف کتابخانه‌ای قرار دارد که به تنهایی قابل اجرا نیست، اما برای استفاده در سایر برنامه‌ها مناسب است. معمولاً crate‌ها در فایل <em>README</em> اطلاعاتی در مورد اینکه آیا یک crate کتابخانه است، دارای هدف باینری است یا هر دو، ارائه می‌دهند.</p>
-<p>تمام باینری‌هایی که با دستور <code>cargo install</code> نصب می‌شوند، در پوشه‌ی <em>bin</em> مسیر نصب ذخیره می‌شوند. اگر Rust را با استفاده از <em>rustup.rs</em> نصب کرده باشید و هیچ پیکربندی خاصی انجام نداده باشید، این دایرکتوری به صورت <em>$HOME/.cargo/bin</em> خواهد بود. اطمینان حاصل کنید که این دایرکتوری در متغیر محیطی <code>$PATH</code> شما قرار دارد تا بتوانید برنامه‌هایی را که با <code>cargo install</code> نصب کرده‌اید اجرا کنید.</p>
-<p>برای مثال، در فصل 12 اشاره کردیم که یک پیاده‌سازی Rust از ابزار <code>grep</code> به نام <code>ripgrep</code> وجود دارد که برای جستجوی فایل‌ها استفاده می‌شود. برای نصب <code>ripgrep</code> می‌توانیم دستور زیر را اجرا کنیم:</p>
+                        <p><a id="installing-binaries-from-cratesio-with-cargo-install"></a>
+<a id="installing-binaries-with-cargo-install"></a></p>
+<h2 id="نصب-برنامههای-اجرایی-با-cargo-install"><a class="header" href="#نصب-برنامههای-اجرایی-با-cargo-install">نصب برنامه‌های اجرایی با <code>cargo install</code></a></h2>
+<p>با <code>cargo install</code> می‌توانید کریت‌های اجرایی را روی سیستم خود نصب و اجرا کنید. این فرمان برای نصب آسان ابزارهایی است که دیگر برنامه‌نویسان راست در <a href="https://crates.io/">crates.io</a><!-- ignore --> منتشر کرده‌اند. مدیریت بسته‌های سیستم وظیفهٔ دیگری است. فقط بسته‌هایی را می‌توان نصب کرد که هدف اجرایی (binary target) داشته باشند. هدف اجرایی برنامه‌ای قابل اجراست که از فایلی مانند <em>src/main.rs</em> یا فایل دیگری که به‌عنوان هدف اجرایی مشخص کرده‌ایم ساخته می‌شود. هدف کتابخانه‌ای به‌تنهایی اجرا نمی‌شود و برای استفاده در برنامه‌های دیگر مناسب است. فایل README معمولاً مشخص می‌کند که کریت کتابخانه است، هدف اجرایی دارد یا هر دو را دارد.</p>
+<p><code>cargo install</code> همهٔ فایل‌های اجرایی را در پوشهٔ <em>bin</em> ریشهٔ نصب می‌گذارد. اگر راست را با <em>rustup.rs</em> نصب کرده‌اید و تنظیمات سفارشی ندارید، این پوشه <code>$HOME/.cargo/bin</code> است. برای فراخوانی برنامه‌هایی که با <code>cargo install</code> نصب کرده‌اید، مطمئن شوید این پوشه در <code>$PATH</code> قرار دارد.</p>
+<p>در فصل ۱۲ با <code>ripgrep</code> آشنا شدیم که پیاده‌سازی ابزار جست‌وجوی <code>grep</code> به زبان راست است. برای نصب آن می‌توانیم این فرمان را اجرا کنیم:</p>
 <pre><code class="language-console">$ cargo install ripgrep
     Updating crates.io index
   Downloaded ripgrep v14.1.1
@@ -200,7 +177,7 @@
   Installing ~/.cargo/bin/rg
    Installed package `ripgrep v14.1.1` (executable `rg`)
 </code></pre>
-<p>خط ماقبل آخر خروجی، محل و نام باینری نصب‌شده را نشان می‌دهد که در مورد <code>ripgrep</code>، نام آن <code>rg</code> است. تا زمانی که دایرکتوری نصب در متغیر محیطی <code>$PATH</code> شما قرار داشته باشد ــ همان‌طور که پیش‌تر ذکر شد ــ می‌توانید دستور <code>rg --help</code> را اجرا کرده و استفاده از یک ابزار جستجوی فایل سریع‌تر و Rust-محور را آغاز کنید!</p>
+<p>سطر یکی‌مانده‌به‌آخر خروجی مسیر و نام فایل نصب‌شده را نشان می‌دهد. نام برنامهٔ اجرایی <code>ripgrep</code> برابر با <code>rg</code> است. اگر پوشهٔ نصب در <code>$PATH</code> باشد، با <code>rg --help</code> می‌توانید راهنما را ببینید و از این ابزار سریعِ نوشته‌شده با راست برای جست‌وجو در فایل‌ها استفاده کنید.</p>
 
                     </main>
 
@@ -231,22 +208,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -265,7 +226,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

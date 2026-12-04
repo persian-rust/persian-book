@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>ه - نسخه‌ها - The Rust Programming Language</title>
+        <title>هـ - ویرایش‌ها - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,27 +160,54 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ضمیمه-ه---نسخهها"><a class="header" href="#ضمیمه-ه---نسخهها">ضمیمه ه - نسخه‌ها</a></h2>
-<p>در فصل 1 دیدید که <code>cargo new</code> کمی متاداده به فایل <em>Cargo.toml</em> شما اضافه می‌کند که درباره نسخه است. این ضمیمه توضیح می‌دهد که این به چه معناست!</p>
-<p>زبان Rust و کامپایلر آن یک چرخه انتشار شش‌هفته‌ای دارند، به این معنی که کاربران به طور مداوم به ویژگی‌های جدید دسترسی پیدا می‌کنند. زبان‌های برنامه‌نویسی دیگر تغییرات بزرگ را کمتر منتشر می‌کنند؛ در حالی که Rust به طور مرتب به‌روزرسانی‌های کوچک ارائه می‌دهد. پس از مدتی، همه این تغییرات کوچک جمع می‌شوند. اما از انتشار به انتشار، ممکن است سخت باشد که بگویید: «وای، بین Rust 1.10 و Rust 1.31، Rust خیلی تغییر کرده است!»</p>
-<p>تقریباً هر سه سال یک‌بار، تیم Rust یک <em>نگارش</em>
-جدید از Rust منتشر می‌کند. هر نگارش، ویژگی‌هایی
-را که در طول زمان اضافه شده‌اند، در قالبی منسجم
-و همراه با مستندات و ابزارهای کاملاً به‌روزشده
-ارائه می‌دهد. نگارش‌های جدید به‌عنوان بخشی
-از روند معمول انتشارهای شش‌هفته‌ای عرضه می‌شوند.</p>
-<p>نسخه‌ها اهداف مختلفی برای افراد مختلف دارند:</p>
+                        <p><a id="appendix-e-editions"></a></p>
+<h2 id="ضمیمهٔ-هـ-ویرایشها"><a class="header" href="#ضمیمهٔ-هـ-ویرایشها">ضمیمهٔ هـ: ویرایش‌ها</a></h2>
+<p>در فصل ۱ دیدید که دستور <code>cargo new</code> اطلاعاتی دربارهٔ ویرایش زبان به فایل
+<em>Cargo.toml</em> اضافه می‌کند. در این ضمیمه توضیح می‌دهیم این اطلاعات چه معنایی
+دارد.</p>
+<p>زبان Rust و کامپایلر آن چرخهٔ انتشار شش‌هفته‌ای دارند و به همین دلیل
+قابلیت‌های تازه پیوسته به دست کاربران می‌رسند. زبان‌های برنامه‌نویسی دیگر
+تغییرات بزرگ‌تری را با فاصلهٔ زمانی بیشتری منتشر می‌کنند. Rust به‌روزرسانی‌های
+کوچک‌تری را در فاصله‌های کوتاه‌تر منتشر می‌کند. به‌مرور، همهٔ این تغییرات کوچک
+روی هم جمع می‌شوند. با این حال، وقتی نسخه‌ها یکی پس از دیگری منتشر می‌شوند،
+شاید به‌سادگی متوجه نشوید Rust از نسخهٔ ۱٫۱۰ تا ۱٫۳۱ چقدر تغییر کرده است.</p>
+<p>تیم Rust تقریباً هر سه سال یک‌بار یک <em>ویرایش</em> (edition) تازه منتشر می‌کند.
+هر ویرایش قابلیت‌هایی را که تا آن زمان به زبان اضافه شده‌اند در قالبی منسجم،
+همراه با مستندات و ابزارهای کاملاً به‌روز، عرضه می‌کند. ویرایش تازه همراه یکی از انتشارهای معمول شش‌هفته‌ای عرضه می‌شود.</p>
+<p>ویرایش‌ها برای گروه‌های مختلف کاربردهای متفاوتی دارند.</p>
 <ul dir="rtl">
-  <li>برای کاربران فعال Rust، یک نسخه جدید تغییرات تدریجی را در یک بسته آسان برای درک جمع می‌کند.</li>
-  <li>برای غیرکاربران، یک نسخه جدید نشان‌دهنده این است که پیشرفت‌های عمده‌ای انجام شده است که ممکن است ارزش داشته باشد Rust را دوباره بررسی کنند.</li>
-  <li>برای کسانی که Rust را توسعه می‌دهند، یک نسخه جدید نقطه‌ای برای گردهمایی پروژه به عنوان یک کل فراهم می‌کند.</li>
+  <li>برای کاربران فعلی Rust، هر ویرایش تازه تغییرات تدریجی را در قالبی روشن و قابل‌فهم گرد هم می‌آورد.</li>
+  <li>برای کسانی که از Rust استفاده نمی‌کنند، ویرایش تازه نشان می‌دهد که زبان پیشرفت‌های چشمگیری داشته و شاید ارزش بررسی دوباره را داشته باشد.</li>
+  <li>برای توسعه‌دهندگان Rust، هر ویرایش تازه هدفی مشترک برای هماهنگی کارِ کل پروژه فراهم می‌کند.</li>
 </ul>
-<p>در زمان نگارش این متن، چهار نسخه از Rust در دسترس هستند: Rust 2015، Rust 2018، Rust 2021، و Rust 2024. این کتاب با استفاده از الگوها و قواعد نسخه Rust 2024 نوشته شده است.</p>
-<p>کلید <code>edition</code> در فایل <em>Cargo.toml</em> نشان می‌دهد که کامپایلر باید از کدام نسخه برای کد شما استفاده کند. اگر این کلید وجود نداشته باشد، Rust به دلایل سازگاری با نسخه‌های قبلی از مقدار <code>2015</code> به‌عنوان نسخه پیش‌فرض استفاده می‌کند.</p>
-<p>هر پروژه می‌تواند به یک نسخه غیر از نسخه پیش‌فرض 2015 مهاجرت کند. نسخه‌ها می‌توانند تغییرات ناسازگار داشته باشند، مانند اضافه کردن یک کلمه کلیدی جدید که با شناسه‌ها در کد تداخل دارد. اما تا زمانی که به این تغییرات مهاجرت نکنید، کد شما همچنان کامپایل خواهد شد حتی اگر نسخه کامپایلر Rust خود را ارتقا دهید.</p>
-<p>تمام نسخه‌های کامپایلر Rust از هر نسخه‌ای که پیش از انتشار آن کامپایلر وجود داشته باشد پشتیبانی می‌کنند و می‌توانند کتابخانه‌هایی از هر نسخه پشتیبانی‌شده را به یکدیگر لینک کنند. تغییرات نسخه فقط بر نحوه تجزیه اولیه کد توسط کامپایلر تأثیر می‌گذارد. بنابراین، اگر از Rust 2015 استفاده می‌کنید و یکی از وابستگی‌های شما از Rust 2018 استفاده می‌کند، پروژه شما کامپایل خواهد شد و می‌تواند از آن وابستگی استفاده کند. وضعیت معکوس، جایی که پروژه شما از Rust 2018 و یک وابستگی از Rust 2015 استفاده می‌کند، نیز کار می‌کند.</p>
-<p>برای روشن شدن: بیشتر ویژگی‌ها در همه نسخه‌ها در دسترس خواهند بود. توسعه‌دهندگان با استفاده از هر نسخه‌ای از Rust همچنان بهبودهایی را با انتشارهای پایدار جدید مشاهده خواهند کرد. اما در برخی موارد، عمدتاً زمانی که کلمات کلیدی جدید اضافه می‌شوند، برخی ویژگی‌های جدید ممکن است فقط در نسخه‌های بعدی در دسترس باشند. اگر می‌خواهید از چنین ویژگی‌هایی استفاده کنید، باید به نسخه‌های جدیدتر مهاجرت کنید.</p>
-<p>برای جزئیات بیشتر، <a href="https://doc.rust-lang.org/stable/edition-guide/"><em>راهنمای نسخه‌ها</em></a> کتاب کاملی درباره نسخه‌ها است که تفاوت‌های بین نسخه‌ها را فهرست می‌کند و توضیح می‌دهد که چگونه می‌توانید کد خود را با استفاده از <code>cargo fix</code> به نسخه جدید ارتقا دهید.</p>
+<p>در زمان تدوین این کتاب، چهار ویرایش زبان در دسترس‌اند: Rust 2015،
+Rust 2018، Rust 2021 و Rust 2024. این کتاب از شیوه‌های رایج در ویرایش
+۲۰۲۴ Rust پیروی می‌کند.</p>
+<p>کلید <code>edition</code> در فایل <em>Cargo.toml</em> تعیین می‌کند که کامپایلر کد شما را
+بر اساس کدام ویرایش پردازش کند. اگر این کلید را مشخص نکنید، Rust برای
+سازگاری با کدهای قدیمی مقدار <code>2015</code> را در نظر می‌گیرد.</p>
+<p>هر پروژه می‌تواند ویرایشی غیر از ویرایش پیش‌فرض ۲۰۱۵ را انتخاب کند.
+ویرایش‌ها ممکن است تغییرات ناسازگاری داشته باشند. برای نمونه، ممکن است
+کلیدواژه‌ای اضافه شود که با یکی از شناسه‌های کد شما تداخل داشته باشد.
+تا زمانی که ویرایش حاوی این تغییرات را انتخاب نکنید، کد شما حتی پس از
+ارتقای نسخهٔ کامپایلر Rust همچنان کامپایل می‌شود.</p>
+<p>هر نسخه از کامپایلر Rust از همهٔ ویرایش‌هایی که پیش از انتشار آن در دسترس
+بوده‌اند پشتیبانی می‌کند و می‌تواند کریت‌های نوشته‌شده با هر یک از ویرایش‌های
+پشتیبانی‌شده را به هم پیوند دهد. قواعد وابسته به ویرایش هنگام کامپایل برای هر کریت جداگانه اعمال می‌شوند.
+این تفاوت‌ها به نحو محدود نیستند و می‌توانند بر رفتار کد، مانند زمان
+آزاد شدن بعضی مقدارهای موقت، اثر بگذارند. بنابراین، اگر پروژهٔ شما از
+Rust 2015 و یکی از وابستگی‌هایتان از Rust 2018 استفاده کند، پروژه کامپایل
+می‌شود و می‌تواند از آن وابستگی استفاده کند. حالت معکوس هم کار می‌کند،
+یعنی وقتی پروژه از Rust 2018 و یک وابستگی از Rust 2015 استفاده می‌کند.</p>
+<p>بیشتر قابلیت‌ها در همهٔ ویرایش‌ها در دسترس خواهند بود. توسعه‌دهندگان،
+فارغ از اینکه از کدام ویرایش Rust استفاده می‌کنند، با انتشار نسخه‌های
+پایدار تازه همچنان از بهبودها بهره‌مند می‌شوند. با این حال، برخی قابلیت‌های
+تازه ممکن است فقط در ویرایش‌های بعدی در دسترس باشند. این حالت بیشتر زمانی
+پیش می‌آید که کلیدواژه‌ای به زبان اضافه می‌شود. برای استفاده از چنین
+قابلیت‌هایی باید ویرایش پروژه را تغییر دهید.</p>
+<p>برای جزئیات بیشتر، <a href="https://doc.rust-lang.org/stable/edition-guide"><em>راهنمای ویرایش‌های Rust</em></a> را ببینید.
+این کتاب تفاوت‌های میان ویرایش‌ها را برمی‌شمارد و توضیح می‌دهد چگونه با دستور
+<code>cargo fix --edition</code> کدتان را به‌طور خودکار به ویرایش تازه ارتقا دهید.</p>
 
                     </main>
 
@@ -234,22 +238,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -268,7 +256,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

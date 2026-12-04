@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,23 +160,27 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ذخیره-کلیدها-با-مقادیر-مرتبط-در-هش-مپها"><a class="header" href="#ذخیره-کلیدها-با-مقادیر-مرتبط-در-هش-مپها">ذخیره کلیدها با مقادیر مرتبط در هش مپ‌ها</a></h2>
-<p>آخرین مورد از مجموعه‌های رایج ما، <em>هش مپ</em> است. نوع <code>HashMap&lt;K, V&gt;</code> یک نگاشت از کلیدهایی
-با نوع <code>K</code> به مقادیری با نوع <code>V</code> را با استفاده از یک <em>تابع هش</em> ذخیره می‌کند، که تعیین می‌کند
-چگونه این کلیدها و مقادیر در حافظه قرار بگیرند. بسیاری از زبان‌های برنامه‌نویسی از این نوع
-ساختار داده پشتیبانی می‌کنند، اما اغلب از نام‌های متفاوتی مانند <em>هش</em>، <em>مپ</em>، <em>شیء</em>،
-<em>جدول هش</em>، <em>دایرکتوری</em>، یا <em>آرایه ارتباطی</em> برای اشاره به آن استفاده می‌کنند.</p>
-<p>هش مپ‌ها زمانی مفید هستند که بخواهید داده‌ها را نه با استفاده از یک اندیس، مانند بردارها،
-بلکه با استفاده از یک کلید که می‌تواند هر نوعی باشد، جستجو کنید. برای مثال، در یک بازی،
-می‌توانید امتیاز هر تیم را در یک هش مپ ذخیره کنید که هر کلید نام یک تیم و هر مقدار
-امتیاز آن تیم باشد. با داشتن نام یک تیم، می‌توانید امتیاز آن را بازیابی کنید.</p>
-<p>در این بخش، به API اصلی هش مپ‌ها می‌پردازیم، اما امکانات بیشتری در توابع تعریف شده
-روی <code>HashMap&lt;K, V&gt;</code> در کتابخانه استاندارد وجود دارد. مانند همیشه، مستندات کتابخانه
-استاندارد را برای اطلاعات بیشتر بررسی کنید.</p>
-<h3 id="ایجاد-یک-هش-مپ-جدید"><a class="header" href="#ایجاد-یک-هش-مپ-جدید">ایجاد یک هش مپ جدید</a></h3>
-<p>یکی از راه‌های ایجاد یک هش مپ خالی استفاده از <code>new</code> و افزودن عناصر با <code>insert</code> است.
-در لیست ۸-۲۰، ما امتیازات دو تیم به نام‌های <em>Blue</em> و <em>Yellow</em> را پیگیری می‌کنیم. تیم
-آبی با ۱۰ امتیاز و تیم زرد با ۵۰ امتیاز شروع می‌کنند.</p>
+                        <p><a id="storing-keys-with-associated-values-in-hash-maps"></a></p>
+<h2 id="نگهداری-کلیدها-و-مقدارهایشان-در-نگاشت-هش"><a class="header" href="#نگهداری-کلیدها-و-مقدارهایشان-در-نگاشت-هش">نگه‌داری کلیدها و مقدارهایشان در نگاشت هش</a></h2>
+<p>آخرین مجموعهٔ این فصل <em>نگاشت هش</em> است. نوع <code>HashMap&lt;K, V&gt;</code>
+کلیدهایی از نوع <code>K</code> را به مقدارهایی از نوع <code>V</code> پیوند می‌دهد.
+<em>تابع هش</em> تعیین می‌کند کلیدها و مقدارها چگونه در حافظه قرار
+بگیرند. بسیاری از زبان‌ها این ساختار داده را دارند، اما آن را
+با نام‌هایی مانند <em>هش</em>، <em>نگاشت</em>، <em>شیء</em>، <em>جدول هش</em>، <em>واژه‌نامه</em>
+یا <em>آرایهٔ انجمنی</em> می‌شناسند.</p>
+<p>نگاشت هش زمانی مفید است که بخواهید داده را با کلید پیدا کنید،
+نه با اندیس عددی مانند بردار. نوع کلید می‌تواند متناسب با
+کاربرد انتخاب شود. مثلاً در یک بازی می‌توانید نام هر تیم را
+کلید و امتیازش را مقدار قرار دهید. سپس با نام تیم، امتیازش را
+به دست می‌آورید.</p>
+<p>در این بخش API پایهٔ نگاشت هش را بررسی می‌کنیم. کتابخانهٔ
+استاندارد امکانات بیشتری برای <code>HashMap&lt;K, V&gt;</code> دارد که
+در مستندات آن آمده‌اند.</p>
+<h3 id="ساخت-نگاشت-هش-تازه"><a class="header" href="#ساخت-نگاشت-هش-تازه">ساخت نگاشت هش تازه</a></h3>
+<p>برای ساخت نگاشت خالی، می‌توانیم <code>new</code> را فرا بخوانیم و
+با <code>insert</code> عنصر اضافه کنیم. در مثال ۸-۲۰، امتیازهای دو
+تیم <em>Blue</em> و <em>Yellow</em> را نگه می‌داریم. تیم آبی با ۱۰ امتیاز
+و تیم زرد با ۵۰ امتیاز شروع می‌کند.</p>
 <figure class="listing" id="listing-8-20">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -209,18 +190,21 @@
     scores.insert(String::from("Blue"), 10);
     scores.insert(String::from("Yellow"), 50);
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-20">Listing 8-20</a>: ایجاد یک هش مپ جدید و درج تعدادی کلید و مقدار</figcaption>
+<figcaption><a href="#listing-8-20">Listing 8-20</a>: ساخت نگاشت هش و درج چند کلید و مقدار</figcaption>
 </figure>
-<p>توجه داشته باشید که ابتدا باید <code>HashMap</code> را از بخش مجموعه‌های کتابخانه استاندارد <code>use</code>
-کنیم. از میان سه مجموعه رایج ما، این یکی کمتر مورد استفاده قرار می‌گیرد، بنابراین به طور
-پیش‌فرض در محدوده وارد نمی‌شود. همچنین، هش مپ‌ها از حمایت کمتری از کتابخانه استاندارد
-برخوردارند؛ برای مثال، هیچ ماکروی داخلی برای ساخت آن‌ها وجود ندارد.</p>
-<p>همانند بردارها، هش مپ‌ها داده‌های خود را روی heap ذخیره می‌کنند. این <code>HashMap</code> دارای
-کلیدهایی از نوع <code>String</code> و مقادیری از نوع <code>i32</code> است. مانند بردارها، هش مپ‌ها همگن هستند:
-تمام کلیدها باید از یک نوع باشند و تمام مقادیر نیز باید از یک نوع باشند.</p>
-<h3 id="دسترسی-به-مقادیر-در-یک-هش-مپ"><a class="header" href="#دسترسی-به-مقادیر-در-یک-هش-مپ">دسترسی به مقادیر در یک هش مپ</a></h3>
-<p>می‌توانیم یک مقدار را با ارائه کلید آن به متد <code>get</code> از هش مپ دریافت کنیم، همانطور که
-در لیست ۸-۲۱ نشان داده شده است.</p>
+<p>ابتدا باید با <code>use</code>، نوع <code>HashMap</code> را از بخش مجموعه‌های
+کتابخانهٔ استاندارد به دامنه بیاوریم. از میان سه مجموعهٔ
+این فصل، نگاشت هش کمتر استفاده می‌شود و در prelude نیست.
+کتابخانهٔ استاندارد امکانات کمتری برای ساخت آن دارد.
+برای نمونه، ماکروی داخلی برای ساخت نگاشت هش وجود ندارد.</p>
+<p>نگاشت هش مانند بردار داده‌هایش را روی هیپ نگه می‌دارد.
+در این نمونه، کلیدها <code>String</code> و مقدارها <code>i32</code> هستند.
+همهٔ کلیدها باید هم‌نوع باشند و همهٔ مقدارها هم باید
+نوع یکسانی داشته باشند.</p>
+<p><a id="accessing-values-in-a-hash-map"></a></p>
+<h3 id="دسترسی-به-مقدار-در-نگاشت-هش"><a class="header" href="#دسترسی-به-مقدار-در-نگاشت-هش">دسترسی به مقدار در نگاشت هش</a></h3>
+<p>برای گرفتن مقدار، کلید آن را به متد <code>get</code> می‌دهیم،
+مانند مثال ۸-۲۱.</p>
 <figure class="listing" id="listing-8-21">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -233,15 +217,16 @@
     let team_name = String::from("Blue");
     let score = scores.get(&amp;team_name).copied().unwrap_or(0);
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-21">Listing 8-21</a>: دسترسی به امتیاز تیم Blue ذخیره شده در هش مپ</figcaption>
+<figcaption><a href="#listing-8-21">Listing 8-21</a>: خواندن امتیاز تیم آبی از نگاشت هش</figcaption>
 </figure>
-<p>اینجا، مقدار <code>score</code> برابر با مقداری خواهد بود که به تیم Blue مرتبط است، و نتیجه <code>10</code> خواهد بود.
-متد <code>get</code> یک <code>Option&lt;&amp;V&gt;</code> را بازمی‌گرداند؛ اگر هیچ مقداری برای آن کلید در هش مپ وجود نداشته
-باشد، <code>get</code> مقدار <code>None</code> را بازمی‌گرداند. این برنامه مقدار <code>Option</code> را با فراخوانی <code>copied</code>
-برای دریافت یک <code>Option&lt;i32&gt;</code> به جای <code>Option&lt;&amp;i32&gt;</code> مدیریت می‌کند، سپس با استفاده از <code>unwrap_or</code>
-مقدار <code>score</code> را به صفر تنظیم می‌کند اگر <code>scores</code> یک ورودی برای کلید نداشته باشد.</p>
-<p>می‌توانیم روی هر جفت کلید-مقدار در یک <code>hash map</code> به‌روشی مشابه با <code>vector</code>ها پیمایش کنیم،<br />
-با استفاده از یک حلقه‌ی <code>for</code>:</p>
+<p>مقدار <code>score</code> امتیاز تیم آبی، یعنی <code>10</code>، خواهد بود.
+متد <code>get</code> مقداری از نوع <code>Option&lt;&amp;V&gt;</code> برمی‌گرداند و
+اگر کلید وجود نداشته باشد، نتیجه <code>None</code> است. برنامه با
+<code>copied</code> از <code>Option&lt;&amp;i32&gt;</code> به <code>Option&lt;i32&gt;</code> می‌رسد
+و سپس با <code>unwrap_or</code>، در صورت نبود کلید در <code>scores</code>،
+مقدار <code>score</code> را صفر می‌گیرد.</p>
+<p>مانند بردار، می‌توان با حلقهٔ <code>for</code> جفت‌های کلید و
+مقدار را پیمایش کرد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
 
@@ -254,14 +239,17 @@
         println!("{key}: {value}");
     }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد هر جفت را به ترتیب دلخواه چاپ خواهد کرد:</p>
+<p>ترتیب چاپ جفت‌ها تضمین‌شده نیست. یک خروجی ممکن چنین است:</p>
 <pre><code class="language-text">Yellow: 50
 Blue: 10
 </code></pre>
-<h3 id="هش-مپها-و-مالکیت"><a class="header" href="#هش-مپها-و-مالکیت">هش مپ‌ها و مالکیت</a></h3>
-<p>برای انواعی که ویژگی <code>Copy</code> را پیاده‌سازی می‌کنند، مانند <code>i32</code>، مقادیر درون هش مپ کپی می‌شوند.
-برای مقادیر مالک مانند <code>String</code>، مقادیر منتقل شده و هش مپ مالک آن‌ها خواهد شد، همانطور که در
-لیست ۸-۲۲ نشان داده شده است.</p>
+<p><a id="hash-maps-and-ownership"></a>
+<a id="managing-ownership-in-hash-maps"></a></p>
+<h3 id="مدیریت-مالکیت-در-نگاشت-هش"><a class="header" href="#مدیریت-مالکیت-در-نگاشت-هش">مدیریت مالکیت در نگاشت هش</a></h3>
+<p>اگر نوعی مانند <code>i32</code> صفت <code>Copy</code> را پیاده کند،
+مقدارش در نگاشت هش کپی می‌شود. برای مقدار مالک مانند
+<code>String</code>، مالکیت به نگاشت منتقل می‌شود. مثال ۸-۲۲ این
+رفتار را نشان می‌دهد.</p>
 <figure class="listing" id="listing-8-22">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -274,29 +262,30 @@ Blue: 10
     // field_name and field_value are invalid at this point, try using them and
     // see what compiler error you get!
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-22">Listing 8-22</a>: نشان دادن اینکه کلیدها و مقادیر پس از وارد شدن به هش مپ، متعلق به آن می‌شوند</figcaption>
+<figcaption><a href="#listing-8-22">Listing 8-22</a>: نگاشت هش پس از درج، مالک کلید و مقدار می‌شود</figcaption>
 </figure>
-<p>پس از انتقال متغیرهای <code>field_name</code> و <code>field_value</code> به هش مپ با فراخوانی <code>insert</code>، دیگر نمی‌توانیم
-از آن‌ها استفاده کنیم.</p>
-<p>اگر رفرنس‌هایی به مقادیر را درون <code>hash map</code> قرار دهیم، آن مقادیر به درون <code>hash map</code> منتقل نخواهند شد (moved نمی‌شوند).<br />
-مقدارهایی که این رفرنس‌ها به آن‌ها اشاره می‌کنند، باید حداقل تا زمانی معتبر باشند که <code>hash map</code> معتبر است.<br />
-در فصل ۱۰، در بخش <a href="ch10-03-lifetime-syntax.html#validating-references-with-lifetimes">“اعتبارسنجی رفرنس‌ها با استفاده از lifetime”</a><!-- ignore -->،<br />
-بیشتر درباره‌ی این مسائل صحبت خواهیم کرد.</p>
-<h3 id="بهروزرسانی-یک-هش-مپ"><a class="header" href="#بهروزرسانی-یک-هش-مپ">به‌روزرسانی یک هش مپ</a></h3>
-<p>اگرچه تعداد جفت‌های کلید و مقدار قابل افزایش است، هر کلید یکتا فقط می‌تواند یک مقدار
-مرتبط داشته باشد (اما نه بالعکس: برای مثال، هر دو تیم Blue و Yellow می‌توانند مقدار <code>10</code>
-را در هش مپ <code>scores</code> ذخیره کنند).</p>
-<p>وقتی می‌خواهید داده‌ها را در یک هش مپ تغییر دهید، باید تصمیم بگیرید چگونه با حالتی که
-یک کلید قبلاً دارای مقدار است برخورد کنید. می‌توانید مقدار قدیمی را با مقدار جدید جایگزین کنید
-و مقدار قدیمی را کاملاً نادیده بگیرید. می‌توانید مقدار قدیمی را نگه دارید و مقدار جدید را نادیده بگیرید،
-فقط مقدار جدید را اضافه کنید اگر کلید <em>ندارد</em> قبلاً یک مقدار. یا می‌توانید مقدار قدیمی و مقدار جدید
-را با هم ترکیب کنید. بیایید ببینیم چگونه هر یک از این کارها را انجام دهیم!</p>
-<h4 id="بازنویسی-یک-مقدار"><a class="header" href="#بازنویسی-یک-مقدار">بازنویسی یک مقدار</a></h4>
-<p>اگر یک کلید و مقدار را درون یک <code>hash map</code> قرار دهیم و سپس همان کلید را با یک مقدار متفاوت دوباره وارد کنیم،
-مقدار مرتبط با آن کلید جایگزین خواهد شد.
-حتی با این‌که کد در لیستینگ 8-23 دوبار تابع <code>insert</code> را فراخوانی می‌کند،
-<code>hash map</code> تنها شامل یک جفت کلید-مقدار خواهد بود،
-زیرا هر دو بار مقدار مربوط به کلید تیم Blue را وارد می‌کنیم.</p>
+<p>پس از آنکه <code>insert</code> مالکیت <code>field_name</code> و
+<code>field_value</code> را به نگاشت منتقل کرد، دیگر نمی‌توانیم از
+این متغیرها استفاده کنیم.</p>
+<p>اگر ارجاع را در نگاشت بگذاریم، مالکیت مقدار مورد اشاره
+منتقل نمی‌شود. مقدارها باید دست‌کم تا زمانی معتبر باشند
+که نگاشت از این ارجاع‌ها استفاده می‌کند. در بخش
+<a href="ch10-03-lifetime-syntax.html#validating-references-with-lifetimes">«اعتبار ارجاع‌ها با طول عمر»</a><!-- ignore -->
+از فصل ۱۰، این موضوع را بیشتر بررسی می‌کنیم.</p>
+<h3 id="بهروزرسانی-نگاشت-هش"><a class="header" href="#بهروزرسانی-نگاشت-هش">به‌روزرسانی نگاشت هش</a></h3>
+<p>شمار جفت‌های کلید و مقدار می‌تواند زیاد شود، اما هر کلید
+یکتا در هر لحظه فقط یک مقدار دارد. عکس آن برقرار نیست:
+مثلاً امتیاز هر دو تیم آبی و زرد می‌تواند در <code>scores</code>
+برابر با <code>10</code> باشد.</p>
+<p>برای تغییر داده باید تصمیم بگیریم با کلیدی که از پیش
+مقدار دارد چه کنیم. می‌توان مقدار قبلی را جایگزین کرد،
+آن را نگه داشت و فقط برای کلید غایب مقدار گذاشت، یا
+مقدار قبلی و تازه را با هم ترکیب کرد. هر سه روش را می‌بینیم.</p>
+<h4 id="بازنویسی-مقدار"><a class="header" href="#بازنویسی-مقدار">بازنویسی مقدار</a></h4>
+<p>اگر دوبار یک کلید را با مقدارهای متفاوت درج کنیم،
+مقدار قبلی جایگزین می‌شود. در مثال ۸-۲۳، با وجود دو
+فراخوانی <code>insert</code>، فقط یک جفت داریم، چون هر دو بار
+کلید تیم آبی را درج می‌کنیم.</p>
 <figure class="listing" id="listing-8-23">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -308,19 +297,21 @@ Blue: 10
 
     println!("{scores:?}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-23">Listing 8-23</a>: جایگزینی یک مقدار ذخیره شده با یک کلید خاص</figcaption>
+<figcaption><a href="#listing-8-23">Listing 8-23</a>: جایگزینی مقدار مربوط به یک کلید</figcaption>
 </figure>
-<p>این کد مقدار <code>{"Blue": 25}</code> را چاپ خواهد کرد. مقدار اصلی <code>10</code> بازنویسی شده است.</p>
-<p><a id="only-inserting-a-value-if-the-key-has-no-value"></a></p>
-<h4 id="اضافه-کردن-یک-کلید-و-مقدار-فقط-اگر-کلید-وجود-ندارد"><a class="header" href="#اضافه-کردن-یک-کلید-و-مقدار-فقط-اگر-کلید-وجود-ندارد">اضافه کردن یک کلید و مقدار فقط اگر کلید وجود ندارد</a></h4>
-<p>بررسی اینکه آیا یک کلید خاص در هش مپ دارای مقدار است یا خیر و سپس انجام اقدامات زیر رایج است:
-اگر کلید در هش مپ وجود دارد، مقدار موجود باید همانطور که هست باقی بماند؛ اگر کلید وجود ندارد،
-آن را به همراه یک مقدار وارد کنید.</p>
-<p>هش مپ‌ها یک API خاص برای این کار دارند که به نام <code>entry</code> شناخته می‌شود و کلیدی که می‌خواهید بررسی کنید
-را به عنوان پارامتر می‌گیرد. مقدار بازگشتی متد <code>entry</code> یک enum به نام <code>Entry</code> است که نشان‌دهنده مقداری
-است که ممکن است وجود داشته باشد یا نداشته باشد. فرض کنید می‌خواهیم بررسی کنیم که آیا کلید تیم Yellow
-دارای مقدار مرتبط است یا خیر. اگر ندارد، می‌خواهیم مقدار <code>50</code> را وارد کنیم، و همینطور برای تیم Blue.
-با استفاده از API <code>entry</code>، کد به شکل لیست ۸-۲۴ خواهد بود.</p>
+<p>کد <code>{"Blue": 25}</code> را چاپ می‌کند، چون مقدار اولیهٔ
+<code>10</code> بازنویسی شده است.</p>
+<p><a id="only-inserting-a-value-if-the-key-has-no-value"></a>
+<a id="adding-a-key-and-value-only-if-a-key-isnt-present"></a></p>
+<h4 id="درج-کلید-و-مقدار-فقط-در-صورت-نبود-کلید"><a class="header" href="#درج-کلید-و-مقدار-فقط-در-صورت-نبود-کلید">درج کلید و مقدار فقط در صورت نبود کلید</a></h4>
+<p>گاهی می‌خواهیم مقدار کلید موجود را دست‌نخورده بگذاریم و
+تنها اگر کلید وجود ندارد، کلید و مقدار را درج کنیم.</p>
+<p>نگاشت هش API ویژه‌ای برای این کار دارد. متد <code>entry</code>
+کلیدی را می‌گیرد که می‌خواهیم بررسی کنیم و نوع شمارشی
+<code>Entry</code> را برمی‌گرداند که نشان می‌دهد مدخل آن کلید موجود
+است یا خالی. فرض کنید می‌خواهیم برای هر یک از تیم‌های زرد
+و آبی فقط در صورت نبود مدخل، مقدار <code>50</code> درج کنیم.
+مثال ۸-۲۴ این کار را با <code>entry</code> انجام می‌دهد.</p>
 <figure class="listing" id="listing-8-24">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -333,21 +324,24 @@ Blue: 10
 
     println!("{scores:?}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-24">Listing 8-24</a>: استفاده از متد <code>entry</code> برای وارد کردن مقدار فقط در صورتی که کلید قبلاً مقدار ندارد</figcaption>
+<figcaption><a href="#listing-8-24">Listing 8-24</a>: درج مقدار با <code>entry</code> فقط اگر کلید از پیش مقدار ندارد</figcaption>
 </figure>
-<p>متد <code>or_insert</code> روی <code>Entry</code> به گونه‌ای تعریف شده است که یک مرجع قابل تغییر به مقدار مرتبط با کلید
-<code>Entry</code> برمی‌گرداند اگر آن کلید وجود داشته باشد، و اگر نه، پارامتر را به عنوان مقدار جدید برای
-این کلید وارد کرده و یک مرجع قابل تغییر به مقدار جدید بازمی‌گرداند. این تکنیک بسیار تمیزتر از نوشتن
-منطق به صورت دستی است و علاوه بر این، با بررسی‌کننده قرض بهتر کار می‌کند.</p>
-<p>اجرای کد در لیست ۸-۲۴ مقدار <code>{"Yellow": 50, "Blue": 10}</code> را چاپ خواهد کرد. اولین فراخوانی به <code>entry</code>
-کلید تیم Yellow را با مقدار <code>50</code> وارد می‌کند زیرا تیم Yellow قبلاً مقداری ندارد. دومین فراخوانی
-به <code>entry</code> هش مپ را تغییر نمی‌دهد زیرا تیم Blue قبلاً مقدار <code>10</code> را دارد.</p>
-<h4 id="بهروزرسانی-یک-مقدار-بر-اساس-مقدار-قدیمی"><a class="header" href="#بهروزرسانی-یک-مقدار-بر-اساس-مقدار-قدیمی">به‌روزرسانی یک مقدار بر اساس مقدار قدیمی</a></h4>
-<p>یکی دیگر از موارد استفاده رایج برای هش مپ‌ها این است که مقدار یک کلید را جستجو کرده و سپس بر اساس
-مقدار قدیمی آن را به‌روزرسانی کنیم. برای مثال، لیست ۸-۲۵ کدی را نشان می‌دهد که تعداد دفعات ظاهر شدن
-هر کلمه در یک متن را می‌شمارد. ما از یک هش مپ با کلمات به عنوان کلید و مقدار برای نگهداری تعداد دفعات
-ظاهر شدن هر کلمه استفاده می‌کنیم. اگر این اولین بار باشد که یک کلمه را مشاهده می‌کنیم، ابتدا مقدار
-<code>0</code> را وارد می‌کنیم.</p>
+<p>اگر کلید موجود باشد، متد <code>or_insert</code> روی <code>Entry</code>
+ارجاعی تغییرپذیر به مقدار موجود می‌دهد. اگر کلید موجود
+نباشد، آرگومان را درج می‌کند و ارجاعی تغییرپذیر به
+مقدار تازه می‌دهد. این روش از نوشتن منطق به‌صورت دستی
+خواناتر است و با بررسی‌کنندهٔ قرض بهتر کار می‌کند.</p>
+<p>اجرای مثال ۸-۲۴ می‌تواند <code>{"Yellow": 50, "Blue": 10}</code>
+را چاپ کند. نخستین فراخوانی <code>entry</code> به همراه
+<code>or_insert</code> مقدار <code>50</code> را برای تیم زرد درج می‌کند،
+چون کلیدش وجود ندارد. فراخوانی دوم نگاشت را تغییر
+نمی‌دهد، چون تیم آبی از قبل امتیاز <code>10</code> دارد.</p>
+<h4 id="بهروزرسانی-بر-پایهٔ-مقدار-قبلی"><a class="header" href="#بهروزرسانی-بر-پایهٔ-مقدار-قبلی">به‌روزرسانی بر پایهٔ مقدار قبلی</a></h4>
+<p>کاربرد رایج دیگر این است که مقدار کلید را پیدا کنیم و
+بر پایهٔ مقدار قبلی آن را تغییر دهیم. مثال ۸-۲۵ می‌شمارد
+هر واژه چند بار در متن آمده است. واژه‌ها کلیدند و شمارندهٔ
+هر واژه را افزایش می‌دهیم. برای نخستین رخداد، ابتدا مقدار
+<code>0</code> را درج می‌کنیم.</p>
 <figure class="listing" id="listing-8-25">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    use std::collections::HashMap;
@@ -363,56 +357,63 @@ Blue: 10
 
     println!("{map:?}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-25">Listing 8-25</a>: شمارش تعداد وقوع کلمات با استفاده از یک هش مپ که کلمات و تعداد دفعات آن‌ها را ذخیره می‌کند</figcaption>
+<figcaption><a href="#listing-8-25">Listing 8-25</a>: شمارش رخداد واژه‌ها با نگاشت هش</figcaption>
 </figure>
-<p>این کد مقدار <code>{"world": 2, "hello": 1, "wonderful": 1}</code> را چاپ خواهد کرد.<br />
-ممکن است همین جفت‌های کلید-مقدار را به ترتیب متفاوتی ببینید:<br />
-به یاد داشته باشید از بخش <a href="#accessing-values-in-a-hash-map">“دسترسی به مقادیر در یک Hash Map”</a><!-- ignore --><br />
-که پیمایش در یک <code>hash map</code> به‌صورت ترتیبی دلخواه (arbitrary order) انجام می‌شود.</p>
-<p>متد <code>split_whitespace</code> یک iterator بر روی زیررشته‌هایی که با فضای خالی جدا شده‌اند از مقدار موجود
-در <code>text</code> بازمی‌گرداند. متد <code>or_insert</code> یک مرجع قابل تغییر (<code>&amp;mut V</code>) به مقدار مرتبط با کلید مشخص
-برمی‌گرداند. اگر آن کلید وجود داشته باشد، مقدار بازگشتی همان مقدار موجود است؛ و اگر نه، پارامتر
-را به عنوان مقدار جدید برای این کلید وارد می‌کند و مرجع قابل تغییر به مقدار جدید را بازمی‌گرداند.
-در اینجا، ما این مرجع قابل تغییر را در متغیر <code>count</code> ذخیره می‌کنیم، بنابراین برای تخصیص مقدار
-به آن، باید ابتدا <code>count</code> را با استفاده از عملگر ستاره (<code>*</code>) dereference کنیم. مرجع قابل تغییر
-در انتهای حلقه <code>for</code> از محدوده خارج می‌شود، بنابراین تمام این تغییرات ایمن هستند و قوانین
-قرض‌گیری را نقض نمی‌کنند.</p>
-<h3 id="توابع-هش"><a class="header" href="#توابع-هش">توابع هش</a></h3>
-<p>به طور پیش‌فرض، <code>HashMap</code> از یک تابع هش به نام <em>SipHash</em> استفاده می‌کند که مقاومت در برابر
-حملات انکار سرویس (DoS) مربوط به جداول هش<sup class="footnote-reference" id="fr-siphash-1"><a href="#footnote-siphash">1</a></sup><!-- ignore --> را فراهم می‌کند. این سریع‌ترین
-الگوریتم هش موجود نیست، اما مبادله برای امنیت بهتر با کاهش عملکرد ارزشمند است. اگر کد خود را
-پروفایل کنید و متوجه شوید که تابع هش پیش‌فرض برای اهداف شما بسیار کند است، می‌توانید با مشخص کردن
-یک هش‌کننده دیگر آن را تغییر دهید. یک <em>هش‌کننده</em> نوعی است که ویژگی <code>BuildHasher</code> را پیاده‌سازی
-می‌کند. درباره ویژگی‌ها (traits) و نحوه پیاده‌سازی آن‌ها در <a href="ch10-02-traits.html">فصل ۱۰</a><!-- ignore --> صحبت
-خواهیم کرد. نیازی نیست حتماً هش‌کننده خود را از ابتدا پیاده‌سازی کنید؛ در
-<a href="https://crates.io/">crates.io</a><!-- ignore --> کتابخانه‌هایی موجود هستند که توسط کاربران Rust به
-اشتراک گذاشته شده‌اند و هش‌کننده‌هایی با بسیاری از الگوریتم‌های هش رایج ارائه می‌دهند.</p>
+<p>کد می‌تواند <code>{"world": 2, "hello": 1, "wonderful": 1}</code>
+را چاپ کند. همان‌طور که در
+<a href="#accessing-values-in-a-hash-map">«دسترسی به مقدار در نگاشت هش»</a><!-- ignore -->
+دیدیم، ترتیب پیمایش تضمین‌شده نیست و ممکن است همان جفت‌ها
+را به ترتیب دیگری ببینید.</p>
+<p>متد <code>split_whitespace</code> تکرارگری از برش‌های <code>text</code>
+می‌سازد که نویسه‌های فاصله از هم جدایشان می‌کنند.
+<code>or_insert</code> ارجاعی تغییرپذیر (<code>&amp;mut V</code>) به مقدار
+کلید مشخص می‌دهد. آن را در <code>count</code> نگه می‌داریم و برای
+تغییر مقدار، با <code>*</code> از <code>count</code> ارجاع‌زدایی می‌کنیم.
+ارجاع در پایان هر دورِ <code>for</code> از دامنه خارج می‌شود؛
+پس این تغییرها ایمن‌اند و قواعد قرض گرفتن آن‌ها را مجاز می‌دانند.</p>
+<h3 id="تابعهای-هش"><a class="header" href="#تابعهای-هش">تابع‌های هش</a></h3>
+<p><code>HashMap</code> به‌طور پیش‌فرض از <em>SipHash</em> استفاده می‌کند که
+می‌تواند در برابر حمله‌های منع خدمت (DoS) مرتبط با جدول
+هش مقاومت ایجاد کند<sup class="footnote-reference"><a href="#siphash">1</a></sup><!-- ignore -->. این
+سریع‌ترین الگوریتم هش نیست، اما این کاهش سرعت در برابر
+امنیت بیشتر ارزش دارد. اگر با اندازه‌گیری کارایی مشخص شد
+تابع پیش‌فرض برای نیازتان کند است، می‌توانید با تعیین
+سازندهٔ هش‌گر دیگری، تابع را عوض کنید. نوع سازندهٔ هش‌گر
+صفت <code>BuildHasher</code> را پیاده‌سازی می‌کند. در
+<a href="ch10-02-traits.html">فصل ۱۰</a><!-- ignore --> صفت‌ها و شیوهٔ
+پیاده‌سازی‌شان را بررسی می‌کنیم. لازم نیست از ابتدا
+هش‌گر خودتان را بنویسید. در
+<a href="https://crates.io/">crates.io</a><!-- ignore -->
+کتابخانه‌هایی هست که کاربران Rust به اشتراک گذاشته‌اند و
+هش‌گرهایی برای الگوریتم‌های رایج فراهم می‌کنند.</p>
+<div class="footnote-definition" id="siphash"><sup class="footnote-definition-label">1</sup>
+<p><a href="https://en.wikipedia.org/wiki/SipHash">https://en.wikipedia.org/wiki/SipHash</a></p>
+</div>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>بردارها، رشته‌ها، و هش مپ‌ها مقدار زیادی از قابلیت‌های مورد نیاز برای ذخیره، دسترسی، و
-تغییر داده‌ها در برنامه‌ها را فراهم می‌کنند. در اینجا چند تمرین وجود دارد که اکنون باید
-قادر به حل آن‌ها باشید:</p>
+<p>بردار، رشته و نگاشت هش بیشتر امکانات لازم برای نگه‌داری،
+خواندن و تغییر داده‌ها را فراهم می‌کنند. حالا می‌توانید
+این تمرین‌ها را حل کنید:</p>
 <ol>
-<li>با داشتن یک لیست از اعداد صحیح، از یک بردار استفاده کرده و میانه (وقتی مرتب‌سازی شود، مقداری که
-در موقعیت وسط قرار دارد) و مد (مقداری که بیشترین بار ظاهر می‌شود؛ یک هش مپ در اینجا مفید خواهد بود)
-لیست را بازگردانید.</li>
-<li>رشته‌ها را به زبان لاتین خوکی تبدیل کنید. اولین صامت هر کلمه به انتهای کلمه منتقل شده و <em>ay</em>
-به آن اضافه می‌شود، بنابراین <em>first</em> به <em>irst-fay</em> تبدیل می‌شود. کلماتی که با یک حرف صدادار
-شروع می‌شوند، <em>hay</em> به انتهای آن‌ها اضافه می‌شود (<em>apple</em> به <em>apple-hay</em> تبدیل می‌شود). جزئیات
-مربوط به کدگذاری UTF-8 را در نظر داشته باشید!</li>
-<li>با استفاده از یک هش مپ و بردارها، یک رابط متنی ایجاد کنید تا به کاربر امکان اضافه کردن نام کارمندان
-به یک دپارتمان در شرکت را بدهد؛ برای مثال، “Add Sally to Engineering” یا “Add Amir to Sales”.
-سپس به کاربر اجازه دهید لیستی از تمام افراد در یک دپارتمان یا تمام افراد در شرکت بر اساس
-دپارتمان، مرتب شده به صورت حروف الفبا، بازیابی کند.</li>
+<li>فهرستی از اعداد صحیح بگیرید. با یک بردار، میانهٔ فهرست
+(مقدارِ جایگاه وسط پس از مرتب‌سازی) و مُد آن (پرتکرارترین
+مقدار) را برگردانید. نگاشت هش برای پیدا کردن مُد مفید است.</li>
+<li>رشته‌ها را به بازی زبانی Pig Latin تبدیل کنید. نخستین
+همخوان واژه را به انتهای آن ببرید و <em>ay</em> اضافه کنید.
+برای نمونه، <em>first</em> به <em>irst-fay</em> تبدیل می‌شود. اگر
+واژه با واکه آغاز می‌شود، فقط <em>hay</em> را به پایان آن بیفزایید.
+مثلاً <em>apple</em> به <em>apple-hay</em> تبدیل می‌شود. جزئیات
+کدگذاری UTF-8 را در نظر داشته باشید.</li>
+<li>با نگاشت هش و بردار، رابطی متنی بسازید که کاربر بتواند نام
+کارمندی را به بخشی از شرکت اضافه کند، مثلاً با
+«Add Sally to Engineering» یا «Add Amir to Sales».
+سپس کاربر بتواند فهرست افراد یک بخش یا فهرست همهٔ افراد
+شرکت را به تفکیک بخش و به‌ترتیب الفبایی دریافت کند.</li>
 </ol>
-<p>مستندات API کتابخانه استاندارد متدهایی را که بردارها، رشته‌ها، و هش مپ‌ها دارند و برای این تمرین‌ها
-مفید خواهند بود توصیف می‌کنند!</p>
-<p>ما وارد برنامه‌های پیچیده‌تری شده‌ایم که در آن‌ها عملیات ممکن است با شکست مواجه شوند، بنابراین
-زمان مناسبی است تا درباره مدیریت خطا صحبت کنیم. این کار را در ادامه انجام خواهیم داد!</p>
-<hr>
-<ol class="footnote-definition"><li id="footnote-siphash">
-<p><a href="https://en.wikipedia.org/wiki/SipHash">https://en.wikipedia.org/wiki/SipHash</a> <a href="#fr-siphash-1">↩</a></p>
-</li>
-</ol>
+<p>در مستندات API کتابخانهٔ استاندارد، متدهای بردار، رشته و
+نگاشت هش را پیدا می‌کنید که برای این تمرین‌ها به کار می‌آیند.</p>
+<p>حالا به برنامه‌های پیچیده‌تری می‌رسیم که عملیاتشان ممکن است
+شکست بخورد. در فصل بعد به مدیریت خطا می‌پردازیم.</p>
+
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
@@ -442,22 +443,6 @@ Blue: 10
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -476,7 +461,6 @@ Blue: 10
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

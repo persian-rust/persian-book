@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,11 +160,13 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="انواع-داده-جنریک"><a class="header" href="#انواع-داده-جنریک">انواع داده جنریک</a></h2>
-<p>ما از جنریک‌ها برای ایجاد تعریف‌هایی برای مواردی مانند امضای توابع یا ساختارها (struct) استفاده می‌کنیم، که سپس می‌توانیم با انواع داده مشخص مختلف از آن‌ها استفاده کنیم. بیایید ابتدا ببینیم چگونه می‌توان توابع، ساختارها، شمارش‌ها (enum)، و متدها را با استفاده از جنریک‌ها تعریف کرد. سپس درباره اینکه جنریک‌ها چگونه بر عملکرد کد تأثیر می‌گذارند صحبت خواهیم کرد.</p>
+                        <p><a id="generic-data-types"></a></p>
+<h2 id="انواع-دادهٔ-جنریک"><a class="header" href="#انواع-دادهٔ-جنریک">انواع دادهٔ جنریک</a></h2>
+<p>با جنریک‌ها می‌توانیم مواردی مانند امضای تابع یا ساختار را طوری تعریف کنیم که با انواع دادهٔ مشخصِ گوناگون قابل استفاده باشند. ابتدا می‌بینیم چگونه توابع، ساختارها، انواع شمارشی و متدها را با جنریک‌ها تعریف کنیم. سپس تأثیر جنریک‌ها بر کارایی کد را بررسی می‌کنیم.</p>
+<p><a id="in-function-definitions"></a></p>
 <h3 id="در-تعریف-توابع"><a class="header" href="#در-تعریف-توابع">در تعریف توابع</a></h3>
-<p>هنگام تعریف یک تابع که از جنریک‌ها استفاده می‌کند، جنریک‌ها را در امضای تابع قرار می‌دهیم، جایی که معمولاً نوع داده پارامترها و مقدار بازگشتی را مشخص می‌کنیم. این کار کد ما را انعطاف‌پذیرتر می‌کند و به فراخوانی‌کنندگان تابع ما عملکرد بیشتری ارائه می‌دهد، در حالی که از تکرار کد جلوگیری می‌کند.</p>
-<p>با ادامه تابع <code>largest</code>، لیست ۱۰-۴ دو تابع را نشان می‌دهد که هر دو بزرگ‌ترین مقدار را در یک بخش (slice) پیدا می‌کنند. سپس این‌ها را به یک تابع واحد که از جنریک‌ها استفاده می‌کند ترکیب خواهیم کرد.</p>
+<p>در امضای یک تابع جنریک، هرجا معمولاً نوع مشخصِ یک پارامتر یا مقدار بازگشتی را می‌نویسیم، می‌توانیم از پارامتر نوع جنریک استفاده کنیم. به این ترتیب، تابع انعطاف‌پذیرتر می‌شود و فراخواننده می‌تواند بدون تکرار کد از آن در موقعیت‌های بیشتری استفاده کند.</p>
+<p>بحث تابع <code>largest</code> را ادامه می‌دهیم. قطعه‌کد ۱۰-۴ دو تابع را نشان می‌دهد که هر دو بزرگ‌ترین مقدار یک برش را پیدا می‌کنند. سپس این دو را در یک تابع جنریک ادغام می‌کنیم.</p>
 <figure class="listing" id="listing-10-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn largest_i32(list: &amp;[i32]) -&gt; &amp;i32 {
@@ -227,21 +206,14 @@ fn main() {
     println!("The largest char is {result}");
 <span class="boring">    assert_eq!(*result, 'y');
 </span>}</code></pre></pre>
-<figcaption><a href="#listing-10-4">Listing 10-4</a>: دو تابع که فقط در نام‌ها و انواع موجود در امضاهایشان متفاوت هستند</figcaption>
+<figcaption><a href="#listing-10-4">Listing 10-4</a>: دو تابع که تنها در نام و انواع نوشته‌شده در امضایشان تفاوت دارند</figcaption>
 </figure>
-<p>تابع <code>largest_i32</code> همان تابعی است که در لیست ۱۰-۳ استخراج کردیم و بزرگ‌ترین مقدار <code>i32</code> را در یک بخش پیدا می‌کند. تابع <code>largest_char</code> بزرگ‌ترین مقدار <code>char</code> را در یک بخش پیدا می‌کند. بدنه توابع دارای کد یکسانی هستند، بنابراین با معرفی یک پارامتر نوع جنریک در یک تابع واحد، تکرار را حذف می‌کنیم.</p>
-<p>برای پارامتری‌سازی نوع‌ها در یک تابع جدید، باید همان‌طور که برای پارامترهای مقداری (value parameters) نام مشخص می‌کنیم،
-برای پارامتر نوع نیز یک نام تعیین کنیم.
-می‌توانید از هر شناسه‌ای به عنوان نام پارامتر نوع استفاده کنید،
-اما ما از <code>T</code> استفاده خواهیم کرد، چون طبق قرارداد، نام پارامترهای نوع در Rust کوتاه هستند—
-اغلب تنها یک حرف—و همچنین طبق قرارداد نام‌گذاری نوع‌ها در Rust به‌صورت CamelCase نوشته می‌شوند.
-<code>T</code> که مخفف <em>type</em> است، انتخاب پیش‌فرض اکثر برنامه‌نویسان Rust می‌باشد.</p>
-<p>وقتی از یک پارامتر در بدنه تابع استفاده می‌کنیم، باید نام پارامتر را در امضا اعلام کنیم تا کامپایلر بداند آن نام به چه معناست. به طور مشابه، وقتی از نام پارامتر نوع در امضای تابع استفاده می‌کنیم، باید نام پارامتر نوع را قبل از استفاده از آن اعلام کنیم. برای تعریف تابع جنریک <code>largest</code>، نام نوع‌ها را داخل پرانتزهای زاویه‌ای، <code>&lt;&gt;</code>، بین نام تابع و لیست پارامتر قرار می‌دهیم، مانند زیر:</p>
+<p>تابع <code>largest_i32</code> همان تابعی است که در قطعه‌کد ۱۰-۳ استخراج کردیم و بزرگ‌ترین مقدار <code>i32</code> را در یک برش پیدا می‌کند. تابع <code>largest_char</code> بزرگ‌ترین مقدار <code>char</code> را در یک برش پیدا می‌کند. بدنهٔ دو تابع یکسان است، پس می‌توانیم با افزودن یک پارامتر نوع جنریک به یک تابع، این تکرار را حذف کنیم.</p>
+<p>برای پارامتری کردن نوع‌ها در تابع جدید، همان‌طور که برای پارامترهای مقدار نام انتخاب می‌کنیم، باید پارامتر نوع را هم نام‌گذاری کنیم. هر شناسهٔ معتبری را می‌توان برای نام پارامتر نوع به کار برد. ما از <code>T</code> استفاده می‌کنیم، چون طبق قرارداد راست نام پارامترهای نوع کوتاه است، اغلب فقط یک حرف، و شیوهٔ نام‌گذاری انواع <code>UpperCamelCase</code> است. حرف <code>T</code> از واژهٔ <em>type</em> می‌آید و انتخاب رایج برنامه‌نویسان راست است.</p>
+<p>برای استفاده از یک پارامتر در بدنهٔ تابع، نام آن را در امضا اعلان می‌کنیم تا کامپایلر بداند به چه چیزی اشاره دارد. به همین ترتیب، پیش از به‌کاربردن نام پارامتر نوع در امضا باید آن را اعلان کنیم. برای تعریف نسخهٔ جنریک <code>largest</code>، اعلان پارامتر نوع را میان علامت‌های زاویه‌دار <code>&lt;&gt;</code>، بین نام تابع و فهرست پارامترها، می‌نویسیم:</p>
 <pre><code class="language-rust ignore">fn largest&lt;T&gt;(list: &amp;[T]) -&gt; &amp;T {</code></pre>
-<p>این تعریف را به این صورت می‌خوانیم: تابع <code>largest</code> بر روی یک نوع <code>T</code> جنریک است. این تابع یک پارامتر به نام <code>list</code> دارد، که یک بخش از مقادیر نوع <code>T</code> است. تابع <code>largest</code> یک مرجع به مقداری از همان نوع <code>T</code> بازمی‌گرداند.</p>
-<p>لیستینگ 10-5 تعریف ترکیبی تابع <code>largest</code> را نشان می‌دهد که از نوع داده‌ی generic در امضای خود استفاده می‌کند.<br />
-این لیستینگ همچنین نشان می‌دهد که چگونه می‌توان این تابع را با یک <code>slice</code> از مقادیر <code>i32</code> یا مقادیر <code>char</code> فراخوانی کرد.<br />
-توجه داشته باشید که این کد هنوز قابل کامپایل نیست.</p>
+<p>این تعریف را چنین می‌خوانیم: «تابع <code>largest</code> نسبت به نوع <code>T</code> جنریک است.» تابع پارامتری به نام <code>list</code> می‌گیرد که برشی از مقادیر نوع <code>T</code> است و مرجعی به مقداری از همان نوع برمی‌گرداند.</p>
+<p>قطعه‌کد ۱۰-۵ تعریف یکپارچهٔ تابع <code>largest</code> را با نوع جنریک در امضای آن نشان می‌دهد. همچنین می‌بینیم چگونه آن را با برشی از مقادیر <code>i32</code> یا برشی از مقادیر <code>char</code> فراخوانی کنیم. این کد هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-10-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn largest&lt;T&gt;(list: &amp;[T]) -&gt; &amp;T {
@@ -267,9 +239,9 @@ fn main() {
     let result = largest(&amp;char_list);
     println!("The largest char is {result}");
 }</code></pre>
-<figcaption><a href="#listing-10-5">Listing 10-5</a>: تابع <code>largest</code> با استفاده از پارامترهای نوع جنریک؛ این کد هنوز کامپایل نمی‌شود</figcaption>
+<figcaption><a href="#listing-10-5">Listing 10-5</a>: نسخهٔ جنریک largest که هنوز کامپایل نمی‌شود</figcaption>
 </figure>
-<p>اگر همین حالا این کد را کامپایل کنیم، این خطا را دریافت می‌کنیم:</p>
+<p>اگر اکنون کد را کامپایل کنیم، این خطا را می‌بینیم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0369]: binary operation `&gt;` cannot be applied to type `&amp;T`
@@ -288,20 +260,10 @@ help: consider restricting type parameter `T` with trait `PartialOrd`
 For more information about this error, try `rustc --explain E0369`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>متن راهنمای خطا به <code>std::cmp::PartialOrd</code> اشاره می‌کند که یک <em>trait</em> است،
-و ما در بخش بعدی درباره‌ی <code>trait</code>ها صحبت خواهیم کرد.
-فعلاً بدانید که این خطا بیان می‌کند بدنه‌ی تابع <code>largest</code> برای همه‌ی نوع‌هایی که <code>T</code> می‌تواند باشد،
-کار نخواهد کرد.
-چون می‌خواهیم در بدنه‌ی تابع مقادیری از نوع <code>T</code> را با هم مقایسه کنیم،
-تنها می‌توانیم از نوع‌هایی استفاده کنیم که مقادیر آن‌ها قابل مقایسه (ترتیب‌پذیر) باشند.
-برای فعال کردن امکان مقایسه، کتابخانه‌ی استاندارد <code>trait</code>ای به نام <code>std::cmp::PartialOrd</code> دارد
-که می‌توان آن را روی نوع‌ها پیاده‌سازی کرد
-(برای اطلاعات بیشتر درباره‌ی این trait، به ضمیمه‌ی C مراجعه کنید).
-برای اصلاح لیستینگ 10-5، می‌توانیم پیشنهاد متن خطا را دنبال کنیم
-و نوع‌های معتبر برای <code>T</code> را تنها به آن‌هایی محدود کنیم که <code>PartialOrd</code> را پیاده‌سازی کرده‌اند.
-در این صورت لیستینگ کامپایل خواهد شد، چون کتابخانه‌ی استاندارد <code>PartialOrd</code> را روی هر دو نوع <code>i32</code> و <code>char</code> پیاده‌سازی کرده است.</p>
-<h3 id="در-تعریف-ساختارها-struct"><a class="header" href="#در-تعریف-ساختارها-struct">در تعریف ساختارها (Struct)</a></h3>
-<p>ما می‌توانیم ساختارها را نیز به گونه‌ای تعریف کنیم که از یک پارامتر نوع جنریک در یک یا چند فیلد استفاده کنند، با استفاده از نحو <code>&lt;&gt;</code>. لیست ۱۰-۶ ساختار <code>Point&lt;T&gt;</code> را تعریف می‌کند که مقادیر مختصات <code>x</code> و <code>y</code> از هر نوعی را نگه می‌دارد.</p>
+<p>متن راهنما به صفت <code>std::cmp::PartialOrd</code> اشاره می‌کند. در بخش بعد با صفت‌ها آشنا می‌شویم. فعلاً کافی است بدانید این خطا می‌گوید بدنهٔ <code>largest</code> برای هر نوعی که بتواند جای <code>T</code> قرار بگیرد کار نمی‌کند. چون در بدنهٔ تابع مقادیر <code>T</code> را مقایسه می‌کنیم، باید نوع‌هایی را بپذیریم که مقایسهٔ ترتیبی مقادیرشان تعریف شده باشد. برای این امکان، کتابخانهٔ استاندارد صفت <code>std::cmp::PartialOrd</code> را فراهم می‌کند که می‌توان آن را برای انواع پیاده‌سازی کرد. برای جزئیات این صفت به پیوست C رجوع کنید. طبق پیشنهاد کامپایلر، با محدود کردن <code>T</code> به انواعی که <code>PartialOrd</code> را پیاده‌سازی می‌کنند، قطعه‌کد ۱۰-۵ کامپایل می‌شود، چون کتابخانهٔ استاندارد این صفت را برای هر دو نوع <code>i32</code> و <code>char</code> پیاده‌سازی کرده است.</p>
+<p><a id="in-struct-definitions"></a></p>
+<h3 id="در-تعریف-ساختارها"><a class="header" href="#در-تعریف-ساختارها">در تعریف ساختارها</a></h3>
+<p>با نحو <code>&lt;&gt;</code> می‌توانیم در تعریف ساختار نیز از یک پارامتر نوع جنریک برای یک یا چند فیلد استفاده کنیم. قطعه‌کد ۱۰-۶ ساختار <code>Point&lt;T&gt;</code> را تعریف می‌کند که مختصات <code>x</code> و <code>y</code> را از نوع دلخواه <code>T</code> نگه می‌دارد.</p>
 <figure class="listing" id="listing-10-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point&lt;T&gt; {
@@ -313,10 +275,10 @@ fn main() {
     let integer = Point { x: 5, y: 10 };
     let float = Point { x: 1.0, y: 4.0 };
 }</code></pre></pre>
-<figcaption><a href="#listing-10-6">Listing 10-6</a>: ساختار <code>Point&lt;T&gt;</code> که مقادیر <code>x</code> و <code>y</code> از نوع <code>T</code> را نگه می‌دارد</figcaption>
+<figcaption><a href="#listing-10-6">Listing 10-6</a>: ساختار Point با دو فیلد x و y از نوع T</figcaption>
 </figure>
-<p>نحو استفاده از جنریک‌ها در تعریف ساختارها مشابه استفاده آن‌ها در تعریف توابع است. ابتدا نام پارامتر نوع را در داخل پرانتزهای زاویه‌ای بلافاصله پس از نام ساختار اعلام می‌کنیم. سپس نوع جنریک را در تعریف ساختار استفاده می‌کنیم، جایی که در غیر این صورت نوع داده مشخص را مشخص می‌کردیم.</p>
-<p>توجه داشته باشید که از آنجا که فقط یک نوع جنریک برای تعریف <code>Point&lt;T&gt;</code> استفاده کرده‌ایم، این تعریف بیان می‌کند که ساختار <code>Point&lt;T&gt;</code> برای یک نوع <code>T</code> جنریک است و فیلدهای <code>x</code> و <code>y</code> <em>هر دو</em> از همان نوع هستند، هرچه که آن نوع باشد. اگر نمونه‌ای از <code>Point&lt;T&gt;</code> ایجاد کنیم که مقادیر آن انواع مختلف داشته باشند، همانطور که در لیست ۱۰-۷ آمده است، کد ما کامپایل نخواهد شد.</p>
+<p>نحو جنریک‌ها در تعریف ساختار شبیه تعریف تابع است. ابتدا پارامتر نوع را درون علامت‌های زاویه‌دار، درست پس از نام ساختار، اعلان می‌کنیم. سپس هر جا در تعریف ساختار نوع مشخصی می‌نوشتیم، می‌توانیم نوع جنریک را بنویسیم.</p>
+<p>در تعریف <code>Point&lt;T&gt;</code> فقط یک پارامتر نوع داریم. پس در هر نمونه، فیلدهای <code>x</code> و <code>y</code> <em>هر دو</em> از همان نوع <code>T</code> هستند. اگر مانند قطعه‌کد ۱۰-۷ نمونه‌ای بسازیم که این دو فیلد مقادیری از دو نوع متفاوت داشته باشند، کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-10-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">struct Point&lt;T&gt; {
@@ -327,9 +289,9 @@ fn main() {
 fn main() {
     let wont_work = Point { x: 5, y: 4.0 };
 }</code></pre>
-<figcaption><a href="#listing-10-7">Listing 10-7</a>: فیلدهای <code>x</code> و <code>y</code> باید از همان نوع باشند زیرا هر دو دارای نوع داده جنریک <code>T</code> هستند.</figcaption>
+<figcaption><a href="#listing-10-7">Listing 10-7</a>: فیلدهای x و y باید هم‌نوع باشند، چون هر دو از نوع T هستند</figcaption>
 </figure>
-<p>در این مثال، وقتی مقدار عدد صحیح <code>5</code> را به <code>x</code> اختصاص می‌دهیم، به کامپایلر اطلاع می‌دهیم که نوع جنریک <code>T</code> برای این نمونه از <code>Point&lt;T&gt;</code> یک عدد صحیح خواهد بود. سپس وقتی <code>4.0</code> را برای <code>y</code> مشخص می‌کنیم، که تعریف کرده‌ایم همان نوع <code>x</code> را داشته باشد، یک خطای عدم تطابق نوع دریافت می‌کنیم، مانند این:</p>
+<p>با دادن مقدار صحیح <code>5</code> به <code>x</code>، کامپایلر درمی‌یابد که <code>T</code> برای این نمونه نوعی عدد صحیح است. وقتی به <code>y</code>، که باید هم‌نوعِ <code>x</code> باشد، مقدار <code>4.0</code> را می‌دهیم، خطای ناسازگاری نوع می‌گیریم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0308]: mismatched types
@@ -341,7 +303,7 @@ error[E0308]: mismatched types
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>برای تعریف یک ساختار <code>Point</code> که در آن <code>x</code> و <code>y</code> هر دو جنریک هستند اما می‌توانند انواع مختلفی داشته باشند، می‌توانیم از پارامترهای نوع جنریک چندگانه استفاده کنیم. برای مثال، در لیست ۱۰-۸، تعریف <code>Point</code> را تغییر می‌دهیم تا برای نوع‌های <code>T</code> و <code>U</code> جنریک باشد، جایی که <code>x</code> از نوع <code>T</code> و <code>y</code> از نوع <code>U</code> است.</p>
+<p>برای تعریف ساختار <code>Point</code> با فیلدهایی که هر دو جنریک‌اند و می‌توانند انواع متفاوتی داشته باشند، از چند پارامتر نوع جنریک استفاده می‌کنیم. مثلاً در قطعه‌کد ۱۰-۸، <code>Point</code> را با دو پارامتر نوع <code>T</code> و <code>U</code> تعریف می‌کنیم. فیلد <code>x</code> از نوع <code>T</code> و فیلد <code>y</code> از نوع <code>U</code> است.</p>
 <figure class="listing" id="listing-10-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point&lt;T, U&gt; {
@@ -354,11 +316,12 @@ fn main() {
     let both_float = Point { x: 1.0, y: 4.0 };
     let integer_and_float = Point { x: 5, y: 4.0 };
 }</code></pre></pre>
-<figcaption><a href="#listing-10-8">Listing 10-8</a>: یک ساختار <code>Point&lt;T, U&gt;</code> جنریک بر روی دو نوع، به طوری که <code>x</code> و <code>y</code> می‌توانند مقادیری از انواع مختلف باشند</figcaption>
+<figcaption><a href="#listing-10-8">Listing 10-8</a>: ساختار Point با دو پارامتر نوع که به فیلدهای x و y اجازه می‌دهد انواع متفاوتی داشته باشند</figcaption>
 </figure>
-<p>حالا تمام نمونه‌های <code>Point</code> نشان داده شده معتبر هستند! شما می‌توانید به تعداد دلخواه پارامترهای نوع جنریک در یک تعریف استفاده کنید، اما استفاده از تعداد زیاد خوانایی کد شما را دشوار می‌کند. اگر می‌بینید که نیاز به انواع جنریک زیادی در کد خود دارید، ممکن است نشان‌دهنده این باشد که کد شما نیاز به ساختاربندی مجدد به بخش‌های کوچک‌تر دارد.</p>
-<h3 id="در-تعریف-شمارشها-enum"><a class="header" href="#در-تعریف-شمارشها-enum">در تعریف شمارش‌ها (Enum)</a></h3>
-<p>همانطور که با ساختارها انجام دادیم، می‌توانیم شمارش‌ها را به گونه‌ای تعریف کنیم که نوع داده‌های جنریک را در حالت‌های خود نگه دارند. بیایید دوباره به شمارش <code>Option&lt;T&gt;</code> که کتابخانه استاندارد ارائه می‌دهد و در فصل ۶ از آن استفاده کردیم نگاه کنیم:</p>
+<p>حالا همهٔ نمونه‌های <code>Point</code> در مثال معتبرند. می‌توانید هر تعداد پارامتر نوع جنریک در یک تعریف بنویسید، اما زیاد شدن آن‌ها خواندن کد را دشوار می‌کند. نیاز به تعداد زیادی پارامتر نوع ممکن است نشانه‌ای باشد که بهتر است کد را به بخش‌های کوچک‌تر تقسیم کنید.</p>
+<p><a id="in-enum-definitions"></a></p>
+<h3 id="در-تعریف-انواع-شمارشی"><a class="header" href="#در-تعریف-انواع-شمارشی">در تعریف انواع شمارشی</a></h3>
+<p>مثل ساختارها، می‌توانیم انواع شمارشی را طوری تعریف کنیم که گونه‌هایشان مقادیری از انواع جنریک نگه دارند. دوباره به <code>Option&lt;T&gt;</code> در کتابخانهٔ استاندارد نگاه کنیم که در فصل ۶ از آن استفاده کردیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>enum Option&lt;T&gt; {
@@ -366,8 +329,8 @@ fn main() {
     None,
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این تعریف اکنون باید برای شما بیشتر معنا پیدا کند. همانطور که می‌بینید، شمارش <code>Option&lt;T&gt;</code> بر روی نوع <code>T</code> جنریک است و دو حالت دارد: <code>Some</code> که یک مقدار از نوع <code>T</code> را نگه می‌دارد و حالت <code>None</code> که هیچ مقداری را نگه نمی‌دارد. با استفاده از شمارش <code>Option&lt;T&gt;</code>، می‌توانیم مفهوم انتزاعی یک مقدار اختیاری را بیان کنیم، و از آنجا که <code>Option&lt;T&gt;</code> جنریک است، می‌توانیم از این انتزاع بدون توجه به نوع مقدار اختیاری استفاده کنیم.</p>
-<p>شمارش‌ها نیز می‌توانند از انواع جنریک چندگانه استفاده کنند. تعریف شمارش <code>Result</code> که در فصل ۹ استفاده کردیم یک مثال است:</p>
+<p><code>Option&lt;T&gt;</code> نسبت به نوع <code>T</code> جنریک است و دو گونه دارد. <code>Some</code> یک مقدار از نوع <code>T</code> نگه می‌دارد و <code>None</code> هیچ مقداری ندارد. <code>Option&lt;T&gt;</code> مفهوم انتزاعی مقدار اختیاری را بیان می‌کند و به‌دلیل جنریک بودن، می‌توانیم آن را برای هر نوعی از مقدار اختیاری به کار ببریم.</p>
+<p>انواع شمارشی هم می‌توانند بیش از یک پارامتر نوع جنریک داشته باشند. نمونهٔ آن <code>Result</code> است که در فصل ۹ به کار بردیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>enum Result&lt;T, E&gt; {
@@ -375,10 +338,11 @@ fn main() {
     Err(E),
 }
 <span class="boring">}</span></code></pre></pre>
-<p>شمارش <code>Result</code> بر روی دو نوع جنریک <code>T</code> و <code>E</code> است و دو حالت دارد: <code>Ok</code> که یک مقدار از نوع <code>T</code> نگه می‌دارد و <code>Err</code> که یک مقدار از نوع <code>E</code> نگه می‌دارد. این تعریف استفاده از شمارش <code>Result</code> را در هر جایی که یک عملیات ممکن است موفق شود (یک مقدار از نوع <code>T</code> بازگرداند) یا شکست بخورد (یک خطا از نوع <code>E</code> بازگرداند) آسان می‌کند. در واقع، این همان چیزی است که برای باز کردن یک فایل در لیست ۹-۳ استفاده کردیم، جایی که <code>T</code> با نوع <code>std::fs::File</code> پر شده بود وقتی فایل با موفقیت باز شد و <code>E</code> با نوع <code>std::io::Error</code> پر شده بود وقتی مشکلاتی در باز کردن فایل وجود داشت.</p>
-<p>وقتی وضعیت‌هایی در کد خود را شناسایی کردید که چندین تعریف ساختار یا شمارش وجود دارد که فقط در نوع مقادیر نگهداری شده متفاوت هستند، می‌توانید با استفاده از نوع‌های جنریک از تکرار جلوگیری کنید.</p>
+<p>نوع شمارشی <code>Result</code> نسبت به دو نوع <code>T</code> و <code>E</code> جنریک است. گونهٔ <code>Ok</code> مقداری از نوع <code>T</code> و گونهٔ <code>Err</code> مقداری از نوع <code>E</code> نگه می‌دارد. با این تعریف می‌توانیم <code>Result</code> را برای عملیاتی به کار ببریم که ممکن است موفق شود و مقداری از نوع <code>T</code> برگرداند، یا ناموفق باشد و خطایی از نوع <code>E</code> برگرداند. در قطعه‌کد ۹-۳، برای باز کردن فایل از همین نوع استفاده کردیم. در آن مثال، <code>T</code> برابر با <code>std::fs::File</code> برای نتیجهٔ موفق و <code>E</code> برابر با <code>std::io::Error</code> برای خطای باز کردن فایل بود.</p>
+<p>اگر چند تعریف ساختار یا نوع شمارشی دارید که تنها در نوع مقادیر ذخیره‌شده تفاوت دارند، می‌توانید با جنریک‌ها تکرار آن تعریف‌ها را حذف کنید.</p>
+<p><a id="in-method-definitions"></a></p>
 <h3 id="در-تعریف-متدها"><a class="header" href="#در-تعریف-متدها">در تعریف متدها</a></h3>
-<p>ما می‌توانیم متدهایی را روی ساختارها و شمارش‌ها پیاده‌سازی کنیم (همانطور که در فصل ۵ انجام دادیم) و از انواع جنریک در تعریف آن‌ها نیز استفاده کنیم. لیست ۱۰-۹ ساختار <code>Point&lt;T&gt;</code> که در لیست ۱۰-۶ تعریف کردیم را نشان می‌دهد، با متدی به نام <code>x</code> که روی آن پیاده‌سازی شده است.</p>
+<p>همان‌طور که در فصل ۵ دیدیم، می‌توانیم برای ساختارها و انواع شمارشی متد پیاده‌سازی کنیم. در تعریف متدها نیز می‌توان از انواع جنریک استفاده کرد. قطعه‌کد ۱۰-۹ همان ساختار <code>Point&lt;T&gt;</code> از قطعه‌کد ۱۰-۶ را با پیاده‌سازی متد <code>x</code> نشان می‌دهد.</p>
 <figure class="listing" id="listing-10-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point&lt;T&gt; {
@@ -397,11 +361,11 @@ fn main() {
 
     println!("p.x = {}", p.x());
 }</code></pre></pre>
-<figcaption><a href="#listing-10-9">Listing 10-9</a>: پیاده‌سازی متدی به نام <code>x</code> روی ساختار <code>Point&lt;T&gt;</code> که یک مرجع به فیلد <code>x</code> از نوع <code>T</code> بازمی‌گرداند</figcaption>
+<figcaption><a href="#listing-10-9">Listing 10-9</a>: متد x در Point مرجعی به فیلد x از نوع T برمی‌گرداند</figcaption>
 </figure>
-<p>در اینجا، یک متد به نام <code>x</code> روی <code>Point&lt;T&gt;</code> تعریف کرده‌ایم که یک مرجع به داده موجود در فیلد <code>x</code> بازمی‌گرداند.</p>
-<p>توجه داشته باشید که باید <code>T</code> را بلافاصله بعد از <code>impl</code> اعلام کنیم تا بتوانیم از <code>T</code> برای مشخص کردن اینکه داریم متدها را روی نوع <code>Point&lt;T&gt;</code> پیاده‌سازی می‌کنیم، استفاده کنیم. با اعلام <code>T</code> به عنوان یک نوع جنریک بعد از <code>impl</code>، Rust می‌تواند تشخیص دهد که نوع موجود در پرانتزهای زاویه‌ای در <code>Point</code> یک نوع جنریک است، نه یک نوع مشخص. می‌توانستیم نامی متفاوت از پارامتر جنریک اعلام‌شده در تعریف ساختار برای این پارامتر جنریک انتخاب کنیم، اما استفاده از همان نام یک عرف است. اگر یک متد را درون یک <code>impl</code> که یک نوع جنریک اعلام می‌کند بنویسید، آن متد روی هر نمونه‌ای از آن نوع تعریف می‌شود، بدون توجه به اینکه چه نوع مشخصی جایگزین نوع جنریک می‌شود.</p>
-<p>همچنین می‌توانیم محدودیت‌هایی بر روی نوع‌های جنریک هنگام تعریف متدها روی یک نوع مشخص کنیم. می‌توانیم، برای مثال، متدهایی را فقط روی نمونه‌های <code>Point&lt;f32&gt;</code> پیاده‌سازی کنیم، نه روی نمونه‌های <code>Point&lt;T&gt;</code> با هر نوع جنریک. در لیست ۱۰-۱۰ از نوع مشخص <code>f32</code> استفاده کرده‌ایم، به این معنی که هیچ نوعی را بعد از <code>impl</code> اعلام نمی‌کنیم.</p>
+<p>متد <code>x</code> برای <code>Point&lt;T&gt;</code> مرجعی به دادهٔ فیلد <code>x</code> برمی‌گرداند.</p>
+<p>برای استفاده از <code>T</code> در نوع <code>Point&lt;T&gt;</code> که متدها را برایش پیاده‌سازی می‌کنیم، باید <code>T</code> را درست بعد از <code>impl</code> اعلان کنیم. این اعلان به کامپایلر می‌گوید که <code>T</code> درون علامت‌های زاویه‌دارِ <code>Point&lt;T&gt;</code> پارامتر نوع جنریک است. می‌توانستیم برای پارامتر این بلوک نام دیگری انتخاب کنیم، اما معمول است همان نامِ تعریف ساختار را به کار ببریم. متدی که در این بلوک <code>impl</code> جنریک تعریف می‌کنیم برای همهٔ نمونه‌های <code>Point&lt;T&gt;</code> در دسترس است، فارغ از اینکه چه نوع مشخصی جای <code>T</code> قرار بگیرد.</p>
+<p>هنگام تعریف متدها می‌توانیم نوع را هم محدود کنیم. مثلاً می‌توان متدهایی پیاده‌سازی کرد که فقط روی نمونه‌های <code>Point&lt;f32&gt;</code> در دسترس باشند. در قطعه‌کد ۱۰-۱۰ از نوع مشخص <code>f32</code> استفاده می‌کنیم و پس از <code>impl</code> پارامتر نوعی اعلان نمی‌کنیم.</p>
 <figure class="listing" id="listing-10-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct Point&lt;T&gt; {
@@ -426,10 +390,10 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("p.x = {}", p.x());
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-10-10">Listing 10-10</a>: یک بلوک <code>impl</code> که فقط برای یک ساختار با یک نوع مشخص برای پارامتر نوع جنریک <code>T</code> اعمال می‌شود</figcaption>
+<figcaption><a href="#listing-10-10">Listing 10-10</a>: بلوک impl برای حالتی که پارامتر نوع T با f32 جایگزین شده است</figcaption>
 </figure>
-<p>این کد به این معنی است که نوع <code>Point&lt;f32&gt;</code> دارای یک متد <code>distance_from_origin</code> خواهد بود؛ سایر نمونه‌های <code>Point&lt;T&gt;</code> که <code>T</code> از نوع <code>f32</code> نیستند، این متد را تعریف نخواهند کرد. این متد فاصله نقطه ما از نقطه‌ای با مختصات (0.0, 0.0) را اندازه‌گیری می‌کند و از عملیات ریاضی استفاده می‌کند که فقط برای نوع‌های اعداد اعشاری در دسترس هستند.</p>
-<p>پارامترهای نوع جنریک در تعریف یک ساختار همیشه با آن‌هایی که در امضاهای متد همان ساختار استفاده می‌شوند یکسان نیستند. لیست ۱۰-۱۱ از نوع‌های جنریک <code>X1</code> و <code>Y1</code> برای ساختار <code>Point</code> و <code>X2</code> و <code>Y2</code> برای امضای متد <code>mixup</code> استفاده می‌کند تا مثال را واضح‌تر کند. این متد یک نمونه جدید از <code>Point</code> ایجاد می‌کند با مقدار <code>x</code> از <code>Point</code> <code>self</code> (از نوع <code>X1</code>) و مقدار <code>y</code> از <code>Point</code> پاس‌داده‌شده (از نوع <code>Y2</code>).</p>
+<p>با این کد، فقط نوع <code>Point&lt;f32&gt;</code> متد <code>distance_from_origin</code> را دارد. نمونه‌های <code>Point&lt;T&gt;</code> با انواع دیگر به این متد دسترسی ندارند. متد فاصلهٔ نقطه از مبدأ با مختصات <code>(0.0, 0.0)</code> را با عملیات ریاضی مخصوص انواع ممیز شناور محاسبه می‌کند.</p>
+<p>پارامترهای نوع جنریکِ تعریف ساختار و امضای متد الزاماً یکی نیستند. قطعه‌کد ۱۰-۱۱ برای روشن شدن تفاوت، <code>X1</code> و <code>Y1</code> را برای ساختار <code>Point</code> و <code>X2</code> و <code>Y2</code> را در امضای متد <code>mixup</code> به کار می‌برد. این متد نمونهٔ تازه‌ای از <code>Point</code> می‌سازد که <code>x</code> آن را از نقطهٔ <code>self</code> با نوع <code>X1</code> و <code>y</code> آن را از نقطهٔ ورودی با نوع <code>Y2</code> می‌گیرد.</p>
 <figure class="listing" id="listing-10-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Point&lt;X1, Y1&gt; {
@@ -454,21 +418,22 @@ fn main() {
 
     println!("p3.x = {}, p3.y = {}", p3.x, p3.y);
 }</code></pre></pre>
-<figcaption><a href="#listing-10-11">Listing 10-11</a>: یک متد که از نوع‌های جنریک متفاوت از تعریف ساختار خود استفاده می‌کند</figcaption>
+<figcaption><a href="#listing-10-11">Listing 10-11</a>: متدی با پارامترهای نوع جنریک جداگانه از پارامترهای ساختار</figcaption>
 </figure>
-<p>در تابع <code>main</code>، یک <code>Point</code> تعریف کرده‌ایم که <code>x</code> آن یک <code>i32</code> (با مقدار <code>5</code>) و <code>y</code> آن یک <code>f64</code> (با مقدار <code>10.4</code>) است. متغیر <code>p2</code> یک ساختار <code>Point</code> است که <code>x</code> آن یک قطعه رشته (با مقدار <code>"Hello"</code>) و <code>y</code> آن یک <code>char</code> (با مقدار <code>c</code>) است. فراخوانی <code>mixup</code> روی <code>p1</code> با آرگومان <code>p2</code> به ما <code>p3</code> را می‌دهد، که <code>x</code> آن یک <code>i32</code> خواهد بود زیرا <code>x</code> از <code>p1</code> آمده است. متغیر <code>p3</code> یک <code>char</code> برای <code>y</code> خواهد داشت زیرا <code>y</code> از <code>p2</code> آمده است. فراخوانی ماکرو <code>println!</code> مقدار <code>p3.x = 5, p3.y = c</code> را چاپ می‌کند.</p>
-<p>هدف این مثال این است که وضعیتی را نشان دهد که در آن برخی پارامترهای جنریک با <code>impl</code> اعلام می‌شوند و برخی دیگر با تعریف متد اعلام می‌شوند. در اینجا، پارامترهای جنریک <code>X1</code> و <code>Y1</code> بعد از <code>impl</code> اعلام شده‌اند زیرا با تعریف ساختار همراه هستند. پارامترهای جنریک <code>X2</code> و <code>Y2</code> بعد از <code>fn mixup</code> اعلام شده‌اند زیرا فقط به متد مربوط هستند.</p>
-<h3 id="عملکرد-کدی-که-از-جنریکها-استفاده-میکند"><a class="header" href="#عملکرد-کدی-که-از-جنریکها-استفاده-میکند">عملکرد کدی که از جنریک‌ها استفاده می‌کند</a></h3>
-<p>ممکن است این سوال برای شما پیش بیاید که آیا هنگام استفاده از پارامترهای نوع جنریک، هزینه‌ای در زمان اجرا وجود دارد یا خیر. خبر خوب این است که استفاده از انواع جنریک برنامه شما را کندتر از حالتی که از انواع مشخص استفاده می‌کردید، نمی‌کند.</p>
-<p>Rust این کار را با انجام فرآیندی به نام <em>تک‌ریخت‌سازی</em> (monomorphization) روی کدی که از جنریک‌ها استفاده می‌کند در زمان کامپایل انجام می‌دهد. <em>تک‌ریخت‌سازی</em> فرآیند تبدیل کد جنریک به کد مشخص است با پر کردن انواع مشخصی که هنگام کامپایل استفاده می‌شوند. در این فرآیند، کامپایلر برعکس مراحلی که برای ایجاد تابع جنریک در لیست ۱۰-۵ استفاده کردیم را انجام می‌دهد: کامپایلر به تمام جاهایی که کد جنریک فراخوانی شده نگاه می‌کند و کدی را برای انواع مشخصی که کد جنریک با آن‌ها فراخوانی شده ایجاد می‌کند.</p>
-<p>بیایید ببینیم این کار چگونه انجام می‌شود با استفاده از شمارش جنریک <code>Option&lt;T&gt;</code> در کتابخانه استاندارد:</p>
+<p>در <code>main</code> نمونهٔ <code>p1</code> از <code>Point</code> را با <code>x</code> از نوع <code>i32</code> و مقدار <code>5</code> و <code>y</code> از نوع <code>f64</code> و مقدار <code>10.4</code> ساخته‌ایم. در نمونهٔ <code>p2</code>، فیلد <code>x</code> یک برش رشته‌ای با مقدار <code>"Hello"</code> و فیلد <code>y</code> از نوع <code>char</code> با مقدار <code>'c'</code> است. فراخوانی <code>mixup</code> روی <code>p1</code> با آرگومان <code>p2</code>، نمونهٔ <code>p3</code> را می‌سازد که <code>x</code> آن از <code>p1</code> و از نوع <code>i32</code> و <code>y</code> آن از <code>p2</code> و از نوع <code>char</code> است. ماکروی <code>println!</code> خروجی <code>p3.x = 5, p3.y = c</code> را چاپ می‌کند.</p>
+<p>این مثال نشان می‌دهد که می‌توان برخی پارامترهای جنریک را در بلوک <code>impl</code> و برخی را در تعریف خود متد اعلان کرد. <code>X1</code> و <code>Y1</code> پس از <code>impl</code> می‌آیند، چون به نوع ساختار مربوط‌اند. <code>X2</code> و <code>Y2</code> پس از <code>fn mixup</code> می‌آیند، چون فقط به متد مربوط‌اند.</p>
+<p><a id="performance-of-code-using-generics"></a></p>
+<h3 id="کارایی-کد-جنریک"><a class="header" href="#کارایی-کد-جنریک">کارایی کد جنریک</a></h3>
+<p>آیا استفاده از پارامترهای نوع جنریک در زمان اجرا هزینه دارد؟ استفاده از انواع جنریک برنامه را در مقایسه با نوشتن همان برنامه با انواع مشخص کندتر نمی‌کند.</p>
+<p>راست این کار را با <em>تک‌ریخت‌سازی</em> (monomorphization) کد جنریک در زمان کامپایل انجام می‌دهد. تک‌ریخت‌سازی فرایندی است که در آن کامپایلر با جای‌گذاری انواع مشخصِ مورد استفاده، کد جنریک را به کد ویژهٔ آن انواع تبدیل می‌کند. کامپایلر در واقع عکس کاری را انجام می‌دهد که در قطعه‌کد ۱۰-۵ برای ساخت تابع جنریک انجام دادیم. محل‌های استفاده از کد جنریک را بررسی می‌کند و برای انواع مشخصی که کد با آن‌ها به کار رفته است، کد تولید می‌کند.</p>
+<p>این فرایند را با نوع شمارشی جنریک <code>Option&lt;T&gt;</code> در کتابخانهٔ استاندارد بررسی کنیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let integer = Some(5);
 let float = Some(5.0);
 <span class="boring">}</span></code></pre></pre>
-<p>وقتی Rust این کد را کامپایل می‌کند، فرآیند تک‌ریخت‌سازی را انجام می‌دهد. در طول این فرآیند، کامپایلر مقادیر استفاده شده در نمونه‌های <code>Option&lt;T&gt;</code> را می‌خواند و دو نوع <code>Option&lt;T&gt;</code> را شناسایی می‌کند: یکی <code>i32</code> و دیگری <code>f64</code>. به این ترتیب، تعریف جنریک <code>Option&lt;T&gt;</code> را به دو تعریف ویژه برای <code>i32</code> و <code>f64</code> گسترش می‌دهد و بنابراین تعریف جنریک را با تعریف‌های مشخص جایگزین می‌کند.</p>
-<p>نسخه تک‌ریخت‌سازی شده کد شبیه به چیزی به نظر می‌رسد (کامپایلر از نام‌های متفاوتی استفاده می‌کند، اما برای توضیح از این نام‌ها استفاده کرده‌ایم):</p>
+<p>هنگام کامپایل، راست کد را تک‌ریخت‌سازی می‌کند. کامپایلر انواع مقادیری را که در نمونه‌های <code>Option&lt;T&gt;</code> استفاده شده‌اند تشخیص می‌دهد. در اینجا دو نوع داریم، <code>Option&lt;i32&gt;</code> و <code>Option&lt;f64&gt;</code>. بنابراین از تعریف جنریک <code>Option&lt;T&gt;</code> دو تعریف ویژهٔ <code>i32</code> و <code>f64</code> می‌سازد.</p>
+<p>نسخهٔ تک‌ریخت‌سازی‌شدهٔ کد شبیه نمونهٔ زیر است. کامپایلر از نام‌های دیگری استفاده می‌کند و این نام‌ها فقط برای توضیح فرایند هستند.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">enum Option_i32 {
@@ -486,7 +451,7 @@ fn main() {
     let float = Option_f64::Some(5.0);
 }</code></pre></pre>
 </figure>
-<p>شمارش جنریک <code>Option&lt;T&gt;</code> با تعریف‌های مشخص ایجاد شده توسط کامپایلر جایگزین شده است. از آنجا که Rust کد جنریک را به کدی که نوع را در هر نمونه مشخص می‌کند کامپایل می‌کند، هیچ هزینه‌ای در زمان اجرا برای استفاده از جنریک‌ها پرداخت نمی‌کنیم. وقتی کد اجرا می‌شود، دقیقاً همان‌طور عمل می‌کند که اگر هر تعریف را به صورت دستی تکرار کرده بودیم. فرآیند تک‌ریخت‌سازی جنریک‌های Rust را در زمان اجرا بسیار کارآمد می‌کند.</p>
+<p>کامپایلر تعریف جنریک <code>Option&lt;T&gt;</code> را با تعریف‌های ویژه‌ای که ساخته است جایگزین می‌کند. چون راست در زمان کامپایل نوع هر مورد را مشخص می‌کند، استفاده از جنریک‌ها هزینه‌ای در زمان اجرا ندارد. کد همان کارایی را دارد که اگر هر تعریف را دستی تکرار می‌کردیم به دست می‌آمد. تک‌ریخت‌سازی سازوکاری است که جنریک‌ها را در زمان اجرا کارآمد می‌کند.</p>
 
                     </main>
 
@@ -517,22 +482,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -551,7 +500,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,20 +160,20 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="یک-پروژه-ورودیخروجی-ساخت-یک-برنامه-خط-فرمان"><a class="header" href="#یک-پروژه-ورودیخروجی-ساخت-یک-برنامه-خط-فرمان">یک پروژه ورودی/خروجی: ساخت یک برنامه خط فرمان</a></h1>
-<p>این فصل مروری بر بسیاری از مهارت‌هایی است که تا کنون آموخته‌اید و همچنین بررسی چند ویژگی دیگر از کتابخانه استاندارد. ما یک ابزار خط فرمان خواهیم ساخت که با ورودی/خروجی فایل و خط فرمان تعامل می‌کند تا برخی از مفاهیم Rust را که اکنون در اختیار دارید تمرین کنیم.</p>
-<p>سرعت، ایمنی، خروجی تک‌باینری و پشتیبانی چند‌پلتفرمی Rust، آن را به زبانی ایده‌آل برای ایجاد ابزارهای خط فرمان تبدیل می‌کند. بنابراین برای پروژه خود، نسخه‌ای از ابزار جستجوی خط فرمان کلاسیک <code>grep</code> (<strong>g</strong>lobally search a <strong>r</strong>egular <strong>e</strong>xpression and <strong>p</strong>rint) را خواهیم ساخت. در ساده‌ترین حالت، <code>grep</code> یک فایل مشخص را برای یک رشته مشخص جستجو می‌کند. برای انجام این کار، <code>grep</code> به عنوان آرگومان‌های خود مسیر فایل و یک رشته را دریافت می‌کند. سپس فایل را می‌خواند، خطوطی که شامل آرگومان رشته هستند را پیدا می‌کند و آن خطوط را چاپ می‌کند.</p>
-<p>در طول مسیر، نشان خواهیم داد که چگونه ابزار خط فرمان ما از ویژگی‌های ترمینال استفاده کند که بسیاری از ابزارهای خط فرمان دیگر از آن‌ها استفاده می‌کنند. مقدار یک متغیر محیطی را برای اجازه به کاربر برای پیکربندی رفتار ابزار خود می‌خوانیم. همچنین پیام‌های خطا را به جریان کنسول خطای استاندارد (<code>stderr</code>) به جای خروجی استاندارد (<code>stdout</code>) چاپ می‌کنیم تا مثلاً کاربر بتواند خروجی موفقیت‌آمیز را به یک فایل هدایت کند در حالی که هنوز پیام‌های خطا را روی صفحه مشاهده می‌کند.</p>
-<p>یکی از اعضای جامعه Rust، Andrew Gallant، نسخه‌ای کامل، بسیار سریع از <code>grep</code> به نام <code>ripgrep</code> ایجاد کرده است. در مقایسه، نسخه ما نسبتاً ساده خواهد بود، اما این فصل به شما برخی از دانش‌های پایه‌ای که برای درک پروژه‌های واقعی مانند <code>ripgrep</code> نیاز دارید را خواهد داد.</p>
-<p>پروژه <code>grep</code> ما ترکیبی از تعدادی مفاهیمی است که تاکنون آموخته‌اید:</p>
+                        <h1 id="پروژهٔ-ورودی-و-خروجی-ساخت-برنامهٔ-خط-فرمان"><a class="header" href="#پروژهٔ-ورودی-و-خروجی-ساخت-برنامهٔ-خط-فرمان">پروژهٔ ورودی و خروجی: ساخت برنامهٔ خط فرمان</a></h1>
+<p>در این فصل بسیاری از مهارت‌هایی را که تاکنون آموخته‌اید مرور می‌کنیم و با چند قابلیت دیگر کتابخانهٔ استاندارد آشنا می‌شویم. برای تمرین مفاهیم راست، ابزاری برای خط فرمان می‌سازیم که با ورودی و خروجی فایل و خط فرمان سروکار دارد.</p>
+<p>سرعت، ایمنی، امکان تولید یک فایل اجرایی و پشتیبانی از سکوهای مختلف، راست را به زبانی مناسب برای ساخت ابزارهای خط فرمان تبدیل می‌کنند. در این پروژه، نسخه‌ای از ابزار قدیمی جست‌وجوی خط فرمان <code>grep</code> می‌سازیم. نام آن از عبارت <strong>g</strong>lobally search a <strong>r</strong>egular <strong>e</strong>xpression and <strong>p</strong>rint می‌آید. در ساده‌ترین کاربرد، <code>grep</code> مسیر فایل و رشتهٔ جست‌وجو را به‌عنوان آرگومان می‌گیرد، فایل را می‌خواند و سطرهایی را که آن رشته را در خود دارند چاپ می‌کند.</p>
+<p>در طول پروژه می‌بینیم چگونه ابزارمان از قابلیت‌های پایانه که در ابزارهای خط فرمان رایج‌اند استفاده می‌کند. مقدار یک متغیر محیطی را می‌خوانیم تا کاربر بتواند رفتار ابزار را پیکربندی کند. همچنین پیام‌های خطا را در جریان خطای استاندارد (<code>stderr</code>) چاپ می‌کنیم و نتیجهٔ عادی را در خروجی استاندارد (<code>stdout</code>) می‌نویسیم. به این ترتیب، کاربر می‌تواند نتیجهٔ جست‌وجو را به فایل هدایت کند و همچنان پیام‌های خطا را روی صفحه ببیند.</p>
+<p>اندرو گلنت (Andrew Gallant)، یکی از اعضای جامعهٔ راست، ابزار کامل و بسیار سریعی به نام <code>ripgrep</code> ساخته است. نسخهٔ ما ساده‌تر خواهد بود، اما این فصل بخشی از دانش پایهٔ لازم برای درک پروژه‌ای واقعی مانند <code>ripgrep</code> را در اختیارتان می‌گذارد.</p>
+<p>در پروژهٔ <code>grep</code> چند مفهوم را که تاکنون آموخته‌اید با هم به کار می‌بریم:</p>
 <ul>
-<li>سازماندهی کد (<a href="ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">فصل ۷</a><!-- ignore -->)</li>
+<li>سازمان‌دهی کد (<a href="ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">فصل ۷</a><!-- ignore -->)</li>
 <li>استفاده از بردارها و رشته‌ها (<a href="ch08-00-common-collections.html">فصل ۸</a><!-- ignore -->)</li>
 <li>مدیریت خطاها (<a href="ch09-00-error-handling.html">فصل ۹</a><!-- ignore -->)</li>
-<li>استفاده از صفات و طول عمرها در موارد مناسب (<a href="ch10-00-generics.html">فصل ۱۰</a><!-- ignore -->)</li>
-<li>نوشتن تست‌ها (<a href="ch11-00-testing.html">فصل ۱۱</a><!-- ignore -->)</li>
+<li>استفاده از صفت‌ها و طول عمرها در جای مناسب (<a href="ch10-00-generics.html">فصل ۱۰</a><!-- ignore -->)</li>
+<li>نوشتن آزمون‌ها (<a href="ch11-00-testing.html">فصل ۱۱</a><!-- ignore -->)</li>
 </ul>
-<p>همچنین به طور مختصر به معرفی closures، iterators، و trait objects می‌پردازیم که به طور کامل در <a href="ch13-00-functional-features.html">فصل ۱۳</a><!-- ignore --> و <a href="ch18-00-oop.html">فصل ۱۸</a><!-- ignore --> پوشش داده خواهند شد.</p>
+<p>همچنین آشنایی کوتاهی با بستارها، پیمایشگرها و اشیای صفت خواهیم داشت که در <a href="ch13-00-functional-features.html">فصل ۱۳</a><!-- ignore --> و <a href="ch18-00-oop.html">فصل ۱۸</a><!-- ignore --> به‌تفصیل بررسی می‌شوند.</p>
 
                     </main>
 
@@ -227,22 +204,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -261,7 +222,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

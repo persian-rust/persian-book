@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,67 +160,40 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="refcellt-و-الگوی-تغییرپذیری-داخلی"><a class="header" href="#refcellt-و-الگوی-تغییرپذیری-داخلی"><code>RefCell&lt;T&gt;</code> و الگوی تغییرپذیری داخلی</a></h2>
-<p><em>تغییرپذیری داخلی</em> یک الگوی طراحی در راست است که به شما اجازه می‌دهد داده‌ها را حتی زمانی که
-ارجاع‌های غیرقابل‌تغییر به آن داده‌ها وجود دارد، تغییر دهید؛ معمولاً این عمل توسط قوانین وام‌دهی
-(‌borrowing rules) ممنوع است. برای تغییر داده‌ها، این الگو از کد <code>unsafe</code> درون یک ساختار داده
-برای تغییر قوانین معمول راست که کنترل تغییرپذیری و وام‌دهی را بر عهده دارند، استفاده می‌کند. کد
-<code>unsafe</code> به کامپایلر نشان می‌دهد که ما قوانین را به صورت دستی بررسی می‌کنیم و دیگر به کامپایلر
-اعتماد نداریم که این کار را برای ما انجام دهد؛ ما در فصل 20 بیشتر درباره کد <code>unsafe</code> صحبت خواهیم کرد.</p>
-<p>ما می‌توانیم از انواعی که از الگوی تغییرپذیری داخلی استفاده می‌کنند تنها در صورتی استفاده کنیم که
-بتوانیم اطمینان حاصل کنیم که قوانین وام‌دهی در زمان اجرا رعایت خواهند شد، حتی اگر کامپایلر نتواند
-این را تضمین کند. کد <code>unsafe</code> مرتبط سپس در یک API ایمن پیچیده شده و نوع بیرونی همچنان
-غیرقابل‌تغییر باقی می‌ماند.</p>
-<p>بیایید این مفهوم را با بررسی نوع <code>RefCell&lt;T&gt;</code> که از الگوی تغییرپذیری داخلی پیروی می‌کند،
-بیشتر بررسی کنیم.</p>
-<h3 id="اجرای-قوانین-وامدهی-در-زمان-اجرا-با-refcellt"><a class="header" href="#اجرای-قوانین-وامدهی-در-زمان-اجرا-با-refcellt">اجرای قوانین وام‌دهی در زمان اجرا با <code>RefCell&lt;T&gt;</code></a></h3>
-<p>بر خلاف <code>Rc&lt;T&gt;</code>، نوع <code>RefCell&lt;T&gt;</code> نشان‌دهنده‌ی مالکیت یکتا (single ownership) بر داده‌ای است که در خود نگه می‌دارد. پس چه چیزی <code>RefCell&lt;T&gt;</code> را از نوعی مانند <code>Box&lt;T&gt;</code> متمایز می‌کند؟ قوانین قرض‌گیری (borrowing) را که در فصل ۴ یاد گرفتید به‌خاطر بیاورید:</p>
+                        <p><a id="refcellt-and-the-interior-mutability-pattern"></a></p>
+<h2 id="refcellt-و-الگوی-تغییرپذیری-درونی"><a class="header" href="#refcellt-و-الگوی-تغییرپذیری-درونی"><code>RefCell&lt;T&gt;</code> و الگوی تغییرپذیری درونی</a></h2>
+<p><em>تغییرپذیری درونی</em> (interior mutability) الگویی در راست است که اجازه می‌دهد داده را حتی از راه مرجعی تغییرناپذیر تغییر دهیم. قواعد معمول قرض‌گیری چنین کاری را مجاز نمی‌دانند. این الگو برای تغییر داده از کد <code>unsafe</code> درون ساختار داده استفاده می‌کند. با <code>unsafe</code> به کامپایلر اعلام می‌کنیم که مسئولیت بررسی شرط‌های ایمنیِ این عملیات را خودمان بر عهده می‌گیریم. در فصل ۲۰ کد ناایمن را مفصل‌تر بررسی می‌کنیم.</p>
+<p>برای استفاده از این الگو باید مطمئن باشیم قواعد قرض‌گیری در زمان اجرا رعایت می‌شوند، حتی اگر کامپایلر نتواند رعایت آن‌ها را تضمین کند. کد <code>unsafe</code> پشت یک API ایمن قرار می‌گیرد و مقدار بیرونی همچنان از راه مرجع تغییرناپذیر در دسترس است.</p>
+<p>این الگو را با نوع <code>RefCell&lt;T&gt;</code> بررسی می‌کنیم.</p>
+<p><a id="enforcing-borrowing-rules-at-runtime-with-refcellt"></a>
+<a id="enforcing-borrowing-rules-at-runtime"></a></p>
+<h3 id="اعمال-قواعد-قرضگیری-در-زمان-اجرا"><a class="header" href="#اعمال-قواعد-قرضگیری-در-زمان-اجرا">اعمال قواعد قرض‌گیری در زمان اجرا</a></h3>
+<p>برخلاف <code>Rc&lt;T&gt;</code>، هر <code>RefCell&lt;T&gt;</code> به‌تنهایی مالک دادهٔ درون خود است. پس تفاوتش با نوعی مانند <code>Box&lt;T&gt;</code> چیست؟ قواعد قرض‌گیری فصل ۴ را به یاد بیاورید:</p>
 <ul>
-<li>در هر لحظه فقط می‌توانید <em>یا</em> یک رفرنس قابل‌تغییر داشته باشید <em>یا</em> هر تعداد رفرنس تغییرناپذیر (اما نه هر دو همزمان).</li>
-<li>رفرنس‌ها باید همواره معتبر باشند.</li>
+<li>در هر لحظه می‌توان یک مرجع تغییرپذیر یا هر تعداد مرجع تغییرناپذیر داشت. این دو حالت نمی‌توانند هم‌زمان برقرار باشند.</li>
+<li>مرجع‌ها باید همواره معتبر باشند.</li>
 </ul>
-<p>با استفاده از ارجاع‌ها و <code>Box&lt;T&gt;</code>، ثابت‌های قوانین وام‌دهی در زمان کامپایل اعمال می‌شوند.
-اما با <code>RefCell&lt;T&gt;</code>، این ثابت‌ها در <em>زمان اجرا</em> اعمال می‌شوند. با ارجاع‌ها، اگر این قوانین
-را بشکنید، یک خطای کامپایل دریافت خواهید کرد. اما با <code>RefCell&lt;T&gt;</code>، اگر این قوانین را بشکنید،
-برنامه شما دچار وحشت (panic) می‌شود و متوقف می‌شود.</p>
-<p>مزیت بررسی قوانین وام‌دهی در زمان کامپایل این است که خطاها زودتر در فرایند توسعه شناسایی
-می‌شوند، و هیچ تأثیری بر عملکرد زمان اجرا وجود ندارد زیرا تمام تحلیل‌ها پیشاپیش انجام شده‌اند.
-به همین دلایل، بررسی قوانین وام‌دهی در زمان کامپایل بهترین انتخاب در اکثر موارد است، که به
-همین دلیل این روش پیش‌فرض راست است.</p>
-<p>مزیت بررسی قوانین وام‌دهی در زمان اجرا این است که سناریوهایی که ایمن از نظر حافظه هستند
-اجازه می‌یابند، در حالی که ممکن است توسط بررسی‌های زمان کامپایل مجاز نباشند. تحلیل
-ایستا (static analysis)، مانند کامپایلر راست، به‌طور ذاتی محافظه‌کارانه است. برخی
-خصوصیات کد غیرممکن است که با تحلیل کد شناسایی شوند: معروف‌ترین مثال، مشکل توقف
-(Halting Problem) است که فراتر از محدوده این کتاب است اما موضوع جالبی برای تحقیق
-می‌باشد.</p>
-<p>از آن‌جا که برخی تحلیل‌ها غیرممکن هستند، اگر کامپایلر Rust نتواند مطمئن شود که کد با قوانین مالکیت سازگار است، ممکن است یک برنامه‌ی درست را رد کند؛ به این ترتیب، کامپایلر محافظه‌کارانه عمل می‌کند. اگر Rust یک برنامه‌ی نادرست را بپذیرد، کاربران دیگر نمی‌توانند به تضمین‌هایی که Rust ارائه می‌دهد اعتماد کنند. اما اگر Rust یک برنامه‌ی درست را رد کند، نهایتاً برنامه‌نویس دچار زحمت می‌شود، اما اتفاق فاجعه‌باری رخ نخواهد داد. نوع <code>RefCell&lt;T&gt;</code> زمانی مفید است که شما اطمینان دارید کدتان از قوانین قرض‌گیری پیروی می‌کند، اما کامپایلر قادر به درک و تضمین این موضوع نیست.</p>
-<p>مشابه <code>Rc&lt;T&gt;</code>، <code>RefCell&lt;T&gt;</code> تنها برای استفاده در سناریوهای تک‌ریسمانی (single-threaded)
-است و اگر بخواهید آن را در یک بافت چندریسمانی (multithreaded) استفاده کنید، یک خطای زمان
-کامپایل به شما خواهد داد. ما در فصل 16 درباره نحوه دریافت عملکرد <code>RefCell&lt;T&gt;</code> در یک برنامه
-چندریسمانی صحبت خواهیم کرد.</p>
-<p>در اینجا مروری بر دلایلی برای انتخاب <code>Box&lt;T&gt;</code>، <code>Rc&lt;T&gt;</code> یا <code>RefCell&lt;T&gt;</code> آمده است:</p>
+<p>برای مرجع‌های معمولی و <code>Box&lt;T&gt;</code>، کامپایلر رعایت قواعد قرض‌گیری را در زمان کامپایل بررسی می‌کند. <code>RefCell&lt;T&gt;</code> ناسازگاری قرض‌گیری‌ها را در <em>زمان اجرا</em> بررسی می‌کند. نقض قواعد برای مرجع‌های معمولی خطای کامپایل می‌دهد. اگر قرض‌گیری از <code>RefCell&lt;T&gt;</code> با قرض‌گیریِ فعال دیگری ناسازگار باشد، <code>borrow</code> یا <code>borrow_mut</code> پنیک می‌کند و اگر پنیک مهار نشود، اجرای برنامه می‌تواند پایان یابد.</p>
+<p>بررسی در زمان کامپایل خطاها را زودتر در فرایند توسعه آشکار می‌کند. چون تحلیل پیش از اجرا انجام می‌شود، خود این بررسی هزینه‌ای در زمان اجرا ندارد. به همین دلیل، این شیوه در بیشتر موارد انتخاب بهتری است و راست آن را به‌طور پیش‌فرض به کار می‌گیرد.</p>
+<p>بررسی در زمان اجرا برخی حالت‌های ایمن از نظر حافظه را ممکن می‌کند که بررسی زمان کامپایل نمی‌تواند بپذیرد. تحلیل ایستا، از جمله تحلیل کامپایلر راست، ناگزیر محافظه‌کارانه است. بعضی ویژگی‌های برنامه را نمی‌توان با تحلیل کد تشخیص داد. مشهورترین نمونه <em>مسئلهٔ توقف</em> (Halting Problem) است که از موضوع این کتاب بیرون است و می‌توانید جداگانه درباره‌اش مطالعه کنید.</p>
+<p>وقتی کامپایلر نتواند مطمئن شود برنامه قواعد مالکیت را رعایت می‌کند، ممکن است برنامه‌ای درست را رد کند. اگر راست برنامه‌ای نادرست را می‌پذیرفت، کاربران دیگر نمی‌توانستند به تضمین‌هایش اعتماد کنند. رد کردن برنامهٔ درست برای برنامه‌نویس دردسر ایجاد می‌کند، اما تضمین‌های ایمنی را از بین نمی‌برد. <code>RefCell&lt;T&gt;</code> زمانی مفید است که می‌دانید کدتان قواعد قرض‌گیری را رعایت می‌کند، اما کامپایلر نمی‌تواند آن را ثابت کند.</p>
+<p>مانند <code>Rc&lt;T&gt;</code>، از <code>RefCell&lt;T&gt;</code> برای اشتراک‌گذاری هم‌زمان داده میان ریسه‌ها استفاده نمی‌کنیم. تلاش برای چنین اشتراکی خطای کامپایل می‌دهد. در فصل ۱۶ می‌بینیم چگونه می‌توان رفتاری مشابه را در برنامه‌ای چندریسه‌ای به دست آورد.</p>
+<p>تفاوت‌های اصلی <code>Box&lt;T&gt;</code>، <code>Rc&lt;T&gt;</code> و <code>RefCell&lt;T&gt;</code> چنین‌اند:</p>
 <ul>
-<li><code>Rc&lt;T&gt;</code> امکان چندین مالک برای یک داده را فراهم می‌کند؛ در حالی که <code>Box&lt;T&gt;</code> و
-<code>RefCell&lt;T&gt;</code> تنها یک مالک دارند.</li>
-<li><code>Box&lt;T&gt;</code> اجازه می‌دهد که وام‌دهی‌های غیرقابل‌تغییر یا قابل‌تغییر در زمان کامپایل
-بررسی شوند؛ <code>Rc&lt;T&gt;</code> تنها وام‌دهی‌های غیرقابل‌تغییر را در زمان کامپایل بررسی
-می‌کند؛ <code>RefCell&lt;T&gt;</code> اجازه می‌دهد که وام‌دهی‌های غیرقابل‌تغییر یا قابل‌تغییر در
-زمان اجرا بررسی شوند.</li>
-<li>از آنجا که <code>RefCell&lt;T&gt;</code> اجازه می‌دهد وام‌دهی‌های قابل‌تغییر در زمان اجرا بررسی شوند،
-شما می‌توانید مقدار درون <code>RefCell&lt;T&gt;</code> را حتی زمانی که خود <code>RefCell&lt;T&gt;</code> غیرقابل‌تغییر
-است، تغییر دهید.</li>
+<li><code>Rc&lt;T&gt;</code> اجازه می‌دهد چند اشاره‌گر مالک یک داده باشند. <code>Box&lt;T&gt;</code> و <code>RefCell&lt;T&gt;</code> هر یک به‌تنهایی مالک دادهٔ درونی خود هستند.</li>
+<li>برای <code>Box&lt;T&gt;</code>، قرض‌گیری تغییرناپذیر و تغییرپذیر در زمان کامپایل بررسی می‌شود. با <code>Rc&lt;T&gt;</code> هنگام مالکیت مشترک فقط دسترسی تغییرناپذیر داریم و قواعد آن در زمان کامپایل بررسی می‌شوند. <code>RefCell&lt;T&gt;</code> هر دو نوع قرض‌گیری را با بررسی در زمان اجرا فراهم می‌کند.</li>
+<li>چون <code>RefCell&lt;T&gt;</code> قرض‌گیری تغییرپذیر را در زمان اجرا بررسی می‌کند، می‌توان مقدار درون آن را حتی از راه مرجعی تغییرناپذیر به خود <code>RefCell&lt;T&gt;</code> تغییر داد.</li>
 </ul>
-<p>تغییر مقدار درون یک مقدار غیرقابل‌تغییر همان الگوی <em>تغییرپذیری داخلی</em> است. بیایید به
-یک موقعیت که در آن تغییرپذیری داخلی مفید است نگاهی بیندازیم و بررسی کنیم چگونه این
-امر ممکن است.</p>
-<h3 id="تغییرپذیری-داخلی-وامدهی-قابلتغییر-به-یک-مقدار-غیرقابلتغییر"><a class="header" href="#تغییرپذیری-داخلی-وامدهی-قابلتغییر-به-یک-مقدار-غیرقابلتغییر">تغییرپذیری داخلی: وام‌دهی قابل‌تغییر به یک مقدار غیرقابل‌تغییر</a></h3>
-<p>یکی از پیامدهای قوانین وام‌دهی این است که وقتی شما یک مقدار غیرقابل‌تغییر دارید،
-نمی‌توانید آن را به صورت قابل‌تغییر وام دهید. برای مثال، این کد کامپایل نخواهد شد:</p>
+<p>تغییر مقدار درون یک مقدار بیرونیِ تغییرناپذیر همان الگوی تغییرپذیری درونی است. اکنون کاربردی از این الگو را می‌بینیم و بررسی می‌کنیم چگونه کار می‌کند.</p>
+<p><a id="interior-mutability-a-mutable-borrow-to-an-immutable-value"></a>
+<a id="using-interior-mutability"></a></p>
+<h3 id="استفاده-از-تغییرپذیری-درونی"><a class="header" href="#استفاده-از-تغییرپذیری-درونی">استفاده از تغییرپذیری درونی</a></h3>
+<p>طبق قواعد قرض‌گیری، نمی‌توان مقدار تغییرناپذیر را به‌شکل تغییرپذیر قرض گرفت. این کد کامپایل نمی‌شود:</p>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
     let x = 5;
     let y = &amp;mut x;
 }</code></pre>
-<p>اگر سعی کنید این کد را کامپایل کنید، خطای زیر را دریافت خواهید کرد:</p>
+<p>کامپایلر این خطا را گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling borrowing v0.1.0 (file:///projects/borrowing)
 error[E0596]: cannot borrow `x` as mutable, as it is not declared as mutable
@@ -260,26 +210,15 @@ help: consider changing this to be mutable
 For more information about this error, try `rustc --explain E0596`.
 error: could not compile `borrowing` (bin "borrowing") due to 1 previous error
 </code></pre>
-<p>با این حال، موقعیت‌هایی وجود دارند که در آن‌ها مفید است یک مقدار بتواند خود را در
-متدهایش تغییر دهد اما برای کد دیگر غیرقابل‌تغییر به نظر برسد. کدی که خارج از متدهای
-مقدار قرار دارد نمی‌تواند مقدار را تغییر دهد. استفاده از <code>RefCell&lt;T&gt;</code> یکی از
-راه‌هایی است که می‌توانید قابلیت تغییرپذیری داخلی را به دست آورید، اما <code>RefCell&lt;T&gt;</code>
-به طور کامل قوانین وام‌دهی را دور نمی‌زند: کنترل‌کننده وام‌دهی در کامپایلر این
-تغییرپذیری داخلی را مجاز می‌کند و قوانین وام‌دهی در عوض در زمان اجرا بررسی می‌شوند.
-اگر این قوانین را نقض کنید، به جای خطای کامپایل، یک <code>panic!</code> دریافت خواهید کرد.</p>
-<p>بیایید با یک مثال عملی کار کنیم که در آن از <code>RefCell&lt;T&gt;</code> برای تغییر مقدار غیرقابل‌تغییر
-استفاده کنیم و ببینیم چرا این کار مفید است.</p>
-<h4 id="یک-کاربرد-برای-تغییرپذیری-داخلی-mock-objects"><a class="header" href="#یک-کاربرد-برای-تغییرپذیری-داخلی-mock-objects">یک کاربرد برای تغییرپذیری داخلی: Mock Objects</a></h4>
-<p>گاهی اوقات در زمان تست، یک برنامه‌نویس نوعی را به‌جای نوعی دیگر استفاده می‌کند تا بتواند رفتار خاصی را مشاهده کرده و بررسی کند که آن رفتار به‌درستی پیاده‌سازی شده است. این نوع جایگزین را <em>test double</em> می‌نامند. می‌توانید آن را مشابه <em>بدل‌کار</em> در صنعت فیلم‌سازی در نظر بگیرید، جایی که فردی به‌جای بازیگر اصلی برای اجرای یک صحنه‌ی دشوار وارد عمل می‌شود. Test doubleها به‌عنوان جایگزین نوع‌های دیگر هنگام اجرای تست‌ها عمل می‌کنند. _Mock object_ها نوع خاصی از test doubleها هستند که اتفاقات رخ‌داده در طول تست را ثبت می‌کنند تا بتوانید بررسی کنید که اقدامات موردنظر به‌درستی انجام شده‌اند.</p>
-<p>راست اشیاء را به همان شکلی که زبان‌های دیگر دارند، ندارد و قابلیت‌های اشیاء Mock
-را نیز در کتابخانه استاندارد، مانند برخی زبان‌های دیگر، ارائه نمی‌دهد. با این حال،
-شما می‌توانید یک ساختار (struct) ایجاد کنید که همان مقاصد اشیاء Mock را فراهم کند.</p>
-<p>در اینجا سناریویی که قصد تست آن را داریم آورده شده است: ما یک کتابخانه ایجاد
-خواهیم کرد که یک مقدار را نسبت به یک مقدار حداکثری ردیابی می‌کند و بر اساس
-نزدیکی مقدار فعلی به مقدار حداکثری پیام‌هایی ارسال می‌کند. به عنوان مثال، این
-کتابخانه می‌تواند برای پیگیری سهمیه تعداد درخواست‌های API که یک کاربر مجاز است
-انجام دهد، استفاده شود.</p>
-<p>کتابخانه‌ی ما تنها وظیفه‌ی پیگیری میزان نزدیکی یک مقدار به مقدار حداکثری و تعیین این‌که در چه زمان‌هایی چه پیام‌هایی باید نمایش داده شوند را بر عهده دارد. برنامه‌هایی که از کتابخانه‌ی ما استفاده می‌کنند، باید مکانیزم ارسال پیام را فراهم کنند: این برنامه می‌تواند پیام را درون رابط کاربری نمایش دهد، یک ایمیل ارسال کند، پیامک بفرستد، یا کار دیگری انجام دهد. کتابخانه نیازی به دانستن جزئیات این فرآیند ندارد. تنها چیزی که نیاز دارد، یک چیزی است که <code>trait</code>ای که ما تعریف خواهیم کرد به‌نام <code>Messenger</code> را پیاده‌سازی کند. لیستینگ 15-20 کد کتابخانه را نشان می‌دهد.</p>
+<p>گاهی می‌خواهیم متدهای یک مقدار بتوانند وضعیت درونی آن را تغییر دهند، در حالی که کد بیرون از آن متدها نتواند مستقیماً مقدار را تغییر دهد. <code>RefCell&lt;T&gt;</code> یکی از راه‌های دستیابی به این رفتار است. بررسی‌کنندهٔ قرض‌گیری در زمان کامپایل این الگو را می‌پذیرد و بررسی ناسازگاری قرض‌گیری‌های درونی به زمان اجرا منتقل می‌شود. نقض قواعد در این حالت باعث پنیک می‌شود.</p>
+<p>با مثالی عملی می‌بینیم چگونه با <code>RefCell&lt;T&gt;</code> مقدار درونی را تغییر دهیم و چرا این کار مفید است.</p>
+<p><a id="a-use-case-for-interior-mutability-mock-objects"></a>
+<a id="testing-with-mock-objects"></a></p>
+<h4 id="آزمودن-با-اشیای-شبیهساز"><a class="header" href="#آزمودن-با-اشیای-شبیهساز">آزمودن با اشیای شبیه‌ساز</a></h4>
+<p>گاهی هنگام آزمون، نوعی را جایگزین نوع دیگری می‌کنیم تا رفتاری مشخص را مشاهده کنیم و درستی پیاده‌سازی آن را بسنجیم. به این نوع جایگزین <em>بدل آزمون</em> (test double) می‌گویند. مانند بدلکار سینما که در صحنه‌ای دشوار جای بازیگر را می‌گیرد، بدل آزمون هم هنگام اجرای آزمون جای نوع دیگری را می‌گیرد. <em>شیء شبیه‌ساز</em> (mock object) نوعی بدل آزمون است که رخدادهای آزمون را ثبت می‌کند تا بتوانیم بررسی کنیم کارهای مورد انتظار انجام شده‌اند.</p>
+<p>راست به همان معنایی که در برخی زبان‌های دیگر رایج است شیء ندارد و کتابخانهٔ استانداردش هم امکانات آماده‌ای برای اشیای شبیه‌ساز ندارد. بااین‌حال، می‌توانیم ساختاری بنویسیم که همان نقش را ایفا کند.</p>
+<p>فرض کنید کتابخانه‌ای می‌سازیم که مقدار فعلی را با سقفی مقایسه می‌کند و بسته به میزان نزدیکی به سقف پیام می‌فرستد. برای نمونه، می‌توان از آن برای پیگیری سهمیهٔ فراخوانی‌های API یک کاربر استفاده کرد.</p>
+<p>کتابخانه فقط تعیین می‌کند مقدار چقدر به سقف نزدیک شده است و چه پیامی باید در چه زمانی فرستاده شود. برنامهٔ استفاده‌کننده سازوکار ارسال را فراهم می‌کند. مثلاً می‌تواند پیام را روی صفحه نشان دهد، ایمیل یا پیامک بفرستد یا راه دیگری انتخاب کند. کتابخانه نیازی به دانستن این جزئیات ندارد. کافی است چیزی در اختیارش بگذاریم که صفت <code>Messenger</code> را پیاده‌سازی کند. قطعه‌کد ۱۵-۲۰ کد کتابخانه را نشان می‌دهد.</p>
 <figure class="listing" id="listing-15-20">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub trait Messenger {
@@ -320,10 +259,10 @@ where
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-15-20">Listing 15-20</a>: یک کتابخانه برای پیگیری نزدیکی یک مقدار به یک مقدار حداکثری و هشدار در زمانی که مقدار در سطوح خاصی است</figcaption>
+<figcaption><a href="#listing-15-20">Listing 15-20</a>: کتابخانه‌ای برای پیگیری نزدیکی به سقف و هشدار در آستانه‌های مشخص</figcaption>
 </figure>
-<p>یکی از بخش‌های مهم این کد آن است که <code>trait</code> به‌نام <code>Messenger</code> یک متد به‌نام <code>send</code> دارد که یک رفرنس تغییرناپذیر به <code>self</code> و متن پیام را می‌گیرد. این <code>trait</code> رابطی است که شیء mock ما باید آن را پیاده‌سازی کند تا بتواند درست مانند یک شیء واقعی مورد استفاده قرار گیرد. بخش مهم دیگر این است که ما می‌خواهیم رفتار متد <code>set_value</code> روی <code>LimitTracker</code> را تست کنیم. ما می‌توانیم مقادیری که به پارامتر <code>value</code> می‌دهیم را تغییر دهیم، اما <code>set_value</code> چیزی را باز نمی‌گرداند که بتوانیم روی آن assertion انجام دهیم. ما می‌خواهیم بتوانیم بگوییم که اگر یک <code>LimitTracker</code> با چیزی که <code>trait</code> <code>Messenger</code> را پیاده‌سازی می‌کند و یک مقدار مشخص برای <code>max</code> ایجاد کنیم، آنگاه با ارسال اعداد مختلف به‌عنوان <code>value</code>، پیام‌های مناسب از طریق <code>messenger</code> ارسال شوند.</p>
-<p>ما به یک شیء mock نیاز داریم که به‌جای ارسال ایمیل یا پیامک هنگام فراخوانی <code>send</code>، فقط پیام‌هایی را که قرار است ارسال شوند ذخیره کند. می‌توانیم یک نمونه‌ی جدید از شیء mock ایجاد کنیم، یک <code>LimitTracker</code> بسازیم که از این mock استفاده می‌کند، متد <code>set_value</code> را روی <code>LimitTracker</code> فراخوانی کنیم، و سپس بررسی کنیم که شیء mock پیام‌هایی را که انتظار داشتیم در خود ذخیره کرده است. لیستینگ 15-21 تلاشی برای پیاده‌سازی چنین شیء mockی را نشان می‌دهد، اما <em>borrow checker</em> اجازه‌ی انجام آن را نمی‌دهد.</p>
+<p>صفت <code>Messenger</code> متدی به نام <code>send</code> دارد که مرجعی تغییرناپذیر به <code>self</code> و متن پیام را می‌گیرد. شیء شبیه‌ساز باید این رابط را پیاده‌سازی کند تا مانند فرستندهٔ واقعی قابل استفاده باشد. هدف آزمون، بررسی رفتار متد <code>set_value</code> روی <code>LimitTracker</code> است. می‌توانیم مقدار <code>value</code> را تغییر دهیم، اما <code>set_value</code> مقداری برای بررسی برنمی‌گرداند. می‌خواهیم مطمئن شویم با ساختن <code>LimitTracker</code> با یک پیاده‌سازی <code>Messenger</code> و سقف مشخص <code>max</code>، برای مقدارهای مختلف <code>value</code> از فرستنده خواسته می‌شود پیام مناسب را ارسال کند.</p>
+<p>به شیء شبیه‌سازی نیاز داریم که هنگام فراخوانی <code>send</code> پیام‌ها را ثبت کند. در آزمون، نمونه‌ای از آن می‌سازیم، آن را در اختیار <code>LimitTracker</code> می‌گذاریم، <code>set_value</code> را فراخوانی می‌کنیم و پیام‌های ثبت‌شده را می‌سنجیم. قطعه‌کد ۱۵-۲۱ نخستین تلاش برای پیاده‌سازی این طرح است، اما بررسی‌کنندهٔ قرض‌گیری آن را نمی‌پذیرد.</p>
 <figure class="listing" id="listing-15-21">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">pub trait Messenger {
@@ -397,30 +336,23 @@ mod tests {
         assert_eq!(mock_messenger.sent_messages.len(), 1);
     }
 }</code></pre>
-<figcaption><a href="#listing-15-21">Listing 15-21</a>: تلاش برای پیاده‌سازی یک <code>MockMessenger</code> که توسط کنترل‌کننده وام‌دهی اجازه داده نمی‌شود</figcaption>
+<figcaption><a href="#listing-15-21">Listing 15-21</a>: پیاده‌سازی اولیهٔ MockMessenger که بررسی‌کنندهٔ قرض‌گیری رد می‌کند</figcaption>
 </figure>
-<p>این کد تست یک ساختار <code>MockMessenger</code> تعریف می‌کند که یک فیلد <code>sent_messages</code> با یک
-<code>Vec</code> از مقادیر <code>String</code> دارد تا پیام‌هایی را که به آن گفته شده است ارسال کند،
-پیگیری کند. ما همچنین یک تابع مرتبط <code>new</code> تعریف می‌کنیم تا ایجاد مقادیر
-<code>MockMessenger</code> جدید که با یک لیست خالی از پیام‌ها شروع می‌شود، راحت باشد. سپس
-ویژگی <code>Messenger</code> را برای <code>MockMessenger</code> پیاده‌سازی می‌کنیم تا بتوانیم یک
-<code>MockMessenger</code> را به یک <code>LimitTracker</code> بدهیم. در تعریف متد <code>send</code>، ما پیام
-ارسال‌شده به عنوان یک پارامتر را می‌گیریم و آن را در لیست <code>sent_messages</code>
-درون <code>MockMessenger</code> ذخیره می‌کنیم.</p>
-<p>در این تست، در حال بررسی این هستیم که وقتی به <code>LimitTracker</code> گفته می‌شود مقدار <code>value</code> را به چیزی بیشتر از ۷۵٪ مقدار <code>max</code> تنظیم کند، چه اتفاقی می‌افتد. ابتدا یک <code>MockMessenger</code> جدید می‌سازیم که با یک لیست خالی از پیام‌ها شروع می‌کند. سپس یک <code>LimitTracker</code> جدید ایجاد می‌کنیم و یک رفرنس به <code>MockMessenger</code> جدید و همچنین مقدار <code>max</code> برابر با <code>100</code> به آن می‌دهیم. متد <code>set_value</code> را با مقدار <code>80</code> روی <code>LimitTracker</code> فراخوانی می‌کنیم، که بیش از ۷۵٪ عدد ۱۰۰ است. سپس بررسی می‌کنیم (assert) که لیست پیام‌هایی که <code>MockMessenger</code> پیگیری می‌کند، اکنون باید شامل یک پیام باشد.</p>
-<p>با این حال، یک مشکل با این تست وجود دارد، همانطور که در اینجا نشان داده شده است:</p>
+<p>ساختار <code>MockMessenger</code> فیلد <code>sent_messages</code> را به‌شکل برداری از مقدارهای <code>String</code> نگه می‌دارد تا پیام‌های درخواستی را ثبت کند. تابع وابستهٔ <code>new</code> نمونه‌ای با بردار خالی می‌سازد. سپس برای اینکه بتوانیم <code>MockMessenger</code> را به <code>LimitTracker</code> بدهیم، صفت <code>Messenger</code> را برای آن پیاده‌سازی می‌کنیم. متد <code>send</code> پیام دریافتی را در <code>sent_messages</code> ذخیره می‌کند.</p>
+<p>آزمون رفتار <code>LimitTracker</code> را برای مقداری بیش از ۷۵ درصدِ <code>max</code> می‌سنجد. ابتدا <code>MockMessenger</code> با برداری خالی می‌سازیم. سپس مرجعی به آن و سقف <code>100</code> را به <code>LimitTracker</code> می‌دهیم. متد <code>set_value</code> را با <code>80</code> فراخوانی می‌کنیم، چون بیش از ۷۵ درصدِ ۱۰۰ است. در پایان بررسی می‌کنیم که فرستنده دقیقاً یک پیام ثبت کرده باشد.</p>
+<p>کامپایلر مشکل آزمون را چنین گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo test
    Compiling limit-tracker v0.1.0 (file:///projects/limit-tracker)
 error[E0596]: cannot borrow `self.sent_messages` as mutable, as it is behind a `&amp;` reference
   --&gt; src/lib.rs:58:13
    |
 58 |             self.sent_messages.push(String::from(message));
-   |             ^^^^^^^^^^^^^^^^^^ `self` is a `&amp;` reference, so the data it refers to cannot be borrowed as mutable
+   |             ^^^^^^^^^^^^^^^^^^ `self` is a `&amp;` reference, so it cannot be borrowed as mutable
    |
 help: consider changing this to be a mutable reference in the `impl` method and the `trait` definition
    |
-2  ~     fn send(&amp;mut self, msg: &amp;str);
-3  | }
+ 2 ~     fn send(&amp;mut self, msg: &amp;str);
+ 3 | }
 ...
 56 |     impl Messenger for MockMessenger {
 57 ~         fn send(&amp;mut self, message: &amp;str) {
@@ -429,8 +361,8 @@ help: consider changing this to be a mutable reference in the `impl` method and 
 For more information about this error, try `rustc --explain E0596`.
 error: could not compile `limit-tracker` (lib test) due to 1 previous error
 </code></pre>
-<p>ما نمی‌توانیم <code>MockMessenger</code> را طوری تغییر دهیم که پیام‌ها را دنبال کند، چون متد <code>send</code> یک رفرنس تغییرناپذیر به <code>self</code> دریافت می‌کند. همچنین نمی‌توانیم پیشنهاد پیام خطا را بپذیریم و <code>&amp;mut self</code> را هم در متد <code>impl</code> و هم در تعریف <code>trait</code> قرار دهیم، زیرا نمی‌خواهیم فقط به‌خاطر تست، <code>trait</code> <code>Messenger</code> را تغییر دهیم. در عوض، باید راهی پیدا کنیم که کد تست ما با طراحی فعلی به‌درستی کار کند.</p>
-<p>در چنین وضعیتی، <em>تغییرپذیری درونی</em> (interior mutability) می‌تواند به کمک ما بیاید! ما فیلد <code>sent_messages</code> را درون یک <code>RefCell&lt;T&gt;</code> ذخیره می‌کنیم، و سپس متد <code>send</code> می‌تواند مقدار <code>sent_messages</code> را تغییر دهد تا پیام‌هایی را که دیده‌ایم ذخیره کند. لیستینگ 15-22 نشان می‌دهد که این کار چگونه انجام می‌شود.</p>
+<p>چون <code>send</code> مرجعی تغییرناپذیر به <code>self</code> می‌گیرد، نمی‌توانیم بردار پیام‌های <code>MockMessenger</code> را تغییر دهیم. جایگزینی <code>&amp;self</code> با <code>&amp;mut self</code>، مطابق پیشنهاد پیام، هم امضای پیاده‌سازی و هم تعریف صفت <code>Messenger</code> را تغییر می‌دهد. می‌خواهیم آزمون با طراحی فعلی رابط کار کند.</p>
+<p>تغییرپذیری درونی این مشکل را حل می‌کند. اگر بردار <code>sent_messages</code> را در <code>RefCell&lt;T&gt;</code> بگذاریم، متد <code>send</code> می‌تواند پیام‌ها را در آن ثبت کند. قطعه‌کد ۱۵-۲۲ این تغییر را نشان می‌دهد.</p>
 <figure class="listing" id="listing-15-22">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Messenger {
@@ -506,34 +438,18 @@ mod tests {
         assert_eq!(mock_messenger.sent_messages.borrow().len(), 1);
     }
 }</code></pre>
-<figcaption><a href="#listing-15-22">Listing 15-22</a>: استفاده از <code>RefCell&lt;T&gt;</code> برای تغییر یک مقدار داخلی در حالی که مقدار بیرونی غیرقابل‌تغییر در نظر گرفته می‌شود</figcaption>
+<figcaption><a href="#listing-15-22">Listing 15-22</a>: تغییر مقدار درونی از راه مرجع تغییرناپذیر با RefCell</figcaption>
 </figure>
-<p>فیلد <code>sent_messages</code> اکنون از نوع <code>RefCell&lt;Vec&lt;String&gt;&gt;</code> به جای <code>Vec&lt;String&gt;</code> است.
-در تابع <code>new</code>، یک نمونه جدید از <code>RefCell&lt;Vec&lt;String&gt;&gt;</code> را در اطراف وکتور خالی ایجاد
-می‌کنیم.</p>
-<p>برای پیاده‌سازی متد <code>send</code>، پارامتر اول همچنان یک وام‌دهی غیرقابل‌تغییر به <code>self</code>
-است، که با تعریف ویژگی مطابقت دارد. ما متد <code>borrow_mut</code> را روی <code>RefCell&lt;Vec&lt;String&gt;&gt;</code>
-در <code>self.sent_messages</code> فراخوانی می‌کنیم تا یک ارجاع متغیر به مقدار درون
-<code>RefCell&lt;Vec&lt;String&gt;&gt;</code>، که همان وکتور است، دریافت کنیم. سپس می‌توانیم روی ارجاع
-متغیر به وکتور، متد <code>push</code> را فراخوانی کنیم تا پیام‌های ارسال‌شده در طول تست را پیگیری
-کنیم.</p>
-<p>آخرین تغییری که باید انجام دهیم در ادعا (assertion) است: برای دیدن تعداد آیتم‌های
-درون وکتور داخلی، ما متد <code>borrow</code> را روی <code>RefCell&lt;Vec&lt;String&gt;&gt;</code> فراخوانی می‌کنیم تا
-یک ارجاع غیرقابل‌تغییر به وکتور دریافت کنیم.</p>
-<p>حالا که دیدید چگونه از <code>RefCell&lt;T&gt;</code> استفاده کنید، بیایید به نحوه کار آن بپردازیم!</p>
-<h4 id="پیگیری-وامها-در-زمان-اجرا-با-refcellt"><a class="header" href="#پیگیری-وامها-در-زمان-اجرا-با-refcellt">پیگیری وام‌ها در زمان اجرا با <code>RefCell&lt;T&gt;</code></a></h4>
-<p>هنگام ایجاد ارجاع‌های غیرقابل‌تغییر و قابل‌تغییر، ما از سینتکس <code>&amp;</code> و <code>&amp;mut</code> استفاده
-می‌کنیم. با <code>RefCell&lt;T&gt;</code>، از متدهای <code>borrow</code> و <code>borrow_mut</code> استفاده می‌کنیم، که
-بخشی از API ایمن متعلق به <code>RefCell&lt;T&gt;</code> هستند. متد <code>borrow</code> نوع اسمارت پوینتر
-<code>Ref&lt;T&gt;</code> را برمی‌گرداند، و <code>borrow_mut</code> نوع اسمارت پوینتر <code>RefMut&lt;T&gt;</code> را برمی‌گرداند.
-هر دو نوع، <code>Deref</code> را پیاده‌سازی می‌کنند، بنابراین می‌توانیم با آن‌ها مثل ارجاع‌های
-معمولی رفتار کنیم.</p>
-<p><code>RefCell&lt;T&gt;</code> تعداد <code>Ref&lt;T&gt;</code> و <code>RefMut&lt;T&gt;</code>هایی را که در حال حاضر فعال هستند، دنبال می‌کند. هر بار که متد <code>borrow</code> را فراخوانی می‌کنیم، <code>RefCell&lt;T&gt;</code> شمارنده‌ی رفرنس‌های تغییرناپذیر فعال را افزایش می‌دهد. زمانی که یک مقدار <code>Ref&lt;T&gt;</code> از حوزه‌ی دید (scope) خارج می‌شود، این شمارنده یک واحد کاهش می‌یابد. درست مانند قوانین قرض‌گیری در زمان کامپایل، <code>RefCell&lt;T&gt;</code> نیز به ما اجازه می‌دهد که در هر لحظه <em>یا</em> چندین رفرنس تغییرناپذیر داشته باشیم <em>یا</em> یک رفرنس قابل‌تغییر، اما نه هر دو به‌طور همزمان.</p>
-<p>اگر سعی کنیم این قوانین را نقض کنیم، به جای دریافت یک خطای کامپایل مثل ارجاع‌ها،
-پیاده‌سازی <code>RefCell&lt;T&gt;</code> در زمان اجرا دچار وحشت (panic) خواهد شد. فهرست 15-23
-اصلاحی از پیاده‌سازی متد <code>send</code> در فهرست 15-22 را نشان می‌دهد. ما به عمد سعی داریم
-دو وام‌دهی قابل‌تغییر در یک دامنه ایجاد کنیم تا نشان دهیم <code>RefCell&lt;T&gt;</code> از انجام
-این کار در زمان اجرا جلوگیری می‌کند.</p>
+<p>نوع فیلد <code>sent_messages</code> اکنون <code>RefCell&lt;Vec&lt;String&gt;&gt;</code> است. تابع <code>new</code> یک <code>RefCell</code> می‌سازد و بردار خالی را در آن قرار می‌دهد.</p>
+<p>پارامتر اول <code>send</code> همچنان <code>&amp;self</code> است و با تعریف صفت سازگار می‌ماند. روی <code>self.sent_messages</code> متد <code>borrow_mut</code> را فراخوانی می‌کنیم تا نگهبان قرض‌گیریِ تغییرپذیر برای بردار درونی را بگیریم. سپس با <code>push</code> پیام‌های آزمون را در بردار می‌گذاریم.</p>
+<p>در گزارهٔ پایانی آزمون، با <code>borrow</code> به بردار دسترسی تغییرناپذیر می‌گیریم تا بتوانیم تعداد پیام‌ها را بسنجیم.</p>
+<p>حالا بررسی می‌کنیم این سازوکار چگونه کار می‌کند.</p>
+<p><a id="keeping-track-of-borrows-at-runtime-with-refcellt"></a>
+<a id="tracking-borrows-at-runtime"></a></p>
+<h4 id="پیگیری-قرضگیریها-در-زمان-اجرا"><a class="header" href="#پیگیری-قرضگیریها-در-زمان-اجرا">پیگیری قرض‌گیری‌ها در زمان اجرا</a></h4>
+<p>برای ساخت مرجع‌های تغییرناپذیر و تغییرپذیر معمولاً به‌ترتیب از <code>&amp;</code> و <code>&amp;mut</code> استفاده می‌کنیم. برای <code>RefCell&lt;T&gt;</code>، متدهای <code>borrow</code> و <code>borrow_mut</code> بخشی از API ایمن‌اند. اولی اشاره‌گر هوشمند <code>Ref&lt;T&gt;</code> و دومی <code>RefMut&lt;T&gt;</code> را برمی‌گرداند. هر دو <code>Deref</code> را پیاده‌سازی می‌کنند و <code>RefMut&lt;T&gt;</code> با <code>DerefMut</code> دسترسی تغییرپذیر را هم فراهم می‌کند.</p>
+<p><code>RefCell&lt;T&gt;</code> قرض‌گیری‌های فعال را پیگیری می‌کند. هر فراخوانی موفق <code>borrow</code> شمار قرض‌گیری‌های تغییرناپذیر را یک واحد افزایش می‌دهد. با پاک‌سازی نگهبان <code>Ref&lt;T&gt;</code>، شمار یک واحد کم می‌شود. مانند قواعد زمان کامپایل، در هر لحظه می‌توانیم چند قرض‌گیری تغییرناپذیر یا یک قرض‌گیری تغییرپذیر داشته باشیم و این دو حالت هم‌زمان مجاز نیستند.</p>
+<p>اگر این قواعد را نقض کنیم، برنامه کامپایل می‌شود، اما <code>RefCell&lt;T&gt;</code> هنگام قرض‌گیری ناسازگار پنیک می‌کند. قطعه‌کد ۱۵-۲۳ متد <code>send</code> را طوری تغییر می‌دهد که عمداً دو قرض‌گیری تغییرپذیر هم‌زمان بخواهد.</p>
 <figure class="listing" id="listing-15-23">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore panics"><span class="boring">pub trait Messenger {
@@ -612,13 +528,9 @@ mod tests {
 </span><span class="boring">        assert_eq!(mock_messenger.sent_messages.borrow().len(), 1);
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-15-23">Listing 15-23</a>: ایجاد دو ارجاع متغیر در یک دامنه برای دیدن اینکه <code>RefCell&lt;T&gt;</code> وحشت خواهد کرد</figcaption>
+<figcaption><a href="#listing-15-23">Listing 15-23</a>: پنیک در تلاش برای قرض‌گیری تغییرپذیر دوم</figcaption>
 </figure>
-<p>ما یک متغیر به نام <code>one_borrow</code> برای اسمارت پوینتر <code>RefMut&lt;T&gt;</code> که از <code>borrow_mut</code>
-بازگردانده شده است، ایجاد می‌کنیم. سپس یک وام‌دهی متغیر دیگر به همان روش در
-متغیر <code>two_borrow</code> ایجاد می‌کنیم. این کار دو ارجاع متغیر در یک دامنه ایجاد می‌کند،
-که مجاز نیست. هنگامی که تست‌ها را برای کتابخانه خود اجرا می‌کنیم، کد در فهرست
-15-23 بدون هیچ خطایی کامپایل می‌شود، اما تست شکست خواهد خورد:</p>
+<p>ابتدا <code>RefMut&lt;T&gt;</code> حاصل از <code>borrow_mut</code> را در <code>one_borrow</code> می‌گذاریم. در حالی که این نگهبان هنوز فعال است، برای ساخت <code>two_borrow</code> دوباره همان متد را فراخوانی می‌کنیم. کد بدون خطای کامپایل ساخته می‌شود، اما آزمون شکست می‌خورد:</p>
 <pre><code class="language-console">$ cargo test
    Compiling limit-tracker v0.1.0 (file:///projects/limit-tracker)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
@@ -631,8 +543,8 @@ failures:
 
 ---- tests::it_sends_an_over_75_percent_warning_message stdout ----
 
-thread 'tests::it_sends_an_over_75_percent_warning_message' panicked at src/lib.rs:60:53:
-already borrowed: BorrowMutError
+thread 'tests::it_sends_an_over_75_percent_warning_message' (6028024) panicked at src/lib.rs:60:53:
+RefCell already borrowed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
@@ -643,28 +555,14 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 
 error: test failed, to rerun pass `--lib`
 </code></pre>
-<p>توجه داشته باشید که کد با پیام <code>already borrowed: BorrowMutError</code> دچار وحشت
-(panic) شد. این نحوه عملکرد <code>RefCell&lt;T&gt;</code> برای مدیریت نقض قوانین وام‌دهی در زمان
-اجرا است.</p>
-<p>انتخاب اینکه خطاهای وام‌دهی در زمان اجرا و نه در زمان کامپایل بررسی شوند، همانطور
-که در اینجا انجام دادیم، به این معنا است که ممکن است اشتباهات در کد شما در مراحل
-بعدی فرآیند توسعه کشف شوند: شاید حتی تا زمانی که کد شما به محیط تولید
-(production) استقرار یابد. همچنین، کد شما جریمه عملکردی کوچکی را به دلیل پیگیری
-وام‌ها در زمان اجرا به جای زمان کامپایل متحمل خواهد شد. با این حال، استفاده از
-<code>RefCell&lt;T&gt;</code> امکان نوشتن یک شیء Mock را فراهم می‌کند که می‌تواند خود را تغییر
-دهد تا پیام‌هایی که مشاهده کرده است را پیگیری کند، در حالی که شما آن را در یک
-زمینه که تنها مقادیر غیرقابل‌تغییر مجاز هستند استفاده می‌کنید. شما می‌توانید
-با وجود این مبادلات، از <code>RefCell&lt;T&gt;</code> برای دریافت عملکرد بیشتری نسبت به
-ارجاع‌های معمولی استفاده کنید.</p>
-<!-- Old link, do not remove -->
-<p><a id="having-multiple-owners-of-mutable-data-by-combining-rc-t-and-ref-cell-t"></a></p>
-<h3 id="اجازهدادن-به-چند-مالک-برای-دادهی-قابلتغییر-با-استفاده-از-rct-و-refcellt"><a class="header" href="#اجازهدادن-به-چند-مالک-برای-دادهی-قابلتغییر-با-استفاده-از-rct-و-refcellt">اجازه‌دادن به چند مالک برای داده‌ی قابل‌تغییر با استفاده از <code>Rc&lt;T&gt;</code> و <code>RefCell&lt;T&gt;</code></a></h3>
-<p>یک روش رایج برای استفاده از <code>RefCell&lt;T&gt;</code> ترکیب آن با <code>Rc&lt;T&gt;</code> است. به خاطر
-بیاورید که <code>Rc&lt;T&gt;</code> به شما اجازه می‌دهد چندین مالک برای برخی داده‌ها داشته
-باشید، اما فقط دسترسی غیرقابل‌تغییر به آن داده‌ها را می‌دهد. اگر یک <code>Rc&lt;T&gt;</code>
-داشته باشید که یک <code>RefCell&lt;T&gt;</code> را نگه می‌دارد، می‌توانید یک مقداری داشته باشید
-که می‌تواند چندین مالک داشته باشد <em>و</em> شما بتوانید آن را تغییر دهید!</p>
-<p>برای مثال، لیست cons در لیستینگ 15-18 را به‌خاطر بیاورید که در آن از <code>Rc&lt;T&gt;</code> استفاده کردیم تا چند لیست بتوانند مالکیت مشترک روی یک لیست دیگر داشته باشند. از آن‌جا که <code>Rc&lt;T&gt;</code> فقط مقادیر تغییرناپذیر را نگه می‌دارد، پس از ایجاد لیست‌ها دیگر نمی‌توانیم هیچ‌یک از مقادیر درون آن‌ها را تغییر دهیم. بیایید <code>RefCell&lt;T&gt;</code> را به خاطر توانایی‌اش در تغییر مقادیر، به ترکیب اضافه کنیم. لیستینگ 15-24 نشان می‌دهد که با استفاده از <code>RefCell&lt;T&gt;</code> در تعریف <code>Cons</code>، می‌توانیم مقدار ذخیره‌شده در تمام لیست‌ها را تغییر دهیم.</p>
+<p>پیام <code>RefCell already borrowed</code> نشان می‌دهد فراخوانی دوم به‌دلیل وجود قرض‌گیری فعال پنیک کرده است.</p>
+<p>بررسی در زمان اجرا ممکن است خطاهای قرض‌گیری را دیرتر آشکار کند، حتی پس از استقرار برنامه. پیگیری قرض‌گیری‌ها در زمان اجرا هزینهٔ اندکی هم دارد. در عوض، <code>RefCell&lt;T&gt;</code> می‌گذارد شیء شبیه‌ساز از راه مرجعی تغییرناپذیر پیام‌های دریافتی خود را ثبت کند. این انعطاف گاهی هزینهٔ بررسی زمان اجرا را توجیه می‌کند.</p>
+<p><a id="having-multiple-owners-of-mutable-data-by-combining-rc-t-and-ref-cell-t"></a>
+<a id="allowing-multiple-owners-of-mutable-data-with-rct-and-refcellt"></a>
+<a id="allowing-multiple-owners-of-mutable-data"></a></p>
+<h3 id="مالکیت-مشترک-دادهٔ-تغییرپذیر"><a class="header" href="#مالکیت-مشترک-دادهٔ-تغییرپذیر">مالکیت مشترک دادهٔ تغییرپذیر</a></h3>
+<p>ترکیب <code>RefCell&lt;T&gt;</code> با <code>Rc&lt;T&gt;</code> رایج است. <code>Rc&lt;T&gt;</code> مالکیت مشترک فراهم می‌کند و در حالت مالکیت مشترک از راه مرجع تغییرناپذیر به داده دسترسی می‌دهیم. با قرار دادن <code>RefCell&lt;T&gt;</code> درون <code>Rc</code>، چند مالک می‌توانند دادهٔ درونی را با رعایت قواعد قرض‌گیری تغییر دهند.</p>
+<p>در فهرست <code>cons</code> قطعه‌کد ۱۵-۱۸، چند فهرست با <code>Rc&lt;T&gt;</code> مالکیت فهرست دیگری را شریک بودند. در آن پیاده‌سازی پس از ساخت فهرست‌ها نمی‌توانستیم مقدار مشترک را تغییر دهیم. قطعه‌کد ۱۵-۲۴ نشان می‌دهد چگونه افزودن <code>RefCell&lt;T&gt;</code> به تعریف <code>Cons</code> تغییر مقداری را ممکن می‌کند که همهٔ فهرست‌ها می‌بینند.</p>
 <figure class="listing" id="listing-15-24">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">#[derive(Debug)]
@@ -691,17 +589,12 @@ fn main() {
     println!("b after = {b:?}");
     println!("c after = {c:?}");
 }</code></pre></pre>
-<figcaption><a href="#listing-15-24">Listing 15-24</a>: استفاده از <code>Rc&lt;RefCell&lt;i32&gt;&gt;</code> برای ایجاد یک <code>List</code> که می‌توانیم آن را تغییر دهیم</figcaption>
+<figcaption><a href="#listing-15-24">Listing 15-24</a>: ساخت List با مقدار مشترک و تغییرپذیر Rc&lt;RefCell<i32>&gt;</figcaption>
 </figure>
-<p>ما مقداری که نمونه‌ای از <code>Rc&lt;RefCell&lt;i32&gt;&gt;</code> است ایجاد می‌کنیم و آن را در یک
-متغیر به نام <code>value</code> ذخیره می‌کنیم تا بتوانیم بعداً به طور مستقیم به آن دسترسی
-داشته باشیم. سپس یک <code>List</code> در <code>a</code> با یک متغیر <code>Cons</code> که <code>value</code> را نگه می‌دارد
-ایجاد می‌کنیم. ما نیاز داریم <code>value</code> را کلون کنیم تا هر دو <code>a</code> و <code>value</code> مالک
-مقدار داخلی <code>5</code> باشند، به جای انتقال مالکیت از <code>value</code> به <code>a</code> یا اینکه <code>a</code> از
-<code>value</code> وام بگیرد.</p>
-<p>لیست <code>a</code> را در یک <code>Rc&lt;T&gt;</code> قرار می‌دهیم تا زمانی که لیست‌های <code>b</code> و <code>c</code> را ایجاد می‌کنیم، هر دو بتوانند به <code>a</code> اشاره کنند؛ کاری که در لیستینگ 15-18 نیز انجام دادیم.</p>
-<p>پس از آن‌که لیست‌های <code>a</code>، <code>b</code> و <code>c</code> ایجاد شدند، می‌خواهیم عدد ۱۰ را به مقدار موجود در <code>value</code> اضافه کنیم. این کار را با فراخوانی متد <code>borrow_mut</code> روی <code>value</code> انجام می‌دهیم؛ این متد از قابلیت dereferencing خودکار (که در فصل ۵ در بخش <a href="ch05-03-method-syntax.html#wheres-the---operator">«عملگر <code>-&gt;</code> کجاست؟»</a><!-- ignore --> درباره‌اش صحبت کردیم) استفاده می‌کند تا <code>Rc&lt;T&gt;</code> را به مقدار درونی از نوع <code>RefCell&lt;T&gt;</code> dereference کند. متد <code>borrow_mut</code> یک smart pointer از نوع <code>RefMut&lt;T&gt;</code> برمی‌گرداند، و ما با استفاده از عملگر <code>*</code> (dereference) مقدار درونی را تغییر می‌دهیم.</p>
-<p>وقتی <code>a</code>، <code>b</code> و <code>c</code> را چاپ می‌کنیم، می‌بینیم که همه‌ی آن‌ها مقدار تغییر یافته‌ی <code>15</code> را دارند، نه مقدار اولیه‌ی <code>5</code>:</p>
+<p>مقداری از نوع <code>Rc&lt;RefCell&lt;i32&gt;&gt;</code> را در متغیر <code>value</code> می‌گذاریم تا بعداً مستقیم به آن دسترسی داشته باشیم. سپس فهرست <code>a</code> را می‌سازیم که گونهٔ <code>Cons</code> آن اشاره‌گری به همان مقدار دارد. با <code>Rc::clone</code> برای <code>a</code> اشاره‌گر مالک دیگری می‌سازیم تا هم <code>value</code> و هم <code>a</code> مالک مقدار درونی <code>5</code> باشند.</p>
+<p>مانند قطعه‌کد ۱۵-۱۸، خود فهرست <code>a</code> را هم در <code>Rc</code> می‌گذاریم تا <code>b</code> و <code>c</code> هر دو بتوانند به آن اشاره کنند.</p>
+<p>پس از ساخت <code>a</code>، <code>b</code> و <code>c</code>، می‌خواهیم ۱۰ به مقدار درون <code>value</code> اضافه کنیم. فراخوانی <code>borrow_mut</code> روی <code>value</code> از مرجع‌زدایی خودکار متدها استفاده می‌کند تا از <code>Rc</code> به <code>RefCell</code> درونی برسد. این سازوکار را در فصل ۵، بخش <a href="ch05-03-method-syntax.html#wheres-the---operator">«عملگر <code>-&gt;</code> کجاست؟»</a><!-- ignore --> دیدیم. سپس با عملگر <code>*</code> روی <code>RefMut&lt;T&gt;</code> بازگشتی، مقدار درونی را تغییر می‌دهیم.</p>
+<p>با چاپ <code>a</code>، <code>b</code> و <code>c</code> می‌بینیم که هر سه مقدار تازهٔ <code>15</code> را نشان می‌دهند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling cons-list v0.1.0 (file:///projects/cons-list)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
@@ -710,8 +603,7 @@ a after = Cons(RefCell { value: 15 }, Nil)
 b after = Cons(RefCell { value: 3 }, Cons(RefCell { value: 15 }, Nil))
 c after = Cons(RefCell { value: 4 }, Cons(RefCell { value: 15 }, Nil))
 </code></pre>
-<p>این تکنیک واقعاً جالب است! با استفاده از <code>RefCell&lt;T&gt;</code>، یک مقدار <code>List</code> داریم که از بیرون تغییرناپذیر به‌نظر می‌رسد. اما می‌توانیم با استفاده از متدهای <code>RefCell&lt;T&gt;</code> که دسترسی به <em>تغییرپذیری درونی</em> را فراهم می‌کنند، داده‌های خود را در مواقع نیاز تغییر دهیم. بررسی‌های زمان اجرا (runtime) برای قوانین قرض‌گیری از بروز <em>data race</em> جلوگیری می‌کنند، و گاهی ارزش دارد که اندکی از سرعت را فدای این انعطاف‌پذیری در ساختارهای داده کنیم.
-توجه داشته باشید که <code>RefCell&lt;T&gt;</code> برای کد چندنخی (multithreaded) قابل‌استفاده نیست! <code>Mutex&lt;T&gt;</code> نسخه‌ی <em>ایمن در برابر نخ</em> (thread-safe) از <code>RefCell&lt;T&gt;</code> است، و ما در فصل ۱۶ درباره‌ی <code>Mutex&lt;T&gt;</code> صحبت خواهیم کرد.</p>
+<p>فهرست از بیرون تغییرناپذیر به نظر می‌رسد، اما متدهای <code>RefCell&lt;T&gt;</code> اجازه می‌دهند دادهٔ درونی را در صورت نیاز تغییر دهیم. بررسی زمان اجرا مانع دسترسی‌های ناسازگار می‌شود و گاهی این انعطاف ارزش هزینهٔ اندک آن را دارد. برای اشتراک‌گذاری دادهٔ تغییرپذیر میان ریسه‌ها به سازوکاری ایمن برای هم‌روندی نیاز داریم. در فصل ۱۶ با <code>Mutex&lt;T&gt;</code> آشنا می‌شویم که در چنین موقعیتی دسترسی انحصاری را فراهم می‌کند.</p>
 
                     </main>
 
@@ -742,22 +634,6 @@ c after = Cons(RefCell { value: 4 }, Cons(RefCell { value: 15 }, Nil))
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -776,7 +652,6 @@ c after = Cons(RefCell { value: 4 }, Cons(RefCell { value: 15 }, Nil))
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

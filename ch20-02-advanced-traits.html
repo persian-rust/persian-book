@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,24 +160,26 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="advanced-traits"><a class="header" href="#advanced-traits">Advanced Traits</a></h2>
-<p>ما ابتدا <code>trait</code>ها را در بخش <a href="ch10-02-traits.html#traits-defining-shared-behavior">«Traits: تعریف رفتار مشترک»</a><!-- ignore --> در فصل ۱۰ بررسی کردیم، اما وارد جزئیات پیشرفته‌تر آن نشدیم. اکنون که با Rust بیشتر آشنا شده‌اید، می‌توانیم به نکات دقیق‌تر و تخصصی‌تر بپردازیم.</p>
-<!-- Old link, do not remove -->
-<p><a id="specifying-placeholder-types-in-trait-definitions-with-associated-types"></a></p>
-<h3 id="associated-types"><a class="header" href="#associated-types">Associated Types</a></h3>
-<p><em>نوع‌های مرتبط</em> (Associated types) یک نوع جایگزین را با یک trait متصل می‌کنند، به‌گونه‌ای که تعریف‌های متد trait می‌توانند از این نوع‌های جایگزین در امضاهای خود استفاده کنند. پیاده‌ساز یک trait نوع خاصی را برای جایگزینی نوع جایگزین برای پیاده‌سازی خاص مشخص می‌کند. به این ترتیب، می‌توانیم یک trait تعریف کنیم که از برخی نوع‌ها استفاده می‌کند بدون اینکه نیاز داشته باشیم دقیقاً بدانیم این نوع‌ها چه هستند تا زمانی که trait پیاده‌سازی شود.</p>
-<p>بیشتر ویژگی‌های پیشرفته‌ای که در این فصل توضیح داده شده است، به‌ندرت مورد نیاز هستند. نوع‌های مرتبط در حد وسط قرار دارند: آن‌ها کمتر از ویژگی‌های توضیح داده‌شده در بقیه کتاب استفاده می‌شوند، اما بیشتر از بسیاری از ویژگی‌های دیگر مورد بحث در این فصل به کار می‌روند.</p>
-<p>یکی از مثال‌های یک trait با یک نوع مرتبط، trait <code>Iterator</code> است که کتابخانه استاندارد فراهم می‌کند. نوع مرتبط با نام <code>Item</code> مشخص شده و به‌جای نوع مقادیری که نوع پیاده‌سازی‌کننده <code>Iterator</code> از روی آن‌ها تکرار می‌کند قرار می‌گیرد. تعریف trait <code>Iterator</code> همان‌طور که در فهرست 20-13 نشان داده شده است:</p>
+                        <p><a id="advanced-traits"></a></p>
+<h2 id="صفتهای-پیشرفته"><a class="header" href="#صفتهای-پیشرفته">صفت‌های پیشرفته</a></h2>
+<p>نخست در بخش <a href="ch10-02-traits.html#defining-shared-behavior-with-traits">«تعریف رفتار مشترک با صفت‌ها»</a><!-- ignore --> در فصل ۱۰ با صفت‌ها آشنا شدیم. حالا که بخش‌های بیشتری از راست را می‌شناسیم، می‌توانیم جزئیات پیشرفته‌تر صفت‌ها را بررسی کنیم.</p>
+<p><a id="specifying-placeholder-types-in-trait-definitions-with-associated-types"></a>
+<a id="associated-types"></a>
+<a id="defining-traits-with-associated-types"></a></p>
+<h3 id="تعریف-صفتها-با-نوعهای-وابسته"><a class="header" href="#تعریف-صفتها-با-نوعهای-وابسته">تعریف صفت‌ها با نوع‌های وابسته</a></h3>
+<p><em>نوع وابسته</em> (associated type) جای‌نگهداری برای یک نوع است که به صفت تعلق دارد و می‌توان آن را در امضای متدهای صفت به کار برد. هنگام پیاده‌سازی صفت، نوع مشخصی را برای آن جای‌نگهدار تعیین می‌کنیم. به این ترتیب، هنگام تعریف صفت می‌توانیم از نوعی در امضاها استفاده کنیم که تا زمان پیاده‌سازی معلوم نیست.</p>
+<p>گفتیم که بیشتر قابلیت‌های پیشرفتهٔ این فصل به‌ندرت لازم می‌شوند. نوع‌های وابسته وضعیتی بینابین دارند. کمتر از قابلیت‌های فصل‌های پیش به آن‌ها نیاز داریم، اما کاربردشان از بسیاری از قابلیت‌های این فصل بیشتر است.</p>
+<p>صفت <code>Iterator</code> در کتابخانهٔ استاندارد نمونه‌ای از صفت دارای نوع وابسته است. نوع وابستهٔ <code>Item</code> نوع مقدارهایی را مشخص می‌کند که پیمایشگر تولید می‌کند. قطعه‌کد ۲۰-۱۳ تعریف این صفت را نشان می‌دهد.</p>
 <figure class="listing" id="listing-20-13">
 <pre><code class="language-rust noplayground">pub trait Iterator {
     type Item;
 
     fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;;
 }</code></pre>
-<figcaption><a href="#listing-20-13">Listing 20-13</a>: تعریف trait <code>Iterator</code> که دارای یک نوع مرتبط به نام <code>Item</code> است</figcaption>
+<figcaption><a href="#listing-20-13">Listing 20-13</a>: تعریف صفت Iterator با نوع وابستهٔ Item</figcaption>
 </figure>
-<p>نوع <code>Item</code> یک جایگزین است و تعریف متد <code>next</code> نشان می‌دهد که مقادیری از نوع <code>Option&lt;Self::Item&gt;</code> را بازمی‌گرداند. پیاده‌سازان trait <code>Iterator</code> نوع خاصی را برای <code>Item</code> مشخص می‌کنند و متد <code>next</code> یک <code>Option</code> حاوی مقدار از آن نوع خاص بازمی‌گرداند.</p>
-<p>نوع‌های مرتبط ممکن است مفهومی مشابه با genericها به نظر برسند، به این معنا که genericها به ما اجازه می‌دهند یک تابع بدون مشخص کردن نوع‌هایی که می‌تواند با آن‌ها کار کند، تعریف کنیم. برای بررسی تفاوت بین این دو مفهوم، به یک پیاده‌سازی trait <code>Iterator</code> روی یک نوع به نام <code>Counter</code> نگاه خواهیم کرد که نوع <code>Item</code> را به‌عنوان <code>u32</code> مشخص می‌کند:</p>
+<p><code>Item</code> جای‌نگهدار است و امضای <code>next</code> نشان می‌دهد که این متد <code>Option&lt;Self::Item&gt;</code> برمی‌گرداند. هر پیاده‌سازیِ <code>Iterator</code> نوع مشخص <code>Item</code> را تعیین می‌کند و <code>next</code> مقدارهایی از همان نوع را درون <code>Option</code> برمی‌گرداند.</p>
+<p>نوع وابسته ممکن است شبیه پارامتر نوع جنریک به نظر برسد، چون جنریک‌ها اجازه می‌دهند تابعی را بدون تعیین نوع‌های مشخص تعریف کنیم. برای فهم تفاوت، پیاده‌سازی <code>Iterator</code> برای نوع <code>Counter</code> را در نظر بگیرید که <code>Item</code> را <code>u32</code> تعیین می‌کند:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">struct Counter {
@@ -227,20 +206,22 @@
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
 </figure>
-<p>این سینتکس با سینتکس genericها قابل مقایسه به نظر می‌رسد. پس چرا به جای این کار، trait <code>Iterator</code> را با استفاده از genericها تعریف نکنیم، همان‌طور که در فهرست 20-14 نشان داده شده است؟</p>
+<p>این نحو به نحو جنریک‌ها شباهت دارد. پس چرا <code>Iterator</code> را مانند قطعه‌کد ۲۰-۱۴ با پارامتر نوع جنریک تعریف نکنیم؟</p>
 <figure class="listing" id="listing-20-14">
 <pre><code class="language-rust noplayground">pub trait Iterator&lt;T&gt; {
     fn next(&amp;mut self) -&gt; Option&lt;T&gt;;
 }</code></pre>
-<figcaption><a href="#listing-20-14">Listing 20-14</a>: یک تعریف فرضی از trait <code>Iterator</code> با استفاده از genericها</figcaption>
+<figcaption><a href="#listing-20-14">Listing 20-14</a>: تعریف فرضی صفت Iterator با پارامتر نوع جنریک</figcaption>
 </figure>
-<p>تفاوت این است که هنگام استفاده از genericها، همان‌طور که در فهرست 20-14 نشان داده شده است، ما باید نوع‌ها را در هر پیاده‌سازی حاشیه‌نویسی کنیم. زیرا می‌توانیم همچنین <code>Iterator&lt;String&gt; for Counter</code> یا هر نوع دیگری را پیاده‌سازی کنیم، به‌طوری که بتوانیم پیاده‌سازی‌های متعددی از <code>Iterator</code> برای <code>Counter</code> داشته باشیم. به عبارت دیگر، زمانی که یک trait یک پارامتر generic دارد، می‌تواند برای یک نوع چندین بار پیاده‌سازی شود و نوع‌های خاص پارامترهای generic را هر بار تغییر دهد. زمانی که ما از متد <code>next</code> بر روی <code>Counter</code> استفاده می‌کنیم، باید حاشیه‌نویسی نوع ارائه دهیم تا مشخص کنیم کدام پیاده‌سازی <code>Iterator</code> را می‌خواهیم استفاده کنیم.</p>
-<p>با استفاده از نوع‌های وابسته (associated types)، نیازی به مشخص‌کردن نوع‌ها نداریم، زیرا نمی‌توان یک <code>trait</code> را چند بار برای یک نوع پیاده‌سازی کرد. در لیستینگ 20-13، با تعریفی که از نوع‌های وابسته استفاده می‌کند، تنها یک‌بار می‌توانیم مشخص کنیم که نوع <code>Item</code> چه چیزی خواهد بود، چرا که تنها یک <code>impl Iterator for Counter</code> می‌تواند وجود داشته باشد. بنابراین، لازم نیست هر بار که روی <code>Counter</code> تابع <code>next</code> را صدا می‌زنیم، مشخص کنیم که می‌خواهیم یک <code>iterator</code> از نوع <code>u32</code> داشته باشیم.</p>
-<p>نوع‌های وابسته همچنین بخشی از قرارداد <code>trait</code> محسوب می‌شوند: پیاده‌سازان یک <code>trait</code> باید نوعی را به‌جای جای‌نگهدار (placeholder) نوع وابسته ارائه دهند. معمولاً نام نوع‌های وابسته به‌گونه‌ای انتخاب می‌شود که نشان دهد چگونه از آن نوع استفاده خواهد شد، و مستندسازی نوع‌های وابسته در مستندات API یک کار بسیار خوب و توصیه‌شده است.</p>
-<h3 id="default-generic-type-parameters-and-operator-overloading"><a class="header" href="#default-generic-type-parameters-and-operator-overloading">Default Generic Type Parameters and Operator Overloading</a></h3>
-<p>وقتی که از پارامترهای generic type استفاده می‌کنیم، می‌توانیم یک نوع خاص پیش‌فرض برای پارامتر generic تعیین کنیم. این نیاز به مشخص کردن یک نوع خاص توسط پیاده‌سازان trait را در صورتی که نوع پیش‌فرض کار کند، از بین می‌برد. شما می‌توانید هنگام اعلام یک نوع generic، یک نوع پیش‌فرض با سینتکس <code>&lt;PlaceholderType=ConcreteType&gt;</code> مشخص کنید.</p>
-<p>یک مثال عالی از وضعیتی که این تکنیک مفید است، <em>بارگذاری مجدد عملگرها</em> است، جایی که شما رفتار یک عملگر (مانند <code>+</code>) را در شرایط خاص شخصی‌سازی می‌کنید.</p>
-<p>زبان Rust اجازه نمی‌دهد که عملگرهای دلخواه خودتان را ایجاد کرده یا هر عملگری را به‌دلخواه overload کنید. اما می‌توانید عملیات و traitهای متناظر فهرست‌شده در <code>std::ops</code> را با پیاده‌سازی traitهای مربوط به آن عملگر overload کنید. برای مثال، در لیستینگ 20-15 عملگر <code>+</code> را overload می‌کنیم تا دو نمونه از <code>Point</code> را با یکدیگر جمع کنیم. این کار را با پیاده‌سازی trait <code>Add</code> برای ساختار <code>Point</code> انجام می‌دهیم.</p>
+<p>با تعریف جنریک قطعه‌کد ۲۰-۱۴، باید نوع آرگومان جنریک را در هر پیاده‌سازی مشخص کنیم. چون مثلاً می‌توانیم <code>Iterator&lt;String&gt; for Counter</code> را هم پیاده کنیم، <code>Counter</code> می‌تواند چند پیاده‌سازی از همین صفت داشته باشد. به بیان دیگر، هر پیاده‌سازی می‌تواند با نوع‌های مشخص متفاوتی برای پارامترهای جنریک نوشته شود. در آن صورت هنگام فراخوانی <code>next</code> روی <code>Counter</code> باید اطلاعات نوعِ کافی بدهیم تا معلوم شود کدام پیاده‌سازی را می‌خواهیم.</p>
+<p>در تعریف دارای نوع وابسته در قطعه‌کد ۲۰-۱۳، فقط یک بار می‌توانیم نوع <code>Item</code> را برای <code>Counter</code> انتخاب کنیم، چون فقط یک <code>impl Iterator for Counter</code> مجاز است. بنابراین لازم نیست هر بار که <code>next</code> را روی <code>Counter</code> فراخوانی می‌کنیم بگوییم که پیمایشگر مقدارهای <code>u32</code> تولید می‌کند.</p>
+<p>نوع وابسته بخشی از قرارداد صفت هم هست. پیاده‌کننده باید نوعی را به‌جای آن تعیین کند. معمولاً برای نوع وابسته نامی انتخاب می‌کنیم که کاربردش را روشن کند و بهتر است در مستندات API نیز آن کاربرد را توضیح دهیم.</p>
+<p><a id="default-generic-type-parameters-and-operator-overloading"></a>
+<a id="using-default-generic-parameters-and-operator-overloading"></a></p>
+<h3 id="پارامترهای-جنریک-پیشفرض-و-سربارگذاری-عملگرها"><a class="header" href="#پارامترهای-جنریک-پیشفرض-و-سربارگذاری-عملگرها">پارامترهای جنریک پیش‌فرض و سربارگذاری عملگرها</a></h3>
+<p>برای پارامتر نوع جنریک می‌توان نوع مشخصی را به‌عنوان پیش‌فرض تعیین کرد. اگر نوع پیش‌فرض مناسب باشد، دیگر لازم نیست پیاده‌کنندهٔ صفت آن را صریح بنویسد. هنگام اعلان پارامتر نوع، پیش‌فرض را با نحو <code>&lt;PlaceholderType=ConcreteType&gt;</code> تعیین می‌کنیم.</p>
+<p>یکی از کاربردهای این روش <em>سربارگذاری عملگر</em> (operator overloading) است. با سربارگذاری می‌توانیم رفتار عملگری مانند <code>+</code> را برای ترکیب نوع‌های مشخص تعیین کنیم.</p>
+<p>در راست نمی‌توان عملگر تازه‌ای تعریف کرد یا هر عملگر دلخواهی را سربارگذاری کرد. با پیاده‌سازی صفت‌های مربوط در <code>std::ops</code> می‌توان رفتار عملگرهای پشتیبانی‌شده را تعیین کرد. مثلاً در قطعه‌کد ۲۰-۱۵، صفت <code>Add</code> را برای ساختار <code>Point</code> پیاده می‌کنیم تا عملگر <code>+</code> بتواند دو نمونه از آن را جمع کند.</p>
 <figure class="listing" id="listing-20-15">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::ops::Add;
@@ -268,10 +249,10 @@ fn main() {
         Point { x: 3, y: 3 }
     );
 }</code></pre></pre>
-<figcaption><a href="#listing-20-15">Listing 20-15</a>: پیاده‌سازی trait <code>Add</code> برای بارگذاری مجدد عملگر <code>+</code> برای نمونه‌های <code>Point</code></figcaption>
+<figcaption><a href="#listing-20-15">Listing 20-15</a>: پیاده‌سازی Add برای جمع دو نمونهٔ Point با عملگر جمع</figcaption>
 </figure>
-<p>متد <code>add</code> مقادیر <code>x</code> دو نمونه <code>Point</code> و مقادیر <code>y</code> دو نمونه <code>Point</code> را اضافه می‌کند تا یک نمونه جدید از <code>Point</code> ایجاد کند. trait <code>Add</code> دارای یک نوع مرتبط با نام <code>Output</code> است که نوع بازگشتی از متد <code>add</code> را تعیین می‌کند.</p>
-<p>نوع generic پیش‌فرض در این کد در داخل trait <code>Add</code> است. در اینجا تعریف آن آمده است:</p>
+<p>متد <code>add</code> فیلدهای <code>x</code> دو نقطه و فیلدهای <code>y</code> آن‌ها را با هم جمع می‌کند و <code>Point</code> تازه‌ای می‌سازد. نوع وابستهٔ <code>Output</code> در صفت <code>Add</code> نوع بازگشتی متد <code>add</code> را تعیین می‌کند.</p>
+<p>نوع پیش‌فرض پارامتر جنریک در تعریف <code>Add</code> آمده است:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>trait Add&lt;Rhs=Self&gt; {
@@ -280,9 +261,9 @@ fn main() {
     fn add(self, rhs: Rhs) -&gt; Self::Output;
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد باید به‌طور کلی آشنا به نظر برسد: یک <code>trait</code> با یک متد و یک نوع وابسته. بخش جدید <code>Rhs=Self</code> است؛ این نحوی به <em>پارامتر نوع پیش‌فرض</em> (default type parameters) معروف است. پارامتر نوع generic با نام <code>Rhs</code> (مخفف “right-hand side”) نوع پارامتر <code>rhs</code> در متد <code>add</code> را تعریف می‌کند. اگر هنگام پیاده‌سازی <code>trait</code> <code>Add</code> نوع مشخصی برای <code>Rhs</code> تعیین نکنیم، مقدار پیش‌فرض <code>Rhs</code> برابر با <code>Self</code> خواهد بود، یعنی همان نوعی که در حال پیاده‌سازی <code>Add</code> برای آن هستیم.</p>
-<p>هنگامی که <code>Add</code> را برای <code>Point</code> پیاده‌سازی کردیم، از پیش‌فرض برای <code>Rhs</code> استفاده کردیم زیرا می‌خواستیم دو نمونه <code>Point</code> را به هم اضافه کنیم. حال، بیایید به مثالی از پیاده‌سازی trait <code>Add</code> نگاه کنیم که در آن می‌خواهیم نوع <code>Rhs</code> را شخصی‌سازی کنیم و از پیش‌فرض استفاده نکنیم.</p>
-<p>ما دو <code>struct</code> به نام‌های <code>Millimeters</code> و <code>Meters</code> داریم که مقادیر را در واحدهای مختلف نگهداری می‌کنند. این بسته‌بندی نازک یک نوع موجود درون یک <code>struct</code> دیگر به الگوی <em>newtype</em> معروف است، که در بخش [«استفاده از الگوی Newtype برای پیاده‌سازی Traitهای خارجی»][newtype]<!-- ignore --> به‌صورت دقیق‌تر توضیح داده‌ایم. ما می‌خواهیم مقادیر <code>millimeters</code> را با مقادیر <code>meters</code> جمع کنیم و پیاده‌سازی <code>Add</code> تبدیل واحد را به‌درستی انجام دهد. می‌توانیم <code>Add</code> را برای <code>Millimeters</code> پیاده‌سازی کنیم به‌گونه‌ای که <code>Meters</code> به‌عنوان <code>Rhs</code> استفاده شود، همان‌طور که در لیستینگ 20-16 نشان داده شده است.</p>
+<p>شکل کلی صفت، با یک متد و یک نوع وابسته، آشناست. بخش تازه <code>Rhs=Self</code> است که پیش‌فرض پارامتر نوع را تعیین می‌کند. پارامتر جنریک <code>Rhs</code>، کوتاه‌شدهٔ «سمت راست»، نوع پارامتر <code>rhs</code> در متد <code>add</code> را مشخص می‌کند. اگر هنگام پیاده‌سازی <code>Add</code> نوعی برای <code>Rhs</code> ننویسیم، مقدار پیش‌فرض آن <code>Self</code> خواهد بود، یعنی همان نوعی که <code>Add</code> را برایش پیاده می‌کنیم.</p>
+<p>در پیاده‌سازی <code>Add</code> برای <code>Point</code> از پیش‌فرض استفاده کردیم، چون می‌خواستیم دو مقدار <code>Point</code> را با هم جمع کنیم. حالا نمونه‌ای را بررسی می‌کنیم که نوع <code>Rhs</code> با پیش‌فرض فرق دارد.</p>
+<p>دو ساختار <code>Millimeters</code> و <code>Meters</code> مقدارهایی با واحدهای متفاوت نگه می‌دارند. به قرار دادن نوع موجود در ساختاری نازک، <em>الگوی نوع تازه</em> (newtype) می‌گویند که در بخش <a href="ch20-02-advanced-traits.html#implementing-external-traits-with-the-newtype-pattern">«پیاده‌سازی صفت‌های خارجی با الگوی نوع تازه»</a><!-- ignore --> بیشتر بررسی می‌کنیم. می‌خواهیم مقدارهای میلی‌متری و متری را جمع کنیم و تبدیل واحد در پیاده‌سازی <code>Add</code> انجام شود. در قطعه‌کد ۲۰-۱۶، <code>Add</code> را برای <code>Millimeters</code> با <code>Rhs</code> از نوع <code>Meters</code> پیاده می‌کنیم.</p>
 <figure class="listing" id="listing-20-16">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::ops::Add;
@@ -297,19 +278,22 @@ impl Add&lt;Meters&gt; for Millimeters {
         Millimeters(self.0 + (other.0 * 1000))
     }
 }</code></pre>
-<figcaption><a href="#listing-20-16">Listing 20-16</a>: پیاده‌سازی trait <code>Add</code> برای <code>Millimeters</code> جهت افزودن <code>Millimeters</code> به <code>Meters</code></figcaption>
+<figcaption><a href="#listing-20-16">Listing 20-16</a>: پیاده‌سازی Add برای جمع Millimeters و Meters</figcaption>
 </figure>
-<p>برای افزودن <code>Millimeters</code> و <code>Meters</code>، ما <code>impl Add&lt;Meters&gt;</code> را مشخص می‌کنیم تا مقدار پارامتر نوع <code>Rhs</code> را به جای استفاده از پیش‌فرض <code>Self</code> تنظیم کنیم.</p>
-<p>شما از پارامترهای نوع پیش‌فرض در دو حالت اصلی استفاده خواهید کرد:</p>
-<p>۱. برای گسترش یک نوع بدون آن‌که کد موجود را دچار شکست کنیم
-۲. برای فراهم‌کردن امکان سفارشی‌سازی در موارد خاصی که اکثر کاربران به آن نیازی نخواهند داشت</p>
-<p>trait <code>Add</code> در کتابخانه استاندارد یک مثال از هدف دوم است: معمولاً شما دو نوع مشابه را اضافه خواهید کرد، اما trait <code>Add</code> قابلیت شخصی‌سازی فراتر از آن را فراهم می‌کند. استفاده از پارامتر نوع پیش‌فرض در تعریف trait <code>Add</code> به این معناست که شما بیشتر اوقات نیازی به مشخص کردن پارامتر اضافی ندارید. به عبارت دیگر، مقدار کمی از کد اضافی حذف می‌شود و استفاده از trait آسان‌تر می‌شود.</p>
-<p>هدف اول مشابه هدف دوم است، اما به‌صورت معکوس: اگر بخواهید یک پارامتر نوع را به یک trait موجود اضافه کنید، می‌توانید برای گسترش قابلیت‌های trait بدون شکستن کد پیاده‌سازی موجود، یک مقدار پیش‌فرض برای آن تنظیم کنید.</p>
-<!-- Old link, do not remove -->
-<p><a id="fully-qualified-syntax-for-disambiguation-calling-methods-with-the-same-name"></a></p>
-<h3 id="disambiguating-between-methods-with-the-same-name"><a class="header" href="#disambiguating-between-methods-with-the-same-name">Disambiguating Between Methods with the Same Name</a></h3>
-<p>در راست هیچ محدودیتی برای داشتن یک متد با همان نام در یک trait و در نوعی دیگر وجود ندارد و همچنین راست مانع نمی‌شود که هر دو trait را بر روی یک نوع پیاده‌سازی کنید. همچنین می‌توانید متدی را مستقیماً بر روی نوعی پیاده‌سازی کنید که همان نام متدهای مربوط به traits را دارد.</p>
-<p>هنگام فراخوانی متدهایی با همان نام، باید به راست بگویید که کدام یک را می‌خواهید استفاده کنید. کد زیر در فهرست 20-17 را در نظر بگیرید که در آن دو trait به نام‌های <code>Pilot</code> و <code>Wizard</code> تعریف شده‌اند که هر دو دارای متدی به نام <code>fly</code> هستند. سپس هر دو trait بر روی نوع <code>Human</code> پیاده‌سازی می‌شوند که قبلاً متدی به نام <code>fly</code> نیز بر روی آن پیاده‌سازی شده است. هر متد <code>fly</code> کاری متفاوت انجام می‌دهد.</p>
+<p>با نوشتن <code>impl Add&lt;Meters&gt;</code> نوع <code>Rhs</code> را <code>Meters</code> تعیین می‌کنیم تا پیش‌فرض <code>Self</code> به کار نرود.</p>
+<p>پارامترهای نوعِ پیش‌فرض دو کاربرد اصلی دارند:</p>
+<ol>
+<li>گسترش یک نوع بدون از کار انداختن کد موجود</li>
+<li>فراهم کردن امکان سفارشی‌سازی برای مواردی که بیشتر کاربران به آن نیاز ندارند</li>
+</ol>
+<p>صفت <code>Add</code> نمونهٔ کاربرد دوم است. معمولاً دو مقدار هم‌نوع را جمع می‌کنیم، اما <code>Add</code> امکان تعریف حالت‌های دیگر را هم فراهم می‌کند. با پیش‌فرض کردن نوعِ پارامتر، در بیشتر پیاده‌سازی‌ها نیازی به نوشتن پارامتر اضافه نداریم و استفاده از صفت ساده‌تر می‌شود.</p>
+<p>در کاربرد اول، اگر بخواهید پارامتر نوعی به صفتی موجود اضافه کنید، می‌توانید برای آن پیش‌فرض بگذارید تا قابلیت صفت گسترش یابد و پیاده‌سازی‌های موجود همچنان کار کنند.</p>
+<p><a id="fully-qualified-syntax-for-disambiguation-calling-methods-with-the-same-name"></a>
+<a id="disambiguating-between-methods-with-the-same-name"></a>
+<a id="disambiguating-between-identically-named-methods"></a></p>
+<h3 id="رفع-ابهام-در-فراخوانی-متدهای-همنام"><a class="header" href="#رفع-ابهام-در-فراخوانی-متدهای-همنام">رفع ابهام در فراخوانی متدهای هم‌نام</a></h3>
+<p>در راست دو صفت می‌توانند متد هم‌نام داشته باشند و می‌توان هر دو صفت را برای یک نوع پیاده کرد. همچنین خود نوع می‌تواند مستقیماً متدی به همان نام داشته باشد.</p>
+<p>هنگام فراخوانی باید معلوم باشد کدام متد را می‌خواهیم. در قطعه‌کد ۲۰-۱۷، دو صفت <code>Pilot</code> و <code>Wizard</code> داریم که هر دو متدی به نام <code>fly</code> دارند. هر دو را برای <code>Human</code> پیاده می‌کنیم که خودش هم متدی به همین نام دارد. هر سه متد رفتار متفاوتی دارند.</p>
 <figure class="listing" id="listing-20-17">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">trait Pilot {
@@ -341,9 +325,9 @@ impl Human {
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<figcaption><a href="#listing-20-17">Listing 20-17</a>: دو trait تعریف شده‌اند که یک متد مشترک دارند و بر روی نوع <code>Human</code> پیاده‌سازی شده‌اند، و یک متد <code>fly</code> به‌طور مستقیم بر روی <code>Human</code> پیاده‌سازی شده است</figcaption>
+<figcaption><a href="#listing-20-17">Listing 20-17</a>: تعریف fly برای دو صفت و نیز مستقیماً برای Human</figcaption>
 </figure>
-<p>وقتی متد <code>fly</code> را بر روی یک نمونه از <code>Human</code> فراخوانی می‌کنیم، کامپایلر به طور پیش‌فرض متدی را که مستقیماً بر روی نوع پیاده‌سازی شده است، فراخوانی می‌کند، همان‌طور که در فهرست 20-18 نشان داده شده است.</p>
+<p>وقتی مانند قطعه‌کد ۲۰-۱۸، <code>fly</code> را روی نمونه‌ای از <code>Human</code> فراخوانی می‌کنیم، کامپایلر متدی را انتخاب می‌کند که مستقیماً برای نوع تعریف شده است.</p>
 <figure class="listing" id="listing-20-18">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">trait Pilot {
@@ -378,10 +362,10 @@ impl Human {
     let person = Human;
     person.fly();
 }</code></pre></pre>
-<figcaption><a href="#listing-20-18">Listing 20-18</a>: فراخوانی <code>fly</code> بر روی یک نمونه از <code>Human</code></figcaption>
+<figcaption><a href="#listing-20-18">Listing 20-18</a>: فراخوانی fly روی نمونه‌ای از Human</figcaption>
 </figure>
-<p>اجرای این کد متن <code>*waving arms furiously*</code> را چاپ می‌کند و نشان می‌دهد که راست متد <code>fly</code> پیاده‌سازی‌شده بر روی <code>Human</code> را مستقیماً فراخوانی کرده است.</p>
-<p>برای فراخوانی متدهای <code>fly</code> از <code>Pilot</code> یا <code>Wizard</code>، باید از سینتکس صریح‌تری برای مشخص کردن متدی که منظور ماست، استفاده کنیم. فهرست 20-19 این سینتکس را نشان می‌دهد.</p>
+<p>خروجی <code>*waving arms furiously*</code> نشان می‌دهد متد خودِ <code>Human</code> اجرا شده است.</p>
+<p>برای فراخوانی متد <code>fly</code> از صفت <code>Pilot</code> یا <code>Wizard</code> باید صریح‌تر بنویسیم کدام پیاده‌سازی را می‌خواهیم. قطعه‌کد ۲۰-۱۹ این نحو را نشان می‌دهد.</p>
 <figure class="listing" id="listing-20-19">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">trait Pilot {
@@ -418,10 +402,10 @@ impl Human {
     Wizard::fly(&amp;person);
     person.fly();
 }</code></pre></pre>
-<figcaption><a href="#listing-20-19">Listing 20-19</a>: مشخص کردن متد <code>fly</code> مربوط به کدام trait را می‌خواهیم فراخوانی کنیم</figcaption>
+<figcaption><a href="#listing-20-19">Listing 20-19</a>: تعیین صفتی که متد fly آن را فراخوانی می‌کنیم</figcaption>
 </figure>
-<p>مشخص کردن نام trait قبل از نام متد، به راست مشخص می‌کند که کدام پیاده‌سازی متد <code>fly</code> را می‌خواهیم فراخوانی کنیم. همچنین می‌توانیم <code>Human::fly(&amp;person)</code> بنویسیم که معادل با <code>person.fly()</code> است که در فهرست 20-19 استفاده کرده‌ایم، اما اگر نیازی به رفع ابهام نباشد، این روش کمی طولانی‌تر است.</p>
-<p>اجرای این کد خروجی زیر را چاپ می‌کند:</p>
+<p>با آوردن نام صفت پیش از نام متد، پیاده‌سازی مورد نظر را مشخص می‌کنیم. <code>Human::fly(&amp;person)</code> هم با <code>person.fly()</code> در قطعه‌کد ۲۰-۱۹ هم‌ارز است، اما برای این فراخوانی به شکل بلندتر نیازی نداریم.</p>
+<p>خروجی چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
@@ -430,8 +414,8 @@ This is your captain speaking.
 Up!
 *waving arms furiously*
 </code></pre>
-<p>از آنجا که متد <code>fly</code> یک پارامتر <code>self</code> می‌گیرد، اگر دو <em>نوع</em> داشته باشیم که یک <em>trait</em> را پیاده‌سازی کنند، راست می‌تواند بر اساس نوع <code>self</code> مشخص کند که کدام پیاده‌سازی trait را باید استفاده کند.</p>
-<p>با این حال، توابع وابسته‌ای (associated functions) که متد نیستند، پارامتر <code>self</code> ندارند. زمانی که چندین نوع یا <code>trait</code> توابع غیرمتدی با نام یکسان تعریف می‌کنند، Rust همیشه نمی‌تواند تشخیص دهد که منظور شما کدام نوع است، مگر آن‌که از نحوی به‌نام <em>fully qualified syntax</em> استفاده کنید. برای مثال، در لیستینگ 20-20 یک <code>trait</code> برای یک پناهگاه حیوانات ایجاد می‌کنیم که می‌خواهد نام تمام توله‌سگ‌ها را Spot بگذارد. یک <code>trait</code> به‌نام <code>Animal</code> تعریف می‌کنیم که شامل یک تابع وابسته غیرمتدی <code>baby_name</code> است. این <code>trait</code> برای <code>struct</code>ی به‌نام <code>Dog</code> پیاده‌سازی می‌شود، و بر روی خود <code>Dog</code> نیز مستقیماً یک تابع وابسته غیرمتدی به‌نام <code>baby_name</code> ارائه می‌دهیم.</p>
+<p>چون <code>fly</code> پارامتر <code>self</code> دارد، اگر دو نوع یک صفت را پیاده کرده باشند، راست از روی نوع <code>self</code> تشخیص می‌دهد کدام پیاده‌سازی آن صفت را فراخوانی کند.</p>
+<p>تابع وابسته‌ای که متد نیست پارامتر <code>self</code> ندارد. اگر چند نوع یا صفت تابع وابسته‌ای با نام یکسان داشته باشند، ممکن است راست بدون نحو با مسیر کامل نداند کدام نوع را در نظر داریم. در قطعه‌کد ۲۰-۲۰ فرض می‌کنیم پناهگاه حیوانات همهٔ توله‌سگ‌ها را Spot می‌نامد. صفت <code>Animal</code> تابع وابستهٔ <code>baby_name</code> دارد. <code>Dog</code> این صفت را پیاده می‌کند و خودش هم مستقیماً تابع وابسته‌ای به نام <code>baby_name</code> دارد.</p>
 <figure class="listing" id="listing-20-20">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">trait Animal {
@@ -455,17 +439,17 @@ impl Animal for Dog {
 fn main() {
     println!("A baby dog is called a {}", Dog::baby_name());
 }</code></pre></pre>
-<figcaption><a href="#listing-20-20">Listing 20-20</a>: یک trait با یک تابع مرتبط و یک نوع با یک تابع مرتبط با همان نام که همچنین trait را پیاده‌سازی می‌کند</figcaption>
+<figcaption><a href="#listing-20-20">Listing 20-20</a>: تعریف تابع وابستهٔ هم‌نام در یک نوع و صفتی که آن نوع پیاده می‌کند</figcaption>
 </figure>
-<p>ما کدی برای نام‌گذاری تمام سگ‌های کوچک به نام Spot در تابع مرتبط <code>baby_name</code> که بر روی <code>Dog</code> تعریف شده است، پیاده‌سازی می‌کنیم. نوع <code>Dog</code> همچنین trait <code>Animal</code> را پیاده‌سازی می‌کند، که ویژگی‌هایی که تمام حیوانات دارند را توصیف می‌کند. سگ‌های کوچک به نام puppy شناخته می‌شوند و این در پیاده‌سازی trait <code>Animal</code> بر روی <code>Dog</code> در تابع <code>baby_name</code> مرتبط با trait <code>Animal</code> بیان شده است.</p>
-<p>در تابع <code>main</code>، ما تابع <code>Dog::baby_name</code> را فراخوانی می‌کنیم، که تابع مرتبط تعریف شده بر روی <code>Dog</code> را مستقیماً فراخوانی می‌کند. این کد خروجی زیر را چاپ می‌کند:</p>
+<p>تابع <code>baby_name</code> که مستقیماً برای <code>Dog</code> تعریف شده، نام Spot را برمی‌گرداند. صفت <code>Animal</code> ویژگی‌های مشترک جانوران را توصیف می‌کند. پیاده‌سازی <code>baby_name</code> در <code>Animal</code> برای <code>Dog</code> واژهٔ <code>puppy</code> را برمی‌گرداند که نام بچهٔ سگ است.</p>
+<p>در <code>main</code>، فراخوانی <code>Dog::baby_name</code> تابعی را اجرا می‌کند که مستقیماً برای <code>Dog</code> تعریف شده است. این کد چنین خروجی‌ای دارد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
      Running `target/debug/traits-example`
 A baby dog is called a Spot
 </code></pre>
-<p>این خروجی آن چیزی نیست که ما می‌خواستیم. ما می‌خواهیم تابع <code>baby_name</code> که بخشی از trait <code>Animal</code> است و بر روی <code>Dog</code> پیاده‌سازی شده است را فراخوانی کنیم تا کد <code>A baby dog is called a puppy</code> را چاپ کند. تکنیکی که در فهرست 20-19 برای مشخص کردن نام trait استفاده کردیم، اینجا کمکی نمی‌کند. اگر <code>main</code> را به کد موجود در فهرست 20-21 تغییر دهیم، خطای کامپایل دریافت خواهیم کرد.</p>
+<p>می‌خواهیم تابع <code>baby_name</code> را از پیاده‌سازی <code>Animal</code> برای <code>Dog</code> بگیریم تا <code>A baby dog is called a puppy</code> چاپ شود. نوشتن نام صفت به‌تنهایی، مانند قطعه‌کد ۲۰-۱۹، این بار کافی نیست. شکل قطعه‌کد ۲۰-۲۱ خطای کامپایل می‌دهد.</p>
 <figure class="listing" id="listing-20-21">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">trait Animal {
@@ -489,15 +473,15 @@ A baby dog is called a Spot
 </span>fn main() {
     println!("A baby dog is called a {}", Animal::baby_name());
 }</code></pre>
-<figcaption><a href="#listing-20-21">Listing 20-21</a>: تلاش برای فراخوانی تابع <code>baby_name</code> از trait <code>Animal</code>، اما راست نمی‌داند که از کدام پیاده‌سازی استفاده کند</figcaption>
+<figcaption><a href="#listing-20-21">Listing 20-21</a>: تلاش برای فراخوانی Animal::baby_name بدون تعیین پیاده‌سازی</figcaption>
 </figure>
-<p>از آنجا که <code>Animal::baby_name</code> پارامتر <code>self</code> ندارد، و ممکن است انواع دیگری وجود داشته باشند که trait <code>Animal</code> را پیاده‌سازی کرده باشند، راست نمی‌تواند تشخیص دهد که کدام پیاده‌سازی از <code>Animal::baby_name</code> مورد نظر ما است. در نتیجه این خطای کامپایلر را دریافت خواهیم کرد:</p>
+<p>چون <code>Animal::baby_name</code> پارامتر <code>self</code> ندارد و ممکن است نوع‌های دیگری هم <code>Animal</code> را پیاده کنند، راست نمی‌تواند پیاده‌سازی مورد نظر را استنباط کند. کامپایلر این خطا را گزارش می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)
 error[E0790]: cannot call associated function on trait without specifying the corresponding `impl` type
   --&gt; src/main.rs:20:43
    |
-2  |     fn baby_name() -&gt; String;
+ 2 |     fn baby_name() -&gt; String;
    |     ------------------------- `Animal::baby_name` defined here
 ...
 20 |     println!("A baby dog is called a {}", Animal::baby_name());
@@ -511,7 +495,7 @@ help: use the fully-qualified path to the only available implementation
 For more information about this error, try `rustc --explain E0790`.
 error: could not compile `traits-example` (bin "traits-example") due to 1 previous error
 </code></pre>
-<p>برای رفع ابهام و مشخص کردن اینکه ما می‌خواهیم از پیاده‌سازی trait <code>Animal</code> برای <code>Dog</code> استفاده کنیم، به جای پیاده‌سازی trait <code>Animal</code> برای نوع دیگری، باید از fully qualified syntax استفاده کنیم. فهرست 20-22 نشان می‌دهد چگونه از fully qualified syntax استفاده کنیم.</p>
+<p>در قطعه‌کد ۲۰-۲۲ با <em>نحو با مسیر کامل</em> (fully qualified syntax) مشخص می‌کنیم که پیاده‌سازی صفت <code>Animal</code> برای <code>Dog</code> را می‌خواهیم.</p>
 <figure class="listing" id="listing-20-22">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">trait Animal {
@@ -535,30 +519,30 @@ error: could not compile `traits-example` (bin "traits-example") due to 1 previo
 </span>fn main() {
     println!("A baby dog is called a {}", &lt;Dog as Animal&gt;::baby_name());
 }</code></pre></pre>
-<figcaption><a href="#listing-20-22">Listing 20-22</a>: استفاده از fully qualified syntax برای مشخص کردن اینکه می‌خواهیم تابع <code>baby_name</code> از trait <code>Animal</code> که بر روی <code>Dog</code> پیاده‌سازی شده است، فراخوانی کنیم</figcaption>
+<figcaption><a href="#listing-20-22">Listing 20-22</a>: تعیین تابع baby_name از پیاده‌سازی Animal برای Dog با نحو با مسیر کامل</figcaption>
 </figure>
-<p>ما با استفاده از یک اعلان نوع در داخل angle brackets به راست می‌گوییم که می‌خواهیم متد <code>baby_name</code> از trait <code>Animal</code> که بر روی <code>Dog</code> پیاده‌سازی شده است، فراخوانی شود، با این کار مشخص می‌کنیم که می‌خواهیم نوع <code>Dog</code> را برای این فراخوانی تابع به‌عنوان یک <code>Animal</code> در نظر بگیریم. این کد اکنون خروجی مورد نظر ما را چاپ می‌کند:</p>
+<p>با عبارت درون علامت‌های زاویه‌دار، <code>Dog</code> را به‌عنوان نوع پیاده‌کنندهٔ <code>Animal</code> برای همین فراخوانی مشخص می‌کنیم. برنامه اکنون نتیجهٔ مورد نظر را چاپ می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
      Running `target/debug/traits-example`
 A baby dog is called a puppy
 </code></pre>
-<p>به طور کلی، fully qualified syntax به صورت زیر تعریف می‌شود:</p>
+<p>شکل کلی نحو با مسیر کامل چنین است:</p>
 <pre><code class="language-rust ignore">&lt;Type as Trait&gt;::function(receiver_if_method, next_arg, ...);</code></pre>
-<p>برای توابع مرتبطی که متد نیستند، <code>receiver</code> وجود نخواهد داشت: فقط لیستی از آرگومان‌های دیگر خواهد بود. شما می‌توانید fully qualified syntax را در هر جایی که توابع یا متدها را فراخوانی می‌کنید، استفاده کنید. با این حال، مجاز هستید هر بخشی از این سینتکس را که راست می‌تواند از اطلاعات دیگر برنامه تشخیص دهد، حذف کنید. شما فقط در مواردی که چندین پیاده‌سازی با نام یکسان وجود دارد و راست به کمک نیاز دارد تا مشخص کند کدام پیاده‌سازی را می‌خواهید فراخوانی کنید، نیاز به استفاده از این سینتکس دقیق‌تر دارید.</p>
-<!-- Old link, do not remove -->
-<p><a id="using-supertraits-to-require-one-traits-functionality-within-another-trait"></a></p>
-<h3 id="استفاده-از-supertraitها"><a class="header" href="#استفاده-از-supertraitها">استفاده از Supertraitها</a></h3>
-<p>گاهی ممکن است بخواهید یک تعریف <code>trait</code> بنویسید که به <code>trait</code> دیگری وابسته باشد: برای آن‌که یک نوع بتواند <code>trait</code> اول را پیاده‌سازی کند، لازم است آن نوع همچنین <code>trait</code> دوم را نیز پیاده‌سازی کرده باشد. این کار را برای آن انجام می‌دهید که تعریف <code>trait</code> شما بتواند از اعضای وابسته‌ی (associated items) <code>trait</code> دوم استفاده کند. <code>trait</code>ای که تعریف شما به آن وابسته است، <em>supertrait</em> نامیده می‌شود.</p>
-<p>برای مثال، فرض کنید می‌خواهیم یک <code>trait</code> به‌نام <code>OutlinePrint</code> ایجاد کنیم با یک متد <code>outline_print</code> که مقدار داده‌شده را به‌صورتی فرمت‌شده چاپ می‌کند که درون قاب ستاره‌ای قرار گیرد. یعنی، اگر یک <code>struct</code> به‌نام <code>Point</code> داشته باشیم که <code>trait</code> استاندارد <code>Display</code> را پیاده‌سازی کرده باشد و خروجی آن <code>(x, y)</code> باشد، وقتی <code>outline_print</code> را روی یک نمونه از <code>Point</code> با <code>x</code> برابر با <code>1</code> و <code>y</code> برابر با <code>3</code> فراخوانی کنیم، باید چیزی مشابه زیر چاپ شود:</p>
+<p>تابع وابسته‌ای که متد نیست گیرنده ندارد و فقط آرگومان‌های دیگرش را می‌گیرد. می‌توان هنگام فراخوانی تابع‌ها و متدها از شکل کامل استفاده کرد. هر بخشی را که راست بتواند از اطلاعات دیگر برنامه استنباط کند، می‌توان حذف کرد. شکل بلندتر زمانی لازم است که نام چند پیاده‌سازی یکسان باشد و کامپایلر برای تشخیص پیاده‌سازی مورد نظر به اطلاعات بیشتری نیاز داشته باشد.</p>
+<p><a id="using-supertraits-to-require-one-traits-functionality-within-another-trait"></a>
+<a id="using-supertraits"></a></p>
+<h3 id="استفاده-از-ابرصفتها"><a class="header" href="#استفاده-از-ابرصفتها">استفاده از ابرصفت‌ها</a></h3>
+<p>گاهی تعریف صفتی به صفت دیگری وابسته است. برای پیاده کردن صفت اول، نوع باید صفت دوم را هم پیاده کند تا بتوانیم در تعریف صفت اول از اعضای وابستهٔ صفت دوم استفاده کنیم. صفتی را که چنین نقشی دارد <em>ابرصفت</em> (supertrait) می‌نامیم.</p>
+<p>فرض کنید صفت <code>OutlinePrint</code> را با متد <code>outline_print</code> می‌سازیم تا نمایش قالب‌بندی‌شدهٔ مقدار را در قابی از ستاره‌ها چاپ کند. اگر <code>Point</code> صفت <code>Display</code> را طوری پیاده کند که به شکل <code>(x, y)</code> نمایش داده شود، با فراخوانی <code>outline_print</code> برای نقطه‌ای با <code>x</code> برابر ۱ و <code>y</code> برابر ۳ باید چنین خروجی‌ای بگیریم:</p>
 <pre><code class="language-text">**********
 *        *
 * (1, 3) *
 *        *
 **********
 </code></pre>
-<p>در پیاده‌سازی متد <code>outline_print</code>، می‌خواهیم از قابلیت‌های trait <code>Display</code> استفاده کنیم. بنابراین، نیاز داریم مشخص کنیم که trait <code>OutlinePrint</code> فقط برای انواعی کار خواهد کرد که همچنین trait <code>Display</code> را پیاده‌سازی کرده باشند و قابلیت‌های مورد نیاز <code>OutlinePrint</code> را ارائه دهند. می‌توانیم این کار را در تعریف trait با مشخص کردن <code>OutlinePrint: Display</code> انجام دهیم. این تکنیک شبیه به اضافه کردن یک محدودیت trait به trait است. فهرست 20-23 یک پیاده‌سازی از trait <code>OutlinePrint</code> را نشان می‌دهد.</p>
+<p>بدنهٔ <code>outline_print</code> به قابلیت‌های <code>Display</code> نیاز دارد. بنابراین باید <code>OutlinePrint</code> را به نوع‌هایی محدود کنیم که <code>Display</code> را هم پیاده می‌کنند. با نوشتن <code>OutlinePrint: Display</code> در تعریف صفت، شرطی شبیه قید صفت تعیین می‌کنیم. قطعه‌کد ۲۰-۲۳ پیاده‌سازی <code>OutlinePrint</code> را نشان می‌دهد.</p>
 <figure class="listing" id="listing-20-23">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::fmt;
@@ -576,10 +560,10 @@ trait OutlinePrint: fmt::Display {
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<figcaption><a href="#listing-20-23">Listing 20-23</a>: پیاده‌سازی trait <code>OutlinePrint</code> که نیاز به قابلیت‌های <code>Display</code> دارد</figcaption>
+<figcaption><a href="#listing-20-23">Listing 20-23</a>: پیاده‌سازی OutlinePrint با استفاده از قابلیت‌های Display</figcaption>
 </figure>
-<p>از آنجایی که مشخص کرده‌ایم که <code>OutlinePrint</code> به trait <code>Display</code> نیاز دارد، می‌توانیم از تابع <code>to_string</code> استفاده کنیم که به طور خودکار برای هر نوعی که <code>Display</code> را پیاده‌سازی کرده باشد، پیاده‌سازی شده است. اگر سعی کنیم <code>to_string</code> را بدون اضافه کردن دو نقطه و مشخص کردن trait <code>Display</code> بعد از نام trait استفاده کنیم، خطایی دریافت خواهیم کرد که می‌گوید هیچ متدی به نام <code>to_string</code> برای نوع <code>&amp;Self</code> در محدوده فعلی یافت نشد.</p>
-<p>حالا ببینیم چه اتفاقی می‌افتد اگر بخواهیم <code>OutlinePrint</code> را برای یک نوعی که <code>Display</code> را پیاده‌سازی نکرده است، مانند ساختار <code>Point</code>، پیاده‌سازی کنیم:</p>
+<p>چون <code>OutlinePrint</code> به <code>Display</code> نیاز دارد، می‌توانیم متد <code>to_string</code> را به کار ببریم. کتابخانهٔ استاندارد <code>ToString</code> را برای نوع‌های پیاده‌کنندهٔ <code>Display</code> فراهم می‌کند. اگر دونقطه و <code>Display</code> را پس از نام صفت ننویسیم، کامپایلر می‌گوید متدی به نام <code>to_string</code> برای <code>&amp;Self</code> در حوزهٔ فعلی پیدا نشده است.</p>
+<p>ببینیم اگر <code>OutlinePrint</code> را برای نوعی مانند <code>Point</code> پیاده کنیم که <code>Display</code> ندارد، چه می‌شود:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::fmt;
@@ -608,43 +592,49 @@ impl OutlinePrint for Point {}
 </span><span class="boring">    p.outline_print();
 </span><span class="boring">}</span></code></pre>
 </figure>
-<p>خطایی دریافت می‌کنیم که می‌گوید <code>Display</code> مورد نیاز است ولی پیاده‌سازی نشده است:</p>
+<p>خطا می‌گوید <code>Display</code> لازم است و برای این نوع پیاده نشده است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling traits-example v0.1.0 (file:///projects/traits-example)
 error[E0277]: `Point` doesn't implement `std::fmt::Display`
   --&gt; src/main.rs:20:23
    |
 20 | impl OutlinePrint for Point {}
-   |                       ^^^^^ `Point` cannot be formatted with the default formatter
+   |                       ^^^^^ unsatisfied trait bound
    |
-   = help: the trait `std::fmt::Display` is not implemented for `Point`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
+help: the trait `std::fmt::Display` is not implemented for `Point`
+  --&gt; src/main.rs:15:1
+   |
+15 | struct Point {
+   | ^^^^^^^^^^^^
 note: required by a bound in `OutlinePrint`
   --&gt; src/main.rs:3:21
    |
-3  | trait OutlinePrint: fmt::Display {
+ 3 | trait OutlinePrint: fmt::Display {
    |                     ^^^^^^^^^^^^ required by this bound in `OutlinePrint`
 
 error[E0277]: `Point` doesn't implement `std::fmt::Display`
   --&gt; src/main.rs:24:7
    |
 24 |     p.outline_print();
-   |       ^^^^^^^^^^^^^ `Point` cannot be formatted with the default formatter
+   |       ^^^^^^^^^^^^^ unsatisfied trait bound
    |
-   = help: the trait `std::fmt::Display` is not implemented for `Point`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
+help: the trait `std::fmt::Display` is not implemented for `Point`
+  --&gt; src/main.rs:15:1
+   |
+15 | struct Point {
+   | ^^^^^^^^^^^^
 note: required by a bound in `OutlinePrint::outline_print`
   --&gt; src/main.rs:3:21
    |
-3  | trait OutlinePrint: fmt::Display {
+ 3 | trait OutlinePrint: fmt::Display {
    |                     ^^^^^^^^^^^^ required by this bound in `OutlinePrint::outline_print`
-4  |     fn outline_print(&amp;self) {
+ 4 |     fn outline_print(&amp;self) {
    |        ------------- required by a bound in this associated function
 
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `traits-example` (bin "traits-example") due to 2 previous errors
 </code></pre>
-<p>برای رفع این مشکل، باید <code>Display</code> را برای <code>Point</code> پیاده‌سازی کنیم و محدودیت مورد نیاز <code>OutlinePrint</code> را برآورده کنیم، به این صورت:</p>
+<p>برای رفع خطا، <code>Display</code> را برای <code>Point</code> پیاده می‌کنیم تا شرط <code>OutlinePrint</code> برقرار شود:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">trait OutlinePrint: fmt::Display {
@@ -679,13 +669,13 @@ impl fmt::Display for Point {
 </span><span class="boring">    p.outline_print();
 </span><span class="boring">}</span></code></pre></pre>
 </figure>
-<p>سپس، پیاده‌سازی <code>trait</code> به‌نام <code>OutlinePrint</code> برای <code>Point</code> با موفقیت کامپایل خواهد شد، و می‌توانیم متد <code>outline_print</code> را روی یک نمونه از <code>Point</code> فراخوانی کنیم تا آن را درون یک قاب ستاره‌ای نمایش دهد.</p>
-<!-- Old link, do not remove -->
-<p><a id="using-the-newtype-pattern-to-implement-external-traits-on-external-types"></a></p>
-<h3 id="استفاده-از-الگوی-newtype-برای-پیادهسازی-traitهای-خارجی"><a class="header" href="#استفاده-از-الگوی-newtype-برای-پیادهسازی-traitهای-خارجی">استفاده از الگوی Newtype برای پیاده‌سازی Traitهای خارجی</a></h3>
-<p>در بخش <a href="ch10-02-traits.html#implementing-a-trait-on-a-type">«پیاده‌سازی یک Trait برای یک نوع»</a><!-- ignore --> در فصل ۱۰، به قانونی به نام <em>قانون یتیم</em> (orphan rule) اشاره کردیم که می‌گوید تنها در صورتی اجازه داریم یک <code>trait</code> را برای یک نوع پیاده‌سازی کنیم که یا خود <code>trait</code>، یا آن نوع، یا هر دو، محلی (local) به <code>crate</code> ما باشند. می‌توان با استفاده از الگوی <em>newtype</em> این محدودیت را دور زد. این الگو شامل ایجاد یک نوع جدید در قالب یک <code>tuple struct</code> است. (در فصل ۵ در بخش <a href="ch05-01-defining-structs.html#using-tuple-structs-without-named-fields-to-create-different-types">«استفاده از Tuple Structها بدون فیلدهای نام‌گذاری‌شده برای ایجاد انواع مختلف»</a><!-- ignore --> به این موضوع پرداختیم.)
-این <code>tuple struct</code> فقط یک فیلد خواهد داشت و در واقع یک بسته‌بندی نازک روی نوعی است که می‌خواهیم <code>trait</code> را برای آن پیاده‌سازی کنیم. از آن‌جایی که نوع بسته‌بندی‌شده محلی به <code>crate</code> ما خواهد بود، می‌توانیم <code>trait</code> مورد نظر را روی آن پیاده‌سازی کنیم. واژه‌ی <em>newtype</em> از زبان برنامه‌نویسی Haskell گرفته شده است. استفاده از این الگو هیچ‌گونه هزینه‌ای در زمان اجرا ندارد، زیرا نوع بسته‌بندی‌شده در زمان کامپایل حذف می‌شود.</p>
-<p>به‌عنوان مثال، فرض کنید می‌خواهیم <code>Display</code> را روی <code>Vec&lt;T&gt;</code> پیاده‌سازی کنیم، که قانون orphan مانع انجام این کار به‌صورت مستقیم می‌شود زیرا trait <code>Display</code> و نوع <code>Vec&lt;T&gt;</code> خارج از crate ما تعریف شده‌اند. می‌توانیم یک ساختار <code>Wrapper</code> بسازیم که شامل یک نمونه از <code>Vec&lt;T&gt;</code> باشد؛ سپس می‌توانیم <code>Display</code> را روی <code>Wrapper</code> پیاده‌سازی کنیم و از مقدار <code>Vec&lt;T&gt;</code> استفاده کنیم، همانطور که در فهرست 20-24 نشان داده شده است.</p>
+<p>حالا پیاده‌سازی <code>OutlinePrint</code> برای <code>Point</code> کامپایل می‌شود و می‌توان با <code>outline_print</code> نقطه را در قابی از ستاره‌ها نمایش داد.</p>
+<p><a id="using-the-newtype-pattern-to-implement-external-traits-on-external-types"></a>
+<a id="using-the-newtype-pattern-to-implement-external-traits"></a>
+<a id="implementing-external-traits-with-the-newtype-pattern"></a></p>
+<h3 id="پیادهسازی-صفتهای-خارجی-با-الگوی-نوع-تازه"><a class="header" href="#پیادهسازی-صفتهای-خارجی-با-الگوی-نوع-تازه">پیاده‌سازی صفت‌های خارجی با الگوی نوع تازه</a></h3>
+<p>در بخش <a href="ch10-02-traits.html#implementing-a-trait-on-a-type">«پیاده‌سازی صفت برای نوع»</a><!-- ignore --> در فصل ۱۰، قاعدهٔ یتیم را معرفی کردیم. طبق این قاعده، برای پیاده‌سازی صفت روی یک نوع باید صفت، نوع یا هر دو در کریت خودمان تعریف شده باشند. با الگوی نوع تازه می‌توان نوعی محلی در قالب ساختار تاپلی تعریف کرد. ساختارهای تاپلی را در بخش <a href="ch05-01-defining-structs.html#creating-different-types-with-tuple-structs">«ساخت نوع‌های متفاوت با ساختارهای تاپلی»</a><!-- ignore --> در فصل ۵ دیدیم. این ساختار یک فیلد دارد و مانند پوششی نازک دور نوع اصلی قرار می‌گیرد. چون پوشش نوعی محلی است، می‌توان صفت را برای آن پیاده کرد. اصطلاح <em>newtype</em> از زبان هسکل آمده است. خود این الگو سرباری در زمان اجرا ندارد و کامپایلر می‌تواند لایهٔ پوشش را حذف کند.</p>
+<p>فرض کنید می‌خواهیم <code>Display</code> را برای <code>Vec&lt;T&gt;</code> پیاده کنیم. قاعدهٔ یتیم اجازه نمی‌دهد این کار را مستقیماً انجام دهیم، چون هر دو بیرون از کریت ما تعریف شده‌اند. می‌توانیم ساختاری به نام <code>Wrapper</code> بسازیم که بردار را نگه دارد و <code>Display</code> را برای خود پوشش پیاده کنیم. قطعه‌کد ۲۰-۲۴ این روش را برای <code>Vec&lt;String&gt;</code> نشان می‌دهد.</p>
 <figure class="listing" id="listing-20-24">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::fmt;
@@ -702,11 +692,11 @@ fn main() {
     let w = Wrapper(vec![String::from("hello"), String::from("world")]);
     println!("w = {w}");
 }</code></pre></pre>
-<figcaption><a href="#listing-20-24">Listing 20-24</a>: ایجاد نوع <code>Wrapper</code> دور <code>Vec&lt;String&gt;</code> برای پیاده‌سازی <code>Display</code></figcaption>
+<figcaption><a href="#listing-20-24">Listing 20-24</a>: پیاده‌سازی Display برای Wrapper که Vec<String> را در بر می‌گیرد</figcaption>
 </figure>
-<p>پیاده‌سازی <code>Display</code> از <code>self.0</code> برای دسترسی به <code>Vec&lt;T&gt;</code> داخلی استفاده می‌کند، زیرا <code>Wrapper</code> یک <code>tuple struct</code> است و <code>Vec&lt;T&gt;</code> در موقعیت اندیس ۰ این <code>tuple</code> قرار دارد. سپس می‌توانیم از قابلیت‌های <code>trait</code> <code>Display</code> روی <code>Wrapper</code> استفاده کنیم.</p>
-<p>نکته‌ی منفی در استفاده از این تکنیک این است که <code>Wrapper</code> یک نوع جدید است، بنابراین متدهای نوعی که درون خود نگه می‌دارد را ندارد. باید تمام متدهای <code>Vec&lt;T&gt;</code> را مستقیماً روی <code>Wrapper</code> پیاده‌سازی کنیم به‌گونه‌ای که این متدها به <code>self.0</code> ارجاع دهند؛ این کار به ما اجازه می‌دهد که با <code>Wrapper</code> مانند یک <code>Vec&lt;T&gt;</code> رفتار کنیم. اگر بخواهیم نوع جدید همه‌ی متدهای نوع درونی را داشته باشد، پیاده‌سازی <code>trait</code> <code>Deref</code> برای <code>Wrapper</code> که نوع درونی را بازمی‌گرداند، یک راه‌حل خواهد بود (در فصل ۱۵ در بخش <a href="ch15-02-deref.html#treating-smart-pointers-like-regular-references-with-the-deref-trait">«رفتار دادن به Smart Pointerها مانند رفرنس‌های معمولی با <code>Deref</code>»</a><!-- ignore --> درباره‌ی پیاده‌سازی <code>Deref</code> صحبت کردیم). اما اگر نخواهیم نوع <code>Wrapper</code> همه‌ی متدهای نوع درونی را داشته باشد—برای مثال، برای محدود کردن رفتار نوع <code>Wrapper</code>—باید فقط متدهایی را که نیاز داریم، به‌صورت دستی پیاده‌سازی کنیم.</p>
-<p>این الگوی newtype حتی زمانی که traits درگیر نیستند نیز مفید است. حالا بیایید تمرکز خود را تغییر دهیم و به برخی از روش‌های پیشرفته برای تعامل با سیستم نوع Rust بپردازیم.</p>
+<p>پیاده‌سازی <code>Display</code> با <code>self.0</code> به بردار درونی دسترسی پیدا می‌کند، چون بردار فیلد اندیس ۰ در ساختار تاپلی <code>Wrapper</code> است. سپس می‌توانیم <code>Wrapper</code> را با قابلیت‌های صفت <code>Display</code> قالب‌بندی کنیم.</p>
+<p>محدودیت این روش آن است که <code>Wrapper</code> نوع تازه‌ای است و متدهای مقدار درونی را مستقیماً ندارد. می‌توانیم متدهای <code>Vec&lt;T&gt;</code> را برای <code>Wrapper</code> تعریف کنیم تا کار را به <code>self.0</code> بسپارند. اگر بخواهیم همهٔ متدهای نوع درونی از طریق ارجاع‌زدایی در دسترس باشند، می‌توانیم <code>Deref</code> را برای <code>Wrapper</code> پیاده کنیم تا مرجعی به نوع درونی بدهد. در بخش <a href="ch15-02-deref.html#treating-smart-pointers-like-regular-references">«رفتار اشاره‌گرهای هوشمند مانند مرجع‌های معمولی»</a><!-- ignore --> در فصل ۱۵ این صفت را بررسی کردیم. اگر بخواهیم رفتار <code>Wrapper</code> را محدود کنیم، کافی است متدهای مورد نیاز را دستی پیاده کنیم.</p>
+<p>الگوی نوع تازه بدون صفت‌ها هم کاربرد دارد. در بخش بعد، روش‌های پیشرفته‌تری برای کار با سامانهٔ نوع راست بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -737,22 +727,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -771,7 +745,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

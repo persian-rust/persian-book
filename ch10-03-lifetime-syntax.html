@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,21 +160,14 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="اعتبارسنجی-مراجع-با-طول-عمرها"><a class="header" href="#اعتبارسنجی-مراجع-با-طول-عمرها">اعتبارسنجی مراجع با طول عمرها</a></h2>
-<p>طول عمرها نوع دیگری از جنریک‌ها هستند که ما قبلاً از آن‌ها استفاده کرده‌ایم. به جای اطمینان از اینکه یک نوع رفتار مورد نظر ما را دارد، طول عمرها تضمین می‌کنند که مراجع به اندازه‌ای که نیاز داریم معتبر باقی می‌مانند.</p>
-<p>جزئیاتی که در بخش <a href="ch04-02-references-and-borrowing.html#references-and-borrowing">“رفرنس‌ها و قرض‌گیری”</a><!-- ignore --> در فصل ۴ مطرح نکردیم، این است که
-هر رفرنس در Rust دارای یک <em>lifetime</em> است، یعنی حوزه‌ای که آن رفرنس در آن معتبر است.
-بیشتر مواقع، lifetimeها به‌صورت ضمنی و استنتاج‌شده هستند، درست مانند بیشتر مواقعی که نوع‌ها به‌صورت استنتاج‌شده هستند.
-ما تنها زمانی ملزم به افزودن annotation برای نوع‌ها هستیم که چند نوع ممکن وجود داشته باشد.
-به‌طور مشابه، زمانی که lifetimeهای رفرنس‌ها ممکن است به چند شکل مختلف به هم مرتبط باشند،
-باید رابطه‌ی آن‌ها را با پارامترهای lifetime generic مشخص کنیم.
-Rust این الزام را دارد تا اطمینان حاصل شود که رفرنس‌های واقعی که در زمان اجرا استفاده می‌شوند، قطعاً معتبر خواهند بود.</p>
-<p>افزودن annotation برای lifetimeها حتی مفهومی نیست که اکثر زبان‌های برنامه‌نویسی دیگر داشته باشند،
-بنابراین این موضوع برای شما غریب به نظر خواهد رسید.
-اگرچه در این فصل به‌صورت کامل به lifetimeها نمی‌پردازیم،
-اما روش‌های رایجی که ممکن است با سینتکس lifetime مواجه شوید را بررسی خواهیم کرد تا با این مفهوم آشنا شوید.</p>
-<h3 id="جلوگیری-از-مراجع-آویزان-dangling-references-با-طول-عمرها"><a class="header" href="#جلوگیری-از-مراجع-آویزان-dangling-references-با-طول-عمرها">جلوگیری از مراجع آویزان (Dangling References) با طول عمرها</a></h3>
-<p>هدف اصلی طول عمرها جلوگیری از <em>مراجع آویزان</em> است، که باعث می‌شوند یک برنامه به داده‌هایی غیر از داده‌هایی که قرار بوده مراجعه کند اشاره کند. برنامه‌ای را در نظر بگیرید که در لیست ۱۰-۱۶ نشان داده شده است و دارای یک محدوده خارجی و یک محدوده داخلی است.</p>
+                        <p><a id="validating-references-with-lifetimes"></a></p>
+<h2 id="تضمین-اعتبار-مرجعها-با-طول-عمر"><a class="header" href="#تضمین-اعتبار-مرجعها-با-طول-عمر">تضمین اعتبار مرجع‌ها با طول عمر</a></h2>
+<p>طول عمر گونه‌ای دیگر از پارامترهای جنریک است که پیش‌تر هم از آن استفاده کرده‌ایم. طول عمر تضمین می‌کند مرجع‌ها تا زمانی که به آن‌ها نیاز داریم معتبر بمانند.</p>
+<p>در بخش <a href="ch04-02-references-and-borrowing.html#references-and-borrowing">«مرجع‌ها و قرض‌گیری»</a><!-- ignore --> در فصل ۴ به این نکته نپرداختیم که هر مرجع در راست طول عمری دارد، یعنی محدوده‌ای که مرجع در آن معتبر است. همان‌طور که کامپایلر معمولاً نوع‌ها را استنباط می‌کند، طول عمرها را هم اغلب از روی کد تشخیص می‌دهد. وقتی چند نوع ممکن باشد باید نوع را مشخص کنیم. به همین ترتیب، وقتی طول عمر مرجع‌ها می‌تواند چند رابطهٔ متفاوت داشته باشد، باید رابطهٔ مورد نظر را با پارامترهای جنریک طول عمر مشخص کنیم تا مرجع‌هایی که هنگام اجرا به کار می‌روند معتبر باشند.</p>
+<p>نشانه‌گذاری طول عمر در بیشتر زبان‌های برنامه‌نویسی دیگر وجود ندارد، پس ممکن است در ابتدا ناآشنا به نظر برسد. در این فصل کاربردهای رایج این نحو را بررسی می‌کنیم تا با آن آشنا شوید.</p>
+<p><a id="preventing-dangling-references-with-lifetimes"></a></p>
+<h3 id="مرجعهای-آویزان"><a class="header" href="#مرجعهای-آویزان">مرجع‌های آویزان</a></h3>
+<p>هدف اصلی طول عمرها جلوگیری از ایجاد مرجع آویزان (dangling reference) است. اگر چنین مرجعی مجاز بود، برنامه ممکن بود به داده‌ای غیر از دادهٔ مورد نظر دسترسی پیدا کند. برنامهٔ قطعه‌کد ۱۰-۱۶ یک حوزهٔ بیرونی و یک حوزهٔ درونی دارد.</p>
 <figure class="listing" id="listing-10-16">
 <pre><code class="language-rust ignore does_not_compile">fn main() {
     let r;
@@ -209,16 +179,12 @@ Rust این الزام را دارد تا اطمینان حاصل شود که ر
 
     println!("r: {r}");
 }</code></pre>
-<figcaption><a href="#listing-10-16">Listing 10-16</a>: تلاشی برای استفاده از مرجعی که مقدار آن از محدوده خارج شده است</figcaption>
+<figcaption><a href="#listing-10-16">Listing 10-16</a>: تلاش برای استفاده از مرجعی که مقدارش از حوزه خارج شده است</figcaption>
 </figure>
 <blockquote>
-<p>توجه: مثال‌های لیستینگ‌های 10-16، 10-17، و 10-23 متغیرهایی را بدون مقداردهی اولیه اعلام می‌کنند،
-بنابراین نام متغیر در حوزه‌ی بیرونی وجود دارد.
-در نگاه اول، این ممکن است به‌نظر برسد که با عدم وجود مقدار null در Rust مغایرت دارد.
-اما اگر سعی کنیم متغیری را قبل از مقداردهی استفاده کنیم،
-خطای زمان کامپایل دریافت خواهیم کرد که نشان می‌دهد Rust واقعاً اجازه‌ی وجود مقدار null را نمی‌دهد.</p>
+<p>یادداشت: در قطعه‌کدهای ۱۰-۱۶، ۱۰-۱۷ و ۱۰-۲۳ متغیر را بدون مقدار اولیه اعلان می‌کنیم تا نام آن در حوزهٔ بیرونی در دسترس باشد. شاید در نگاه اول به نظر برسد این امکان با نبود مقدار تهی (null) در راست ناسازگار است. اما اگر پیش از مقداردهی از متغیر استفاده کنیم، کامپایلر خطا می‌دهد. اعلانِ بدون مقدار اولیه، مقدار تهی ایجاد نمی‌کند.</p>
 </blockquote>
-<p>محدوده خارجی یک متغیر به نام <code>r</code> را بدون مقدار اولیه اعلام می‌کند، و محدوده داخلی یک متغیر به نام <code>x</code> را با مقدار اولیه <code>5</code> اعلام می‌کند. در داخل محدوده داخلی، تلاش می‌کنیم مقدار <code>r</code> را به عنوان یک مرجع به <code>x</code> تنظیم کنیم. سپس محدوده داخلی به پایان می‌رسد و سعی می‌کنیم مقدار موجود در <code>r</code> را چاپ کنیم. این کد کامپایل نخواهد شد زیرا مقداری که <code>r</code> به آن اشاره می‌کند قبل از اینکه سعی کنیم از آن استفاده کنیم از محدوده خارج شده است. پیام خطای زیر را دریافت می‌کنیم:</p>
+<p>در حوزهٔ بیرونی متغیر <code>r</code> را بدون مقدار اولیه اعلان می‌کنیم و در حوزهٔ درونی به متغیر <code>x</code> مقدار اولیهٔ <code>5</code> می‌دهیم. در همان حوزهٔ درونی تلاش می‌کنیم مرجعی به <code>x</code> در <code>r</code> قرار دهیم. سپس حوزهٔ درونی پایان می‌یابد و می‌خواهیم مقدار <code>r</code> را چاپ کنیم. کد کامپایل نمی‌شود، چون مقداری که <code>r</code> به آن اشاره می‌کند پیش از استفاده از مرجع از حوزه خارج شده است. پیام خطا چنین است:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0597]: `x` does not live long enough
@@ -232,14 +198,15 @@ error[E0597]: `x` does not live long enough
   |     - `x` dropped here while still borrowed
 8 |
 9 |     println!("r: {r}");
-  |                  --- borrow later used here
+  |                   - borrow later used here
 
 For more information about this error, try `rustc --explain E0597`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>پیام خطا می‌گوید که متغیر <code>x</code> “به اندازه کافی طول عمر ندارد.” دلیل این است که <code>x</code> وقتی محدوده داخلی در خط ۷ پایان می‌یابد، از محدوده خارج می‌شود. اما <code>r</code> همچنان برای محدوده خارجی معتبر است؛ زیرا محدوده آن بزرگ‌تر است، می‌گوییم که “طول عمر بیشتری دارد.” اگر Rust به این کد اجازه کار کردن می‌داد، <code>r</code> به حافظه‌ای اشاره می‌کرد که وقتی <code>x</code> از محدوده خارج شد آزاد شده است، و هر کاری که سعی می‌کردیم با <code>r</code> انجام دهیم به درستی کار نمی‌کرد. پس چگونه Rust تشخیص می‌دهد که این کد نامعتبر است؟ از یک بررسی‌کننده قرض (borrow checker) استفاده می‌کند.</p>
-<h3 id="بررسیکننده-قرض-borrow-checker"><a class="header" href="#بررسیکننده-قرض-borrow-checker">بررسی‌کننده قرض (Borrow Checker)</a></h3>
-<p>کامپایلر Rust دارای یک <em>بررسی‌کننده قرض</em> است که محدوده‌ها را مقایسه می‌کند تا تعیین کند که آیا تمام قرض‌ها معتبر هستند یا خیر. لیست ۱۰-۱۷ همان کد لیست ۱۰-۱۶ را نشان می‌دهد اما با حاشیه‌نویسی‌هایی که طول عمر متغیرها را نشان می‌دهد.</p>
+<p>پیام خطا می‌گوید <code>x</code> به‌اندازهٔ کافی عمر نمی‌کند، چون با پایان حوزهٔ درونی در سطر ۷ از حوزه خارج می‌شود. نام <code>r</code> در حوزهٔ بیرونی همچنان در دسترس است و حوزهٔ آن بیش از حوزهٔ <code>x</code> دوام دارد. اگر راست این کد را می‌پذیرفت، <code>r</code> به حافظه‌ای اشاره می‌کرد که با خروج <code>x</code> از حوزه آزاد شده بود و استفاده از این مرجع معتبر نبود. راست این خطا را با بررسی‌کنندهٔ قرض‌گیری تشخیص می‌دهد.</p>
+<p><a id="the-borrow-checker"></a></p>
+<h3 id="بررسیکنندهٔ-قرضگیری"><a class="header" href="#بررسیکنندهٔ-قرضگیری">بررسی‌کنندهٔ قرض‌گیری</a></h3>
+<p>کامپایلر راست <em>بررسی‌کنندهٔ قرض‌گیری</em> (borrow checker) دارد که حوزه‌ها را بررسی می‌کند تا از اعتبار همهٔ قرض‌گیری‌ها مطمئن شود. قطعه‌کد ۱۰-۱۷ همان کد قطعه‌کد ۱۰-۱۶ را با توضیحاتی نشان می‌دهد که طول عمر متغیرها را مشخص می‌کنند.</p>
 <figure class="listing" id="listing-10-17">
 <pre><code class="language-rust ignore does_not_compile">fn main() {
     let r;                // ---------+-- 'a
@@ -251,10 +218,10 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
                           //          |
     println!("r: {r}");   //          |
 }                         // ---------+</code></pre>
-<figcaption><a href="#listing-10-17">Listing 10-17</a>: حاشیه‌نویسی طول عمرهای <code>r</code> و <code>x</code> که به ترتیب به نام‌های <code>'a</code> و <code>'b</code> نام‌گذاری شده‌اند</figcaption>
+<figcaption><a href="#listing-10-17">Listing 10-17</a>: نمایش طول عمر r و x به‌ترتیب با ’a و ’b</figcaption>
 </figure>
-<p>در اینجا، طول عمر <code>r</code> را با <code>'a</code> و طول عمر <code>x</code> را با <code>'b</code> حاشیه‌نویسی کرده‌ایم. همانطور که می‌بینید، بلوک داخلی <code>'b</code> بسیار کوچک‌تر از بلوک طول عمر خارجی <code>'a</code> است. در زمان کامپایل، Rust اندازه دو طول عمر را مقایسه می‌کند و می‌بیند که <code>r</code> دارای طول عمر <code>'a</code> است اما به حافظه‌ای اشاره می‌کند که طول عمر آن <code>'b</code> است. برنامه رد می‌شود زیرا <code>'b</code> کوتاه‌تر از <code>'a</code> است: موضوع مرجع به اندازه مرجع زنده نیست.</p>
-<p>لیست ۱۰-۱۸ کد را اصلاح می‌کند تا یک مرجع آویزان نداشته باشد و بدون هیچ خطایی کامپایل شود.</p>
+<p>در توضیحات کد، طول عمر <code>r</code> را با <code>'a</code> و طول عمر <code>x</code> را با <code>'b</code> نشان داده‌ایم. حوزهٔ درونیِ <code>'b</code> کوتاه‌تر از حوزهٔ بیرونیِ <code>'a</code> است. راست هنگام کامپایل تشخیص می‌دهد که <code>r</code> باید در <code>'a</code> قابل استفاده باشد، اما به حافظه‌ای با طول عمر <code>'b</code> اشاره می‌کند. برنامه رد می‌شود، چون داده‌ای که مرجع به آن اشاره می‌کند به‌اندازهٔ مدت لازم برای استفاده از مرجع زنده نمی‌ماند.</p>
+<p>قطعه‌کد ۱۰-۱۸ مرجع آویزان را برطرف می‌کند و بدون خطا کامپایل می‌شود.</p>
 <figure class="listing" id="listing-10-18">
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let x = 5;            // ----------+-- 'b
@@ -264,13 +231,13 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
     println!("r: {r}");   //   |       |
                           // --+       |
 }                         // ----------+</code></pre></pre>
-<figcaption><a href="#listing-10-18">Listing 10-18</a>: یک مرجع معتبر زیرا داده‌ها طول عمری طولانی‌تر از مرجع دارند</figcaption>
+<figcaption><a href="#listing-10-18">Listing 10-18</a>: مرجع معتبر است، چون داده بیش از مرجع عمر می‌کند</figcaption>
 </figure>
-<p>در اینجا، <code>x</code> دارای طول عمر <code>'b</code> است که در این مورد بزرگ‌تر از <code>'a</code> است. این بدان معناست که <code>r</code> می‌تواند به <code>x</code> اشاره کند زیرا Rust می‌داند که مرجع در <code>r</code> همیشه در حالی که <code>x</code> معتبر است، معتبر خواهد بود.</p>
-<p>حال که می‌دانید lifetime رفرنس‌ها کجا هستند و Rust چگونه lifetimeها را تحلیل می‌کند تا اطمینان یابد رفرنس‌ها همیشه معتبر خواهند بود،
-بیایید lifetimeهای generic پارامترها و مقادیر بازگشتی را در زمینه‌ی توابع بررسی کنیم.</p>
+<p>اینجا طول عمر <code>x</code>، یعنی <code>'b</code>، از <code>'a</code> بیشتر است. بنابراین <code>r</code> می‌تواند به <code>x</code> اشاره کند، چون راست می‌داند <code>x</code> در تمام مدت استفاده از مرجعِ <code>r</code> معتبر می‌ماند.</p>
+<p>حالا که می‌دانید راست چگونه طول عمرها را برای تضمین اعتبار مرجع‌ها بررسی می‌کند، به سراغ طول عمر جنریک در پارامترها و مقادیر بازگشتی توابع می‌رویم.</p>
+<p><a id="generic-lifetimes-in-functions"></a></p>
 <h3 id="طول-عمرهای-جنریک-در-توابع"><a class="header" href="#طول-عمرهای-جنریک-در-توابع">طول عمرهای جنریک در توابع</a></h3>
-<p>ما تابعی خواهیم نوشت که طولانی‌ترین قطعه رشته (string slice) را بازمی‌گرداند. این تابع دو قطعه رشته می‌گیرد و یک قطعه رشته بازمی‌گرداند. پس از پیاده‌سازی تابع <code>longest</code>، کد در لیست ۱۰-۱۹ باید <code>The longest string is abcd</code> را چاپ کند.</p>
+<p>تابعی می‌نویسیم که دو برش رشته‌ای می‌گیرد و برش بلندتر را برمی‌گرداند. پس از پیاده‌سازی تابع <code>longest</code>، کد قطعه‌کد ۱۰-۱۹ باید <code>The longest string is abcd</code> را چاپ کند.</p>
 <figure class="listing" id="listing-10-19">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">fn main() {
@@ -280,13 +247,10 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
     let result = longest(string1.as_str(), string2);
     println!("The longest string is {result}");
 }</code></pre>
-<figcaption><a href="#listing-10-19">Listing 10-19</a>: یک تابع <code>main</code> که تابع <code>longest</code> را فراخوانی می‌کند تا طولانی‌ترین قطعه رشته را پیدا کند</figcaption>
+<figcaption><a href="#listing-10-19">Listing 10-19</a>: فراخوانی longest از main برای یافتن برش رشته‌ای بلندتر</figcaption>
 </figure>
-<p>توجه کنید که ما می‌خواهیم تابع پارامترهایی از نوع string slice دریافت کند،
-که رفرنس هستند، نه رشته‌های کامل، زیرا نمی‌خواهیم تابع <code>longest</code> مالک پارامترهایش باشد.
-برای بحث بیشتر درباره‌ی دلیل انتخاب چنین پارامترهایی در لیستینگ 10-19،
-به بخش <a href="ch04-03-slices.html#string-slices-as-parameters">“String Slices به عنوان پارامتر”</a><!-- ignore --> در فصل ۴ مراجعه کنید.</p>
-<p>اگر سعی کنیم تابع <code>longest</code> را همانطور که در لیست ۱۰-۲۰ نشان داده شده است پیاده‌سازی کنیم، کامپایل نمی‌شود.</p>
+<p>ورودی‌های تابع برش رشته‌ای‌اند و در نتیجه مرجع‌اند. به این ترتیب، تابع <code>longest</code> مالکیت داده‌های ورودی را نمی‌گیرد. در فصل ۴، بخش <a href="ch04-03-slices.html#string-slices-as-parameters">«برش‌های رشته‌ای به‌عنوان پارامتر»</a><!-- ignore -->، دلیل انتخاب این نوع پارامتر را بررسی کردیم.</p>
+<p>اگر <code>longest</code> را مانند قطعه‌کد ۱۰-۲۰ پیاده‌سازی کنیم، کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-10-20">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
@@ -300,9 +264,9 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </span>fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {
     if x.len() &gt; y.len() { x } else { y }
 }</code></pre>
-<figcaption><a href="#listing-10-20">Listing 10-20</a>: پیاده‌سازی تابع <code>longest</code> که طولانی‌ترین قطعه رشته را بازمی‌گرداند اما هنوز کامپایل نمی‌شود</figcaption>
+<figcaption><a href="#listing-10-20">Listing 10-20</a>: پیاده‌سازی longest برای بازگرداندن برش بلندتر که هنوز کامپایل نمی‌شود</figcaption>
 </figure>
-<p>به جای آن، خطای زیر را دریافت می‌کنیم که درباره طول عمرها صحبت می‌کند:</p>
+<p>کامپایلر خطای زیر را دربارهٔ طول عمر گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0106]: missing lifetime specifier
@@ -320,19 +284,22 @@ help: consider introducing a named lifetime parameter
 For more information about this error, try `rustc --explain E0106`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>متن کمکی نشان می‌دهد که نوع بازگشتی نیاز به یک پارامتر طول عمر جنریک دارد زیرا Rust نمی‌تواند تشخیص دهد که مرجع بازگردانده‌شده به <code>x</code> اشاره می‌کند یا به <code>y</code>. در واقع، ما هم نمی‌دانیم، زیرا بلوک <code>if</code> در بدنه این تابع یک مرجع به <code>x</code> بازمی‌گرداند و بلوک <code>else</code> یک مرجع به <code>y</code> بازمی‌گرداند!</p>
-<p>وقتی این تابع را تعریف می‌کنیم، مقادیر مشخصی که به این تابع پاس داده می‌شوند را نمی‌دانیم، بنابراین نمی‌دانیم که آیا حالت <code>if</code> یا حالت <code>else</code> اجرا خواهد شد. همچنین طول عمرهای مشخص مراجع پاس‌داده‌شده را نمی‌دانیم، بنابراین نمی‌توانیم به محدوده‌ها مانند لیست‌های ۱۰-۱۷ و ۱۰-۱۸ نگاه کنیم تا تعیین کنیم که مرجعی که بازمی‌گردانیم همیشه معتبر خواهد بود. بررسی‌کننده قرض هم نمی‌تواند این موضوع را تعیین کند زیرا نمی‌داند چگونه طول عمرهای <code>x</code> و <code>y</code> به طول عمر مقدار بازگشتی مرتبط هستند. برای رفع این خطا، پارامترهای طول عمر جنریک اضافه می‌کنیم که رابطه بین مراجع را تعریف می‌کنند تا بررسی‌کننده قرض بتواند تحلیل خود را انجام دهد.</p>
-<h3 id="نحو-حاشیهنویسی-طول-عمر"><a class="header" href="#نحو-حاشیهنویسی-طول-عمر">نحو حاشیه‌نویسی طول عمر</a></h3>
-<p>حاشیه‌نویسی طول عمر طول عمر هیچ‌یک از مراجع را تغییر نمی‌دهد. بلکه، آن‌ها روابط طول عمرهای چندین مرجع را بدون تأثیر بر طول عمرها توصیف می‌کنند. همانطور که توابع می‌توانند هر نوعی را بپذیرند وقتی امضا یک پارامتر نوع جنریک را مشخص می‌کند، توابع می‌توانند مراجع با هر طول عمری را بپذیرند با مشخص کردن یک پارامتر طول عمر جنریک.</p>
-<p>حاشیه‌نویسی طول عمر دارای نحو کمی غیرمعمول است: نام‌های پارامتر طول عمر باید با یک آپاستروف (<code>'</code>) شروع شوند و معمولاً همه حروف کوچک و بسیار کوتاه هستند، مانند نوع‌های جنریک. بیشتر افراد از نام <code>'a</code> برای اولین حاشیه‌نویسی طول عمر استفاده می‌کنند. ما حاشیه‌نویسی‌های پارامتر طول عمر را بعد از <code>&amp;</code> یک مرجع قرار می‌دهیم و از یک فاصله برای جدا کردن حاشیه‌نویسی از نوع مرجع استفاده می‌کنیم.</p>
-<p>در اینجا چند مثال آورده شده است: یک مرجع به یک <code>i32</code> بدون پارامتر طول عمر، یک مرجع به یک <code>i32</code> که یک پارامتر طول عمر به نام <code>'a</code> دارد، و یک مرجع قابل تغییر به یک <code>i32</code> که همچنین طول عمر <code>'a</code> دارد:</p>
-<pre><code class="language-rust ignore">&amp;i32        // یک مرجع
-&amp;'a i32     // یک مرجع با طول عمر صریح
-&amp;'a mut i32 // یک مرجع قابل تغییر با طول عمر صریح</code></pre>
-<p>یک حاشیه‌نویسی طول عمر به تنهایی معنای زیادی ندارد زیرا حاشیه‌نویسی‌ها برای توضیح دادن به Rust هستند که پارامترهای طول عمر جنریک چندین مرجع چگونه به یکدیگر مرتبط هستند. بیایید بررسی کنیم که حاشیه‌نویسی‌های طول عمر چگونه در زمینه تابع <code>longest</code> به یکدیگر مرتبط هستند.</p>
-<h3 id="حاشیهنویسی-طول-عمر-در-امضاهای-توابع"><a class="header" href="#حاشیهنویسی-طول-عمر-در-امضاهای-توابع">حاشیه‌نویسی طول عمر در امضاهای توابع</a></h3>
-<p>برای استفاده از حاشیه‌نویسی‌های طول عمر در امضاهای توابع، باید پارامترهای طول عمر جنریک را در داخل پرانتزهای زاویه‌ای بین نام تابع و لیست پارامتر اعلام کنیم، همانطور که با پارامترهای نوع جنریک انجام دادیم.</p>
-<p>ما می‌خواهیم امضا محدودیت زیر را بیان کند: مرجع بازگردانده‌شده تا زمانی که هر دو پارامتر معتبر هستند معتبر خواهد بود. این رابطه بین طول عمرهای پارامترها و مقدار بازگشتی است. طول عمر را به نام <code>'a</code> می‌نامیم و سپس آن را به هر مرجع اضافه می‌کنیم، همانطور که در لیست ۱۰-۲۱ نشان داده شده است.</p>
+<p>راهنمای خطا می‌گوید نوع بازگشتی به پارامتر جنریک طول عمر نیاز دارد، چون راست نمی‌تواند تشخیص دهد مرجع بازگشتی به دادهٔ <code>x</code> اشاره خواهد کرد یا به دادهٔ <code>y</code>. هنگام تعریف تابع، ما هم نمی‌دانیم کدام برمی‌گردد. شاخهٔ <code>if</code>، <code>x</code> را برمی‌گرداند و شاخهٔ <code>else</code>، <code>y</code> را.</p>
+<p>هنگام تعریف تابع، مقادیر مشخص آرگومان‌ها را نمی‌دانیم و معلوم نیست کدام شاخه اجرا می‌شود. طول عمر مشخص مرجع‌های ورودی را هم نمی‌دانیم، پس نمی‌توانیم مانند قطعه‌کدهای ۱۰-۱۷ و ۱۰-۱۸ با بررسی حوزه‌ها از اعتبار مرجع بازگشتی مطمئن شویم. بررسی‌کنندهٔ قرض‌گیری هم رابطهٔ طول عمر <code>x</code> و <code>y</code> را با طول عمر مقدار بازگشتی نمی‌داند. برای رفع خطا، این رابطه را با پارامتر جنریک طول عمر بیان می‌کنیم تا بررسی‌کننده بتواند آن را تحلیل کند.</p>
+<p><a id="lifetime-annotation-syntax"></a></p>
+<h3 id="نحو-نشانهگذاری-طول-عمر"><a class="header" href="#نحو-نشانهگذاری-طول-عمر">نحو نشانه‌گذاری طول عمر</a></h3>
+<p>نشانه‌گذاری طول عمر مدت اعتبار هیچ مرجعی را تغییر نمی‌دهد. این نشانه‌ها رابطهٔ طول عمر چند مرجع را توصیف می‌کنند. همان‌طور که پارامتر نوع جنریک امکان پذیرش انواع گوناگون را فراهم می‌کند، پارامتر جنریک طول عمر هم امکان پذیرش مرجع‌هایی با طول عمرهای گوناگون را فراهم می‌کند.</p>
+<p>نام پارامتر طول عمر باید با آپاستروف (<code>'</code>) آغاز شود و معمولاً کوتاه و با حروف کوچک است. بیشتر افراد برای نخستین پارامتر از <code>'a</code> استفاده می‌کنند. نشانهٔ طول عمر را پس از <code>&amp;</code> می‌نویسیم و با فاصله از ادامهٔ نوع مرجع جدا می‌کنیم.</p>
+<p>در نمونه‌های زیر به‌ترتیب مرجعی به <code>i32</code> بدون پارامتر طول عمر صریح، مرجعی به <code>i32</code> با طول عمر <code>'a</code> و مرجع تغییرپذیری به <code>i32</code> با همان طول عمر را می‌بینید:</p>
+<pre><code class="language-rust ignore">&amp;i32        // a reference
+&amp;'a i32     // a reference with an explicit lifetime
+&amp;'a mut i32 // a mutable reference with an explicit lifetime</code></pre>
+<p>کاربرد اصلی این نشانه‌ها بیان رابطهٔ طول عمر چند مرجع است. برای دیدن این رابطه، به تابع <code>longest</code> برمی‌گردیم.</p>
+<p><a id="lifetime-annotations-in-function-signatures"></a>
+<a id="in-function-signatures"></a></p>
+<h3 id="نشانهگذاری-در-امضای-تابع"><a class="header" href="#نشانهگذاری-در-امضای-تابع">نشانه‌گذاری در امضای تابع</a></h3>
+<p>پارامترهای جنریک طول عمر را مانند پارامترهای نوع جنریک میان علامت‌های زاویه‌دار، بین نام تابع و فهرست پارامترها، اعلان می‌کنیم.</p>
+<p>می‌خواهیم امضا مشخص کند که مرجع بازگشتی تا زمانی معتبر است که هر دو مرجع ورودی معتبر باشند. برای بیان این رابطه، در قطعه‌کد ۱۰-۲۱ طول عمر <code>'a</code> را به هر سه مرجع در امضا اضافه می‌کنیم.</p>
 <figure class="listing" id="listing-10-21">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
@@ -346,14 +313,14 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </span>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
     if x.len() &gt; y.len() { x } else { y }
 }</code></pre></pre>
-<figcaption><a href="#listing-10-21">Listing 10-21</a>: تعریف تابع <code>longest</code> که مشخص می‌کند تمام مراجع در امضا باید طول عمر یکسانی به نام <code>'a</code> داشته باشند</figcaption>
+<figcaption><a href="#listing-10-21">Listing 10-21</a>: تعریف longest با طول عمر مشترک ’a برای مرجع‌های امضا</figcaption>
 </figure>
-<p>این کد باید کامپایل شود و نتیجه مورد نظر ما را زمانی که با تابع <code>main</code> در لیست ۱۰-۱۹ استفاده می‌کنیم تولید کند.</p>
-<p>امضای تابع اکنون به Rust می‌گوید که برای برخی طول عمر <code>'a</code>، تابع دو پارامتر می‌گیرد که هر دو قطعه رشته‌هایی هستند که حداقل به مدت طول عمر <code>'a</code> زندگی می‌کنند. امضای تابع همچنین به Rust می‌گوید که قطعه رشته‌ای که از تابع بازگردانده می‌شود حداقل به مدت طول عمر <code>'a</code> زندگی می‌کند. در عمل، این بدان معناست که طول عمر مرجعی که توسط تابع <code>longest</code> بازگردانده می‌شود همان طول عمر کوچکتر مقادیر اشاره‌شده توسط آرگومان‌های تابع است. این روابط چیزی است که ما می‌خواهیم Rust هنگام تحلیل این کد از آن‌ها استفاده کند.</p>
-<p>به یاد داشته باشید، وقتی پارامترهای طول عمر را در این امضای تابع مشخص می‌کنیم، طول عمر هیچ‌یک از مقادیر پاس‌داده‌شده یا بازگردانده‌شده را تغییر نمی‌دهیم. بلکه، مشخص می‌کنیم که بررسی‌کننده قرض باید هر مقداری را که به این محدودیت‌ها پایبند نیست رد کند. توجه داشته باشید که تابع <code>longest</code> نیازی به دانستن دقیق اینکه <code>x</code> و <code>y</code> چقدر زنده خواهند ماند ندارد، تنها اینکه برخی محدوده‌ها می‌توانند جایگزین <code>'a</code> شوند که این امضا را برآورده کنند.</p>
-<p>هنگام حاشیه‌نویسی طول عمرها در توابع، حاشیه‌نویسی‌ها در امضای تابع قرار می‌گیرند، نه در بدنه تابع. حاشیه‌نویسی‌های طول عمر بخشی از قرارداد تابع می‌شوند، مشابه انواع موجود در امضا. داشتن امضای تابع که شامل قرارداد طول عمر است به این معنی است که تحلیلی که کامپایلر Rust انجام می‌دهد می‌تواند ساده‌تر باشد. اگر مشکلی در نحوه حاشیه‌نویسی یک تابع یا نحوه فراخوانی آن وجود داشته باشد، خطاهای کامپایلر می‌توانند به بخش مشخصی از کد ما و محدودیت‌ها اشاره کنند. اگر، به جای آن، کامپایلر Rust استنتاج بیشتری درباره آنچه که قصد داریم روابط طول عمرها باشند انجام دهد، کامپایلر ممکن است فقط بتواند به استفاده‌ای از کد ما اشاره کند که چندین مرحله دور از علت مشکل باشد.</p>
-<p>وقتی مراجع مشخصی را به <code>longest</code> پاس می‌دهیم، طول عمر مشخصی که برای <code>'a</code> جایگزین می‌شود بخشی از محدوده <code>x</code> است که با محدوده <code>y</code> هم‌پوشانی دارد. به عبارت دیگر، طول عمر جنریک <code>'a</code> طول عمر مشخصی را می‌گیرد که برابر با کوچک‌ترین طول عمرهای <code>x</code> و <code>y</code> است. از آنجا که مرجع بازگردانده‌شده را با همان پارامتر طول عمر <code>'a</code> حاشیه‌نویسی کرده‌ایم، مرجع بازگردانده‌شده نیز برای مدت کوچک‌ترین طول عمرهای <code>x</code> و <code>y</code> معتبر خواهد بود.</p>
-<p>بیایید ببینیم حاشیه‌نویسی طول عمرها چگونه تابع <code>longest</code> را محدود می‌کند با پاس دادن مراجع که طول عمرهای مشخص مختلفی دارند. لیست ۱۰-۲۲ یک مثال ساده است.</p>
+<p>این تعریف با تابع <code>main</code> در قطعه‌کد ۱۰-۱۹ کامپایل می‌شود و نتیجهٔ مورد انتظار را می‌دهد.</p>
+<p>امضا به راست می‌گوید که برای یک طول عمر <code>'a</code>، تابع دو برش رشته‌ای می‌گیرد که هر یک دست‌کم به‌اندازهٔ <code>'a</code> معتبرند. برش بازگشتی هم دست‌کم تا <code>'a</code> معتبر است. در عمل، این رابطه اعتبار تضمین‌شدهٔ مرجع بازگشتی را به کوتاه‌ترِ دو طول عمر ورودی محدود می‌کند. راست هنگام تحلیل کد از همین رابطه استفاده می‌کند.</p>
+<p>پارامترهای طول عمر در امضا مدت اعتبار داده‌های ورودی یا بازگشتی را عوض نمی‌کنند. آن‌ها شرط‌هایی را تعیین می‌کنند که بررسی‌کنندهٔ قرض‌گیری باید رعایتشان را بسنجد. <code>longest</code> لازم نیست مدت دقیق اعتبار <code>x</code> و <code>y</code> را بداند. کافی است بتوان طول عمری به‌جای <code>'a</code> قرار داد که شرط‌های امضا را برآورده کند.</p>
+<p>نشانه‌های طول عمر در امضای تابع می‌آیند و مانند نوع‌ها بخشی از قرارداد آن هستند. این قرارداد تحلیل را برای کامپایلر ساده‌تر می‌کند. اگر نشانه‌گذاری تابع یا شیوهٔ فراخوانی آن ایرادی داشته باشد، کامپایلر می‌تواند بخش مربوط از کد و شرط نقض‌شده را دقیق‌تر نشان دهد. اگر کامپایلر مجبور بود رابطهٔ مورد نظر را بیشتر از روی کد استنباط کند، شاید فقط می‌توانست محل استفاده‌ای را نشان دهد که چند گام با علت اصلی فاصله دارد.</p>
+<p>وقتی مرجع‌های مشخصی به <code>longest</code> می‌دهیم، طول عمر مشترکِ جایگزین <code>'a</code> در بخش هم‌پوشانِ طول عمر <code>x</code> و <code>y</code> قرار می‌گیرد. در مثال‌هایی که یکی از این دو محدوده در دیگری جای دارد، کوتاه‌ترِ آن دو تعیین می‌کند تا چه زمانی می‌توان از نتیجه استفاده کرد. چون مرجع بازگشتی هم با <code>'a</code> نشانه‌گذاری شده است، اعتبار آن با همان طول عمر مشترک سنجیده می‌شود.</p>
+<p>قطعه‌کد ۱۰-۲۲ نشان می‌دهد نشانه‌های طول عمر چگونه استفاده از <code>longest</code> را هنگام دریافت مرجع‌هایی با طول عمر متفاوت محدود می‌کنند.</p>
 <figure class="listing" id="listing-10-22">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -369,10 +336,10 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </span><span class="boring">fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
 </span><span class="boring">    if x.len() &gt; y.len() { x } else { y }
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-10-22">Listing 10-22</a>: استفاده از تابع <code>longest</code> با مراجع به مقادیر <code>String</code> که طول عمرهای مشخص مختلفی دارند</figcaption>
+<figcaption><a href="#listing-10-22">Listing 10-22</a>: فراخوانی longest با مرجع‌هایی به مقادیر String با طول عمر متفاوت</figcaption>
 </figure>
-<p>در این مثال، <code>string1</code> تا پایان محدوده خارجی معتبر است، <code>string2</code> تا پایان محدوده داخلی معتبر است، و <code>result</code> به چیزی اشاره می‌کند که تا پایان محدوده داخلی معتبر است. این کد را اجرا کنید و خواهید دید که بررسی‌کننده قرض آن را تأیید می‌کند؛ کد کامپایل می‌شود و <code>The longest string is long string is long</code> را چاپ می‌کند.</p>
-<p>حال، بیایید مثالی را امتحان کنیم که نشان دهد طول عمر مرجع در <code>result</code> باید کوچک‌ترین طول عمر دو آرگومان باشد. اعلام متغیر <code>result</code> را به بیرون از محدوده داخلی منتقل می‌کنیم، اما مقداردهی به متغیر <code>result</code> را درون محدوده با <code>string2</code> نگه می‌داریم. سپس <code>println!</code> که از <code>result</code> استفاده می‌کند را به بیرون از محدوده داخلی، پس از پایان محدوده داخلی منتقل می‌کنیم. کد در لیست ۱۰-۲۳ کامپایل نمی‌شود.</p>
+<p><code>string1</code> تا پایان حوزهٔ بیرونی، <code>string2</code> تا پایان حوزهٔ درونی و مرجع در <code>result</code> تا پایان حوزهٔ درونی معتبرند. بررسی‌کنندهٔ قرض‌گیری این کد را می‌پذیرد. با اجرای آن، خروجی <code>The longest string is long string is long</code> را می‌بینید.</p>
+<p>حالا مثالی را بررسی می‌کنیم که نشان می‌دهد طول عمر مرجع در <code>result</code> به کوتاه‌ترِ طول عمر دو ورودی محدود است. اعلان <code>result</code> را به بیرون از حوزهٔ درونی منتقل می‌کنیم، اما مقداردهی آن را کنار <code>string2</code> در حوزهٔ درونی نگه می‌داریم. سپس <code>println!</code> را که از <code>result</code> استفاده می‌کند به پس از پایان حوزهٔ درونی می‌بریم. قطعه‌کد ۱۰-۲۳ کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-10-23">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
@@ -388,9 +355,9 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </span><span class="boring">fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
 </span><span class="boring">    if x.len() &gt; y.len() { x } else { y }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-10-23">Listing 10-23</a>: تلاش برای استفاده از <code>result</code> پس از اینکه <code>string2</code> از محدوده خارج شده است</figcaption>
+<figcaption><a href="#listing-10-23">Listing 10-23</a>: تلاش برای استفاده از result پس از خروج string2 از حوزه</figcaption>
 </figure>
-<p>وقتی تلاش می‌کنیم این کد را کامپایل کنیم، خطای زیر را دریافت می‌کنیم:</p>
+<p>هنگام کامپایل، این خطا را می‌بینیم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0597]: `string2` does not live long enough
@@ -403,16 +370,18 @@ error[E0597]: `string2` does not live long enough
 7 |     }
   |     - `string2` dropped here while still borrowed
 8 |     println!("The longest string is {result}");
-  |                                     -------- borrow later used here
+  |                                      ------ borrow later used here
 
 For more information about this error, try `rustc --explain E0597`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>این خطا نشان می‌دهد که برای اینکه <code>result</code> برای دستور <code>println!</code> معتبر باشد، <code>string2</code> باید تا پایان محدوده خارجی معتبر باشد. Rust این را می‌داند زیرا طول عمرهای پارامترهای تابع و مقادیر بازگشتی را با استفاده از همان پارامتر طول عمر <code>'a</code> حاشیه‌نویسی کرده‌ایم.</p>
-<p>به عنوان انسان، می‌توانیم به این کد نگاه کنیم و ببینیم که <code>string1</code> طولانی‌تر از <code>string2</code> است، و بنابراین، <code>result</code> یک مرجع به <code>string1</code> خواهد داشت. زیرا <code>string1</code> هنوز از محدوده خارج نشده است، یک مرجع به <code>string1</code> برای دستور <code>println!</code> همچنان معتبر خواهد بود. با این حال، کامپایلر نمی‌تواند ببیند که این مرجع در این مورد معتبر است. ما به Rust گفته‌ایم که طول عمر مرجع بازگردانده‌شده توسط تابع <code>longest</code> همان طول عمر کوچک‌ترین مرجع‌های پاس‌داده‌شده است. بنابراین، بررسی‌کننده قرض کد در لیست ۱۰-۲۳ را به عنوان داشتن یک مرجع نامعتبر احتمالی رد می‌کند.</p>
-<p>سعی کنید آزمایش‌های بیشتری طراحی کنید که مقادیر و طول عمر مراجع پاس‌داده‌شده به تابع <code>longest</code> و نحوه استفاده از مرجع بازگردانده‌شده را تغییر دهند. فرضیاتی درباره اینکه آیا آزمایش‌های شما بررسی‌کننده قرض را پاس می‌کنند یا نه ایجاد کنید؛ سپس بررسی کنید که آیا درست می‌گویید!</p>
-<h3 id="تفکر-بر-اساس-طول-عمرها"><a class="header" href="#تفکر-بر-اساس-طول-عمرها">تفکر بر اساس طول عمرها</a></h3>
-<p>نحوه نیاز شما به مشخص کردن پارامترهای طول عمر به آنچه که تابع شما انجام می‌دهد بستگی دارد. برای مثال، اگر پیاده‌سازی تابع <code>longest</code> را تغییر دهیم تا همیشه اولین پارامتر را به جای طولانی‌ترین قطعه رشته بازگرداند، نیازی به مشخص کردن طول عمر برای پارامتر <code>y</code> نخواهیم داشت. کد زیر کامپایل می‌شود:</p>
+<p>خطا نشان می‌دهد که برای معتبر بودن <code>result</code> در فراخوانی <code>println!</code>، باید <code>string2</code> در حوزهٔ بیرونی تا محل فراخوانی معتبر بماند. راست این شرط را از امضای تابع می‌فهمد، چون هر دو ورودی و مقدار بازگشتی را با پارامتر طول عمر <code>'a</code> نشانه‌گذاری کرده‌ایم.</p>
+<p>با دیدن کد می‌دانیم که <code>string1</code> بلندتر از <code>string2</code> است و بنابراین <code>result</code> به دادهٔ <code>string1</code> اشاره خواهد کرد. <code>string1</code> هنگام فراخوانی <code>println!</code> هنوز در حوزه است، پس مرجع به آن معتبر می‌ماند. بااین‌حال، کامپایلر درستی این مورد را از روی مقادیر رشته‌ها نتیجه نمی‌گیرد. طبق امضای <code>longest</code>، اعتبار نتیجه به کوتاه‌ترِ طول عمر دو مرجع ورودی محدود است. بنابراین بررسی‌کنندهٔ قرض‌گیری قطعه‌کد ۱۰-۲۳ را رد می‌کند، چون مرجع بازگشتی می‌تواند نامعتبر باشد.</p>
+<p>مقادیر و طول عمر مرجع‌هایی را که به <code>longest</code> می‌دهید و محل استفاده از مرجع بازگشتی را تغییر دهید. پیش از کامپایل پیش‌بینی کنید که بررسی‌کنندهٔ قرض‌گیری کد را می‌پذیرد یا نه و سپس نتیجه را بررسی کنید.</p>
+<p><a id="thinking-in-terms-of-lifetimes"></a>
+<a id="relationships"></a></p>
+<h3 id="رابطهٔ-طول-عمرها"><a class="header" href="#رابطهٔ-طول-عمرها">رابطهٔ طول عمرها</a></h3>
+<p>شیوهٔ تعیین پارامترهای طول عمر به کار تابع بستگی دارد. اگر <code>longest</code> را طوری تغییر دهیم که همیشه پارامتر اول را برگرداند، دیگر لازم نیست طول عمر <code>y</code> را صریح بنویسیم. کد زیر کامپایل می‌شود:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
@@ -427,8 +396,8 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
     x
 }</code></pre></pre>
 </figure>
-<p>ما یک پارامتر طول عمر <code>'a</code> برای پارامتر <code>x</code> و نوع بازگشتی مشخص کرده‌ایم، اما برای پارامتر <code>y</code> نه، زیرا طول عمر <code>y</code> هیچ رابطه‌ای با طول عمر <code>x</code> یا مقدار بازگشتی ندارد.</p>
-<p>هنگام بازگرداندن یک مرجع از یک تابع، پارامتر طول عمر برای نوع بازگشتی باید با پارامتر طول عمر یکی از پارامترها مطابقت داشته باشد. اگر مرجع بازگردانده‌شده به یکی از پارامترها اشاره نکند، باید به مقداری که در این تابع ایجاد شده است اشاره کند. با این حال، این یک مرجع آویزان خواهد بود زیرا مقدار در پایان تابع از محدوده خارج می‌شود. به این پیاده‌سازی ناموفق تابع <code>longest</code> که کامپایل نمی‌شود توجه کنید:</p>
+<p>برای پارامتر <code>x</code> و نوع بازگشتی، طول عمر <code>'a</code> را نوشته‌ایم. طول عمر <code>y</code> در این رابطه نقشی ندارد و لازم نیست آن را صریح بنویسیم.</p>
+<p>وقتی مرجع بازگشتی از یکی از ورودی‌ها به دست می‌آید، امضا باید طول عمر نتیجه را به طول عمر آن ورودی مرتبط کند. اگر به‌جای آن مرجعی به داده‌ای محلی برگردانیم که با پایان تابع از حوزه خارج می‌شود، مرجع آویزان خواهد بود. پیاده‌سازی زیر برای <code>longest</code> به همین دلیل کامپایل نمی‌شود:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
@@ -444,7 +413,7 @@ error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
     result.as_str()
 }</code></pre>
 </figure>
-<p>در اینجا، حتی اگر یک پارامتر طول عمر <code>'a</code> برای نوع بازگشتی مشخص کرده باشیم، این پیاده‌سازی کامپایل نمی‌شود زیرا طول عمر مقدار بازگشتی به هیچ وجه به طول عمر پارامترها مرتبط نیست. پیام خطایی که دریافت می‌کنیم به این شکل است:</p>
+<p>با اینکه پارامتر طول عمر <code>'a</code> را در نوع بازگشتی نوشته‌ایم، این پیاده‌سازی کامپایل نمی‌شود. داده‌ای که مرجع بازگشتی به آن اشاره می‌کند از پارامترهای تابع قرض گرفته نشده است. کامپایلر این خطا را می‌دهد:</p>
 <pre><code class="language-console">$ cargo run
    Compiling chapter10 v0.1.0 (file:///projects/chapter10)
 error[E0515]: cannot return value referencing local variable `result`
@@ -459,10 +428,11 @@ error[E0515]: cannot return value referencing local variable `result`
 For more information about this error, try `rustc --explain E0515`.
 error: could not compile `chapter10` (bin "chapter10") due to 1 previous error
 </code></pre>
-<p>مشکل این است که <code>result</code> از محدوده خارج می‌شود و در پایان تابع <code>longest</code> پاک می‌شود. همچنین سعی می‌کنیم یک مرجع به <code>result</code> را از تابع بازگردانیم. هیچ راهی وجود ندارد که بتوانیم پارامترهای طول عمری مشخص کنیم که مرجع آویزان را تغییر دهد، و Rust به ما اجازه نمی‌دهد یک مرجع آویزان ایجاد کنیم. در این مورد، بهترین راه حل این است که یک نوع داده مالک (owned) به جای یک مرجع بازگردانیم تا تابع فراخوانی‌کننده مسئول پاک‌سازی مقدار باشد.</p>
-<p>در نهایت، نحو طول عمرها درباره ارتباط دادن طول عمرهای پارامترها و مقادیر بازگشتی توابع است. وقتی این ارتباط برقرار شد، Rust اطلاعات کافی برای اجازه دادن به عملیات‌های ایمن از نظر حافظه و منع عملیات‌هایی که باعث ایجاد اشاره‌گر (Pointer)های آویزان یا نقض ایمنی حافظه می‌شوند، دارد.</p>
-<h3 id="حاشیهنویسی-طول-عمر-در-تعریف-ساختارها"><a class="header" href="#حاشیهنویسی-طول-عمر-در-تعریف-ساختارها">حاشیه‌نویسی طول عمر در تعریف ساختارها</a></h3>
-<p>تا کنون، ساختارهایی که تعریف کرده‌ایم همه دارای نوع‌های مالک بوده‌اند. می‌توانیم ساختارهایی را تعریف کنیم که مراجع نگه می‌دارند، اما در این صورت باید برای هر مرجعی در تعریف ساختار یک حاشیه‌نویسی طول عمر اضافه کنیم. لیست ۱۰-۲۴ یک ساختار به نام <code>ImportantExcerpt</code> دارد که یک قطعه رشته نگه می‌دارد.</p>
+<p>مشکل این است که <code>result</code> در پایان <code>longest</code> از حوزه خارج می‌شود و داده‌اش آزاد می‌شود، در حالی که تابع می‌خواهد مرجعی به آن برگرداند. هیچ نشانه‌ای برای طول عمر نمی‌تواند دادهٔ محلی را معتبر نگه دارد و راست اجازهٔ ایجاد مرجع آویزان نمی‌دهد. در این مثال بهتر است خودِ مقدارِ دارای مالکیت را برگردانیم تا مالکیت و مسئولیت آزادسازی آن به فراخواننده منتقل شود.</p>
+<p>نحو طول عمر رابطهٔ میان طول عمر پارامترها و مقادیر بازگشتی را بیان می‌کند. با این اطلاعات، راست عملیات ایمن را می‌پذیرد و عملیاتی را که اشاره‌گر آویزان ایجاد می‌کنند یا به شیوه‌ای دیگر ایمنی حافظه را نقض می‌کنند، رد می‌کند.</p>
+<p><a id="lifetime-annotations-in-struct-definitions"></a></p>
+<h3 id="نشانهگذاری-در-تعریف-ساختار"><a class="header" href="#نشانهگذاری-در-تعریف-ساختار">نشانه‌گذاری در تعریف ساختار</a></h3>
+<p>ساختارهایی که تاکنون تعریف کردیم مالک داده‌های فیلدهای خود بودند. ساختار می‌تواند مرجع هم نگه دارد. در این صورت باید طول عمر هر مرجع را در تعریف ساختار مشخص کنیم. ساختار <code>ImportantExcerpt</code> در قطعه‌کد ۱۰-۲۴ یک برش رشته‌ای نگه می‌دارد.</p>
 <figure class="listing" id="listing-10-24">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct ImportantExcerpt&lt;'a&gt; {
@@ -476,12 +446,13 @@ fn main() {
         part: first_sentence,
     };
 }</code></pre></pre>
-<figcaption><a href="#listing-10-24">Listing 10-24</a>: یک ساختار که یک مرجع نگه می‌دارد و نیاز به یک حاشیه‌نویسی طول عمر دارد</figcaption>
+<figcaption><a href="#listing-10-24">Listing 10-24</a>: ساختاری که مرجع نگه می‌دارد و به نشانهٔ طول عمر نیاز دارد</figcaption>
 </figure>
-<p>این ساختار دارای یک فیلد به نام <code>part</code> است که یک قطعه رشته نگه می‌دارد، که یک مرجع است. همانند نوع‌های داده جنریک، ما نام پارامتر طول عمر جنریک را در داخل پرانتزهای زاویه‌ای بعد از نام ساختار اعلام می‌کنیم تا بتوانیم پارامتر طول عمر را در بدنه تعریف ساختار استفاده کنیم. این حاشیه‌نویسی به این معنی است که یک نمونه از <code>ImportantExcerpt</code> نمی‌تواند بیشتر از مرجعی که در فیلد <code>part</code> خود نگه می‌دارد زنده بماند.</p>
-<p>تابع <code>main</code> در اینجا یک نمونه از ساختار <code>ImportantExcerpt</code> ایجاد می‌کند که یک مرجع به اولین جمله از <code>String</code> که توسط متغیر <code>novel</code> نگه داشته می‌شود، نگه می‌دارد. داده‌های <code>novel</code> قبل از ایجاد نمونه <code>ImportantExcerpt</code> وجود دارند. علاوه بر این، <code>novel</code> تا بعد از خروج <code>ImportantExcerpt</code> از محدوده از محدوده خارج نمی‌شود، بنابراین مرجع در نمونه <code>ImportantExcerpt</code> معتبر است.</p>
-<h3 id="حذف-طول-عمر-lifetime-elision"><a class="header" href="#حذف-طول-عمر-lifetime-elision">حذف طول عمر (Lifetime Elision)</a></h3>
-<p>آموختید که هر مرجع دارای یک طول عمر است و شما باید برای توابع یا ساختارهایی که از مراجع استفاده می‌کنند پارامترهای طول عمر مشخص کنید. با این حال، ما تابعی در لیست ۴-۹ داشتیم که دوباره در لیست ۱۰-۲۵ نشان داده شده است، که بدون حاشیه‌نویسی طول عمر کامپایل شد.</p>
+<p>فیلد یگانهٔ ساختار، <code>part</code>، یک برش رشته‌ای نگه می‌دارد که نوعی مرجع است. مانند پارامتر نوع جنریک، پارامتر جنریک طول عمر را پس از نام ساختار و میان علامت‌های زاویه‌دار اعلان می‌کنیم تا بتوانیم در بدنهٔ تعریف از آن استفاده کنیم. این نشانه‌گذاری تضمین می‌کند نمونهٔ <code>ImportantExcerpt</code> پس از پایان اعتبار مرجعِ فیلد <code>part</code> قابل استفاده نباشد.</p>
+<p>تابع <code>main</code> نمونه‌ای از <code>ImportantExcerpt</code> می‌سازد که به نخستین جملهٔ <code>String</code> متعلق به متغیر <code>novel</code> اشاره می‌کند. دادهٔ <code>novel</code> پیش از ساخت نمونه وجود دارد و تا پس از خروج <code>ImportantExcerpt</code> از حوزه باقی می‌ماند. پس مرجعِ ذخیره‌شده در نمونه معتبر است.</p>
+<p><a id="lifetime-elision"></a></p>
+<h3 id="حذف-نشانههای-صریح-طول-عمر"><a class="header" href="#حذف-نشانههای-صریح-طول-عمر">حذف نشانه‌های صریح طول عمر</a></h3>
+<p>گفتیم که هر مرجع طول عمر دارد و در تابع‌ها یا ساختارهایی که مرجع به کار می‌برند گاهی باید پارامتر طول عمر را صریح بنویسیم. بااین‌حال، تابع قطعه‌کد ۴-۹ که دوباره در قطعه‌کد ۱۰-۲۵ آمده است، بدون نشانه‌گذاری طول عمر کامپایل می‌شود.</p>
 <figure class="listing" id="listing-10-25">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn first_word(s: &amp;str) -&gt; &amp;str {
@@ -511,46 +482,38 @@ fn main() {
 </span><span class="boring">    // this works too, without the slice syntax!
 </span><span class="boring">    let word = first_word(my_string_literal);
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-10-25">Listing 10-25</a>: یک تابع که در لیست ۴-۹ تعریف کردیم و بدون حاشیه‌نویسی طول عمر کامپایل شد، حتی با اینکه پارامتر و نوع بازگشتی مراجع هستند</figcaption>
+<figcaption><a href="#listing-10-25">Listing 10-25</a>: تابع قطعه‌کد ۴-۹ با ورودی و خروجی مرجع، بدون نشانهٔ صریح طول عمر</figcaption>
 </figure>
-<p>دلیل اینکه این تابع بدون حاشیه‌نویسی طول عمر کامپایل می‌شود تاریخی است: در نسخه‌های اولیه (قبل از 1.0) از Rust، این کد کامپایل نمی‌شد زیرا هر مرجع نیاز به یک طول عمر صریح داشت. در آن زمان، امضای تابع به این صورت نوشته می‌شد:</p>
+<p>دلیل این رفتار به تاریخچهٔ زبان برمی‌گردد. پیش از راست ۱٫۰، هر مرجع به طول عمر صریح نیاز داشت و این کد بدون نشانه‌گذاری کامپایل نمی‌شد. آن زمان امضا را چنین می‌نوشتند:</p>
 <pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str {</code></pre>
-<p>پس از نوشتن مقدار زیادی کد Rust، تیم Rust متوجه شد که برنامه‌نویسان Rust در موقعیت‌های خاصی حاشیه‌نویسی‌های طول عمر یکسانی را بارها و بارها وارد می‌کردند. این موقعیت‌ها قابل پیش‌بینی بودند و از چند الگوی تعیین‌کننده پیروی می‌کردند. توسعه‌دهندگان این الگوها را در کد کامپایلر برنامه‌ریزی کردند تا بررسی‌کننده قرض بتواند طول عمرها را در این موقعیت‌ها استنتاج کند و نیازی به حاشیه‌نویسی صریح نباشد.</p>
-<p>این بخش از تاریخ Rust مرتبط است زیرا ممکن است الگوهای تعیین‌کننده بیشتری ظاهر شوند و به کامپایلر اضافه شوند. در آینده، حتی حاشیه‌نویسی‌های طول عمر کمتری ممکن است لازم باشد.</p>
-<p>الگوهایی که در تحلیل مراجع Rust برنامه‌ریزی شده‌اند <em>قوانین حذف طول عمر</em> (lifetime elision rules) نامیده می‌شوند. این‌ها قوانینی نیستند که برنامه‌نویسان باید رعایت کنند؛ بلکه مجموعه‌ای از موارد خاص هستند که کامپایلر آن‌ها را در نظر می‌گیرد و اگر کد شما با این موارد مطابقت داشته باشد، نیازی به نوشتن طول عمرها به صورت صریح نخواهید داشت.</p>
-<p>قواعد elision نمی‌توانند inference کامل انجام دهند.
-اگر پس از اعمال این قواعد همچنان ابهامی درباره‌ی lifetime رفرنس‌ها وجود داشته باشد،
-کامپایلر حدس نمی‌زند که lifetime باقی‌مانده‌ها باید چه باشد.
-به جای حدس زدن، کامپایلر خطایی نمایش می‌دهد که می‌توانید با اضافه کردن annotationهای lifetime آن را رفع کنید.</p>
-<p>طول عمرهای روی پارامترهای تابع یا متد <em>طول عمر ورودی</em> (input lifetimes) نامیده می‌شوند، و طول عمرهای روی مقادیر بازگشتی <em>طول عمر خروجی</em> (output lifetimes) نامیده می‌شوند.</p>
-<p>کامپایلر از سه قانون برای تشخیص طول عمر مراجع استفاده می‌کند وقتی که حاشیه‌نویسی‌های صریح وجود ندارند. قانون اول برای طول عمرهای ورودی اعمال می‌شود، و قانون دوم و سوم برای طول عمرهای خروجی. اگر کامپایلر به انتهای این سه قانون برسد و هنوز مراجع وجود داشته باشند که نتواند طول عمرهای آن‌ها را تشخیص دهد، کامپایلر با یک خطا متوقف می‌شود. این قوانین به تعاریف <code>fn</code> و همچنین بلوک‌های <code>impl</code> اعمال می‌شوند.</p>
-<ul>
-<li><strong>قانون اول</strong>: کامپایلر یک پارامتر طول عمر به هر پارامتر که یک مرجع است اختصاص می‌دهد. به عبارت دیگر، یک تابع با یک پارامتر یک پارامتر طول عمر می‌گیرد: <code>fn foo&lt;'a&gt;(x: &amp;'a i32)</code>؛ یک تابع با دو پارامتر دو پارامتر طول عمر جداگانه می‌گیرد: <code>fn foo&lt;'a, 'b&gt;(x: &amp;'a i32, y: &amp;'b i32)</code>؛ و به همین ترتیب.</li>
-<li><strong>قانون دوم</strong>: اگر دقیقاً یک پارامتر طول عمر ورودی وجود داشته باشد، آن طول عمر به تمام پارامترهای طول عمر خروجی اختصاص داده می‌شود: <code>fn foo&lt;'a&gt;(x: &amp;'a i32) -&gt; &amp;'a i32</code>.</li>
-<li><strong>قانون سوم</strong>: اگر چندین پارامتر طول عمر ورودی وجود داشته باشد، اما یکی از آن‌ها <code>&amp;self</code> یا <code>&amp;mut self</code> باشد زیرا این یک متد است، طول عمر <code>self</code> به تمام پارامترهای طول عمر خروجی اختصاص داده می‌شود. این قانون سوم خواندن و نوشتن متدها را بسیار آسان‌تر می‌کند زیرا نمادهای کمتری لازم است.</li>
-</ul>
-<p>بیایید وانمود کنیم که ما کامپایلر هستیم. این قوانین را برای تشخیص طول عمر مراجع در امضای تابع <code>first_word</code> در لیست ۱۰-۲۵ اعمال می‌کنیم. امضا بدون هیچ طول عمری که با مراجع مرتبط باشد شروع می‌شود:</p>
+<p>تیم راست پس از نوشتن کدهای فراوان دریافت که برنامه‌نویسان در موقعیت‌های مشخص بارها همان نشانه‌های طول عمر را می‌نویسند. این موارد قابل پیش‌بینی بودند و از چند الگوی معین پیروی می‌کردند. توسعه‌دهندگان این الگوها را در کامپایلر پیاده‌سازی کردند تا بررسی‌کنندهٔ قرض‌گیری بتواند در این موارد طول عمرها را بدون نشانه‌گذاری صریح استنباط کند.</p>
+<p>این بخش از تاریخچه مهم است، چون ممکن است الگوهای معین دیگری پیدا شوند و به کامپایلر اضافه شوند. در آینده شاید به نشانه‌های صریح کمتری نیاز باشد.</p>
+<p>به این الگوهای تحلیل مرجع‌ها <em>قواعد حذف نشانه‌های طول عمر</em> (lifetime elision rules) می‌گویند. این قواعد مواردی را مشخص می‌کنند که کامپایلر می‌تواند خودش طول عمرها را تعیین کند. اگر کد شما با یکی از این الگوها سازگار باشد، لازم نیست طول عمرها را صریح بنویسید.</p>
+<p>این قواعد برای استنباط همهٔ طول عمرها کافی نیستند. اگر پس از اعمال آن‌ها هنوز طول عمر مرجعی مبهم باشد، کامپایلر به‌جای حدس زدن خطا می‌دهد. با افزودن نشانه‌های صریح می‌توانید خطا را برطرف کنید.</p>
+<p>طول عمرهای پارامترهای تابع یا متد را <em>طول عمر ورودی</em> و طول عمرهای مقادیر بازگشتی را <em>طول عمر خروجی</em> می‌نامیم.</p>
+<p>کامپایلر برای تعیین طول عمر مرجع‌های بدون نشانهٔ صریح سه قاعده دارد. قاعدهٔ اول مربوط به طول عمرهای ورودی و دو قاعدهٔ بعدی مربوط به طول عمرهای خروجی‌اند. اگر پس از اعمال قواعد هنوز طول عمر مرجعی معلوم نباشد، کامپایلر خطا می‌دهد. این قواعد هم در تعریف‌های <code>fn</code> و هم در بلوک‌های <code>impl</code> کاربرد دارند.</p>
+<p>طبق قاعدهٔ اول، کامپایلر به هر طول عمرِ حذف‌شده در ورودی پارامتر طول عمر جداگانه‌ای اختصاص می‌دهد. مثلاً تابعی با یک پارامتر مرجع یک طول عمر می‌گیرد، مانند <code>fn foo&lt;'a&gt;(x: &amp;'a i32)</code>. تابعی با دو پارامتر مرجع دو طول عمر جداگانه می‌گیرد، مانند <code>fn foo&lt;'a, 'b&gt;(x: &amp;'a i32, y: &amp;'b i32)</code>.</p>
+<p>طبق قاعدهٔ دوم، اگر دقیقاً یک طول عمر ورودی وجود داشته باشد، همان طول عمر به همهٔ طول عمرهای خروجیِ حذف‌شده اختصاص می‌یابد، مانند <code>fn foo&lt;'a&gt;(x: &amp;'a i32) -&gt; &amp;'a i32</code>.</p>
+<p>طبق قاعدهٔ سوم، اگر متد چند طول عمر ورودی داشته باشد و یکی از پارامترهای آن <code>&amp;self</code> یا <code>&amp;mut self</code> باشد، طول عمر مرجعِ <code>self</code> به همهٔ طول عمرهای خروجیِ حذف‌شده اختصاص می‌یابد. این قاعده نیاز به نوشتن نشانه‌های صریح را کمتر و خواندن و نوشتن امضای متدها را آسان‌تر می‌کند.</p>
+<p>خود را جای کامپایلر بگذاریم و قواعد را روی امضای تابع <code>first_word</code> در قطعه‌کد ۱۰-۲۵ اعمال کنیم. ابتدا در امضا برای مرجع‌ها هیچ طول عمری ننوشته‌ایم:</p>
 <pre><code class="language-rust ignore">fn first_word(s: &amp;str) -&gt; &amp;str {</code></pre>
-<p>سپس کامپایلر قانون اول را اعمال می‌کند که مشخص می‌کند هر پارامتر طول عمر خاص خود را دریافت می‌کند. ما آن را طبق معمول <code>'a</code> می‌نامیم، بنابراین امضا اکنون به این صورت است:</p>
+<p>با قاعدهٔ اول، پارامتر مرجع یک طول عمر می‌گیرد. طبق معمول آن را <code>'a</code> می‌نامیم:</p>
 <pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;str {</code></pre>
-<p>قانون دوم اعمال می‌شود زیرا دقیقاً یک طول عمر ورودی وجود دارد. قانون دوم مشخص می‌کند که طول عمر یک پارامتر ورودی به طول عمر خروجی اختصاص داده می‌شود، بنابراین امضا اکنون به این صورت است:</p>
+<p>چون دقیقاً یک طول عمر ورودی داریم، قاعدهٔ دوم همان طول عمر را به خروجی اختصاص می‌دهد:</p>
 <pre><code class="language-rust ignore">fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str {</code></pre>
-<p>حالا تمام مراجع در این امضای تابع طول عمر دارند و کامپایلر می‌تواند تحلیل خود را بدون نیاز به برنامه‌نویس برای حاشیه‌نویسی طول عمرها در این امضای تابع ادامه دهد.</p>
-<p>بیایید به یک مثال دیگر نگاه کنیم، این بار با استفاده از تابع <code>longest</code> که در ابتدا هیچ پارامتر طول عمری نداشت، همانطور که در لیست ۱۰-۲۰ کار خود را با آن شروع کردیم:</p>
+<p>اکنون طول عمر همهٔ مرجع‌های امضا مشخص است و کامپایلر بدون نشانه‌گذاری صریح برنامه‌نویس تحلیل را ادامه می‌دهد.</p>
+<p>نمونهٔ دیگر، نسخهٔ اولیهٔ <code>longest</code> در قطعه‌کد ۱۰-۲۰ است که پارامتر طول عمر نداشت:</p>
 <pre><code class="language-rust ignore">fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {</code></pre>
-<p>بیایید قانون اول را اعمال کنیم: هر پارامتر طول عمر خاص خود را دریافت می‌کند. این بار دو پارامتر داریم، بنابراین دو طول عمر داریم:</p>
+<p>قاعدهٔ اول را اعمال می‌کنیم. این‌بار دو پارامتر مرجع داریم و هر کدام طول عمر جداگانه‌ای می‌گیرد:</p>
 <pre><code class="language-rust ignore">fn longest&lt;'a, 'b&gt;(x: &amp;'a str, y: &amp;'b str) -&gt; &amp;str {</code></pre>
-<p>می‌بینید که قانون دوم اعمال نمی‌شود زیرا بیش از یک طول عمر ورودی وجود دارد. قانون سوم نیز اعمال نمی‌شود زیرا <code>longest</code> یک تابع است و نه یک متد، بنابراین هیچ یک از پارامترها <code>self</code> نیستند. پس از عبور از تمام سه قانون، هنوز طول عمر نوع بازگشتی را تعیین نکرده‌ایم. به همین دلیل است که هنگام تلاش برای کامپایل کد در لیست ۱۰-۲۰ خطا گرفتیم: کامپایلر قوانین حذف طول عمر را مرور کرد اما همچنان نتوانست تمام طول عمرهای مراجع در امضا را تعیین کند.</p>
-<p>از آنجا که قانون سوم واقعاً فقط در امضاهای متد اعمال می‌شود، به بررسی طول عمرها در آن زمینه می‌پردازیم تا ببینیم چرا قانون سوم باعث می‌شود که اغلب نیازی به حاشیه‌نویسی طول عمر در امضاهای متد نداشته باشیم.</p>
-<h3 id="حاشیهنویسی-طول-عمر-در-تعریف-متدها"><a class="header" href="#حاشیهنویسی-طول-عمر-در-تعریف-متدها">حاشیه‌نویسی طول عمر در تعریف متدها</a></h3>
-<p>وقتی متدهایی را روی یک <code>struct</code> دارای lifetime پیاده‌سازی می‌کنیم،<br />
-از همان سینتکسی استفاده می‌کنیم که برای پارامترهای نوع generic به کار می‌رود،<br />
-همان‌طور که در لیستینگ 10-11 نشان داده شده است.<br />
-مکان اعلام و استفاده از پارامترهای lifetime بستگی به این دارد که آیا این lifetimeها<br />
-مرتبط با فیلدهای <code>struct</code> هستند یا پارامترها و مقادیر بازگشتی متد.</p>
-<p>نام‌های طول عمر برای فیلدهای ساختار همیشه باید بعد از کلمه کلیدی <code>impl</code> اعلام شوند و سپس بعد از نام ساختار استفاده شوند، زیرا این طول عمرها بخشی از نوع ساختار هستند.</p>
-<p>در امضاهای متد در داخل بلوک <code>impl</code>، مراجع ممکن است به طول عمر مراجع در فیلدهای ساختار مرتبط باشند، یا ممکن است مستقل باشند. علاوه بر این، قوانین حذف طول عمر اغلب باعث می‌شوند که حاشیه‌نویسی طول عمر در امضاهای متد ضروری نباشد. بیایید به چند مثال با استفاده از ساختار <code>ImportantExcerpt</code> که در لیست ۱۰-۲۴ تعریف کردیم، نگاه کنیم.</p>
-<p>ابتدا از متدی به نام <code>level</code> استفاده می‌کنیم که تنها پارامتر آن مرجعی به <code>self</code> است و مقدار بازگشتی آن یک <code>i32</code> است که به چیزی اشاره نمی‌کند:</p>
+<p>چون بیش از یک طول عمر ورودی داریم، قاعدهٔ دوم کاربرد ندارد. قاعدهٔ سوم هم کاربرد ندارد، چون <code>longest</code> تابع است و هیچ پارامتری از نوع <code>&amp;self</code> یا <code>&amp;mut self</code> ندارد. پس از بررسی هر سه قاعده، طول عمر نوع بازگشتی همچنان نامعلوم است. به همین دلیل، کامپایلر نتوانست قطعه‌کد ۱۰-۲۰ را بپذیرد.</p>
+<p>قاعدهٔ سوم مربوط به امضای متدهاست. در ادامه می‌بینیم چرا این قاعده اغلب ما را از نشانه‌گذاری طول عمر در امضای متد بی‌نیاز می‌کند.</p>
+<p><a id="lifetime-annotations-in-method-definitions"></a></p>
+<h3 id="نشانهگذاری-در-تعریف-متد"><a class="header" href="#نشانهگذاری-در-تعریف-متد">نشانه‌گذاری در تعریف متد</a></h3>
+<p>برای پیاده‌سازی متد روی ساختاری با پارامتر طول عمر، از همان نحوی استفاده می‌کنیم که برای پارامترهای نوع جنریک در قطعه‌کد ۱۰-۱۱ دیدیم. محل اعلان و استفاده از پارامترهای طول عمر به این بستگی دارد که به فیلدهای ساختار مربوط باشند یا به پارامترها و مقادیر بازگشتی متد.</p>
+<p>برای پیاده‌سازی‌ای که نسبت به طول عمرهای فیلدها جنریک است، پارامترهای طول عمر را بعد از <code>impl</code> اعلان می‌کنیم و سپس آن‌ها را پس از نام ساختار می‌نویسیم، چون بخشی از نوع ساختارند.</p>
+<p>طول عمر مرجع‌ها در امضای متدهای داخل بلوک <code>impl</code> ممکن است به طول عمر مرجع‌های فیلدها وابسته یا از آن‌ها مستقل باشد. قواعد حذف نشانه‌ها هم اغلب نیاز به نوشتن طول عمر در امضای متد را برطرف می‌کنند. دوباره به ساختار <code>ImportantExcerpt</code> از قطعه‌کد ۱۰-۲۴ نگاه کنیم.</p>
+<p>نخست متد <code>level</code> را می‌بینیم که فقط مرجعی به <code>self</code> می‌گیرد و یک <code>i32</code> برمی‌گرداند:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct ImportantExcerpt&lt;'a&gt; {
 </span><span class="boring">    part: &amp;'a str,
 </span><span class="boring">}
@@ -575,8 +538,8 @@ fn main() {
 </span><span class="boring">        part: first_sentence,
 </span><span class="boring">    };
 </span><span class="boring">}</span></code></pre></pre>
-<p>اعلام پارامتر طول عمر بعد از <code>impl</code> و استفاده از آن بعد از نام نوع الزامی است، اما ما نیازی به حاشیه‌نویسی طول عمر مرجع به <code>self</code> نداریم زیرا قانون اول حذف اعمال می‌شود.</p>
-<p>در اینجا مثالی است که قانون سوم حذف طول عمر اعمال می‌شود:</p>
+<p>اعلان پارامتر طول عمر پس از <code>impl</code> و استفاده از آن بعد از نام نوع ضروری است. به‌کمک قاعدهٔ اول، طول عمر مرجع به <code>self</code> در امضای متد به‌صورت ضمنی تعیین می‌شود.</p>
+<p>در نمونهٔ زیر قاعدهٔ سوم کاربرد دارد:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct ImportantExcerpt&lt;'a&gt; {
 </span><span class="boring">    part: &amp;'a str,
 </span><span class="boring">}
@@ -601,17 +564,20 @@ fn main() {
 </span><span class="boring">        part: first_sentence,
 </span><span class="boring">    };
 </span><span class="boring">}</span></code></pre></pre>
-<p>دو طول عمر ورودی وجود دارد، بنابراین Rust قانون اول حذف طول عمر را اعمال می‌کند و طول عمرهای جداگانه‌ای به <code>&amp;self</code> و <code>announcement</code> می‌دهد. سپس، چون یکی از پارامترها <code>&amp;self</code> است، نوع بازگشتی طول عمر <code>&amp;self</code> را دریافت می‌کند، و تمام طول عمرها در نظر گرفته شده‌اند.</p>
-<h3 id="طول-عمر-استاتیک"><a class="header" href="#طول-عمر-استاتیک">طول عمر استاتیک</a></h3>
-<p>یک طول عمر خاص که باید درباره آن صحبت کنیم <code>'static</code> است، که نشان می‌دهد مرجع مورد نظر <em>می‌تواند</em> برای کل مدت اجرای برنامه زنده بماند. تمام رشته‌های لیتری دارای طول عمر <code>'static</code> هستند، که می‌توانیم آن را به این صورت حاشیه‌نویسی کنیم:</p>
+<p>دو طول عمر ورودی داریم. راست طبق قاعدهٔ اول به <code>&amp;self</code> و <code>announcement</code> طول عمرهای جداگانه می‌دهد. سپس چون یکی از پارامترها <code>&amp;self</code> است، طول عمر خروجی را برابر با طول عمر <code>&amp;self</code> قرار می‌دهد. به این ترتیب، همهٔ طول عمرها مشخص می‌شوند.</p>
+<p><a id="the-static-lifetime"></a></p>
+<h3 id="طول-عمر-static"><a class="header" href="#طول-عمر-static">طول عمر <code>'static</code></a></h3>
+<p>طول عمر ویژهٔ <code>'static</code> نشان می‌دهد داده‌ای که مرجع به آن اشاره می‌کند <em>می‌تواند</em> در تمام مدت اجرای برنامه معتبر بماند. همهٔ رشته‌های لفظی طول عمر <code>'static</code> دارند. می‌توانیم این طول عمر را چنین بنویسیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let s: &amp;'static str = "I have a static lifetime.";
 <span class="boring">}</span></code></pre></pre>
-<p>متن این رشته مستقیماً در باینری برنامه ذخیره می‌شود، که همیشه در دسترس است. بنابراین، طول عمر تمام رشته‌های لیتری <code>'static</code> است.</p>
-<p>ممکن است در پیام‌های خطا پیشنهادهایی برای استفاده از طول عمر <code>'static</code> ببینید. اما قبل از مشخص کردن طول عمر <code>'static</code> برای یک مرجع، فکر کنید که آیا مرجعی که دارید واقعاً برای کل مدت اجرای برنامه زنده است یا خیر، و آیا می‌خواهید چنین باشد. بیشتر اوقات، یک پیام خطا که طول عمر <code>'static</code> را پیشنهاد می‌دهد نتیجه تلاش برای ایجاد یک مرجع آویزان یا ناسازگاری طول عمرهای موجود است. در چنین مواردی، راه حل این است که این مشکلات را برطرف کنید، نه اینکه طول عمر <code>'static</code> را مشخص کنید.</p>
-<h2 id="پارامترهای-نوع-جنریک-محدودیت-ویژگی-و-طول-عمرها-با-هم"><a class="header" href="#پارامترهای-نوع-جنریک-محدودیت-ویژگی-و-طول-عمرها-با-هم">پارامترهای نوع جنریک، محدودیت ویژگی، و طول عمرها با هم</a></h2>
-<p>بیایید به طور مختصر به نحو مشخص کردن پارامترهای نوع جنریک، محدودیت ویژگی، و طول عمرها در یک تابع نگاه کنیم!</p>
+<p>متن رشته مستقیماً در فایل دودویی برنامه ذخیره شده است و در تمام مدت اجرا در دسترس است. به همین دلیل مرجع به رشتهٔ لفظی طول عمر <code>'static</code> دارد.</p>
+<p>ممکن است کامپایلر در پیام خطا پیشنهاد دهد از <code>'static</code> استفاده کنید. پیش از این کار بررسی کنید که دادهٔ مورد اشاره واقعاً در تمام مدت اجرای برنامه معتبر است و آیا به چنین تضمینی نیاز دارید. چنین پیشنهادی اغلب هنگام تلاش برای ساخت مرجع آویزان یا در صورت ناسازگاری طول عمرها ظاهر می‌شود. در این موارد، باید مشکل اصلیِ اعتبار مرجع یا رابطهٔ طول عمرها را برطرف کنید.</p>
+<p><a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
+<a id="generic-type-parameters-trait-bounds-and-lifetimes"></a></p>
+<h2 id="ترکیب-پارامترهای-نوع-جنریک-قیدهای-صفت-و-طول-عمرها"><a class="header" href="#ترکیب-پارامترهای-نوع-جنریک-قیدهای-صفت-و-طول-عمرها">ترکیب پارامترهای نوع جنریک، قیدهای صفت و طول عمرها</a></h2>
+<p>نحو تعیین پارامترهای نوع جنریک، قیدهای صفت و طول عمرها را در یک تابع کنار هم ببینیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let string1 = String::from("abcd");
 </span><span class="boring">    let string2 = "xyz";
@@ -637,10 +603,11 @@ where
     println!("Announcement! {ann}");
     if x.len() &gt; y.len() { x } else { y }
 }</code></pre></pre>
-<p>این تابع <code>longest</code> از لیست ۱۰-۲۱ است که طولانی‌ترین قطعه رشته را بازمی‌گرداند. اما اکنون یک پارامتر اضافی به نام <code>ann</code> دارد که از نوع جنریک <code>T</code> است، که می‌تواند با هر نوعی که ویژگی <code>Display</code> را پیاده‌سازی می‌کند، پر شود، همانطور که توسط بند <code>where</code> مشخص شده است. این پارامتر اضافی با استفاده از <code>{}</code> چاپ خواهد شد، به همین دلیل محدودیت ویژگی <code>Display</code> ضروری است. از آنجا که طول عمرها نوعی جنریک هستند، اعلام طول عمر <code>'a</code> و پارامتر نوع جنریک <code>T</code> در همان لیست داخل پرانتزهای زاویه‌ای بعد از نام تابع قرار می‌گیرند.</p>
+<p>این همان تابع <code>longest</code> از قطعه‌کد ۱۰-۲۱ است که برش رشته‌ای بلندتر را برمی‌گرداند. تابع اکنون پارامتر دیگری به نام <code>ann</code> از نوع جنریک <code>T</code> دارد. همان‌طور که بند <code>where</code> مشخص می‌کند، هر نوعی که صفت <code>Display</code> را پیاده‌سازی کرده باشد می‌تواند جای <code>T</code> قرار بگیرد. چون تابع <code>ann</code> را با <code>{}</code> چاپ می‌کند، به قید <code>Display</code> نیاز دارد. طول عمر هم گونه‌ای از پارامتر جنریک است، پس <code>'a</code> و <code>T</code> را در یک فهرست، میان علامت‌های زاویه‌دار پس از نام تابع، اعلان می‌کنیم.</p>
+<p><a id="chapter-10-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>در این فصل مطالب زیادی را پوشش دادیم! حالا که با پارامترهای نوع جنریک، ویژگی‌ها و محدودیت‌های ویژگی، و پارامترهای طول عمر جنریک آشنا شدید، آماده هستید تا کدی بدون تکرار بنویسید که در بسیاری از موقعیت‌های مختلف کار کند. پارامترهای نوع جنریک به شما اجازه می‌دهند که کد را روی انواع مختلف اعمال کنید. ویژگی‌ها و محدودیت‌های ویژگی اطمینان حاصل می‌کنند که حتی با اینکه نوع‌ها جنریک هستند، رفتار مورد نیاز کد را خواهند داشت. شما یاد گرفتید چگونه از حاشیه‌نویسی طول عمر استفاده کنید تا اطمینان حاصل شود که این کد انعطاف‌پذیر هیچ مرجع آویزانی نخواهد داشت. و تمام این تحلیل‌ها در زمان کامپایل انجام می‌شود، که بر عملکرد زمان اجرا تأثیری ندارد!</p>
-<p>باور کنید یا نه، مطالب بیشتری برای یادگیری در مورد موضوعاتی که در این فصل بحث شد وجود دارد: فصل ۱۸ به اشیاء ویژگی (trait objects) می‌پردازد، که راه دیگری برای استفاده از ویژگی‌ها است. همچنین سناریوهای پیچیده‌تری وجود دارد که شامل حاشیه‌نویسی طول عمر هستند و فقط در سناریوهای بسیار پیشرفته به آن‌ها نیاز خواهید داشت. برای این موارد، باید <a href="../reference/index.html">مرجع Rust</a> را مطالعه کنید. اما بعد از این، یاد خواهید گرفت که چگونه تست‌هایی در Rust بنویسید تا مطمئن شوید کد شما همانطور که باید کار می‌کند.</p>
+<p>با پارامترهای نوع جنریک، صفت‌ها و قیدهای صفت، و پارامترهای جنریک طول عمر می‌توانید کدی بنویسید که بدون تکرار در موقعیت‌های گوناگون کار کند. پارامترهای نوع جنریک امکان استفاده از همان کد را برای انواع مختلف فراهم می‌کنند. صفت‌ها و قیدهایشان تضمین می‌کنند که این انواع رفتار لازم را داشته باشند. نشانه‌گذاری طول عمر نیز به کامپایلر امکان می‌دهد از ایجاد مرجع‌های آویزان جلوگیری کند. همهٔ این بررسی‌ها هنگام کامپایل انجام می‌شوند و هزینه‌ای در زمان اجرا ندارند.</p>
+<p>این موضوع‌ها کاربردهای دیگری هم دارند. در فصل ۱۸ با اشیای صفت آشنا می‌شویم که راه دیگری برای استفاده از صفت‌ها هستند. برای موارد پیشرفته‌تر نشانه‌گذاری طول عمر می‌توانید به <a href="https://doc.rust-lang.org/reference/trait-bounds.html">مرجع راست</a> مراجعه کنید. در فصل بعد می‌آموزید چطور در راست آزمون بنویسید تا مطمئن شوید کدتان مطابق انتظار کار می‌کند.</p>
 
                     </main>
 
@@ -671,22 +638,6 @@ where
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -705,7 +656,6 @@ where
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,14 +160,15 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="استفاده-از-پیامرسانی-برای-انتقال-داده-بین-نخها"><a class="header" href="#استفاده-از-پیامرسانی-برای-انتقال-داده-بین-نخها">استفاده از پیام‌رسانی برای انتقال داده بین نخ‌ها</a></h2>
-<p>یکی از رویکردهای محبوب و فزاینده برای اطمینان از همزمانی ایمن، <em>پیام‌رسانی</em> است، جایی که نخ‌ها یا بازیگران با ارسال پیام‌های حاوی داده به یکدیگر ارتباط برقرار می‌کنند. ایده این رویکرد در یک شعار از <a href="https://golang.org/doc/effective_go.html#concurrency">مستندات زبان Go</a> آمده است:<br />
-«با به اشتراک گذاشتن حافظه ارتباط برقرار نکنید؛ بلکه حافظه را با ارتباط برقرار کردن به اشتراک بگذارید.»</p>
-<p>برای دستیابی به هم‌زمانی مبتنی بر ارسال پیام، کتابخانه‌ی استاندارد Rust پیاده‌سازی‌ای از مفهوم channel را فراهم کرده است. یک <em>channel</em> مفهومی کلی در برنامه‌نویسی است که از طریق آن داده‌ها از یک thread به thread دیگر ارسال می‌شوند.</p>
-<p>می‌توانید یک کانال در برنامه‌نویسی را مانند یک کانال آبی جهت‌دار، مانند یک جریان یا رودخانه تصور کنید. اگر چیزی مانند یک اردک پلاستیکی را به داخل رودخانه بیندازید، آن اردک به پایین‌دست رودخانه سفر می‌کند و به انتهای آن می‌رسد.</p>
-<p>یک channel دو بخش دارد: یک فرستنده (transmitter) و یک گیرنده (receiver). بخش فرستنده مانند نقطه‌ی بالادستی رودخانه‌ای است که در آن اردک پلاستیکی را داخل آب می‌اندازید، و بخش گیرنده جایی‌ست که اردک پلاستیکی در پایین‌دست به آن‌جا می‌رسد. بخشی از کد شما با متدهایی بر روی فرستنده، داده‌هایی را که می‌خواهید ارسال کنید قرار می‌دهد، و بخش دیگر کد بررسی می‌کند که آیا پیامی در سمت گیرنده دریافت شده است یا نه. وقتی که یا فرستنده یا گیرنده (یا هر دو) از بین بروند (drop شوند)، گفته می‌شود که channel <em>بسته شده</em> است.</p>
-<p>در این‌جا، قصد داریم برنامه‌ای بسازیم که در آن یک thread وظیفه تولید مقادیر و ارسال آن‌ها از طریق یک channel را دارد، و thread دیگری این مقادیر را دریافت کرده و چاپ می‌کند. برای نمایش این قابلیت، مقادیر ساده‌ای را بین threadها ارسال خواهیم کرد. پس از آشنایی با این تکنیک، می‌توانید از channelها برای هر نوع ارتباط میان threadها استفاده کنید؛ مثلاً در یک سامانه‌ی چت یا سیستمی که در آن چند thread قسمت‌هایی از یک محاسبه را انجام می‌دهند و نتیجه‌ها را به یک thread مرکزی برای تجمیع ارسال می‌کنند.</p>
-<p>ابتدا، در لیستینگ 16-6، یک کانال ایجاد می‌کنیم اما هنوز کاری با آن انجام نمی‌دهیم. توجه داشته باشید که این کد هنوز کامپایل نمی‌شود زیرا Rust نمی‌تواند نوع مقادیری که می‌خواهیم از طریق کانال ارسال کنیم را تعیین کند.</p>
+                        <p><a id="using-message-passing-to-transfer-data-between-threads"></a>
+<a id="transfer-data-between-threads-with-message-passing"></a></p>
+<h2 id="انتقال-داده-میان-ریسهها-با-ارسال-پیام"><a class="header" href="#انتقال-داده-میان-ریسهها-با-ارسال-پیام">انتقال داده میان ریسه‌ها با ارسال پیام</a></h2>
+<p>ارسال پیام روشی روزبه‌روز رایج‌تر برای هم‌روندی ایمن است. در این روش، ریسه‌ها یا کنشگرها (actors) با فرستادن پیام‌هایی حاوی داده با یکدیگر ارتباط برقرار می‌کنند. <a href="https://golang.org/doc/effective_go.html#concurrency">مستندات زبان گو</a> این ایده را چنین بیان می‌کند: «برای ارتباط، حافظه را به اشتراک نگذارید. از راه ارتباط، حافظه را به اشتراک بگذارید.»</p>
+<p>کتابخانهٔ استاندارد راست برای هم‌روندی مبتنی بر ارسال پیام، کانال فراهم می‌کند. <em>کانال</em> (channel) مفهومی عمومی در برنامه‌نویسی برای فرستادن داده از یک ریسه به ریسه‌ای دیگر است.</p>
+<p>کانال را می‌توان مانند جوی یا رودخانه‌ای تصور کرد که آب در آن در یک جهت جریان دارد. اگر اردکی لاستیکی در آب بگذارید، جریان آن را به پایین‌دست می‌برد.</p>
+<p>کانال دو سر دارد: فرستنده و گیرنده. فرستنده بالادست است، جایی که اردک را در آب می‌گذارید، و گیرنده پایین‌دست است، جایی که اردک به آن می‌رسد. بخشی از کد، متدهای فرستنده را با دادهٔ مورد نظر فراخوانی می‌کند و بخشی دیگر سرِ گیرنده را برای پیام‌های ورودی بررسی می‌کند. با پاک‌سازی گیرنده یا آخرین فرستنده، کانال <em>بسته</em> می‌شود.</p>
+<p>در این بخش برنامه‌ای می‌سازیم که یک ریسه مقدارهایی تولید می‌کند و از طریق کانال می‌فرستد و ریسه‌ای دیگر آن‌ها را دریافت و چاپ می‌کند. برای آشنایی با این قابلیت، مقدارهای ساده می‌فرستیم. پس از یادگیری آن می‌توانید کانال را برای ریسه‌هایی به کار ببرید که باید با هم ارتباط داشته باشند. برای نمونه، در برنامهٔ گفت‌وگو یا در سامانه‌ای که چند ریسه بخش‌های مختلف محاسبه را انجام می‌دهند و نتیجه‌ها را برای گردآوری به یک ریسه می‌فرستند.</p>
+<p>ابتدا در قطعه‌کد ۱۶-۶ کانالی می‌سازیم و هنوز از آن استفاده نمی‌کنیم. کد کامپایل نمی‌شود، چون راست نمی‌تواند نوع مقدارهایی را که قرار است از کانال بگذرند استنباط کند.</p>
 <figure class="listing" id="listing-16-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::sync::mpsc;
@@ -198,11 +176,11 @@
 fn main() {
     let (tx, rx) = mpsc::channel();
 }</code></pre>
-<figcaption><a href="#listing-16-6">Listing 16-6</a>: Creating a channel and assigning the two halves to <code>tx</code> and <code>rx</code></figcaption>
+<figcaption><a href="#listing-16-6">Listing 16-6</a>: ساخت کانال و قرار دادن دو سر آن در tx و rx</figcaption>
 </figure>
-<p>ما یک کانال جدید با استفاده از تابع <code>mpsc::channel</code> ایجاد می‌کنیم؛ <code>mpsc</code> مخفف <em>تولیدکننده‌های چندگانه، مصرف‌کننده تک‌گانه</em> است. به طور خلاصه، نحوه پیاده‌سازی کانال‌ها توسط کتابخانه استاندارد Rust به این معناست که یک کانال می‌تواند چندین انتهای <em>ارسال‌کننده</em> داشته باشد که مقادیر تولید می‌کنند، اما فقط یک انتهای <em>گیرنده</em> که آن مقادیر را مصرف می‌کند. تصور کنید چندین جریان کوچک به یک رودخانه بزرگ می‌ریزند: هر چیزی که در هر یک از جریان‌ها ارسال شود، در نهایت به رودخانه بزرگ در انتها می‌رسد. فعلاً با یک تولیدکننده شروع می‌کنیم، اما وقتی این مثال کار کرد، چندین تولیدکننده اضافه خواهیم کرد.</p>
-<p>تابع <code>mpsc::channel</code> یک تاپل برمی‌گرداند که عنصر اول آن، بخش ارسال‌کننده یا همان فرستنده (transmitter)، و عنصر دوم آن، بخش دریافت‌کننده یا همان گیرنده (receiver) است. در بسیاری از حوزه‌ها، اختصارات <code>tx</code> و <code>rx</code> به ترتیب برای <em>transmitter</em> و <em>receiver</em> به کار می‌روند، بنابراین ما نیز نام متغیرها را به همین صورت انتخاب می‌کنیم تا نقش هر بخش را مشخص کنیم. در این‌جا از یک دستور <code>let</code> همراه با یک الگو استفاده کرده‌ایم که تاپل را <em>تجزیه</em> (destructure) می‌کند؛ در فصل ۱۹ درباره‌ی استفاده از الگوها در دستورات <code>let</code> و تجزیه بیشتر صحبت خواهیم کرد. در حال حاضر، تنها کافی‌ست بدانید که استفاده از <code>let</code> به این صورت، روشی مناسب برای استخراج اجزای تاپلی است که تابع <code>mpsc::channel</code> بازمی‌گرداند.</p>
-<p>بیایید انتهای ارسال‌کننده را به یک نخ ایجادشده منتقل کنیم و یک رشته ارسال کنیم تا نخ ایجادشده با نخ اصلی ارتباط برقرار کند، همان‌طور که در لیستینگ 16-7 نشان داده شده است. این شبیه به انداختن یک اردک پلاستیکی در رودخانه در بالادست یا ارسال یک پیام چت از یک نخ به نخ دیگر است.</p>
+<p>تابع <code>mpsc::channel</code> از ماژول <code>std::sync::mpsc</code> کانال تازه‌ای می‌سازد. نام <code>mpsc</code> کوتاه‌شدهٔ <em>multiple producer, single consumer</em>، یعنی «چند تولیدکننده، یک مصرف‌کننده» است. کانال می‌تواند چند فرستنده داشته باشد که مقدار تولید کنند و یک گیرنده که آن‌ها را مصرف کند. مانند چند جوی که به یک رودخانه می‌ریزند، هرچه از هر جوی فرستاده شود در پایان به همان رودخانه می‌رسد. ابتدا یک تولیدکننده داریم و پس از راه افتادن مثال، تولیدکننده‌های بیشتری اضافه می‌کنیم.</p>
+<p><code>mpsc::channel</code> تاپلی برمی‌گرداند که عضو نخستش فرستنده، از نوع <code>Sender&lt;T&gt;</code>، و عضو دومش گیرنده، از نوع <code>Receiver&lt;T&gt;</code>، است. نام‌های <code>tx</code> و <code>rx</code> در حوزه‌های بسیاری به‌ترتیب برای فرستنده و گیرنده رایج‌اند. با یک دستور <code>let</code> و الگویی که تاپل را باز می‌کند، دو عضو را جداگانه می‌گیریم. در فصل ۱۹ دربارهٔ الگوهای <code>let</code> و باز کردن ساختار مقدارها بیشتر می‌خوانیم.</p>
+<p>در قطعه‌کد ۱۶-۷، سرِ فرستنده را به ریسه‌ای تازه منتقل می‌کنیم تا رشته‌ای برای ریسهٔ اصلی بفرستد. این کار مانند گذاشتن اردک در بالادست رودخانه یا ارسال پیام گفت‌وگو از یک ریسه به ریسه‌ای دیگر است.</p>
 <figure class="listing" id="listing-16-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::sync::mpsc;
@@ -216,11 +194,11 @@ fn main() {
         tx.send(val).unwrap();
     });
 }</code></pre></pre>
-<figcaption><a href="#listing-16-7">Listing 16-7</a>: انتقال <code>tx</code> به یک نخ ایجادشده و ارسال ‘hi’</figcaption>
+<figcaption><a href="#listing-16-7">Listing 16-7</a>: انتقال tx به ریسهٔ تازه و فرستادن hi</figcaption>
 </figure>
-<p>باز هم از <code>thread::spawn</code> برای ایجاد یک نخ جدید استفاده می‌کنیم و سپس با استفاده از <code>move</code>، مالکیت <code>tx</code> را به داخل closure منتقل می‌کنیم تا نخ ایجادشده مالک <code>tx</code> شود. نخ ایجادشده باید مالک فرستنده باشد تا بتواند از طریق کانال پیام ارسال کند.</p>
-<p>فرستنده دارای متدی به نام <code>send</code> است که مقداری را که می‌خواهیم ارسال کنیم دریافت می‌کند. متد <code>send</code> یک نوع <code>Result&lt;T, E&gt;</code> بازمی‌گرداند؛ بنابراین اگر گیرنده قبلاً حذف شده باشد و دیگر جایی برای ارسال مقدار وجود نداشته باشد، عملیات ارسال منجر به خطا خواهد شد. در این مثال، ما با فراخوانی <code>unwrap</code> در صورت بروز خطا باعث panick شدن برنامه می‌شویم. اما در یک برنامه واقعی، باید این خطا را به‌درستی مدیریت کنیم؛ برای مرور استراتژی‌های مدیریت خطا به فصل ۹ بازگردید.</p>
-<p>در لیستینگ 16-8، مقداری را از گیرنده در نخ اصلی دریافت می‌کنیم. این شبیه به گرفتن اردک پلاستیکی از آب در انتهای رودخانه یا دریافت یک پیام چت است.</p>
+<p>با <code>thread::spawn</code> ریسه‌ای تازه می‌سازیم و با <code>move</code>، فرستندهٔ <code>tx</code> را به بستار منتقل می‌کنیم. به این ترتیب، ریسهٔ تازه مالک فرستنده‌ای می‌شود که برای ارسال پیام در کانال به آن نیاز دارد.</p>
+<p>متد <code>send</code> مقدار مورد نظر را می‌گیرد و <code>Result</code> برمی‌گرداند. اگر گیرنده پیش‌تر پاک‌سازی شده باشد، جایی برای تحویل مقدار وجود ندارد و ارسال با خطا پایان می‌یابد. اینجا با <code>unwrap</code> باعث می‌شویم برنامه در صورت خطا پنیک کند. برای مرور شیوه‌های مدیریت خطا در برنامه‌ای واقعی، به فصل ۹ رجوع کنید.</p>
+<p>در قطعه‌کد ۱۶-۸، ریسهٔ اصلی مقدار را از گیرنده می‌گیرد. این مرحله مانند برداشتن اردک از آب در پایین‌دست یا دریافت پیام گفت‌وگو است.</p>
 <figure class="listing" id="listing-16-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::sync::mpsc;
@@ -237,17 +215,18 @@ fn main() {
     let received = rx.recv().unwrap();
     println!("Got: {received}");
 }</code></pre></pre>
-<figcaption><a href="#listing-16-8">Listing 16-8</a>: Receiving the value <code>"hi"</code> in the main thread and printing it</figcaption>
+<figcaption><a href="#listing-16-8">Listing 16-8</a>: دریافت و چاپ hi در ریسهٔ اصلی</figcaption>
 </figure>
-<p>گیرنده دو متد مفید دارد: <code>recv</code> و <code>try_recv</code>. ما از <code>recv</code>، که مخفف <em>receive</em> است، استفاده می‌کنیم. این متد اجرای نخ اصلی را مسدود کرده و منتظر می‌ماند تا مقداری از طریق کانال ارسال شود. هنگامی که مقداری ارسال شد، <code>recv</code> آن را در یک مقدار <code>Result&lt;T, E&gt;</code> بازمی‌گرداند. وقتی فرستنده بسته می‌شود، <code>recv</code> یک خطا برمی‌گرداند تا نشان دهد که هیچ مقدار دیگری نمی‌آید.</p>
-<p>متد <code>try_recv</code> مسدود نمی‌کند، بلکه بلافاصله یک مقدار <code>Result&lt;T, E&gt;</code> بازمی‌گرداند: یک مقدار <code>Ok</code> حاوی یک پیام اگر موجود باشد، و یک مقدار <code>Err</code> اگر این بار هیچ پیامی موجود نباشد. استفاده از <code>try_recv</code> زمانی مفید است که این نخ کار دیگری برای انجام دارد در حالی که منتظر پیام‌ها است: می‌توانیم یک حلقه بنویسیم که هر چند وقت یک بار <code>try_recv</code> را فراخوانی کند، یک پیام را اگر موجود باشد پردازش کند، و در غیر این صورت کار دیگری را برای مدتی انجام دهد تا دوباره بررسی کند.</p>
-<p>ما در این مثال برای سادگی از <code>recv</code> استفاده کرده‌ایم؛ نخ اصلی کار دیگری جز منتظر ماندن برای پیام‌ها ندارد، بنابراین مسدود کردن نخ اصلی مناسب است.</p>
-<p>وقتی کد موجود در لیستینگ 16-8 را اجرا کنیم، مقدار چاپ‌شده از نخ اصلی را خواهیم دید:</p>
+<p>گیرنده دو متد مفید <code>recv</code> و <code>try_recv</code> دارد. اینجا از <code>recv</code>، کوتاه‌شدهٔ <em>receive</em>، استفاده می‌کنیم. اگر پیامی آماده نباشد، این متد ریسهٔ اصلی را مسدود می‌کند و منتظر می‌ماند. پیام دریافتی را در <code>Result</code> برمی‌گرداند. اگر همهٔ فرستنده‌ها پاک‌سازی شده باشند و پیام‌های صف هم تمام شده باشند، <code>recv</code> خطا می‌دهد تا مشخص شود دیگر پیامی نخواهد رسید.</p>
+<p><code>try_recv</code> مسدود نمی‌شود و بلافاصله <code>Result</code> برمی‌گرداند. اگر پیامی آماده باشد، آن را در <code>Ok</code> می‌گذارد. در غیر این صورت، <code>Err</code> برمی‌گرداند که خالی بودن موقت کانال یا قطع شدن آن را مشخص می‌کند. این متد وقتی مفید است که ریسه هنگام انتظار کار دیگری دارد. مثلاً می‌توانیم حلقه‌ای بنویسیم که هر از گاهی <code>try_recv</code> را فراخوانی کند، پیام آماده را پردازش کند و در فاصلهٔ بررسی‌ها سراغ کار دیگری برود.</p>
+<p>برای سادگی از <code>recv</code> استفاده کرده‌ایم. ریسهٔ اصلی جز منتظر ماندن کاری ندارد، پس مسدود کردن آن مناسب است.</p>
+<p>با اجرای قطعه‌کد ۱۶-۸، ریسهٔ اصلی مقدار را چنین چاپ می‌کند:</p>
 <pre><code class="language-text">Got: hi
 </code></pre>
-<p>عالی!</p>
-<h3 id="کانالها-و-انتقال-مالکیت"><a class="header" href="#کانالها-و-انتقال-مالکیت">کانال‌ها و انتقال مالکیت</a></h3>
-<p>قوانین مالکیت نقش حیاتی‌ای در ارسال پیام ایفا می‌کنند، چرا که به شما کمک می‌کنند تا کدی ایمن و هم‌زمان (concurrent) بنویسید. جلوگیری از بروز خطا در برنامه‌نویسی هم‌زمان یکی از مزایای تفکر بر مبنای مالکیت در سراسر برنامه‌های Rust است. بیایید یک آزمایش انجام دهیم تا ببینیم چگونه کانال‌ها و مالکیت با هم همکاری می‌کنند تا از بروز مشکل جلوگیری شود: در این آزمایش، سعی می‌کنیم از متغیر <code>val</code> در نخ ایجاد‌شده <em>بعد از</em> این‌که آن را از طریق کانال ارسال کرده‌ایم، استفاده کنیم. سعی کنید کدی که در فهرست 16-9 آمده را کامپایل کنید تا ببینید چرا این کد مجاز نیست.</p>
+<p><a id="channels-and-ownership-transference"></a>
+<a id="transferring-ownership-through-channels"></a></p>
+<h3 id="انتقال-مالکیت-از-راه-کانال"><a class="header" href="#انتقال-مالکیت-از-راه-کانال">انتقال مالکیت از راه کانال</a></h3>
+<p>قواعد مالکیت در ارسال پیام نقش مهمی دارند و از برخی خطاهای هم‌روندی جلوگیری می‌کنند. برای دیدن رابطهٔ کانال و مالکیت، در ریسهٔ تازه تلاش می‌کنیم پس از فرستادن <code>val</code> دوباره از آن استفاده کنیم. قطعه‌کد ۱۶-۹ را کامپایل کنید تا علت رد شدن آن را ببینید.</p>
 <figure class="listing" id="listing-16-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::sync::mpsc;
@@ -265,32 +244,30 @@ fn main() {
     let received = rx.recv().unwrap();
     println!("Got: {received}");
 }</code></pre>
-<figcaption><a href="#listing-16-9">Listing 16-9</a>: تلاش برای استفاده از <code>val</code> پس از ارسال آن از طریق کانال</figcaption>
+<figcaption><a href="#listing-16-9">Listing 16-9</a>: تلاش برای استفاده از val پس از ارسال آن در کانال</figcaption>
 </figure>
-<p>در اینجا، ما سعی می‌کنیم <code>val</code> را پس از ارسال آن از طریق <code>tx.send</code> چاپ کنیم. اجازه دادن به این کار ایده بدی خواهد بود: هنگامی که مقدار به نخ دیگری ارسال شده است، آن نخ می‌تواند قبل از اینکه سعی کنیم دوباره از مقدار استفاده کنیم، آن را تغییر دهد یا حذف کند. به طور بالقوه، تغییرات نخ دیگر می‌تواند باعث خطاها یا نتایج غیرمنتظره به دلیل داده‌های ناسازگار یا غیرموجود شود. با این حال، Rust اگر سعی کنیم کد موجود در لیستینگ 16-9 را کامپایل کنیم، به ما خطا می‌دهد:</p>
+<p>پس از <code>tx.send</code> می‌خواهیم <code>val</code> را چاپ کنیم. اگر این کار مجاز بود، ریسهٔ گیرنده می‌توانست پیش از استفادهٔ دوباره، مقدار را تغییر دهد یا پاک‌سازی کند. دسترسی به دادهٔ تغییرکرده یا آزادشده ممکن بود به خطا یا نتیجهٔ پیش‌بینی‌نشده بینجامد. راست هنگام کامپایل این خطا را گزارش می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling message-passing v0.1.0 (file:///projects/message-passing)
 error[E0382]: borrow of moved value: `val`
-  --&gt; src/main.rs:10:26
+  --&gt; src/main.rs:10:27
    |
-8  |         let val = String::from("hi");
+ 8 |         let val = String::from("hi");
    |             --- move occurs because `val` has type `String`, which does not implement the `Copy` trait
-9  |         tx.send(val).unwrap();
+ 9 |         tx.send(val).unwrap();
    |                 --- value moved here
 10 |         println!("val is {val}");
-   |                          ^^^^^ value borrowed here after move
-   |
-   = note: this error originates in the macro `$crate::format_args_nl` which comes from the expansion of the macro `println` (in Nightly builds, run with -Z macro-backtrace for more info)
+   |                           ^^^ value borrowed here after move
 
 For more information about this error, try `rustc --explain E0382`.
 error: could not compile `message-passing` (bin "message-passing") due to 1 previous error
 </code></pre>
-<p>اشتباه ما در هم‌زمانی منجر به بروز یک خطای زمان کامپایل شده است. تابع <code>send</code> مالکیت پارامتر خود را می‌گیرد، و زمانی که مقدار منتقل می‌شود، دریافت‌کننده مالکیت آن را در اختیار می‌گیرد. این موضوع باعث می‌شود که به‌صورت تصادفی پس از ارسال، دوباره از آن مقدار استفاده نکنیم؛ سیستم مالکیت بررسی می‌کند که همه چیز در وضعیت درستی قرار دارد.</p>
-<h3 id="ارسال-مقادیر-متعدد-و-مشاهده-انتظار-گیرنده"><a class="header" href="#ارسال-مقادیر-متعدد-و-مشاهده-انتظار-گیرنده">ارسال مقادیر متعدد و مشاهده انتظار گیرنده</a></h3>
-<p>کدی که در لیستینگ 16-8 آمده بود کامپایل و اجرا شد، اما به‌صورت واضح به ما نشان نداد که دو نخ مجزا از طریق یک channel با یکدیگر در حال ارتباط هستند.</p>
-<p>In Listing 16-10 we’ve made some modifications that will prove the code in
-Listing 16-8 is running concurrently: the spawned thread will now send multiple
-messages and pause for a second between each message.</p>
+<p>متد <code>send</code> مالکیت آرگومان را می‌گیرد. با ارسال موفق، مقدار به کانال منتقل می‌شود و با دریافت پیام، گیرنده مالک آن خواهد بود. سامانهٔ مالکیت از استفادهٔ دوبارهٔ فرستنده از مقدار منتقل‌شده جلوگیری می‌کند.</p>
+<p><a id="sending-multiple-values-and-seeing-the-receiver-waiting"></a>
+<a id="sending-multiple-values"></a></p>
+<h3 id="فرستادن-چند-مقدار"><a class="header" href="#فرستادن-چند-مقدار">فرستادن چند مقدار</a></h3>
+<p>قطعه‌کد ۱۶-۸ کامپایل و اجرا شد، اما ارتباط دو ریسه از راه کانال را به‌روشنی نشان نداد.</p>
+<p>در قطعه‌کد ۱۶-۱۰، ریسهٔ تازه چند پیام می‌فرستد و پس از هر ارسال یک ثانیه مکث می‌کند تا اجرای هم‌روند آشکار شود.</p>
 <figure class="listing" id="listing-16-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust noplayground">use std::sync::mpsc;
@@ -318,24 +295,21 @@ fn main() {
         println!("Got: {received}");
     }
 }</code></pre>
-<figcaption><a href="#listing-16-10">Listing 16-10</a>: Sending multiple messages and pausing between each one</figcaption>
+<figcaption><a href="#listing-16-10">Listing 16-10</a>: فرستادن چند پیام با مکث میان ارسال‌ها</figcaption>
 </figure>
-<p>این بار، نخی که ایجاد شده (spawned thread) یک وکتور از رشته‌ها (<code>vector of strings</code>) دارد که می‌خواهیم آن‌ها را به نخ اصلی ارسال کنیم. روی این رشته‌ها پیمایش می‌کنیم، هر کدام را به‌صورت جداگانه ارسال می‌کنیم، و بین ارسال هر کدام، با فراخوانی تابع <code>thread::sleep</code> و دادن یک مقدار <code>Duration</code> برابر با یک ثانیه، مکث می‌کنیم.</p>
-<p>در نخ اصلی، دیگر تابع <code>recv</code> را به طور صریح فراخوانی نمی‌کنیم: در عوض، با <code>rx</code> به عنوان یک تکرارگر رفتار می‌کنیم. برای هر مقداری که دریافت می‌شود، آن را چاپ می‌کنیم. هنگامی که کانال بسته می‌شود، تکرار متوقف خواهد شد.</p>
-<p>هنگام اجرای کد موجود در لیست 16-10، باید خروجی زیر را مشاهده کنید
-با یک ثانیه توقف بین هر خط:</p>
-<!-- Not extracting output because changes to this output aren't significant; the changes are likely to be due to the threads running differently rather than changes in the compiler -->
+<p>ریسهٔ تازه برداری از رشته‌ها دارد که باید به ریسهٔ اصلی بفرستد. رشته‌ها را پیمایش می‌کنیم، هرکدام را جداگانه می‌فرستیم و با فراخوانی <code>thread::sleep</code> و یک <code>Duration</code> یک‌ثانیه‌ای مکث می‌کنیم.</p>
+<p>در ریسهٔ اصلی، <code>recv</code> را صریح فراخوانی نمی‌کنیم. حلقهٔ <code>for</code> از <code>rx</code> یک پیمایشگر می‌گیرد و هر مقدار دریافتی را چاپ می‌کند. وقتی همهٔ فرستنده‌ها پاک‌سازی شوند و پیام دیگری در صف نباشد، پیمایش پایان می‌یابد.</p>
+<p>در اجرای قطعه‌کد ۱۶-۱۰ باید خروجی زیر را با مکثی حدود یک ثانیه میان سطرها ببینید:</p>
 <pre><code class="language-text">Got: hi
 Got: from
 Got: the
 Got: thread
 </code></pre>
-<p>از آنجا که هیچ کدی در حلقه <code>for</code> نخ اصلی نداریم که مکث یا تأخیری ایجاد کند، می‌توانیم بگوییم که نخ اصلی منتظر دریافت مقادیر از نخ ایجادشده است.</p>
-<h3 id="ایجاد-تولیدکنندههای-متعدد-با-کلون-کردن-فرستنده"><a class="header" href="#ایجاد-تولیدکنندههای-متعدد-با-کلون-کردن-فرستنده">ایجاد تولیدکننده‌های متعدد با کلون کردن فرستنده</a></h3>
-<p>پیش‌تر اشاره کردیم که <code>mpsc</code> مخفف <em>چند تولیدکننده، یک مصرف‌کننده</em> است.
-بیایید از <code>mpsc</code> استفاده کنیم و کد موجود در لیست 16-10 را گسترش دهیم تا چندین ترد ایجاد کنیم
-که همگی مقادیر را به یک دریافت‌کننده ارسال می‌کنند.
-برای این کار می‌توانیم فرستنده را clone کنیم، همان‌طور که در لیست 16-11 نشان داده شده است.</p>
+<p>چون حلقهٔ <code>for</code> در ریسهٔ اصلی دستور مکث ندارد، این فاصله نشان می‌دهد ریسهٔ اصلی منتظر پیام‌های ریسهٔ تازه می‌ماند.</p>
+<p><a id="creating-multiple-producers-by-cloning-the-transmitter"></a>
+<a id="creating-multiple-producers"></a></p>
+<h3 id="ساخت-چند-تولیدکننده"><a class="header" href="#ساخت-چند-تولیدکننده">ساخت چند تولیدکننده</a></h3>
+<p><code>mpsc</code> چند تولیدکننده و یک مصرف‌کننده دارد. در قطعه‌کد ۱۶-۱۱، نمونهٔ قبلی را گسترش می‌دهیم تا چند ریسه به همان گیرنده پیام بفرستند. برای این کار از <code>clone</code> روی فرستنده استفاده می‌کنیم.</p>
 <figure class="listing" id="listing-16-11">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">use std::sync::mpsc;
@@ -382,10 +356,10 @@ Got: thread
 
     // --snip--
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-16-11">Listing 16-11</a>: ارسال چندین پیام از چندین تولیدکننده</figcaption>
+<figcaption><a href="#listing-16-11">Listing 16-11</a>: فرستادن چند پیام از چند تولیدکننده به یک گیرنده</figcaption>
 </figure>
-<p>این بار، قبل از اینکه نخ ایجادشده اول را ایجاد کنیم، روی فرستنده <code>clone</code> فراخوانی می‌کنیم. این کار به ما یک فرستنده جدید می‌دهد که می‌توانیم به نخ ایجادشده اول ارسال کنیم. فرستنده اصلی را به نخ ایجادشده دوم ارسال می‌کنیم. این کار به ما دو نخ می‌دهد که هر کدام پیام‌های مختلفی را به یک گیرنده ارسال می‌کنند.</p>
-<p>وقتی کد را اجرا می‌کنید، خروجی شما باید چیزی شبیه به این باشد:</p>
+<p>پیش از ساخت ریسهٔ اول، <code>clone</code> را روی فرستنده فراخوانی می‌کنیم و فرستندهٔ تازه را به آن ریسه می‌دهیم. فرستندهٔ اصلی را به ریسهٔ دوم می‌دهیم. اکنون دو ریسه پیام‌های متفاوتی به یک گیرنده می‌فرستند.</p>
+<p>خروجی ممکن است چنین باشد:</p>
 <pre><code class="language-text">Got: hi
 Got: more
 Got: from
@@ -395,8 +369,8 @@ Got: the
 Got: thread
 Got: you
 </code></pre>
-<p>ممکن است مقادیر را به ترتیب دیگری ببینید، بسته به سیستم شما. این همان چیزی است که همزمانی را هم جالب و هم دشوار می‌کند. اگر با <code>thread::sleep</code> آزمایش کنید و مقادیر مختلفی را در نخ‌های مختلف به آن بدهید، هر اجرا غیرقطعی‌تر خواهد شد و هر بار خروجی متفاوتی ایجاد می‌کند.</p>
-<p>اکنون که دیدیم کانال‌ها چگونه کار می‌کنند، بیایید به یک روش دیگر همزمانی نگاهی بیندازیم.</p>
+<p>بسته به زمان‌بندی سیستم، ترتیب درهم‌آمیختن پیام‌های دو ریسه ممکن است فرق کند. همین رفتار برنامه‌نویسی هم‌روند را جالب و دشوار می‌کند. اگر مدت مکث <code>thread::sleep</code> را در ریسه‌ها تغییر دهید، می‌توانید ترتیب‌های دیگری را در اجراهای مختلف ببینید.</p>
+<p>حالا که با کانال‌ها آشنا شدیم، روش دیگری برای هم‌روندی را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -427,22 +401,6 @@ Got: you
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -461,7 +419,6 @@ Got: you
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,13 +160,10 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="خطاهای-قابل-بازیابی-با-result"><a class="header" href="#خطاهای-قابل-بازیابی-با-result">خطاهای قابل بازیابی با <code>Result</code></a></h2>
-<p>بیشتر خطاها به اندازه‌ای جدی نیستند که نیاز به توقف کامل برنامه داشته باشند. گاهی اوقات وقتی
-یک تابع با شکست مواجه می‌شود، دلیلی وجود دارد که می‌توانید آن را به راحتی تفسیر کرده و به آن
-پاسخ دهید. برای مثال، اگر بخواهید یک فایل را باز کنید و این عملیات به دلیل وجود نداشتن فایل شکست
-بخورد، ممکن است بخواهید فایل را ایجاد کنید به جای اینکه فرآیند را متوقف کنید.</p>
-<p>به یاد بیاورید از بخش <a href="ch02-00-guessing-game-tutorial.html#handling-potential-failure-with-result">“Handling Potential Failure with <code>Result</code>”</a><!-- ignore -->
-در فصل ۲ که <code>Result</code> به صورت یک enum تعریف شده که دو حالت دارد، <code>Ok</code> و <code>Err</code>، به صورت زیر:</p>
+                        <p><a id="recoverable-errors-with-result"></a></p>
+<h2 id="خطاهای-بازیابیپذیر-با-result"><a class="header" href="#خطاهای-بازیابیپذیر-با-result">خطاهای بازیابی‌پذیر با <code>Result</code></a></h2>
+<p>بیشتر خطاها آن‌قدر جدی نیستند که کل برنامه را متوقف کنیم. گاهی علت ناموفق بودن فراخوانی یک تابع روشن است و می‌توان به آن واکنش مناسبی نشان داد. برای نمونه، اگر باز کردن فایلی به این دلیل ناموفق باشد که فایل وجود ندارد، شاید بخواهید فایل را بسازید و برنامه را ادامه دهید.</p>
+<p>از بخش <a href="ch02-00-guessing-game-tutorial.html#handling-potential-failure-with-result">«مدیریت شکست احتمالی با <code>Result</code>»</a><!-- ignore --> در فصل ۲ به یاد بیاورید که نوع شمارشی <code>Result</code> دو گونه دارد، <code>Ok</code> و <code>Err</code>:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>enum Result&lt;T, E&gt; {
@@ -197,13 +171,8 @@
     Err(E),
 }
 <span class="boring">}</span></code></pre></pre>
-<p><code>T</code> و <code>E</code> پارامترهای نوع جنریک هستند: ما درباره جنریک‌ها به طور کامل‌تر در فصل ۱۰ صحبت خواهیم کرد.
-چیزی که اکنون باید بدانید این است که <code>T</code> نمایانگر نوع مقداری است که در حالت موفقیت در داخل <code>Ok</code>
-بازگردانده می‌شود، و <code>E</code> نمایانگر نوع خطایی است که در حالت شکست در داخل <code>Err</code> بازگردانده می‌شود.
-زیرا <code>Result</code> این پارامترهای نوع جنریک را دارد، می‌توانیم نوع <code>Result</code> و توابع تعریف شده روی آن را
-در بسیاری از شرایط مختلف که مقادیر موفقیت و خطا ممکن است متفاوت باشند، استفاده کنیم.</p>
-<p>بیایید تابعی را فراخوانی کنیم که یک مقدار <code>Result</code> را بازمی‌گرداند زیرا این تابع ممکن است با شکست
-مواجه شود. در لیست ۹-۳ سعی می‌کنیم یک فایل را باز کنیم.</p>
+<p><code>T</code> و <code>E</code> پارامترهای نوع جنریک‌اند. در فصل ۱۰ جنریک‌ها را مفصل‌تر بررسی می‌کنیم. فعلاً کافی است بدانید <code>T</code> نوع مقداری است که در صورت موفقیت در گونهٔ <code>Ok</code> برگردانده می‌شود و <code>E</code> نوع خطایی است که در صورت شکست در گونهٔ <code>Err</code> برگردانده می‌شود. این پارامترها به ما امکان می‌دهند از <code>Result</code> و توابع تعریف‌شده روی آن در موقعیت‌هایی با انواع متفاوت برای مقدار موفقیت و مقدار خطا استفاده کنیم.</p>
+<p>تابعی را فراخوانی می‌کنیم که ممکن است ناموفق باشد و به همین دلیل <code>Result</code> برمی‌گرداند. در قطعه‌کد ۹-۳ تلاش می‌کنیم فایلی را باز کنیم.</p>
 <figure class="listing" id="listing-9-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">use std::fs::File;
@@ -211,23 +180,11 @@
 fn main() {
     let greeting_file_result = File::open("hello.txt");
 }</code></pre></pre>
-<figcaption><a href="#listing-9-3">Listing 9-3</a>: باز کردن یک فایل</figcaption>
+<figcaption><a href="#listing-9-3">Listing 9-3</a>: باز کردن فایل</figcaption>
 </figure>
-<p>نوع بازگشتی <code>File::open</code> یک <code>Result&lt;T, E&gt;</code> است. پارامتر نوع جنریک <code>T</code> توسط پیاده‌سازی
-<code>File::open</code> با نوع مقدار موفقیت، یعنی <code>std::fs::File</code>، که یک فایل هندل است، مقداردهی
-شده است. نوع <code>E</code> استفاده شده در مقدار خطا <code>std::io::Error</code> است. این نوع بازگشتی به این معنی
-است که فراخوانی <code>File::open</code> ممکن است موفقیت‌آمیز باشد و یک فایل هندل بازگرداند که می‌توانیم از
-آن برای خواندن یا نوشتن استفاده کنیم. همچنین ممکن است این فراخوانی با شکست مواجه شود: برای مثال،
-فایل ممکن است وجود نداشته باشد یا ممکن است مجوز دسترسی به فایل را نداشته باشیم. تابع <code>File::open</code>
-باید روشی داشته باشد تا به ما بگوید که آیا موفقیت‌آمیز بود یا شکست خورد و در عین حال فایل هندل یا
-اطلاعات خطا را به ما بدهد. این اطلاعات دقیقاً همان چیزی است که enum <code>Result</code> منتقل می‌کند.</p>
-<p>در حالتی که <code>File::open</code> موفقیت‌آمیز باشد، مقدار در متغیر <code>greeting_file_result</code> یک نمونه از <code>Ok</code>
-خواهد بود که یک فایل هندل را شامل می‌شود. در حالتی که با شکست مواجه شود، مقدار در
-<code>greeting_file_result</code> یک نمونه از <code>Err</code> خواهد بود که اطلاعات بیشتری در مورد نوع خطایی که رخ
-داده است را شامل می‌شود.</p>
-<p>باید به کد در لیست ۹-۳ اضافه کنیم تا اقدامات متفاوتی بسته به مقداری که <code>File::open</code> بازمی‌گرداند
-انجام دهیم. لیست ۹-۴ یک روش برای مدیریت <code>Result</code> با استفاده از یک ابزار پایه، یعنی عبارت <code>match</code>
-که در فصل ۶ مورد بحث قرار گرفت، نشان می‌دهد.</p>
+<p>نوع بازگشتی <code>File::open</code> از نوع <code>Result&lt;T, E&gt;</code> است. در پیاده‌سازی این تابع، <code>T</code> همان نوع مقدار موفقیت، یعنی <code>std::fs::File</code>، و <code>E</code> همان نوع مقدار خطا، یعنی <code>std::io::Error</code> است. اگر فراخوانی موفق شود، یک دستگیرهٔ فایل (file handle) به دست می‌آوریم. دستگیره‌ها بسته به شیوهٔ باز کردن فایل امکان خواندن یا نوشتن را فراهم می‌کنند و <code>File::open</code> فایل را برای خواندن باز می‌کند. اگر فایل وجود نداشته باشد یا اجازهٔ دسترسی به آن را نداشته باشیم، فراخوانی ممکن است ناموفق باشد. <code>Result</code> هم موفقیت یا شکست فراخوانی را مشخص می‌کند و هم دستگیرهٔ فایل یا اطلاعات خطا را در اختیارمان می‌گذارد.</p>
+<p>اگر <code>File::open</code> موفق شود، مقدار متغیر <code>greeting_file_result</code> از گونهٔ <code>Ok</code> است و دستگیرهٔ فایل را در خود دارد. در صورت شکست، این متغیر مقداری از گونهٔ <code>Err</code> دارد که اطلاعات بیشتری دربارهٔ خطای رخ‌داده در اختیارمان می‌گذارد.</p>
+<p>به قطعه‌کد ۹-۳ منطق تازه‌ای اضافه می‌کنیم تا بسته به مقدار بازگشتی <code>File::open</code> کار متفاوتی انجام دهیم. قطعه‌کد ۹-۴ یکی از راه‌های مدیریت <code>Result</code> را با عبارت <code>match</code> نشان می‌دهد که در فصل ۶ با آن آشنا شدیم.</p>
 <figure class="listing" id="listing-9-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust should_panic edition2024">use std::fs::File;
@@ -240,25 +197,27 @@ fn main() {
         Err(error) =&gt; panic!("Problem opening the file: {error:?}"),
     };
 }</code></pre></pre>
-<figcaption><a href="#listing-9-4">Listing 9-4</a>: استفاده از عبارت <code>match</code> برای مدیریت حالت‌های <code>Result</code> که ممکن است بازگردانده شود</figcaption>
+<figcaption><a href="#listing-9-4">Listing 9-4</a>: مدیریت گونه‌های بازگشتی Result با عبارت match</figcaption>
 </figure>
-<p>توجه داشته باشید که مانند enum <code>Option</code>، enum <code>Result</code> و حالات آن به وسیله prelude به محدوده آورده شده‌اند، بنابراین نیازی نیست قبل از حالات <code>Ok</code> و <code>Err</code> در بازوهای <code>match</code> از <code>Result::</code> استفاده کنیم.</p>
-<p>وقتی نتیجه <code>Ok</code> باشد، این کد مقدار داخلی <code>file</code> را از حالت <code>Ok</code> بازمی‌گرداند و سپس آن مقدار فایل هندل را به متغیر <code>greeting_file</code> اختصاص می‌دهیم. بعد از <code>match</code>، می‌توانیم از فایل هندل برای خواندن یا نوشتن استفاده کنیم.</p>
-<p>بازوی دیگر <code>match</code> حالت زمانی را مدیریت می‌کند که از <code>File::open</code> یک مقدار <code>Err</code> دریافت می‌کنیم. در این مثال، تصمیم گرفته‌ایم ماکروی <code>panic!</code> را فراخوانی کنیم. اگر فایل <em>hello.txt</em> در دایرکتوری فعلی ما وجود نداشته باشد و این کد را اجرا کنیم، خروجی زیر را از ماکروی <code>panic!</code> خواهیم دید:</p>
+<p>مانند <code>Option</code>، نوع شمارشی <code>Result</code> و گونه‌های آن را پیش‌درآمد (prelude) به حوزه می‌آورد. بنابراین در بازوهای <code>match</code> می‌توانیم <code>Ok</code> و <code>Err</code> را بدون پیشوند <code>Result::</code> بنویسیم.</p>
+<p>وقتی نتیجه <code>Ok</code> باشد، بازوی متناظر مقدار <code>file</code> را از درون آن بیرون می‌آورد و دستگیرهٔ فایل در متغیر <code>greeting_file</code> قرار می‌گیرد. پس از <code>match</code> می‌توانیم از این دستگیره برای دسترسی به فایل استفاده کنیم.</p>
+<p>بازوی دیگر <code>match</code> حالت دریافت <code>Err</code> از <code>File::open</code> را پوشش می‌دهد. در این مثال، در آن بازو ماکروی <code>panic!</code> را فراخوانی می‌کنیم. اگر هنگام اجرای برنامه فایل <em>hello.txt</em> در پوشهٔ جاری وجود نداشته باشد، ماکرو خروجی زیر را چاپ می‌کند:</p>
 <pre><code class="language-console">$ cargo run
    Compiling error-handling v0.1.0 (file:///projects/error-handling)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s
      Running `target/debug/error-handling`
 
-thread 'main' panicked at src/main.rs:8:23:
+thread 'main' (6018048) panicked at src/main.rs:8:23:
 Problem opening the file: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>مثل همیشه، این خروجی دقیقاً به ما می‌گوید چه اشتباهی رخ داده است.</p>
-<h3 id="مطابقت-بر-اساس-خطاهای-مختلف"><a class="header" href="#مطابقت-بر-اساس-خطاهای-مختلف">مطابقت بر اساس خطاهای مختلف</a></h3>
-<p>کد در لیست ۹-۴ در هر صورتی که <code>File::open</code> با شکست مواجه شود، ماکروی <code>panic!</code> را فراخوانی می‌کند. با این حال، ما می‌خواهیم اقدامات متفاوتی برای دلایل مختلف شکست انجام دهیم. اگر <code>File::open</code> به دلیل وجود نداشتن فایل شکست بخورد، می‌خواهیم فایل را ایجاد کنیم و هندل فایل جدید را بازگردانیم. اگر <code>File::open</code> به دلایل دیگری شکست بخورد—برای مثال، به دلیل نداشتن مجوز باز کردن فایل—همچنان می‌خواهیم کد مانند لیست ۹-۴ <code>panic!</code> کند. برای این کار، یک عبارت <code>match</code> داخلی اضافه می‌کنیم که در لیست ۹-۵ نشان داده شده است.</p>
+<p>این خروجی دقیقاً نشان می‌دهد چه مشکلی پیش آمده است.</p>
+<h3 id="تطبیق-بر-اساس-نوع-خطا"><a class="header" href="#تطبیق-بر-اساس-نوع-خطا">تطبیق بر اساس نوع خطا</a></h3>
+<p>در قطعه‌کد ۹-۴ هر خطایی در <code>File::open</code> به فراخوانی <code>panic!</code> می‌انجامد. می‌خواهیم واکنش برنامه به علت خطا بستگی داشته باشد. اگر فایل وجود ندارد، آن را می‌سازیم و دستگیرهٔ فایل تازه را برمی‌گردانیم. برای خطاهای دیگر، مثلاً نداشتن مجوز باز کردن فایل، همان رفتار قطعه‌کد ۹-۴ را حفظ می‌کنیم و <code>panic!</code> را فراخوانی می‌کنیم. برای این کار، در قطعه‌کد ۹-۵ یک <code>match</code> تودرتو اضافه می‌کنیم.</p>
 <figure class="listing" id="listing-9-5">
 <span class="file-name">Filename: src/main.rs</span>
+<!-- ignore this test because otherwise it creates hello.txt which causes other
+tests to fail lol -->
 <pre><code class="language-rust ignore">use std::fs::File;
 use std::io::ErrorKind;
 
@@ -278,18 +237,18 @@ fn main() {
         },
     };
 }</code></pre>
-<figcaption><a href="#listing-9-5">Listing 9-5</a>: مدیریت انواع مختلف خطاها به روش‌های مختلف</figcaption>
+<figcaption><a href="#listing-9-5">Listing 9-5</a>: واکنش متفاوت به انواع خطا</figcaption>
 </figure>
-<p>نوع مقداری که <code>File::open</code> درون حالت <code>Err</code> بازمی‌گرداند، <code>io::Error</code> است که یک ساختار داده ارائه شده توسط کتابخانه استاندارد است. این ساختار دارای متدی به نام <code>kind</code> است که می‌توانیم آن را برای دریافت مقدار <code>io::ErrorKind</code> فراخوانی کنیم. enum <code>io::ErrorKind</code> توسط کتابخانه استاندارد ارائه شده و شامل حالت‌هایی است که انواع مختلف خطاهای ممکن در یک عملیات <code>io</code> را نمایش می‌دهد. حالتی که می‌خواهیم از آن استفاده کنیم <code>ErrorKind::NotFound</code> است که نشان می‌دهد فایل مورد نظر برای باز کردن هنوز وجود ندارد. بنابراین، ما بر روی <code>greeting_file_result</code> مطابقت می‌دهیم، اما همچنین یک <code>match</code> داخلی بر روی <code>error.kind()</code> داریم.</p>
-<p>شرطی که می‌خواهیم در <code>match</code> داخلی بررسی کنیم این است که آیا مقدار بازگردانده شده توسط <code>error.kind()</code> همان حالت <code>NotFound</code> از enum <code>ErrorKind</code> است یا خیر. اگر چنین باشد، سعی می‌کنیم فایل را با <code>File::create</code> ایجاد کنیم. با این حال، از آنجایی که <code>File::create</code> نیز ممکن است شکست بخورد، به یک بازوی دوم در عبارت <code>match</code> داخلی نیاز داریم. هنگامی که فایل نمی‌تواند ایجاد شود، یک پیام خطای متفاوت چاپ می‌شود. بازوی دوم <code>match</code> بیرونی به همان شکل باقی می‌ماند، بنابراین برنامه برای هر خطایی به جز خطای وجود نداشتن فایل، با خطا متوقف می‌شود.</p>
+<p>مقداری که <code>File::open</code> در گونهٔ <code>Err</code> برمی‌گرداند از نوع <code>io::Error</code> است؛ ساختاری که کتابخانهٔ استاندارد فراهم می‌کند. متد <code>kind</code> این ساختار مقداری از نوع <code>io::ErrorKind</code> برمی‌گرداند. گونه‌های این نوع شمارشی در کتابخانهٔ استاندارد، انواع خطاهایی را نشان می‌دهند که ممکن است هنگام عملیات ورودی و خروجی رخ دهند. گونهٔ <code>ErrorKind::NotFound</code> مشخص می‌کند که فایل مورد نظر هنوز وجود ندارد. بنابراین <code>match</code> بیرونی را روی <code>greeting_file_result</code> و <code>match</code> درونی را روی <code>error.kind()</code> اجرا می‌کنیم.</p>
+<p>اگر <code>error.kind()</code> گونهٔ <code>NotFound</code> از نوع <code>ErrorKind</code> را برگرداند، با <code>File::create</code> تلاش می‌کنیم فایل را بسازیم. ساختن فایل هم ممکن است ناموفق باشد، پس برای این وضعیت به بازوی دیگری نیاز داریم که پیام خطای متفاوتی چاپ کند. خطاهای دیگرِ باز کردن فایل همچنان به فراخوانی <code>panic!</code> می‌انجامند.</p>
 <section class="note" aria-role="note">
-<h4 id="جایگزینهایی-برای-استفاده-از-match-با-resultt-e"><a class="header" href="#جایگزینهایی-برای-استفاده-از-match-با-resultt-e">جایگزین‌هایی برای استفاده از <code>match</code> با <code>Result&lt;T, E&gt;</code></a></h4>
-<p>استفاده از <code>match</code> زیاد است! عبارت <code>match</code> بسیار مفید است اما همچنان ابتدایی محسوب می‌شود.
-در فصل ۱۳، درباره closures یاد خواهید گرفت که در بسیاری از متدهایی که روی <code>Result&lt;T, E&gt;</code>
-تعریف شده‌اند استفاده می‌شوند. این متدها می‌توانند هنگام مدیریت مقادیر <code>Result&lt;T, E&gt;</code> در کد شما،
-مختصرتر از استفاده از <code>match</code> باشند.</p>
-<p>برای مثال، در اینجا راه دیگری برای نوشتن همان منطق نشان داده شده در لیست ۹-۵ آورده شده است،
-این بار با استفاده از closures و متد <code>unwrap_or_else</code>:</p>
+<h4 id="جایگزینهای-match-برای-مدیریت-resultt-e"><a class="header" href="#جایگزینهای-match-برای-مدیریت-resultt-e">جایگزین‌های <code>match</code> برای مدیریت <code>Result&lt;T, E&gt;</code></a></h4>
+<p>در این مثال چند بار از <code>match</code> استفاده کردیم. این عبارت مفید است، اما ابزاری پایه‌ای است.
+در فصل ۱۳ با بستارها (closures) آشنا می‌شوید که بسیاری از متدهای
+<code>Result&lt;T, E&gt;</code> از آن‌ها استفاده می‌کنند. با این متدها می‌توان مدیریت
+مقادیر <code>Result&lt;T, E&gt;</code> را موجزتر نوشت.</p>
+<p>در این مثال، همان منطق قطعه‌کد ۹-۵ را با بستارها و متد <code>unwrap_or_else</code> می‌نویسیم:</p>
+<!-- CAN'T EXTRACT SEE https://github.com/rust-lang/mdBook/issues/1127 -->
 <pre><code class="language-rust ignore">use std::fs::File;
 use std::io::ErrorKind;
 
@@ -304,17 +263,15 @@ fn main() {
         }
     });
 }</code></pre>
-<p>اگرچه این کد همان رفتار لیست ۹-۵ را دارد، اما شامل هیچ عبارت <code>match</code> نیست و خواندن آن تمیزتر است.
-بعد از خواندن فصل ۱۳، به این مثال بازگردید و متد <code>unwrap_or_else</code> را در مستندات کتابخانه استاندارد
-بررسی کنید. بسیاری از این متدها می‌توانند عبارت‌های <code>match</code> تو در تو را هنگام کار با خطاها ساده کنند.</p>
+<p>این کد همان رفتار قطعه‌کد ۹-۵ را دارد و بدون عبارت‌های <code>match</code> خواناتر است.
+پس از خواندن فصل ۱۳، به این مثال برگردید و متد <code>unwrap_or_else</code> را در
+مستندات کتابخانهٔ استاندارد بررسی کنید. بسیاری از متدهای دیگر هم در مدیریت
+خطاها کمک می‌کنند عبارت‌های طولانی و تودرتوی <code>match</code> را ساده کنید.</p>
 </section>
-<h4 id="میانبرهایی-برای-توقف-برنامه-در-صورت-خطا-unwrap-و-expect"><a class="header" href="#میانبرهایی-برای-توقف-برنامه-در-صورت-خطا-unwrap-و-expect">میان‌برهایی برای توقف برنامه در صورت خطا: <code>unwrap</code> و <code>expect</code></a></h4>
-<p>استفاده از <code>match</code> به اندازه کافی خوب کار می‌کند، اما ممکن است کمی طولانی باشد و همیشه به خوبی نیت
-را منتقل نکند. نوع <code>Result&lt;T, E&gt;</code> دارای بسیاری از متدهای کمکی است که برای انجام وظایف خاص‌تر تعریف
-شده‌اند. متد <code>unwrap</code> یک روش میان‌بر است که دقیقاً مانند عبارت <code>match</code> که در لیست ۹-۴ نوشتیم،
-پیاده‌سازی شده است. اگر مقدار <code>Result</code> در حالت <code>Ok</code> باشد، <code>unwrap</code> مقدار داخل <code>Ok</code> را بازمی‌گرداند.
-اگر مقدار <code>Result</code> در حالت <code>Err</code> باشد، <code>unwrap</code> ماکروی <code>panic!</code> را برای ما فراخوانی می‌کند. در اینجا
-یک مثال از استفاده از <code>unwrap</code> آورده شده است:</p>
+<p><a id="shortcuts-for-panic-on-error-unwrap-and-expect"></a>
+<a id="shortcuts-for-panic-on-error"></a></p>
+<h4 id="میانبرهای-فراخوانی-panic-هنگام-خطا"><a class="header" href="#میانبرهای-فراخوانی-panic-هنگام-خطا">میان‌برهای فراخوانی <code>panic!</code> هنگام خطا</a></h4>
+<p><code>match</code> برای مدیریت خطا مفید است، اما گاهی کد را طولانی می‌کند و مقصود نویسنده را به‌روشنی نشان نمی‌دهد. نوع <code>Result&lt;T, E&gt;</code> متدهای کمکی بسیاری برای کارهای مشخص‌تر دارد. متد <code>unwrap</code> میان‌بری برای همان منطق <code>match</code> در قطعه‌کد ۹-۴ است. اگر <code>Result</code> از گونهٔ <code>Ok</code> باشد، <code>unwrap</code> مقدار درون آن را برمی‌گرداند. اگر از گونهٔ <code>Err</code> باشد، <code>unwrap</code> ماکروی <code>panic!</code> را فراخوانی می‌کند. نمونه‌ای از کاربرد آن را در ادامه می‌بینید:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust should_panic edition2024">use std::fs::File;
@@ -323,14 +280,11 @@ fn main() {
     let greeting_file = File::open("hello.txt").unwrap();
 }</code></pre></pre>
 </figure>
-<p>اگر این کد را بدون فایل <em>hello.txt</em> اجرا کنیم، یک پیام خطا از فراخوانی <code>panic!</code> که متد <code>unwrap</code> انجام
-می‌دهد خواهیم دید:</p>
+<p>با اجرای این کد در پوشه‌ای که <em>hello.txt</em> در آن وجود ندارد، پیام خطای فراخوانی <code>panic!</code> از درون <code>unwrap</code> را می‌بینیم:</p>
 <pre><code class="language-text">thread 'main' panicked at src/main.rs:4:49:
 called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 </code></pre>
-<p>به همین ترتیب، متد <code>expect</code> به ما اجازه می‌دهد پیام خطای ماکروی <code>panic!</code> را نیز انتخاب کنیم. استفاده
-از <code>expect</code> به جای <code>unwrap</code> و ارائه پیام‌های خطای خوب می‌تواند نیت شما را بهتر منتقل کند و پیگیری منبع
-یک خطا را آسان‌تر کند. سینتکس <code>expect</code> به این شکل است:</p>
+<p>متد <code>expect</code> علاوه بر این به ما اجازه می‌دهد پیام <code>panic!</code> را خودمان تعیین کنیم. استفاده از <code>expect</code> با پیامی روشن، مقصود نویسنده را بهتر نشان می‌دهد و پیدا کردن علت پنیک را آسان‌تر می‌کند. شیوهٔ فراخوانی آن چنین است:</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust should_panic edition2024">use std::fs::File;
@@ -340,20 +294,14 @@ fn main() {
         .expect("hello.txt should be included in this project");
 }</code></pre></pre>
 </figure>
-<p>ما از <code>expect</code> به همان شیوه‌ای استفاده می‌کنیم که از <code>unwrap</code> استفاده می‌کنیم: برای بازگرداندن فایل هندل یا فراخوانی ماکروی <code>panic!</code>. پیام خطایی که توسط <code>expect</code> در فراخوانی <code>panic!</code> استفاده می‌شود، پارامتری است که ما به <code>expect</code> می‌دهیم، به جای پیام پیش‌فرض <code>panic!</code> که توسط <code>unwrap</code> استفاده می‌شود. اینجا چیزی است که به نظر می‌رسد:</p>
+<p><code>expect</code> هم مانند <code>unwrap</code> یا دستگیرهٔ فایل را برمی‌گرداند یا ماکروی <code>panic!</code> را فراخوانی می‌کند. در صورت خطا، <code>expect</code> از پیامی که به آن داده‌ایم استفاده می‌کند و <code>unwrap</code> پیام پیش‌فرض خود را چاپ می‌کند. نتیجه را در ادامه می‌بینید:</p>
 <pre><code class="language-text">thread 'main' panicked at src/main.rs:5:10:
 hello.txt should be included in this project: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 </code></pre>
-<p>در کد با کیفیت تولید، بیشتر Rustaceanها <code>expect</code> را به جای <code>unwrap</code> انتخاب می‌کنند و اطلاعات بیشتری درباره اینکه چرا عملیات باید همیشه موفقیت‌آمیز باشد ارائه می‌دهند. به این ترتیب، اگر فرضیات شما هرگز اشتباه ثابت شوند، اطلاعات بیشتری برای استفاده در اشکال‌زدایی خواهید داشت.</p>
-<h3 id="انتشار-خطاها-propagating-errors"><a class="header" href="#انتشار-خطاها-propagating-errors">انتشار خطاها (Propagating Errors)</a></h3>
-<p>وقتی پیاده‌سازی یک تابع چیزی را فراخوانی می‌کند که ممکن است شکست بخورد،
-به‌جای آن‌که خطا را درون خود تابع مدیریت کند، می‌توانید آن خطا را به کدی که تابع را فراخوانی کرده برگردانید
-تا آن کد تصمیم بگیرد که چه کاری باید انجام شود.
-این روش به <em>انتقال (propagating)</em> خطا معروف است
-و کنترل بیشتری را به کد فراخواننده می‌دهد،
-جایی که ممکن است اطلاعات یا منطق بیشتری برای تصمیم‌گیری در مورد نحوه‌ی مدیریت خطا وجود داشته باشد
-نسبت به آن‌چه در زمینه‌ی تابع فعلی در دسترس است.</p>
-<p>برای مثال، لیست ۹-۶ یک تابع را نشان می‌دهد که یک نام کاربری را از یک فایل می‌خواند. اگر فایل وجود نداشته باشد یا قابل خواندن نباشد، این تابع آن خطاها را به کدی که تابع را فراخوانی کرده بازمی‌گرداند.</p>
+<p>بیشتر برنامه‌نویسان راست در کدی که برای استفادهٔ عملی می‌نویسند، <code>expect</code> را ترجیح می‌دهند و در پیام آن توضیح می‌دهند چرا انتظار دارند عملیات همیشه موفق شود. اگر این فرض درست از آب درنیاید، برای اشکال‌زدایی اطلاعات بیشتری خواهند داشت.</p>
+<h3 id="انتقال-خطاها"><a class="header" href="#انتقال-خطاها">انتقال خطاها</a></h3>
+<p>وقتی در بدنهٔ تابع عملیاتی را فراخوانی می‌کنید که ممکن است ناموفق باشد، می‌توانید خطا را به کد فراخواننده برگردانید تا دربارهٔ آن تصمیم بگیرد. به این کار <em>انتقال خطا</em> (error propagation) می‌گویند. کد فراخواننده اختیار بیشتری دارد، چون ممکن است اطلاعات یا منطقی برای مدیریت خطا داشته باشد که در تابع کنونی در دسترس نیست.</p>
+<p>برای نمونه، تابع قطعه‌کد ۹-۶ نام کاربری را از فایل می‌خواند. اگر فایل وجود نداشته باشد یا خواندن آن ممکن نباشد، تابع خطا را به فراخواننده برمی‌گرداند.</p>
 <figure class="listing" id="listing-9-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
@@ -377,36 +325,18 @@ fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
     }
 }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-9-6">Listing 9-6</a>: یک تابع که خطاها را به کد فراخوانی‌کننده بازمی‌گرداند با استفاده از <code>match</code></figcaption>
+<figcaption><a href="#listing-9-6">Listing 9-6</a>: بازگرداندن خطا به فراخواننده با match</figcaption>
 </figure>
-<p>این تابع می‌تواند به روشی بسیار کوتاه‌تر نوشته شود، اما ما قرار است با انجام بسیاری از کارها به صورت دستی، مدیریت خطاها را بررسی کنیم. در انتها، راه کوتاه‌تر را نشان خواهیم داد. بیایید ابتدا به نوع بازگشتی تابع نگاه کنیم: <code>Result&lt;String, io::Error&gt;</code>. این به این معناست که تابع مقداری از نوع <code>Result&lt;T, E&gt;</code> بازمی‌گرداند، جایی که پارامتر جنریک <code>T</code> با نوع مشخص <code>String</code> مقداردهی شده است و نوع جنریک <code>E</code> با نوع مشخص <code>io::Error</code>.</p>
-<p>اگر این تابع بدون هیچ مشکلی موفقیت‌آمیز باشد، کدی که این تابع را فراخوانی می‌کند یک مقدار <code>Ok</code> دریافت می‌کند که یک <code>String</code> را نگهداری می‌کند—نام کاربری‌ای که این تابع از فایل خوانده است. اگر این تابع با مشکلی مواجه شود، کدی که آن را فراخوانی کرده است یک مقدار <code>Err</code> دریافت می‌کند که یک نمونه از <code>io::Error</code> را نگهداری می‌کند که اطلاعات بیشتری درباره مشکلاتی که رخ داده‌اند شامل می‌شود. ما <code>io::Error</code> را به عنوان نوع بازگشتی این تابع انتخاب کردیم زیرا این همان نوعی است که مقدار خطا از هر دو عملیات فراخوانی شده در بدنه این تابع که ممکن است شکست بخورند بازمی‌گرداند: تابع <code>File::open</code> و متد <code>read_to_string</code>.</p>
-<p>بدنه تابع با فراخوانی تابع <code>File::open</code> شروع می‌شود. سپس مقدار <code>Result</code> را با یک <code>match</code> مشابه
-آنچه در لیست ۹-۴ دیدیم مدیریت می‌کنیم. اگر <code>File::open</code> موفق شود، هندل فایل در متغیر الگو <code>file</code>
-به مقدار در متغیر قابل تغییر <code>username_file</code> تبدیل می‌شود و تابع ادامه می‌یابد. در حالت <code>Err</code>،
-به جای فراخوانی <code>panic!</code>، از کلیدواژه <code>return</code> استفاده می‌کنیم تا زودتر از تابع خارج شویم و مقدار
-خطا از <code>File::open</code> که اکنون در متغیر الگو <code>e</code> قرار دارد را به کدی که تابع را فراخوانی کرده بازگردانیم.</p>
-<p>بنابراین، اگر یک هندل فایل در <code>username_file</code> داشته باشیم، تابع سپس یک <code>String</code> جدید در متغیر
-<code>username</code> ایجاد کرده و متد <code>read_to_string</code> را روی هندل فایل در <code>username_file</code> فراخوانی می‌کند
-تا محتوای فایل را در <code>username</code> بخواند. متد <code>read_to_string</code> نیز یک مقدار <code>Result</code> بازمی‌گرداند
-زیرا ممکن است با شکست مواجه شود، حتی اگر <code>File::open</code> موفق بوده باشد. بنابراین، به یک <code>match</code>
-دیگر برای مدیریت آن <code>Result</code> نیاز داریم: اگر <code>read_to_string</code> موفق شود، آنگاه تابع ما موفقیت‌آمیز
-بوده و نام کاربری از فایل که اکنون در <code>username</code> است، درون یک <code>Ok</code> بازمی‌گرداند. اگر
-<code>read_to_string</code> شکست بخورد، مقدار خطا را به همان شیوه‌ای که مقدار خطا را در <code>match</code> که مقدار
-بازگشتی <code>File::open</code> را مدیریت می‌کرد بازمی‌گردانیم. با این حال، نیازی نیست که به صراحت بگوییم
-<code>return</code>، زیرا این آخرین عبارت در تابع است.</p>
-<p>کدی که این تابع را فراخوانی می‌کند سپس مدیریت دریافت مقدار <code>Ok</code> که شامل یک نام کاربری است یا
-مقدار <code>Err</code> که شامل یک <code>io::Error</code> است را انجام می‌دهد. این به کدی که تابع را فراخوانی می‌کند بستگی دارد
-که تصمیم بگیرد با این مقادیر چه کاری انجام دهد. اگر کد فراخوانی‌کننده یک مقدار <code>Err</code> دریافت کند،
-می‌تواند <code>panic!</code> را فراخوانی کرده و برنامه را متوقف کند، از یک نام کاربری پیش‌فرض استفاده کند، یا
-به جای فایل نام کاربری را از مکان دیگری جستجو کند، برای مثال. ما اطلاعات کافی درباره اینکه کد فراخوانی‌کننده
-دقیقاً چه می‌خواهد انجام دهد نداریم، بنابراین تمام اطلاعات موفقیت یا خطا را به بالا منتقل می‌کنیم
-تا آن را به درستی مدیریت کند.</p>
-<p>این الگوی انتشار خطاها در Rust آن‌قدر رایج است که Rust عملگر <code>?</code> را برای آسان‌تر کردن این کار
-فراهم می‌کند.</p>
-<h4 id="یک-میانبر-برای-انتشار-خطاها-عملگر-"><a class="header" href="#یک-میانبر-برای-انتشار-خطاها-عملگر-">یک میان‌بر برای انتشار خطاها: عملگر <code>?</code></a></h4>
-<p>لیست ۹-۷ پیاده‌سازی <code>read_username_from_file</code> را نشان می‌دهد که همان عملکرد لیست ۹-۶ را دارد،
-اما این پیاده‌سازی از عملگر <code>?</code> استفاده می‌کند.</p>
+<p>می‌توانیم این تابع را بسیار کوتاه‌تر بنویسیم. برای آشنایی با مدیریت خطا، ابتدا بخش زیادی از کار را دستی انجام می‌دهیم و در پایان راه کوتاه‌تر را می‌بینیم. نخست به نوع بازگشتی تابع، یعنی <code>Result&lt;String, io::Error&gt;</code>، نگاه کنید. تابع مقداری از نوع <code>Result&lt;T, E&gt;</code> برمی‌گرداند که در آن <code>T</code> با نوع مشخص <code>String</code> و <code>E</code> با نوع مشخص <code>io::Error</code> جایگزین شده است.</p>
+<p>اگر تابع موفق شود، فراخواننده <code>Ok</code> حاوی یک <code>String</code> دریافت می‌کند. این رشته همان نام کاربریِ خوانده‌شده از فایل است. اگر مشکلی پیش بیاید، فراخواننده <code>Err</code> حاوی نمونه‌ای از <code>io::Error</code> دریافت می‌کند که جزئیات خطا را در بر دارد. <code>io::Error</code> را به‌عنوان نوع خطا انتخاب کردیم، چون هر دو عملیاتی که ممکن است در بدنهٔ تابع ناموفق باشند، یعنی تابع <code>File::open</code> و متد <code>read_to_string</code>، خطاهایی از همین نوع برمی‌گردانند.</p>
+<p>بدنهٔ تابع با فراخوانی <code>File::open</code> آغاز می‌شود. سپس <code>Result</code> را با <code>match</code>، مانند قطعه‌کد ۹-۴، مدیریت می‌کنیم. اگر باز کردن فایل موفق باشد، دستگیرهٔ فایل که الگو آن را به <code>file</code> مقید کرده است در متغیر تغییرپذیر <code>username_file</code> قرار می‌گیرد و اجرای تابع ادامه پیدا می‌کند. در بازوی <code>Err</code>، با کلیدواژهٔ <code>return</code> فوراً از تابع خارج می‌شویم و خطای <code>File::open</code> را که الگو به <code>e</code> مقید کرده است، درون <code>Err</code> به فراخواننده برمی‌گردانیم.</p>
+<p>اگر دستگیره در <code>username_file</code> قرار بگیرد، تابع یک <code>String</code> تازه در متغیر <code>username</code> می‌سازد و متد <code>read_to_string</code> را روی دستگیره فراخوانی می‌کند تا محتوای فایل در <code>username</code> قرار بگیرد. خواندن فایل حتی پس از باز کردن موفق آن ممکن است ناموفق باشد، پس <code>read_to_string</code> هم <code>Result</code> برمی‌گرداند. با <code>match</code> دیگری نتیجه را بررسی می‌کنیم. اگر خواندن موفق باشد، تابع نام کاربریِ موجود در <code>username</code> را درون <code>Ok</code> برمی‌گرداند. اگر خواندن ناموفق باشد، تابع مانند <code>match</code> قبلی خطا را درون <code>Err</code> برمی‌گرداند. این بار نیازی به نوشتن <code>return</code> نیست، چون <code>match</code> آخرین عبارت تابع است.</p>
+<p>فراخواننده تصمیم می‌گیرد با <code>Ok</code> حاوی نام کاربری یا <code>Err</code> حاوی <code>io::Error</code> چه کند. مثلاً اگر <code>Err</code> دریافت کند، می‌تواند <code>panic!</code> را فراخوانی کند و برنامه را متوقف کند، از نام کاربری پیش‌فرض استفاده کند یا نام کاربری را از منبع دیگری به دست آورد. چون نمی‌دانیم فراخواننده چه هدفی دارد، اطلاعات موفقیت یا خطا را به او منتقل می‌کنیم تا واکنش مناسب را انتخاب کند.</p>
+<p>این الگوی انتقال خطا در راست آن‌قدر رایج است که زبان برای ساده‌کردن آن عملگر علامت سؤال، <code>?</code>، را فراهم کرده است.</p>
+<p><a id="a-shortcut-for-propagating-errors-the--operator"></a>
+<a id="the--operator-shortcut"></a></p>
+<h4 id="میانبر-عملگر-"><a class="header" href="#میانبر-عملگر-">میان‌بر عملگر <code>?</code></a></h4>
+<p>پیاده‌سازی <code>read_username_from_file</code> در قطعه‌کد ۹-۷ همان رفتار قطعه‌کد ۹-۶ را دارد و از عملگر <code>?</code> استفاده می‌کند.</p>
 <figure class="listing" id="listing-9-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
@@ -421,23 +351,13 @@ fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
     Ok(username)
 }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-9-7">Listing 9-7</a>: یک تابع که خطاها را به کد فراخوانی‌کننده با استفاده از عملگر <code>?</code> بازمی‌گرداند</figcaption>
+<figcaption><a href="#listing-9-7">Listing 9-7</a>: بازگرداندن خطا به فراخواننده با عملگر علامت سؤال</figcaption>
 </figure>
-<p>عملگر <code>?</code> که پس از یک مقدار <code>Result</code> قرار می‌گیرد تقریباً به همان شیوه‌ای عمل می‌کند که عبارات
-<code>match</code> که برای مدیریت مقادیر <code>Result</code> در لیست ۹-۶ تعریف کردیم. اگر مقدار <code>Result</code> در حالت
-<code>Ok</code> باشد، مقدار درون <code>Ok</code> از این عبارت بازگردانده می‌شود و برنامه ادامه می‌یابد. اگر مقدار در حالت
-<code>Err</code> باشد، مقدار <code>Err</code> از کل تابع بازگردانده می‌شود به گونه‌ای که انگار کلیدواژه <code>return</code> را
-استفاده کرده‌ایم تا مقدار خطا به کد فراخوانی‌کننده منتقل شود.</p>
-<p>تفاوتی بین کاری که عبارت <code>match</code> در لیست ۹-۶ انجام می‌دهد و کاری که عملگر <code>?</code> انجام می‌دهد وجود
-دارد: مقادیر خطا که عملگر <code>?</code> روی آن‌ها فراخوانی می‌شود از طریق تابع <code>from</code> که در ویژگی
-<code>From</code> کتابخانه استاندارد تعریف شده است عبور می‌کنند، که برای تبدیل مقادیر از یک نوع به نوع دیگر
-استفاده می‌شود. وقتی عملگر <code>?</code> تابع <code>from</code> را فراخوانی می‌کند، نوع خطای دریافت شده به نوع خطای
-تعریف شده در نوع بازگشتی تابع فعلی تبدیل می‌شود. این موضوع زمانی مفید است که یک تابع یک نوع خطا
-را برای نمایش تمام راه‌هایی که ممکن است یک تابع شکست بخورد بازگرداند، حتی اگر بخش‌هایی ممکن است
-به دلایل بسیار مختلفی شکست بخورند.</p>
-<p>برای مثال، می‌توانیم تابع <code>read_username_from_file</code> در لیست ۹-۷ را تغییر دهیم تا یک نوع خطای سفارشی به نام <code>OurError</code> که تعریف کرده‌ایم بازگرداند. اگر همچنین <code>impl From&lt;io::Error&gt; for OurError</code> را تعریف کنیم تا یک نمونه از <code>OurError</code> را از یک <code>io::Error</code> بسازد، سپس فراخوانی‌های عملگر <code>?</code> در بدنه تابع <code>read_username_from_file</code> تابع <code>from</code> را فراخوانی کرده و نوع خطاها را بدون نیاز به افزودن کد اضافی به تابع تبدیل می‌کنند.</p>
-<p>در زمینه لیست ۹-۷، عملگر <code>?</code> در انتهای فراخوانی <code>File::open</code> مقدار درون یک <code>Ok</code> را به متغیر <code>username_file</code> بازمی‌گرداند. اگر خطایی رخ دهد، عملگر <code>?</code> زودتر از کل تابع خارج شده و هر مقدار <code>Err</code> را به کد فراخوانی‌کننده بازمی‌گرداند. همین موضوع برای عملگر <code>?</code> در انتهای فراخوانی <code>read_to_string</code> صدق می‌کند.</p>
-<p>عملگر <code>?</code> مقدار زیادی از کد اضافی را حذف کرده و پیاده‌سازی این تابع را ساده‌تر می‌کند. حتی می‌توانیم این کد را بیشتر کوتاه کنیم با زنجیره کردن فراخوانی متدها بلافاصله بعد از <code>?</code>، همانطور که در لیست ۹-۸ نشان داده شده است.</p>
+<p>عملگر <code>?</code> پس از یک مقدار <code>Result</code> تقریباً مانند عبارت‌های <code>match</code> در قطعه‌کد ۹-۶ عمل می‌کند. اگر مقدار از گونهٔ <code>Ok</code> باشد، مقدار درون آن نتیجهٔ عبارت خواهد بود و اجرای برنامه ادامه می‌یابد. اگر مقدار از گونهٔ <code>Err</code> باشد، تابع همان‌جا مانند استفاده از <code>return</code> خاتمه می‌یابد و خطا به فراخواننده منتقل می‌شود.</p>
+<p>یک تفاوت میان <code>match</code> در قطعه‌کد ۹-۶ و عملگر <code>?</code> وجود دارد. عملگر <code>?</code> مقدار خطا را از تابع <code>from</code> می‌گذراند که در صفت <code>From</code> کتابخانهٔ استاندارد برای تبدیل مقدار از نوعی به نوع دیگر تعریف شده است. از این راه، عملگر نوع خطا را به نوع خطای مشخص‌شده در نوع بازگشتی تابع فعلی تبدیل می‌کند. این قابلیت به تابع اجازه می‌دهد یک نوع خطا برای همهٔ مسیرهای شکست داشته باشد، حتی اگر عملیات درون آن به دلایل گوناگون ناموفق شوند.</p>
+<p>برای نمونه، می‌توانیم <code>read_username_from_file</code> را در قطعه‌کد ۹-۷ تغییر دهیم تا نوع خطای سفارشیِ <code>OurError</code> را برگرداند. اگر <code>impl From&lt;io::Error&gt; for OurError</code> را هم برای ساخت نمونه‌ای از <code>OurError</code> از یک <code>io::Error</code> تعریف کنیم، عملگرهای <code>?</code> در بدنهٔ <code>read_username_from_file</code> با فراخوانی <code>from</code> نوع خطا را تبدیل می‌کنند و نیازی به افزودن کد دیگری به بدنهٔ تابع نداریم.</p>
+<p>در قطعه‌کد ۹-۷، <code>?</code> بعد از فراخوانی <code>File::open</code> مقدار داخل <code>Ok</code> را بیرون می‌آورد تا در <code>username_file</code> قرار بگیرد. اگر خطایی رخ دهد، <code>?</code> همان‌جا از کل تابع خارج می‌شود و <code>Err</code> را به فراخواننده برمی‌گرداند. همین رفتار برای <code>?</code> پس از فراخوانی <code>read_to_string</code> نیز برقرار است.</p>
+<p>عملگر <code>?</code> بخش زیادی از کد تکراری را حذف می‌کند و پیاده‌سازی تابع را ساده‌تر می‌کند. قطعه‌کد ۹-۸ راه کوتاه‌تری را نشان می‌دهد که در آن متد را درست پس از <code>?</code> به‌صورت زنجیره‌ای فراخوانی می‌کنیم.</p>
 <figure class="listing" id="listing-9-8">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
@@ -453,10 +373,10 @@ fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
     Ok(username)
 }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-9-8">Listing 9-8</a>: زنجیره کردن فراخوانی متدها پس از عملگر <code>?</code></figcaption>
+<figcaption><a href="#listing-9-8">Listing 9-8</a>: فراخوانی زنجیره‌ای متد پس از عملگر علامت سؤال</figcaption>
 </figure>
-<p>ما ایجاد <code>String</code> جدید در <code>username</code> را به ابتدای تابع منتقل کرده‌ایم؛ آن قسمت تغییر نکرده است. به جای ایجاد یک متغیر <code>username_file</code>، ما فراخوانی <code>read_to_string</code> را مستقیماً به نتیجه <code>File::open("hello.txt")?</code> زنجیره کرده‌ایم. همچنان یک عملگر <code>?</code> در انتهای فراخوانی <code>read_to_string</code> داریم و همچنان مقدار <code>Ok</code> شامل <code>username</code> را زمانی که هر دو <code>File::open</code> و <code>read_to_string</code> موفق هستند بازمی‌گردانیم، به جای بازگرداندن خطاها. عملکرد دوباره همانند لیست ۹-۶ و لیست ۹-۷ است؛ این فقط یک روش متفاوت و کاربرپسندتر برای نوشتن آن است.</p>
-<p>لیست ۹-۹ روشی برای کوتاه‌تر کردن این کد با استفاده از <code>fs::read_to_string</code> را نشان می‌دهد.</p>
+<p>ساخت <code>String</code> تازه در <code>username</code> را به ابتدای تابع منتقل کرده‌ایم و خود آن عملیات تغییری نکرده است. فراخوانی <code>read_to_string</code> مستقیماً به نتیجهٔ <code>File::open("hello.txt")?</code> متصل می‌شود و دیگر متغیر <code>username_file</code> نداریم. پس از فراخوانی <code>read_to_string</code> همچنان <code>?</code> داریم و اگر هم <code>File::open</code> و هم <code>read_to_string</code> موفق باشند، <code>Ok</code> حاوی <code>username</code> را برمی‌گردانیم. رفتار تابع همان رفتار قطعه‌کدهای ۹-۶ و ۹-۷ است و فقط به شکل ساده‌تری نوشته شده است.</p>
+<p>در قطعه‌کد ۹-۹ با <code>fs::read_to_string</code> همین کار را کوتاه‌تر می‌نویسیم.</p>
 <figure class="listing" id="listing-9-9">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
@@ -468,12 +388,14 @@ fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
     fs::read_to_string("hello.txt")
 }
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-9-9">Listing 9-9</a>: استفاده از <code>fs::read_to_string</code> به جای باز کردن و سپس خواندن فایل</figcaption>
+<figcaption><a href="#listing-9-9">Listing 9-9</a>: خواندن فایل با fs::read_to_string در یک فراخوانی</figcaption>
 </figure>
-<p>خواندن یک فایل به یک رشته یک عملیات نسبتاً رایج است، بنابراین کتابخانه استاندارد تابع مناسب <code>fs::read_to_string</code> را فراهم می‌کند که فایل را باز می‌کند، یک <code>String</code> جدید ایجاد می‌کند، محتوای فایل را می‌خواند، محتوا را در آن <code>String</code> قرار می‌دهد و آن را بازمی‌گرداند. البته، استفاده از <code>fs::read_to_string</code> به ما فرصتی برای توضیح تمام مدیریت خطاها نمی‌دهد، بنابراین ابتدا آن را به روش طولانی‌تر انجام دادیم.</p>
-<h4 id="جایی-که-میتوان-از-عملگر--استفاده-کرد"><a class="header" href="#جایی-که-میتوان-از-عملگر--استفاده-کرد">جایی که می‌توان از عملگر <code>?</code> استفاده کرد</a></h4>
-<p>عملگر <code>?</code> فقط در توابعی استفاده می‌شود که نوع بازگشتی آن‌ها با مقدار استفاده شده توسط <code>?</code> سازگار باشد. این به این دلیل است که عملگر <code>?</code> برای بازگرداندن زودهنگام یک مقدار از تابع تعریف شده است، به همان شیوه‌ای که عبارت <code>match</code> در لیست ۹-۶ تعریف شده است. در لیست ۹-۶، <code>match</code> از یک مقدار <code>Result</code> استفاده می‌کرد و بازوی بازگشتی زودهنگام یک مقدار <code>Err(e)</code> را بازمی‌گرداند. نوع بازگشتی تابع باید یک <code>Result</code> باشد تا با این بازگشت سازگار باشد.</p>
-<p>در لیست ۹-۱۰، بیایید به خطایی که دریافت می‌کنیم وقتی که از عملگر <code>?</code> در یک تابع <code>main</code> با نوع بازگشتی‌ای که با نوع مقدار استفاده شده در <code>?</code> سازگار نیست استفاده می‌کنیم نگاه کنیم.</p>
+<p>خواندن فایل در یک رشته عملیات رایجی است. به همین دلیل کتابخانهٔ استاندارد تابع <code>fs::read_to_string</code> را فراهم کرده است. این تابع فایل را باز می‌کند، <code>String</code> تازه‌ای می‌سازد، محتوای فایل را در آن می‌خواند و رشته را برمی‌گرداند. ابتدا راه طولانی‌تر را بررسی کردیم تا بتوانیم جزئیات مدیریت خطا را توضیح دهیم.</p>
+<p><a id="where-the--operator-can-be-used"></a>
+<a id="where-to-use-the--operator"></a></p>
+<h4 id="کجا-میتوان-از-عملگر--استفاده-کرد"><a class="header" href="#کجا-میتوان-از-عملگر--استفاده-کرد">کجا می‌توان از عملگر <code>?</code> استفاده کرد؟</a></h4>
+<p>عملگر <code>?</code> تنها در تابعی قابل استفاده است که نوع بازگشتی آن با مقداری که <code>?</code> روی آن اعمال می‌شود سازگار باشد. دلیلش این است که <code>?</code> مانند <code>match</code> در قطعه‌کد ۹-۶ می‌تواند باعث بازگشت زودهنگام از تابع شود. در آن قطعه‌کد، <code>match</code> روی یک <code>Result</code> اجرا می‌شد و بازوی بازگشت زودهنگام مقدار <code>Err(e)</code> را برمی‌گرداند. برای سازگاری با این <code>return</code>، نوع بازگشتی تابع باید <code>Result</code> باشد.</p>
+<p>قطعه‌کد ۹-۱۰ خطایی را نشان می‌دهد که وقتی <code>?</code> را در تابع <code>main</code> با نوع بازگشتی ناسازگار به کار می‌بریم، رخ می‌دهد.</p>
 <figure class="listing" id="listing-9-10">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::fs::File;
@@ -481,9 +403,9 @@ fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
 fn main() {
     let greeting_file = File::open("hello.txt")?;
 }</code></pre>
-<figcaption><a href="#listing-9-10">Listing 9-10</a>: تلاش برای استفاده از <code>?</code> در تابع <code>main</code> که نوع بازگشتی آن <code>()</code> است و کامپایل نمی‌شود.</figcaption>
+<figcaption><a href="#listing-9-10">Listing 9-10</a>: استفاده از علامت سؤال در main با نوع بازگشتی واحد کامپایل نمی‌شود</figcaption>
 </figure>
-<p>این کد یک فایل را باز می‌کند، که ممکن است شکست بخورد. عملگر <code>?</code> مقدار <code>Result</code> بازگردانده شده توسط <code>File::open</code> را دنبال می‌کند، اما این تابع <code>main</code> نوع بازگشتی <code>()</code> دارد، نه <code>Result</code>. وقتی این کد را کامپایل می‌کنیم، پیام خطای زیر را دریافت می‌کنیم:</p>
+<p>باز کردن فایل در این کد ممکن است ناموفق باشد. <code>?</code> بعد از <code>Result</code> بازگشتیِ <code>File::open</code> آمده است، اما این <code>main</code> نوع بازگشتی <code>()</code> دارد. هنگام کامپایل با پیام خطای زیر روبه‌رو می‌شویم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling error-handling v0.1.0 (file:///projects/error-handling)
 error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
@@ -494,7 +416,6 @@ error[E0277]: the `?` operator can only be used in a function that returns `Resu
 4 |     let greeting_file = File::open("hello.txt")?;
   |                                                ^ cannot use the `?` operator in a function that returns `()`
   |
-  = help: the trait `FromResidual&lt;Result&lt;Infallible, std::io::Error&gt;&gt;` is not implemented for `()`
 help: consider adding return type
   |
 3 ~ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
@@ -505,9 +426,9 @@ help: consider adding return type
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `error-handling` (bin "error-handling") due to 1 previous error
 </code></pre>
-<p>این خطا نشان می‌دهد که فقط می‌توان از عملگر <code>?</code> در توابعی که نوع بازگشتی آن‌ها <code>Result</code>، <code>Option</code>، یا نوع دیگری که <code>FromResidual</code> را پیاده‌سازی می‌کند استفاده کرد.</p>
-<p>برای رفع این خطا، دو انتخاب دارید. یکی این است که نوع بازگشتی تابع خود را تغییر دهید تا با مقداری که از عملگر <code>?</code> استفاده می‌کنید سازگار باشد، به شرطی که محدودیتی مانع از انجام این کار نداشته باشید. انتخاب دیگر این است که از یک <code>match</code> یا یکی از متدهای <code>Result&lt;T, E&gt;</code> برای مدیریت <code>Result&lt;T, E&gt;</code> به شیوه‌ای که مناسب است استفاده کنید.</p>
-<p>پیام خطا همچنین اشاره کرد که <code>?</code> می‌تواند با مقادیر <code>Option&lt;T&gt;</code> نیز استفاده شود. همانند استفاده از <code>?</code> روی <code>Result</code>، فقط می‌توانید از <code>?</code> روی <code>Option</code> در تابعی استفاده کنید که یک <code>Option</code> بازمی‌گرداند. رفتار عملگر <code>?</code> وقتی روی یک <code>Option&lt;T&gt;</code> فراخوانی می‌شود شبیه به رفتار آن وقتی روی یک <code>Result&lt;T, E&gt;</code> فراخوانی می‌شود: اگر مقدار <code>None</code> باشد، <code>None</code> زودهنگام از تابع بازگردانده می‌شود. اگر مقدار <code>Some</code> باشد، مقدار داخل <code>Some</code> مقدار نتیجه عبارت است و تابع ادامه می‌دهد. لیست ۹-۱۱ مثالی از تابعی را نشان می‌دهد که آخرین کاراکتر خط اول متن داده شده را پیدا می‌کند.</p>
+<p>پیام خطا توضیح می‌دهد که استفاده از <code>?</code> تنها در تابعی مجاز است که <code>Result</code>، <code>Option</code> یا نوع دیگری را برگرداند که <code>FromResidual</code> را پیاده‌سازی می‌کند.</p>
+<p>برای رفع خطا دو راه دارید. اگر محدودیتی ندارید، نوع بازگشتی تابع را با مقداری که <code>?</code> روی آن اعمال می‌شود سازگار کنید. همچنین می‌توانید با <code>match</code> یا یکی از متدهای <code>Result&lt;T, E&gt;</code> این مقدار را به شیوهٔ مناسب مدیریت کنید.</p>
+<p>پیام خطا به کاربرد <code>?</code> روی مقادیر <code>Option&lt;T&gt;</code> هم اشاره می‌کند. برای اعمال <code>?</code> روی <code>Option</code>، تابع باید <code>Option</code> برگرداند. رفتار این عملگر شبیه کاربرد آن روی <code>Result&lt;T, E&gt;</code> است. اگر مقدار <code>None</code> باشد، تابع همان‌جا <code>None</code> برمی‌گرداند. اگر مقدار <code>Some</code> باشد، مقدار درون <code>Some</code> نتیجهٔ عبارت می‌شود و اجرای تابع ادامه می‌یابد. تابع قطعه‌کد ۹-۱۱ آخرین نویسهٔ سطر اول متن ورودی را پیدا می‌کند.</p>
 <figure class="listing" id="listing-9-11">
 <pre><pre class="playground"><code class="language-rust edition2024">fn last_char_of_first_line(text: &amp;str) -&gt; Option&lt;char&gt; {
     text.lines().next()?.chars().last()
@@ -522,13 +443,13 @@ error: could not compile `error-handling` (bin "error-handling") due to 1 previo
 </span><span class="boring">    assert_eq!(last_char_of_first_line(""), None);
 </span><span class="boring">    assert_eq!(last_char_of_first_line("\nhi"), None);
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-9-11">Listing 9-11</a>: استفاده از عملگر <code>?</code> روی یک مقدار <code>Option&lt;T&gt;</code></figcaption>
+<figcaption><a href="#listing-9-11">Listing 9-11</a>: استفاده از عملگر علامت سؤال روی مقدار Option</figcaption>
 </figure>
-<p>این تابع <code>Option&lt;char&gt;</code> بازمی‌گرداند زیرا ممکن است یک کاراکتر وجود داشته باشد، اما ممکن است وجود نداشته باشد. این کد آرگومان قطعه رشته <code>text</code> را می‌گیرد و متد <code>lines</code> را روی آن فراخوانی می‌کند، که یک iterator روی خطوط درون رشته بازمی‌گرداند. چون این تابع می‌خواهد خط اول را بررسی کند، <code>next</code> را روی iterator فراخوانی می‌کند تا اولین مقدار از iterator را دریافت کند. اگر <code>text</code> رشته‌ای خالی باشد، این فراخوانی به <code>next</code> مقدار <code>None</code> بازمی‌گرداند، که در این صورت از <code>?</code> برای متوقف کردن و بازگرداندن <code>None</code> از <code>last_char_of_first_line</code> استفاده می‌کنیم. اگر <code>text</code> رشته خالی نباشد، <code>next</code> یک مقدار <code>Some</code> شامل یک قطعه رشته از خط اول در <code>text</code> بازمی‌گرداند.</p>
-<p>عملگر <code>?</code> قطعه رشته را استخراج می‌کند و می‌توانیم متد <code>chars</code> را روی آن فراخوانی کنیم تا یک iterator از کاراکترهای آن دریافت کنیم. ما به آخرین کاراکتر در این خط اول علاقه‌مند هستیم، بنابراین متد <code>last</code> را فراخوانی می‌کنیم تا آخرین مورد در iterator را بازگرداند. این یک <code>Option</code> است زیرا ممکن است خط اول رشته‌ای خالی باشد؛ برای مثال، اگر <code>text</code> با یک خط خالی شروع شود اما کاراکترهایی در خطوط دیگر داشته باشد، مانند <code>"\nhi"</code>. با این حال، اگر آخرین کاراکتری در خط اول وجود داشته باشد، در حالت <code>Some</code> بازگردانده می‌شود. عملگر <code>?</code> در میانه به ما راهی مختصر برای بیان این منطق می‌دهد و اجازه می‌دهد تابع را در یک خط پیاده‌سازی کنیم. اگر نمی‌توانستیم از عملگر <code>?</code> روی <code>Option</code> استفاده کنیم، باید این منطق را با فراخوانی متدهای بیشتر یا یک عبارت <code>match</code> پیاده‌سازی می‌کردیم.</p>
-<p>توجه داشته باشید که می‌توانید از عملگر <code>?</code> روی یک <code>Result</code> در یک تابع که یک <code>Result</code> بازمی‌گرداند استفاده کنید، و می‌توانید از عملگر <code>?</code> روی یک <code>Option</code> در یک تابع که یک <code>Option</code> بازمی‌گرداند استفاده کنید، اما نمی‌توانید این دو را با هم ترکیب کنید. عملگر <code>?</code> به طور خودکار یک <code>Result</code> را به یک <code>Option</code> یا برعکس تبدیل نمی‌کند؛ در این موارد، می‌توانید از متدهایی مانند <code>ok</code> روی <code>Result</code> یا <code>ok_or</code> روی <code>Option</code> برای تبدیل صریح استفاده کنید.</p>
-<p>تا کنون، تمام توابع <code>main</code> که استفاده کرده‌ایم مقدار <code>()</code> بازمی‌گرداندند. تابع <code>main</code> خاص است زیرا نقطه ورود و خروج یک برنامه اجرایی است، و محدودیت‌هایی در نوع بازگشتی آن وجود دارد تا برنامه همانطور که انتظار می‌رود رفتار کند.</p>
-<p>خوشبختانه، <code>main</code> می‌تواند یک <code>Result&lt;(), E&gt;</code> نیز بازگرداند. لیست ۹-۱۲ کد لیست ۹-۱۰ را دارد، اما نوع بازگشتی <code>main</code> را به <code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code> تغییر داده‌ایم و یک مقدار بازگشتی <code>Ok(())</code> به انتهای آن اضافه کرده‌ایم. این کد اکنون کامپایل می‌شود.</p>
+<p>تابع <code>Option&lt;char&gt;</code> برمی‌گرداند، چون ممکن است نویسه‌ای برای بازگرداندن وجود داشته باشد یا نداشته باشد. کد متد <code>lines</code> را روی آرگومان <code>text</code> که یک برش رشته‌ای است فراخوانی می‌کند و پیمایشگری (iterator) روی سطرهای رشته به دست می‌آورد. برای بررسی سطر اول، تابع متد <code>next</code> را روی پیمایشگر فراخوانی می‌کند تا اولین عضو را بگیرد. اگر <code>text</code> رشتهٔ خالی باشد، <code>next</code> مقدار <code>None</code> برمی‌گرداند و <code>?</code> همان‌جا از <code>last_char_of_first_line</code> مقدار <code>None</code> برمی‌گرداند. در غیر این صورت، <code>next</code> مقدار <code>Some</code> حاوی برش رشته‌ای سطر اول را برمی‌گرداند.</p>
+<p><code>?</code> برش رشته‌ای را بیرون می‌آورد و با فراخوانی <code>chars</code> روی آن، پیمایشگری روی نویسه‌های سطر به دست می‌آوریم. <code>last</code> آخرین عضو این پیمایشگر را برمی‌گرداند. مقدار بازگشتی <code>Option</code> است، چون ممکن است سطر اول خالی باشد، مثلاً در <code>"\nhi"</code> که سطرهای بعدی نویسه دارند. اگر سطر اول نویسه‌ای داشته باشد، آخرین نویسه در گونهٔ <code>Some</code> برمی‌گردد. با <code>?</code> می‌توانیم این منطق را در یک خط بیان کنیم. بدون آن به فراخوانی متدهای بیشتری یا به عبارت <code>match</code> نیاز داشتیم.</p>
+<p>می‌توانیم <code>?</code> را روی <code>Result</code> در تابعی به کار ببریم که <code>Result</code> برمی‌گرداند، یا روی <code>Option</code> در تابعی که <code>Option</code> برمی‌گرداند. برای تبدیل میان این دو نوع باید صریح عمل کنیم، چون <code>?</code> این تبدیل را خودکار انجام نمی‌دهد. برای نمونه، می‌توانیم از متد <code>ok</code> روی <code>Result</code> یا <code>ok_or</code> روی <code>Option</code> استفاده کنیم.</p>
+<p>تا اینجا همهٔ توابع <code>main</code> که نوشته‌ایم <code>()</code> برمی‌گرداندند. <code>main</code> نقطهٔ ورود و خروج برنامهٔ اجرایی است و برای آنکه برنامه مطابق انتظار عمل کند، نوع بازگشتی آن محدودیت‌هایی دارد.</p>
+<p><code>main</code> می‌تواند <code>Result&lt;(), E&gt;</code> هم برگرداند. در قطعه‌کد ۹-۱۲، نوع بازگشتی <code>main</code> را در کد قطعه‌کد ۹-۱۰ به <code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code> تغییر داده‌ایم و <code>Ok(())</code> را به‌عنوان مقدار بازگشتی به پایان تابع افزوده‌ایم. اکنون کد کامپایل می‌شود.</p>
 <figure class="listing" id="listing-9-12">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use std::error::Error;
@@ -539,20 +460,12 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
 
     Ok(())
 }</code></pre>
-<figcaption><a href="#listing-9-12">Listing 9-12</a>: تغییر تابع <code>main</code> برای بازگرداندن <code>Result&lt;(), E&gt;</code> اجازه می‌دهد از عملگر <code>?</code> روی مقادیر <code>Result</code> استفاده شود.</figcaption>
+<figcaption><a href="#listing-9-12">Listing 9-12</a>: نوع بازگشتی Result در main امکان استفاده از عملگر علامت سؤال را فراهم می‌کند</figcaption>
 </figure>
-<p>نوع <code>Box&lt;dyn Error&gt;</code> یک <em>trait object</em> است،
-که در فصل ۱۸ در بخش <a href="ch18-02-trait-objects.html#using-trait-objects-that-allow-for-values-of-different-types">“استفاده از Trait Objectها برای مقادیر با انواع متفاوت”</a><!-- ignore -->
-درباره‌ی آن صحبت خواهیم کرد.
-فعلاً می‌توانید <code>Box&lt;dyn Error&gt;</code> را به معنای «هر نوع خطایی» در نظر بگیرید.
-استفاده از <code>?</code> روی یک مقدار <code>Result</code> در تابع <code>main</code> با نوع خطای <code>Box&lt;dyn Error&gt;</code> مجاز است،
-زیرا این امکان را می‌دهد که هر مقدار <code>Err</code> زودتر بازگردانده شود.
-حتی اگر بدنه‌ی این تابع <code>main</code> فقط خطاهایی از نوع <code>std::io::Error</code> بازگرداند،
-با مشخص کردن <code>Box&lt;dyn Error&gt;</code> در امضا، این امضا همچنان معتبر باقی خواهد ماند
-حتی اگر بعداً کدی به <code>main</code> اضافه شود که خطاهای دیگری را بازمی‌گرداند.</p>
-<p>وقتی یک تابع <code>main</code> یک <code>Result&lt;(), E&gt;</code> بازمی‌گرداند، برنامه اجرایی با مقدار <code>0</code> خارج می‌شود اگر <code>main</code> مقدار <code>Ok(())</code> بازگرداند و با یک مقدار غیر صفر خارج می‌شود اگر <code>main</code> مقدار <code>Err</code> بازگرداند. برنامه‌های اجرایی نوشته شده در C هنگام خروج مقادیر صحیح بازمی‌گردانند: برنامه‌هایی که با موفقیت خارج می‌شوند مقدار صحیح <code>0</code> را بازمی‌گردانند و برنامه‌هایی که دچار خطا می‌شوند مقداری غیر از <code>0</code> بازمی‌گردانند. Rust نیز مقادیر صحیح را از برنامه‌های اجرایی بازمی‌گرداند تا با این قرارداد سازگار باشد.</p>
-<p>تابع <code>main</code> می‌تواند هر نوعی را که ویژگی <a href="https://doc.rust-lang.org/std/process/trait.Termination.html"><code>std::process::Termination</code></a><!-- ignore --> را پیاده‌سازی می‌کند بازگرداند، که شامل تابع <code>report</code> است که یک <code>ExitCode</code> بازمی‌گرداند. مستندات کتابخانه استاندارد را برای اطلاعات بیشتر درباره پیاده‌سازی ویژگی <code>Termination</code> برای انواع خودتان مطالعه کنید.</p>
-<p>اکنون که جزئیات فراخوانی <code>panic!</code> یا بازگرداندن <code>Result</code> را بررسی کردیم، بیایید به موضوع نحوه تصمیم‌گیری درباره اینکه کدامیک در چه مواردی مناسب است بازگردیم.</p>
+<p>نوع <code>Box&lt;dyn Error&gt;</code> یک شیء صفت (trait object) است که در فصل ۱۸، در بخش <a href="ch18-02-trait-objects.html#using-trait-objects-that-allow-for-values-of-different-types">«استفاده از اشیای صفت برای انتزاع رفتار مشترک»</a><!-- ignore -->، با آن آشنا می‌شویم. فعلاً می‌توانید آن را به معنای «هر نوع خطایی» بخوانید. با این نوع خطا، استفاده از <code>?</code> روی <code>Result</code> در <code>main</code> مجاز است، چون تابع می‌تواند در صورت دریافت <code>Err</code> زودتر بازگردد. بدنهٔ این <code>main</code> اکنون تنها خطاهایی از نوع <code>std::io::Error</code> برمی‌گرداند. با تعیین <code>Box&lt;dyn Error&gt;</code>، حتی اگر بعداً کدی با انواع خطای دیگر به بدنه اضافه کنیم، امضای تابع همچنان معتبر خواهد بود.</p>
+<p>وقتی نوع بازگشتی <code>main</code> از نوع <code>Result&lt;(), E&gt;</code> باشد، برنامهٔ اجرایی با بازگشت <code>Ok(())</code> از <code>main</code> با کد خروج <code>0</code> و با بازگشت <code>Err</code> با کد خروج غیرصفر پایان می‌یابد. برنامه‌های اجرایی نوشته‌شده به زبان C هنگام خروج یک عدد صحیح برمی‌گردانند. عدد <code>0</code> نشان‌دهندهٔ موفقیت و عدد غیرصفر نشان‌دهندهٔ خطاست. راست هم برای سازگاری با همین قرارداد از برنامه‌های اجرایی عدد صحیح برمی‌گرداند.</p>
+<p>تابع <code>main</code> می‌تواند هر نوعی را برگرداند که <a href="https://doc.rust-lang.org/std/process/trait.Termination.html">صفت <code>std::process::Termination</code></a><!-- ignore --> را پیاده‌سازی کند. این صفت تابع <code>report</code> را دارد که <code>ExitCode</code> برمی‌گرداند. برای آشنایی با پیاده‌سازی <code>Termination</code> برای انواع خودتان، مستندات کتابخانهٔ استاندارد را بخوانید.</p>
+<p>اکنون که جزئیات فراخوانی <code>panic!</code> و بازگرداندن <code>Result</code> را بررسی کردیم، به این پرسش برمی‌گردیم که هر یک در چه موقعیت‌هایی مناسب است.</p>
 
                     </main>
 
@@ -583,22 +496,6 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -617,7 +514,6 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

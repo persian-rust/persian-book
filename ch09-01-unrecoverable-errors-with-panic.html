@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,61 +160,66 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="خطاهای-غیرقابل-بازیابی-با-panic"><a class="header" href="#خطاهای-غیرقابل-بازیابی-با-panic">خطاهای غیرقابل بازیابی با <code>panic!</code></a></h2>
-<p>گاهی اوقات اتفاقات بدی در کد شما رخ می‌دهد و هیچ کاری نمی‌توانید در مورد آن انجام دهید. در این موارد،
-Rust ماکروی <code>panic!</code> را ارائه می‌دهد. دو راه برای ایجاد یک خطا با <code>panic!</code> وجود دارد: با انجام عملی
-که باعث ایجاد خطا می‌شود (مانند دسترسی به یک اندیس (index)خارج از محدوده در یک آرایه) یا با صراحت
-فراخوانی ماکروی <code>panic!</code>. در هر دو حالت، ما یک خطا در برنامه خود ایجاد می‌کنیم. به طور پیش‌فرض،
-این خطاها یک پیام خطا چاپ می‌کنند، استک را unwind می‌کنند، داده‌ها را پاکسازی می‌کنند و برنامه
-را متوقف می‌کنند. با استفاده از یک متغیر محیطی، می‌توانید Rust را مجبور کنید هنگام وقوع یک
-<code>panic</code>، استک فراخوانی را نمایش دهد تا ردیابی منبع خطا آسان‌تر شود.</p>
+                        <p><a id="unrecoverable-errors-with-panic"></a>
+<a id="خطاهای-غیرقابل-بازیابی-با-panic"></a></p>
+<h2 id="خطاهای-بازیابیناپذیر-با-panic"><a class="header" href="#خطاهای-بازیابیناپذیر-با-panic">خطاهای بازیابی‌ناپذیر با <code>panic!</code></a></h2>
+<p>گاهی کد به وضعیتی می‌رسد که راهی برای ادامهٔ آن نیست.
+در این موارد Rust ماکروی <code>panic!</code> را دارد. panic می‌تواند
+در پی عملی مانند دسترسی خارج از بازهٔ آرایه رخ دهد یا با
+فراخوانی صریح ماکروی <code>panic!</code> آغاز شود. در هر دو حالت،
+رفتار پیش‌فرض چاپ پیام خطا، بازکردن پشته، پاک‌سازی و پایان
+اجراست. با یک متغیر محیطی می‌توانید هنگام panic پشتهٔ
+فراخوانی را هم ببینید تا یافتن منشأ آن آسان‌تر شود.</p>
 <section class="note" aria-role="note">
-<h3 id="unwinding-the-stack-یا-متوقف-کردن-در-پاسخ-به-یک-panic"><a class="header" href="#unwinding-the-stack-یا-متوقف-کردن-در-پاسخ-به-یک-panic">Unwinding the Stack یا متوقف کردن در پاسخ به یک Panic</a></h3>
-<p>به طور پیش‌فرض، هنگامی که یک خطا رخ می‌دهد، برنامه شروع به <em>unwinding</em> می‌کند، که به معنی این
-است که Rust استک را به سمت بالا پیمایش می‌کند و داده‌ها را از هر تابعی که با آن برخورد می‌کند
-پاکسازی می‌کند. با این حال، پیمایش به بالا و پاکسازی کار زیادی است. بنابراین، Rust به شما اجازه
-می‌دهد گزینه جایگزین <em>abort</em> کردن فوری را انتخاب کنید، که برنامه را بدون پاکسازی متوقف می‌کند.</p>
-<p>حافظه‌ای که برنامه استفاده می‌کرد نیاز به پاکسازی توسط سیستم عامل خواهد داشت. اگر در پروژه
-خود نیاز دارید تا فایل باینری حاصل را تا حد ممکن کوچک کنید، می‌توانید از unwind به abort در
-زمان خطا تغییر دهید با اضافه کردن <code>panic = 'abort'</code> به بخش‌های مناسب <code>[profile]</code> در فایل
-<em>Cargo.toml</em> خود. برای مثال، اگر می‌خواهید در حالت release در زمان وقوع خطا متوقف شوید،
-این مورد را اضافه کنید:</p>
+<h3 id="بازکردن-پشته-یا-توقف-فوری-در-واکنش-به-panic"><a class="header" href="#بازکردن-پشته-یا-توقف-فوری-در-واکنش-به-panic">بازکردن پشته یا توقف فوری در واکنش به panic</a></h3>
+<p>به‌طور پیش‌فرض، هنگام panic فرایند <em>بازکردن پشته</em>
+(unwinding) آغاز می‌شود. Rust در پشتهٔ فراخوانی عقب
+می‌رود و داده‌های هر تابع را که به آن می‌رسد پاک‌سازی
+می‌کند. این کار هزینه دارد. برای همین می‌توانید به‌جای
+آن <em>توقف فوری</em> (abort) را انتخاب کنید که برنامه را
+بدون این پاک‌سازی پایان می‌دهد.</p>
+<p>در این حالت، سیستم‌عامل حافظهٔ برنامه را پس می‌گیرد.
+اگر لازم است فایل دودویی تا حد ممکن کوچک باشد، می‌توانید
+با افزودن <code>panic = 'abort'</code> به بخش نمایهٔ مناسب در
+<em>Cargo.toml</em>، توقف فوری را جایگزین بازکردن پشته کنید.
+مثلاً برای توقف فوری در نمایهٔ انتشار، چنین بنویسید:</p>
 <pre><code class="language-toml">[profile.release]
 panic = 'abort'
 </code></pre>
 </section>
-<p>بیایید فراخوانی <code>panic!</code> را در یک برنامه ساده امتحان کنیم:</p>
+<p>فراخوانی <code>panic!</code> را در برنامه‌ای ساده امتحان کنیم.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust should_panic panics edition2024">fn main() {
     panic!("crash and burn");
 }</code></pre></pre>
 </figure>
-<p>وقتی برنامه را اجرا کنید، چیزی شبیه به این خواهید دید:</p>
+<p>پس از اجرا خروجی‌ای شبیه این می‌بینید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling panic v0.1.0 (file:///projects/panic)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
      Running `target/debug/panic`
 
-thread 'main' panicked at src/main.rs:2:5:
+thread 'main' (6018279) panicked at src/main.rs:2:5:
 crash and burn
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>فراخوانی <code>panic!</code> پیام خطای موجود در دو خط آخر را ایجاد می‌کند. خط اول پیام خطای <code>panic!</code> ما
-و مکانی در کد منبع ما که این خطا رخ داده است را نشان می‌دهد: <em>src/main.rs:2:5</em> نشان می‌دهد
-که این خط دوم، پنجمین کاراکتر در فایل <em>src/main.rs</em> ما است.</p>
-<p>در این مورد، خط نشان داده شده بخشی از کد ما است، و اگر به آن خط برویم، فراخوانی ماکروی
-<code>panic!</code> را می‌بینیم. در موارد دیگر، فراخوانی <code>panic!</code> ممکن است در کدی باشد که کد ما آن را
-فراخوانی می‌کند، و نام فایل و شماره خط گزارش شده توسط پیام خطا کدی از دیگران را نشان می‌دهد
-که در آن ماکروی <code>panic!</code> فراخوانی شده است، نه خطی از کد ما که در نهایت منجر به فراخوانی
-<code>panic!</code> شد.</p>
+<p>فراخوانی <code>panic!</code> باعث چاپ پیام خطا در دو خط پایانی می‌شود.
+خط نخست محل وقوع panic در کد منبع را نشان می‌دهد و پیام
+panic هم در خروجی آمده است. <code>src/main.rs:2:5</code> یعنی سطر دوم،
+ستون پنجم فایل <em>src/main.rs</em>.</p>
+<p>اینجا آن سطر در کد خودمان است و در همان‌جا فراخوانی ماکرو را
+می‌بینیم. گاهی <code>panic!</code> در کدی فراخوانی می‌شود که برنامهٔ
+ما آن را صدا زده است. در آن صورت، نام فایل و شمارهٔ سطر
+به محل فراخوانی ماکرو در کد دیگران اشاره می‌کنند، نه به
+سطر کد ما که سرانجام باعث آن شده است.</p>
 <p><a id="using-a-panic-backtrace"></a></p>
-<p>ما می‌توانیم از backtrace توابعی که فراخوانی <code>panic!</code> از آن‌ها آمده است استفاده کنیم تا بخش کد
-ما که باعث مشکل شده است را پیدا کنیم. برای درک نحوه استفاده از backtrace یک <code>panic!</code>، بیایید
-یک مثال دیگر ببینیم و مشاهده کنیم زمانی که یک فراخوانی <code>panic!</code> از یک کتابخانه به دلیل یک باگ
-در کد ما رخ می‌دهد، به جای اینکه کد ما مستقیماً ماکرو را فراخوانی کند، چگونه است. لیست ۹-۱
-کدی دارد که تلاش می‌کند به یک اندیس (index)در یک بردار که خارج از محدوده اندیس‌های معتبر است
-دسترسی پیدا کند.</p>
+<p>برای یافتن بخشی از کد خودمان که مشکل را ایجاد کرده،
+می‌توانیم از رد فراخوانی‌ها (backtrace) استفاده کنیم.
+در نمونهٔ بعد، برنامه مستقیماً ماکرو را فرا نمی‌خواند.
+اشکالی در کد ما باعث panic در کتابخانه می‌شود. در
+مثال ۹-۱ می‌کوشیم به بردار با اندیسی بیرون از بازهٔ
+معتبر دسترسی پیدا کنیم.</p>
 <figure class="listing" id="listing-9-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust should_panic panics edition2024">fn main() {
@@ -245,22 +227,49 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
     v[99];
 }</code></pre></pre>
-<figcaption><a href="#listing-9-1">Listing 9-1</a>: تلاش برای دسترسی به عنصری که خارج از انتهای بردار است، که منجر به فراخوانی <code>panic!</code> خواهد شد</figcaption>
+<figcaption><a href="#listing-9-1">Listing 9-1</a>: دسترسی پس از انتهای بردار که باعث panic می‌شود</figcaption>
 </figure>
-<p>در اینجا، ما سعی داریم به عنصر صدم بردار خود دسترسی پیدا کنیم (که در اندیس (index)۹۹ است زیرا اندیس‌گذاری از صفر شروع می‌شود)، اما بردار فقط سه عنصر دارد. در این وضعیت، Rust با یک خطا متوقف می‌شود. استفاده از <code>[]</code> قرار است یک عنصر را بازگرداند، اما اگر یک اندیس (index)نامعتبر را ارائه دهید، هیچ عنصری وجود ندارد که Rust بتواند به درستی بازگرداند.</p>
-<p>در زبان C، تلاش برای خواندن فراتر از انتهای یک ساختار داده رفتاری نامشخص دارد. ممکن است هر چیزی که در مکان حافظه‌ای که با آن عنصر در ساختار داده مطابقت دارد باشد را دریافت کنید، حتی اگر آن حافظه متعلق به آن ساختار نباشد. این به عنوان <em>buffer overread</em> شناخته می‌شود و می‌تواند به آسیب‌پذیری‌های امنیتی منجر شود اگر یک مهاجم بتواند اندیس (index)را به گونه‌ای دستکاری کند که داده‌هایی را بخواند که نباید به آن‌ها دسترسی داشته باشد و پس از ساختار داده ذخیره شده‌اند.</p>
-<p>برای محافظت از برنامه شما در برابر این نوع آسیب‌پذیری، اگر تلاش کنید یک عنصر را در یک اندیسی که وجود ندارد بخوانید، Rust اجرای برنامه را متوقف کرده و از ادامه دادن امتناع می‌کند. بیایید این موضوع را امتحان کنیم و ببینیم:</p>
+<p>به‌دنبال عنصر صدم برداریم. چون اندیس از صفر آغاز
+می‌شود، اندیس آن ۹۹ است. بردار فقط سه عنصر دارد و
+Rust دچار panic می‌شود. <code>[]</code> قرار است عنصری به دست
+دهد، اما برای چنین اندیسی عنصری وجود ندارد.</p>
+<p>در C، خواندن پس از انتهای ساختار داده رفتار
+تعریف‌نشده دارد. ممکن است محتوای نشانی متناظر را
+بخوانید، هرچند حافظه متعلق به آن ساختار نباشد.
+به این وضعیت <em>خواندن فراتر از بافر</em> (buffer overread)
+می‌گویند. اگر مهاجمی بتواند اندیس را تغییر دهد،
+ممکن است داده‌های خارج از ساختار را که نباید در
+دسترسش باشند بخواند و برنامه آسیب‌پذیر شود.</p>
+<p>Rust برای جلوگیری از این مشکل، تلاش برای خواندن
+عنصری با اندیس ناموجود را متوقف می‌کند. این را
+امتحان کنید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling panic v0.1.0 (file:///projects/panic)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
      Running `target/debug/panic`
 
-thread 'main' panicked at src/main.rs:4:6:
+thread 'main' (6017887) panicked at src/main.rs:4:6:
 index out of bounds: the len is 3 but the index is 99
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>این خطا به خط ۴ فایل <em>main.rs</em> ما اشاره می‌کند، جایی که سعی داریم به اندیس (index)<code>99</code> بردار <code>v</code> دسترسی پیدا کنیم.</p>
-<p>خط <code>note:</code> به ما می‌گوید که می‌توانیم متغیر محیطی <code>RUST_BACKTRACE</code> را تنظیم کنیم تا یک backtrace دقیقاً از آنچه باعث خطا شده است دریافت کنیم. یک <em>backtrace</em> لیستی از تمام توابعی است که تا این نقطه فراخوانی شده‌اند. backtraceها در Rust مانند زبان‌های دیگر کار می‌کنند: کلید خواندن backtrace این است که از بالا شروع کرده و تا زمانی که فایل‌هایی که شما نوشته‌اید را ببینید، بخوانید. این همان جایی است که مشکل از آنجا منشأ گرفته است. خطوط بالاتر از آن نقطه کدی است که کد شما فراخوانی کرده است؛ خطوط پایین‌تر کدی است که کد شما را فراخوانی کرده است. این خطوط قبل و بعد ممکن است شامل کد هسته Rust، کد کتابخانه استاندارد، یا جعبه(crate)هایی که استفاده می‌کنید باشند. بیایید با تنظیم متغیر محیطی <code>RUST_BACKTRACE</code> به هر مقداری به غیر از <code>0</code> یک backtrace دریافت کنیم. لیست ۹-۲ خروجی مشابه چیزی را که خواهید دید نشان می‌دهد.</p>
+<p>پیام به سطر ۴ فایل <em>main.rs</em> اشاره می‌کند که در آن
+به اندیس <code>99</code> بردار <code>v</code> دسترسی می‌خواهیم.</p>
+<p>خط <code>note:</code> می‌گوید برای دیدن رد فراخوانی‌ها می‌توان
+<code>RUST_BACKTRACE</code> را تنظیم کرد. رد فراخوانی‌ها فهرست
+توابعی است که اجرا را به نقطهٔ خطا رسانده‌اند. از بالای
+فهرست شروع کنید و پیش بروید تا به نخستین فایل کد خودتان
+برسید. بررسی مشکل را از آنجا آغاز کنید. سطرهای بالاتر
+کدی را نشان می‌دهند که کد شما فراخوانده و سطرهای پایین‌تر
+کدی را که کد شما را فراخوانده است. ممکن است در این میان
+کد هستهٔ Rust، کتابخانهٔ استاندارد یا crateهای مورد استفاده
+را ببینید. <code>RUST_BACKTRACE</code> را روی مقداری غیر از <code>0</code>
+بگذارید. مثال ۹-۲ خروجی‌ای شبیه آنچه می‌بینید نشان می‌دهد.</p>
+<!-- manual-regeneration
+cd listings/ch09-error-handling/listing-09-01
+RUST_BACKTRACE=1 cargo run
+copy the backtrace output below
+check the backtrace number mentioned in the text below the listing
+-->
 <figure class="listing" id="listing-9-2">
 <pre><code class="language-console">$ RUST_BACKTRACE=1 cargo run
 thread 'main' panicked at src/main.rs:4:6:
@@ -284,11 +293,24 @@ stack backtrace:
              at file:///home/.rustup/toolchains/1.85/lib/rustlib/src/rust/library/core/src/ops/function.rs:250:5
 note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
 </code></pre>
-<figcaption><a href="#listing-9-2">Listing 9-2</a>: backtrace تولید شده توسط فراخوانی به <code>panic!</code> که وقتی متغیر محیطی <code>RUST_BACKTRACE</code> تنظیم شده است نمایش داده می‌شود</figcaption>
+<figcaption><a href="#listing-9-2">Listing 9-2</a>: رد فراخوانی‌ها هنگام panic با تنظیم <code>RUST_BACKTRACE</code></figcaption>
 </figure>
-<p>این مقدار زیادی خروجی است! خروجی دقیق ممکن است بسته به سیستم عامل و نسخه Rust شما متفاوت باشد. برای دریافت backtraceها با این اطلاعات، باید نمادهای اشکال‌زدایی (debug symbols) فعال باشند. نمادهای اشکال‌زدایی به طور پیش‌فرض هنگام استفاده از <code>cargo build</code> یا <code>cargo run</code> بدون فلگ <code>--release</code> فعال هستند، همانطور که در اینجا انجام دادیم.</p>
-<p>در خروجی لیست ۹-۲، خط ۶ از backtrace به خطی در پروژه ما اشاره می‌کند که باعث مشکل شده است: خط ۴ فایل <em>src/main.rs</em>. اگر نمی‌خواهیم برنامه ما دچار خطا شود، باید بررسی خود را از مکانی که توسط اولین خطی که اشاره به فایلی که نوشته‌ایم دارد، آغاز کنیم. در لیست ۹-۱، جایی که به عمد کدی نوشته‌ایم که باعث خطا شود، راه حل رفع این خطا این است که درخواست یک عنصر فراتر از محدوده اندیس‌های بردار نکنیم. زمانی که کد شما در آینده دچار خطا می‌شود، باید بفهمید که کد با چه مقادیری چه عملی انجام می‌دهد که باعث خطا می‌شود و کد چه کاری باید انجام دهد.</p>
-<p>ما در بخش <a href="ch09-03-to-panic-or-not-to-panic.html#to-panic-or-not-to-panic">“To <code>panic!</code> or Not to <code>panic!</code>”</a><!-- ignore --> که بعداً در این فصل آمده است، دوباره به موضوع <code>panic!</code> و زمانی که باید و نباید از <code>panic!</code> برای مدیریت شرایط خطا استفاده کنیم بازخواهیم گشت. اکنون، به بررسی نحوه بازیابی از یک خطا با استفاده از <code>Result</code> می‌پردازیم.</p>
+<p>خروجی دقیق به سیستم‌عامل و نسخهٔ Rust بستگی دارد. برای
+دیدن این سطح از جزئیات، نمادهای اشکال‌زدایی باید فعال
+باشند. هنگام اجرای <code>cargo build</code> یا <code>cargo run</code> بدون
+<code>--release</code>، مانند این مثال، این نمادها به‌طور پیش‌فرض
+فعال‌اند.</p>
+<p>در مثال ۹-۲، قاب شمارهٔ ۶ به سطر ۴ فایل <em>src/main.rs</em>
+اشاره می‌کند که مشکل در آن رخ داده است. برای رفع panic،
+بررسی را از نخستین قابی آغاز کنید که یکی از فایل‌های
+پروژهٔ خودتان را نشان می‌دهد. در مثال ۹-۱ عمداً کدی
+نوشتیم که دچار panic شود و راه رفع آن، درخواست نکردن
+عنصر خارج از بازه است. اگر بعداً در کدتان panic رخ داد،
+ببینید کدام عملیات با چه مقدارهایی آن را ایجاد کرده و
+کد باید در آن وضعیت چه رفتاری داشته باشد.</p>
+<p>در بخش <a href="ch09-03-to-panic-or-not-to-panic.html#to-panic-or-not-to-panic">«چه وقت از <code>panic!</code> استفاده کنیم؟»</a><!-- ignore -->
+به کاربرد مناسب این ماکرو برمی‌گردیم. در بخش بعد، بازیابی
+از خطا با <code>Result</code> را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -319,22 +341,6 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -353,7 +359,6 @@ note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose bac
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

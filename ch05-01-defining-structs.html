@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,9 +160,20 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="تعریف-و-نمونهسازی-structها"><a class="header" href="#تعریف-و-نمونهسازی-structها">تعریف و نمونه‌سازی Structها</a></h2>
-<p>ساختارها مشابه تاپل‌ها هستند که در بخش <a href="ch03-02-data-types.html#the-tuple-type">«نوع Tuple»</a><!-- ignore --> مورد بحث قرار گرفتند، به این معنا که هر دو شامل مقادیر مرتبط متعددی هستند. مانند تاپل‌ها، اجزای یک ساختار می‌توانند از انواع مختلفی باشند. اما برخلاف تاپل‌ها، در یک ساختار شما برای هر جزء داده نام تعیین می‌کنید تا معنای مقادیر روشن‌تر شود. افزودن این نام‌ها باعث می‌شود که ساختارها از تاپل‌ها انعطاف‌پذیرتر باشند: شما مجبور نیستید برای مشخص کردن یا دسترسی به مقادیر یک نمونه به ترتیب داده‌ها تکیه کنید.</p>
-<p>برای تعریف یک ساختار، کلمه کلیدی <code>struct</code> را وارد کرده و نام کل ساختار را تعیین می‌کنیم. نام یک ساختار باید توصیف‌کننده اهمیت اجزای داده‌ای باشد که با هم گروه‌بندی می‌شوند. سپس، داخل آکولادها، نام‌ها و انواع اجزای داده‌ای را که به آن‌ها <em>فیلد</em> می‌گوییم، تعریف می‌کنیم. برای مثال، لیست ۵-۱ یک ساختار را نشان می‌دهد که اطلاعات مربوط به یک حساب کاربری را ذخیره می‌کند.</p>
+                        <p><a id="defining-and-instantiating-structs"></a>
+<a id="تعریف-و-نمونهسازی-structها"></a></p>
+<h2 id="تعریف-ساختار-و-ساخت-نمونه"><a class="header" href="#تعریف-ساختار-و-ساخت-نمونه">تعریف ساختار و ساخت نمونه</a></h2>
+<p>ساختارها مانند <a href="ch03-02-data-types.html#the-tuple-type">چندتایی‌ها</a><!-- ignore --> چند مقدار
+مرتبط را نگه می‌دارند. اجزای هر دو نیز می‌توانند نوع‌های متفاوتی
+داشته باشند. در ساختار، برای هر جزء نامی می‌گذاریم تا معنای
+مقدار روشن باشد. این نام‌ها به ساختار انعطاف بیشتری می‌دهند،
+چون برای تعیین یا خواندن مقادیر یک نمونه نیازی نیست به ترتیب
+اجزا تکیه کنیم.</p>
+<p>برای تعریف ساختار، کلیدواژهٔ <code>struct</code> و سپس نام ساختار را
+می‌نویسیم. نام باید گویای معنای داده‌هایی باشد که کنار هم
+قرار می‌گیرند. سپس میان آکولادها، نام و نوع هر جزء را می‌نویسیم.
+به این اجزا <em>فیلد</em> (field) می‌گوییم. مثال ۵-۱ ساختاری را
+نشان می‌دهد که اطلاعات حساب کاربری را نگه می‌دارد.</p>
 <figure class="listing" id="listing-5-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct User {
@@ -196,17 +184,16 @@
 }
 <span class="boring">
 </span><span class="boring">fn main() {}</span></code></pre></pre>
-<figcaption><a href="#listing-5-1">Listing 5-1</a>: تعریف یک ساختار <code>User</code></figcaption>
+<figcaption><a href="#listing-5-1">Listing 5-1</a>: تعریف ساختار <code>User</code></figcaption>
 </figure>
-<p>برای استفاده از یک <code>struct</code> پس از تعریف آن، باید یک <em>instance</em> از آن ایجاد کنیم
-با مشخص کردن مقادیر مشخص برای هر یک از فیلدها.</p>
-<p>برای ساختن یک instance، نام <code>struct</code> را می‌نویسیم
-و سپس داخل کروشه‌ها جفت‌های <em><code>کلید: مقدار</code></em> قرار می‌دهیم؛
-که در آن‌ها، کلیدها نام فیلدها هستند و مقادیر، داده‌هایی هستند که می‌خواهیم در آن فیلدها ذخیره کنیم.</p>
-<p>لازم نیست فیلدها را به همان ترتیبی بنویسیم که در تعریف struct آمده‌اند.</p>
-<p>به عبارت دیگر، تعریف <code>struct</code> مانند یک الگوی کلی برای نوع داده است
-و instanceها آن الگو را با داده‌های مشخص پر می‌کنند تا مقادیر آن نوع را بسازند.</p>
-<p>برای نمونه، می‌توانیم یک کاربر خاص را همان‌طور که در لیست ۵-۲ نشان داده شده تعریف کنیم.</p>
+<p>برای استفاده از ساختار، ابتدا برای هر فیلد مقداری مشخص
+می‌کنیم تا <em>نمونه‌ای</em> (instance) از آن بسازیم. نام ساختار را
+می‌نویسیم و سپس جفت‌های <code>کلید: مقدار</code> را میان آکولادها می‌آوریم.
+کلیدها نام فیلدها هستند و مقدارها داده‌هایی‌اند که می‌خواهیم در
+آن‌ها ذخیره کنیم. لازم نیست فیلدها را به ترتیب تعریف بنویسیم.
+تعریف ساختار مانند قالبی کلی برای نوع است و هر نمونه با پر
+کردن این قالب با داده‌های مشخص، مقداری از آن نوع می‌سازد.
+در مثال ۵-۲، یک کاربر مشخص را تعریف می‌کنیم.</p>
 <figure class="listing" id="listing-5-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -224,9 +211,13 @@
         sign_in_count: 1,
     };
 }</code></pre></pre>
-<figcaption><a href="#listing-5-2">Listing 5-2</a>: ایجاد یک نمونه از ساختار <code>User</code></figcaption>
+<figcaption><a href="#listing-5-2">Listing 5-2</a>: ساخت نمونه‌ای از <code>User</code></figcaption>
 </figure>
-<p>برای به‌دست‌آوردن مقدار خاصی از یک ساختار، از نشانه‌گذاری نقطه استفاده می‌کنیم. به عنوان مثال، برای دسترسی به آدرس ایمیل این کاربر، از <code>user1.email</code> استفاده می‌کنیم. اگر نمونه قابل تغییر باشد، می‌توانیم مقدار را با استفاده از نشانه‌گذاری نقطه تغییر داده و در یک فیلد خاص مقداردهی کنیم. لیست ۵-۳ نشان می‌دهد که چگونه مقدار در فیلد <code>email</code> یک نمونه قابل تغییر <code>User</code> را تغییر دهیم.</p>
+<p>برای خواندن مقداری از ساختار، از نشانه‌گذاری نقطه‌ای
+استفاده می‌کنیم. برای نمونه، <code>user1.email</code> نشانی ایمیل این
+کاربر را می‌دهد. اگر نمونه تغییرپذیر باشد، می‌توانیم با همین
+نشانه‌گذاری مقداری تازه به فیلدی نسبت دهیم. مثال ۵-۳ تغییر
+فیلد <code>email</code> را در نمونه‌ای تغییرپذیر از <code>User</code> نشان می‌دهد.</p>
 <figure class="listing" id="listing-5-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -246,10 +237,15 @@
 
     user1.email = String::from("anotheremail@example.com");
 }</code></pre></pre>
-<figcaption><a href="#listing-5-3">Listing 5-3</a>: تغییر مقدار در فیلد <code>email</code> یک نمونه <code>User</code></figcaption>
+<figcaption><a href="#listing-5-3">Listing 5-3</a>: تغییر فیلد <code>email</code> در نمونه‌ای از <code>User</code></figcaption>
 </figure>
-<p>توجه داشته باشید که کل نمونه باید قابل تغییر باشد؛ Rust به ما اجازه نمی‌دهد که فقط برخی از فیلدها را به صورت قابل تغییر علامت‌گذاری کنیم. مانند هر عبارت دیگری، می‌توانیم یک نمونه جدید از ساختار را به عنوان آخرین عبارت در بدنه یک تابع بسازیم تا به طور ضمنی آن نمونه جدید را بازگردانیم.</p>
-<p>لیست ۵-۴ یک تابع <code>build_user</code> را نشان می‌دهد که یک نمونه از <code>User</code> را با ایمیل و نام کاربری مشخص برمی‌گرداند. فیلد <code>active</code> مقدار <code>true</code> می‌گیرد و <code>sign_in_count</code> مقدار <code>1</code> دریافت می‌کند.</p>
+<p>تمام نمونه باید تغییرپذیر باشد. Rust اجازه نمی‌دهد فقط
+چند فیلد را تغییرپذیر اعلام کنیم. مانند هر عبارت دیگری،
+می‌توانیم ساخت نمونه‌ای تازه را به‌عنوان عبارت پایانی بدنهٔ
+تابع بنویسیم تا همان نمونه به‌طور ضمنی برگردانده شود.</p>
+<p>مثال ۵-۴ تابع <code>build_user</code> را نشان می‌دهد که با ایمیل و
+نام کاربری داده‌شده، نمونه‌ای از <code>User</code> برمی‌گرداند. فیلد
+<code>active</code> مقدار <code>true</code> و <code>sign_in_count</code> مقدار <code>1</code> می‌گیرد.</p>
 <figure class="listing" id="listing-5-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -274,12 +270,19 @@
 </span><span class="boring">        String::from("someusername123"),
 </span><span class="boring">    );
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-5-4">Listing 5-4</a>: یک تابع <code>build_user</code> که یک ایمیل و نام کاربری می‌گیرد و یک نمونه <code>User</code> را بازمی‌گرداند</figcaption>
+<figcaption><a href="#listing-5-4">Listing 5-4</a>: تابع <code>build_user</code> که ایمیل و نام کاربری را می‌گیرد و نمونه‌ای از <code>User</code> برمی‌گرداند</figcaption>
 </figure>
-<p>نوشتن نام پارامترهای تابع با همان نام فیلدهای ساختار منطقی است، اما تکرار نام‌های <code>email</code> و <code>username</code> برای هر دو فیلد و متغیرها کمی خسته‌کننده است. اگر ساختار فیلدهای بیشتری داشت، تکرار هر نام حتی آزاردهنده‌تر می‌شد. خوشبختانه، یک راه میانبر راحت وجود دارد!</p>
+<p>هم‌نام بودن پارامترها و فیلدها انتخابی طبیعی است، اما تکرار
+<code>email</code> و <code>username</code> برای فیلد و متغیر دست‌وپاگیر است. هرچه
+فیلدها بیشتر شوند، این تکرار بیشتر می‌شود. برای چنین وضعیتی
+نحو کوتاه‌تری وجود دارد.</p>
 <p><a id="using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name"></a></p>
+<p><a id="using-the-field-init-shorthand"></a></p>
 <h3 id="استفاده-از-میانبر-مقداردهی-فیلد"><a class="header" href="#استفاده-از-میانبر-مقداردهی-فیلد">استفاده از میانبر مقداردهی فیلد</a></h3>
-<p>از آنجا که نام پارامترها و نام فیلدهای ساختار دقیقاً یکسان هستند، می‌توانیم از نحو <em>میانبر مقداردهی فیلد</em> برای بازنویسی <code>build_user</code> استفاده کنیم تا همان رفتار را داشته باشد اما تکرار <code>username</code> و <code>email</code> را نداشته باشد، همان‌طور که در لیست ۵-۵ نشان داده شده است.</p>
+<p>در مثال ۵-۴، نام پارامترها و فیلدهای ساختار یکسان است. می‌توانیم
+با <em>میانبر مقداردهی فیلد</em> (field init shorthand)، تابع <code>build_user</code>
+را طوری بازنویسی کنیم که همان رفتار را داشته باشد و نیازی به تکرار
+<code>username</code> و <code>email</code> نباشد. مثال ۵-۵ این نحو را نشان می‌دهد.</p>
 <figure class="listing" id="listing-5-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -304,15 +307,21 @@
 </span><span class="boring">        String::from("someusername123"),
 </span><span class="boring">    );
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-5-5">Listing 5-5</a>: یک تابع <code>build_user</code> که از میانبر مقداردهی فیلد استفاده می‌کند زیرا پارامترهای <code>username</code> و <code>email</code> همان نام فیلدهای ساختار را دارند</figcaption>
+<figcaption><a href="#listing-5-5">Listing 5-5</a>: تابع <code>build_user</code> با میانبر مقداردهی برای پارامترهای هم‌نام با فیلدهای <code>username</code> و <code>email</code></figcaption>
 </figure>
-<p>اینجا، ما یک نمونه جدید از ساختار <code>User</code> می‌سازیم که فیلدی به نام <code>email</code> دارد. ما می‌خواهیم مقدار فیلد <code>email</code> را به مقداری که در پارامتر <code>email</code> تابع <code>build_user</code> وجود دارد تنظیم کنیم. از آنجا که فیلد <code>email</code> و پارامتر <code>email</code> نام یکسانی دارند، فقط نیاز داریم <code>email</code> بنویسیم، نه <code>email: email</code>.</p>
-<h3 id="ایجاد-نمونهها-از-نمونههای-دیگر-با-استفاده-از-نحو-بهروزرسانی-struct"><a class="header" href="#ایجاد-نمونهها-از-نمونههای-دیگر-با-استفاده-از-نحو-بهروزرسانی-struct">ایجاد نمونه‌ها از نمونه‌های دیگر با استفاده از نحو به‌روزرسانی Struct</a></h3>
-<p>اغلب مفید است که یک instance جدید از یک <code>struct</code> ایجاد کنیم
-که بیشتر مقادیر آن از یک instance دیگر با همان نوع گرفته شده باشد،
-اما برخی از مقادیر آن تغییر کرده باشند.
-برای انجام این کار می‌توانید از <em>syntax به‌روزرسانی struct</em> استفاده کنید.</p>
-<p>ابتدا، در لیست ۵-۶ نشان داده شده است که چگونه می‌توان یک نمونه جدید <code>User</code> در <code>user2</code> ایجاد کرد، بدون استفاده از نحو به‌روزرسانی. ما یک مقدار جدید برای <code>email</code> تنظیم می‌کنیم اما در غیر این صورت از همان مقادیر در <code>user1</code> که قبلاً در لیست ۵-۲ ایجاد شده است، استفاده می‌کنیم.</p>
+<p>اینجا نمونه‌ای تازه از ساختار <code>User</code> می‌سازیم که فیلدی به نام
+<code>email</code> دارد. می‌خواهیم مقدار پارامتر <code>email</code> تابع <code>build_user</code>
+را در آن فیلد بگذاریم. چون فیلد و پارامتر هم‌نام‌اند، کافی است
+<code>email</code> بنویسیم و نیازی به <code>email: email</code> نیست.</p>
+<p><a id="creating-instances-from-other-instances-with-struct-update-syntax"></a>
+<a id="creating-instances-with-struct-update-syntax"></a></p>
+<h3 id="ساخت-نمونه-با-نحو-بهروزرسانی-ساختار"><a class="header" href="#ساخت-نمونه-با-نحو-بهروزرسانی-ساختار">ساخت نمونه با نحو به‌روزرسانی ساختار</a></h3>
+<p>گاهی می‌خواهیم از یک ساختار نمونه‌ای تازه بسازیم که بیشتر مقدارهای
+نمونهٔ دیگری از همان نوع را داشته باشد و فقط چند مقدارش فرق کند.
+برای این کار می‌توانیم از نحو به‌روزرسانی ساختار استفاده کنیم.</p>
+<p>ابتدا در مثال ۵-۶، نمونه‌ای از <code>User</code> را به روش معمول و بدون نحو
+به‌روزرسانی در <code>user2</code> می‌سازیم. مقدار تازه‌ای برای <code>email</code> می‌دهیم
+و بقیهٔ مقدارها را از <code>user1</code> می‌گیریم که در مثال ۵-۲ ساختیم.</p>
 <figure class="listing" id="listing-5-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -339,9 +348,11 @@
         sign_in_count: user1.sign_in_count,
     };
 }</code></pre></pre>
-<figcaption><a href="#listing-5-6">Listing 5-6</a>: ایجاد یک نمونه جدید <code>User</code> با استفاده از تمام مقادیر به جز یکی از <code>user1</code></figcaption>
+<figcaption><a href="#listing-5-6">Listing 5-6</a>: ساخت نمونهٔ تازه‌ای از <code>User</code> با همهٔ مقدارهای <code>user1</code> به‌جز یک مقدار</figcaption>
 </figure>
-<p>با استفاده از نحو به‌روزرسانی Struct، می‌توانیم همان نتیجه را با کد کمتری به دست آوریم، همان‌طور که در لیست ۵-۷ نشان داده شده است. نحو <code>..</code> مشخص می‌کند که فیلدهای باقی‌مانده‌ای که به صورت صریح تنظیم نشده‌اند باید همان مقادیری را داشته باشند که در نمونه داده شده هستند.</p>
+<p>با نحو به‌روزرسانی ساختار می‌توانیم با کد کمتری به همان نتیجه برسیم،
+همان‌طور که در مثال ۵-۷ می‌بینید. نشانهٔ <code>..</code> می‌گوید مقدار
+فیلدهایی که صریح مشخص نشده‌اند از نمونهٔ داده‌شده گرفته شود.</p>
 <figure class="listing" id="listing-5-7">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">struct User {
@@ -366,23 +377,34 @@
         ..user1
     };
 }</code></pre></pre>
-<figcaption><a href="#listing-5-7">Listing 5-7</a>: استفاده از نحو به‌روزرسانی Struct برای تنظیم یک مقدار جدید <code>email</code> برای یک نمونه <code>User</code> اما استفاده از مقادیر باقی‌مانده از <code>user1</code></figcaption>
+<figcaption><a href="#listing-5-7">Listing 5-7</a>: تعیین <code>email</code> تازه و گرفتن بقیهٔ مقدارها از <code>user1</code> با نحو به‌روزرسانی ساختار</figcaption>
 </figure>
-<p>کد در لیست ۵-۷ همچنین نمونه‌ای در <code>user2</code> ایجاد می‌کند که مقدار متفاوتی برای <code>email</code> دارد اما دارای مقادیر مشابهی برای فیلدهای <code>username</code>، <code>active</code> و <code>sign_in_count</code> از <code>user1</code> است. <code>..user1</code> باید در انتها بیاید تا مشخص کند که فیلدهای باقی‌مانده باید مقادیر خود را از فیلدهای مربوطه در <code>user1</code> دریافت کنند، اما می‌توانیم مقادیر را برای هر تعداد فیلدی که می‌خواهیم به هر ترتیبی مشخص کنیم، بدون توجه به ترتیب فیلدها در تعریف ساختار.</p>
-<p>توجه داشته باشید که نحو به‌روزرسانی struct از <code>=</code> مانند عمل انتساب استفاده می‌کند؛
-زیرا داده را <em>منتقل</em> می‌کند، همان‌طور که در بخش <a href="ch04-01-what-is-ownership.html#variables-and-data-interacting-with-move">«تعامل متغیرها و داده‌ها با Move»</a><!-- ignore --> دیدیم.
-در این مثال، پس از ایجاد <code>user2</code> دیگر نمی‌توانیم از <code>user1</code> استفاده کنیم
-چون <code>String</code> موجود در فیلد <code>username</code> از <code>user1</code> به <code>user2</code> منتقل شده است.
-اگر برای <code>user2</code> مقادیر جدیدی از نوع <code>String</code> برای هر دو فیلد <code>email</code> و <code>username</code> مشخص کرده بودیم
-و تنها از مقادیر <code>active</code> و <code>sign_in_count</code> از <code>user1</code> استفاده کرده بودیم،
-آنگاه <code>user1</code> پس از ساختن <code>user2</code> همچنان معتبر باقی می‌ماند.
-زیرا <code>active</code> و <code>sign_in_count</code> از نوع‌هایی هستند که <code>Copy</code> trait را پیاده‌سازی می‌کنند،
-و بنابراین رفتاری که در بخش <a href="ch04-01-what-is-ownership.html#stack-only-data-copy">«داده‌های فقط-پشته: Copy»</a><!-- ignore --> توضیح دادیم، اعمال می‌شود.
-در این مثال، همچنان می‌توانیم از <code>user1.email</code> استفاده کنیم،
-چون مقدار آن از <code>user1</code> خارج نشده است.</p>
-<h3 id="استفاده-از-ساختارهای-tuple-بدون-فیلدهای-نامگذاریشده-برای-ایجاد-انواع-مختلف"><a class="header" href="#استفاده-از-ساختارهای-tuple-بدون-فیلدهای-نامگذاریشده-برای-ایجاد-انواع-مختلف">استفاده از ساختارهای Tuple بدون فیلدهای نام‌گذاری‌شده برای ایجاد انواع مختلف</a></h3>
-<p>Rust همچنین از ساختارهایی که شبیه تاپل‌ها هستند پشتیبانی می‌کند که به آن‌ها <em>ساختارهای Tuple</em> می‌گویند. ساختارهای Tuple به دلیل نام ساختار معنای بیشتری دارند اما نام‌هایی برای فیلدهای خود ندارند؛ بلکه فقط نوع فیلدها را دارند. ساختارهای Tuple زمانی مفید هستند که بخواهید به کل تاپل یک نام بدهید و آن را به عنوان نوعی متفاوت از تاپل‌های دیگر مشخص کنید، و وقتی نام‌گذاری هر فیلد مانند یک ساختار معمولی طولانی یا زائد باشد.</p>
-<p>برای تعریف یک ساختار Tuple، با کلمه کلیدی <code>struct</code> و نام ساختار شروع کنید و سپس نوع‌های موجود در تاپل را مشخص کنید. به عنوان مثال، در اینجا ما دو ساختار Tuple به نام‌های <code>Color</code> و <code>Point</code> تعریف و استفاده کرده‌ایم:</p>
+<p>در مثال ۵-۷، <code>user2</code> مقدار متفاوتی برای <code>email</code> دارد و مقدار
+فیلدهای <code>username</code>، <code>active</code> و <code>sign_in_count</code> را از <code>user1</code>
+می‌گیرد. <code>..user1</code> باید در پایان بیاید تا مشخص کند فیلدهای باقی‌مانده
+از فیلدهای متناظر <code>user1</code> مقدار بگیرند. می‌توانیم هر تعداد فیلد را
+به هر ترتیبی مقداردهی کنیم، مستقل از ترتیبشان در تعریف ساختار.</p>
+<p>این نحو مانند انتساب با <code>=</code> عمل می‌کند و می‌تواند مالکیت داده را
+<a href="ch04-01-what-is-ownership.html#variables-and-data-interacting-with-move">منتقل کند</a><!-- ignore -->. پس از ساخت <code>user2</code> دیگر نمی‌توانیم
+از <code>user1</code> به‌صورت یک مقدار کامل استفاده کنیم، چون مالکیت <code>String</code>
+در فیلد <code>username</code> به <code>user2</code> منتقل شده است. اگر برای هر دو فیلد
+<code>email</code> و <code>username</code> مقدار تازه‌ای از نوع <code>String</code> می‌دادیم و فقط
+<code>active</code> و <code>sign_in_count</code> را از <code>user1</code> می‌گرفتیم، <code>user1</code>
+پس از ساخت <code>user2</code> همچنان معتبر می‌ماند. نوع این دو فیلد صفت
+<a href="ch04-01-what-is-ownership.html#stack-only-data-copy"><code>Copy</code></a><!-- ignore --> را پیاده‌سازی می‌کند، پس مقدارشان
+کپی می‌شود. در همین مثال، هنوز می‌توانیم از <code>user1.email</code> استفاده
+کنیم، چون مالکیت آن فیلد منتقل نشده است.</p>
+<p><a id="using-tuple-structs-without-named-fields-to-create-different-types"></a>
+<a id="creating-different-types-with-tuple-structs"></a></p>
+<h3 id="ساخت-نوعهای-متمایز-با-ساختارهای-چندتایی"><a class="header" href="#ساخت-نوعهای-متمایز-با-ساختارهای-چندتایی">ساخت نوع‌های متمایز با ساختارهای چندتایی</a></h3>
+<p>Rust ساختارهایی شبیه چندتایی هم دارد که به آن‌ها <em>ساختار چندتایی</em>
+(tuple struct) می‌گوییم. نام ساختار به کل مقدار معنا می‌دهد، اما
+فیلدها نام ندارند و فقط نوعشان مشخص است. این ساختار هنگامی مفید
+است که بخواهید چندتایی را نام‌گذاری و از دیگر نوع‌های چندتایی
+متمایز کنید و نام‌گذاری تک‌تک فیلدها طولانی یا زائد باشد.</p>
+<p>برای تعریف ساختار چندتایی، ابتدا <code>struct</code> و سپس نام ساختار و
+نوع اعضای چندتایی را می‌نویسیم. در نمونهٔ زیر دو ساختار
+چندتایی به نام‌های <code>Color</code> و <code>Point</code> تعریف و استفاده می‌شوند.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct Color(i32, i32, i32);
@@ -393,22 +415,25 @@ fn main() {
     let origin = Point(0, 0, 0);
 }</code></pre></pre>
 </figure>
-<p>توجه داشته باشید که مقادیر <code>black</code> و <code>origin</code> از انواع متفاوتی هستند
-چون آن‌ها instanceهای دو <code>tuple struct</code> مختلف‌اند.
-هر <code>struct</code>ای که تعریف می‌کنید، نوع خاص خود را دارد،
-حتی اگر فیلدهای داخل آن <code>struct</code> نوع‌های یکسانی داشته باشند.
-برای مثال، یک تابع که پارامتری از نوع <code>Color</code> می‌گیرد،
-نمی‌تواند یک <code>Point</code> را به عنوان آرگومان دریافت کند،
-حتی اگر هر دو نوع از سه مقدار <code>i32</code> تشکیل شده باشند.
-به جز این مورد، <code>tuple struct</code>ها شبیه به <code>tuple</code>ها هستند
-از این جهت که می‌توانید آن‌ها را به اجزای منفردشان destructure کنید،
-و با استفاده از <code>.</code> و اندیس، به مقدار خاصی دسترسی پیدا کنید.
-برخلاف <code>tuple</code>ها، <code>tuple struct</code>ها نیاز دارند که هنگام destructure کردن،
-نام نوع struct را مشخص کنید.
-برای مثال، برای destructure کردن مقادیر موجود در <code>origin</code> به متغیرهای <code>x</code>، <code>y</code> و <code>z</code>،
-باید بنویسیم: <code>let Point(x, y, z) = origin;</code></p>
-<h3 id="ساختارهای-شبیه-به-unit-بدون-هیچ-فیلدی"><a class="header" href="#ساختارهای-شبیه-به-unit-بدون-هیچ-فیلدی">ساختارهای شبیه به Unit بدون هیچ فیلدی</a></h3>
-<p>شما همچنین می‌توانید ساختارهایی تعریف کنید که هیچ فیلدی ندارند! این‌ها به عنوان <em>ساختارهای شبیه Unit</em> شناخته می‌شوند زیرا شبیه به نوع <code>()</code>، نوع Unit، رفتار می‌کنند که در بخش <a href="ch03-02-data-types.html#the-tuple-type">«نوع Tuple»</a><!-- ignore --> مورد اشاره قرار گرفت. ساختارهای شبیه Unit زمانی مفید هستند که نیاز به پیاده‌سازی یک ویژگی بر روی یک نوع داشته باشید اما هیچ داده‌ای برای ذخیره در خود نوع نداشته باشید. ما ویژگی‌ها را در فصل ۱۰ بحث خواهیم کرد. در اینجا مثالی از اعلام و نمونه‌سازی یک ساختار شبیه Unit به نام <code>AlwaysEqual</code> آورده شده است:</p>
+<p>نوع <code>black</code> و <code>origin</code> متفاوت است، چون نمونه‌های دو ساختار
+متمایزند. هر ساختار نوع خودش را دارد، حتی اگر نوع فیلدهایش
+با ساختاری دیگر یکسان باشد. مثلاً تابعی که پارامتر <code>Color</code> می‌گیرد،
+آرگومان <code>Point</code> را نمی‌پذیرد، هرچند هر دو سه مقدار <code>i32</code> دارند.
+مانند چندتایی، می‌توانید نمونهٔ ساختار چندتایی را به اجزایش تجزیه
+کنید یا با نقطه و اندیس به یک فیلد دسترسی پیدا کنید. هنگام تجزیهٔ
+ساختار چندتایی، باید نام نوع ساختار را هم بنویسید. مثلاً برای
+تجزیهٔ <code>origin</code> به متغیرهای <code>x</code>، <code>y</code> و <code>z</code> می‌نویسیم
+<code>let Point(x, y, z) = origin;</code>.</p>
+<p><a id="unit-like-structs-without-any-fields"></a>
+<a id="defining-unit-like-structs"></a></p>
+<h3 id="تعریف-ساختارهای-واحدمانند"><a class="header" href="#تعریف-ساختارهای-واحدمانند">تعریف ساختارهای واحدمانند</a></h3>
+<p>می‌توانید ساختاری بدون فیلد تعریف کنید. به آن <em>ساختار واحدمانند</em>
+(unit-like struct) می‌گوییم، چون مانند نوع واحد <code>()</code> رفتار
+می‌کند که در <a href="ch03-02-data-types.html#the-tuple-type">بخش چندتایی‌ها</a><!-- ignore --> دیدیم.
+وقتی می‌خواهید صفتی را برای یک نوع پیاده‌سازی کنید و داده‌ای برای
+ذخیره در آن ندارید، این ساختار مفید است. در فصل ۱۰ صفت‌ها را
+بررسی می‌کنیم. در نمونهٔ زیر ساختار <code>AlwaysEqual</code> را اعلان می‌کنیم
+و نمونه‌ای از آن می‌سازیم.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">struct AlwaysEqual;
@@ -417,14 +442,31 @@ fn main() {
     let subject = AlwaysEqual;
 }</code></pre></pre>
 </figure>
-<p>برای تعریف <code>AlwaysEqual</code>، از کلمه کلیدی <code>struct</code>، نام دلخواه و سپس یک نقطه ویرگول استفاده می‌کنیم. نیازی به آکولاد یا پرانتز نیست! سپس می‌توانیم یک نمونه از <code>AlwaysEqual</code> را در متغیر <code>subject</code> با استفاده از همان نامی که تعریف کرده‌ایم، بدون هیچ آکولاد یا پرانتزی دریافت کنیم. تصور کنید که در آینده رفتاری را برای این نوع پیاده‌سازی خواهیم کرد که همه نمونه‌های <code>AlwaysEqual</code> همیشه با تمام نمونه‌های دیگر برابر باشند، شاید برای داشتن نتیجه‌ای مشخص برای اهداف آزمایشی. برای پیاده‌سازی آن رفتار نیازی به هیچ داده‌ای نداریم! شما در فصل ۱۰ خواهید دید که چگونه می‌توانید ویژگی‌ها را تعریف و آن‌ها را بر روی هر نوعی، از جمله ساختارهای شبیه به Unit، پیاده‌سازی کنید.</p>
+<p>برای تعریف <code>AlwaysEqual</code>، کلیدواژهٔ <code>struct</code>، نام ساختار و
+نقطه‌ویرگول را می‌نویسیم. آکولاد یا پرانتزی لازم نیست. برای ساخت
+نمونه در <code>subject</code> هم فقط نامی را که تعریف کردیم می‌آوریم.
+فرض کنید بعداً برای این نوع رفتاری تعریف کنیم که هر نمونهٔ
+<code>AlwaysEqual</code> با هر نمونه‌ای از هر نوع دیگر برابر باشد، مثلاً
+برای اینکه در آزمایش نتیجهٔ مشخصی داشته باشیم. برای پیاده‌سازی
+چنین رفتاری به داده‌ای نیاز نداریم. در فصل ۱۰ می‌بینید چگونه
+صفت‌ها را تعریف و برای هر نوعی، از جمله ساختار واحدمانند،
+پیاده‌سازی کنید.</p>
+<p><a id="ownership-of-struct-data"></a></p>
 <section class="note" aria-role="note">
-<h3 id="مالکیت-دادههای-struct"><a class="header" href="#مالکیت-دادههای-struct">مالکیت داده‌های Struct</a></h3>
-<p>در تعریف ساختار <code>User</code> در لیست ۵-۱، ما از نوع مالک <code>String</code> به جای نوع برش رشته <code>&amp;str</code> استفاده کردیم. این یک انتخاب عمدی است زیرا ما می‌خواهیم هر نمونه از این ساختار همه داده‌های خود را مالک باشد و این داده‌ها به مدت زمانی که کل ساختار معتبر است، معتبر باقی بمانند.</p>
-<p>همچنین ممکن است ساختارهایی وجود داشته باشند که به داده‌های متعلق به چیز دیگری ارجاع می‌دهند، اما برای انجام این کار نیاز به استفاده از <em>طول عمر‌ها</em> داریم، یک ویژگی از Rust که ما در فصل ۱۰ مورد بحث قرار خواهیم داد. طول عمرها اطمینان حاصل می‌کنند که داده‌هایی که توسط یک ساختار ارجاع داده شده‌اند تا زمانی که ساختار معتبر است، معتبر باقی می‌مانند. بیایید بگوییم شما سعی دارید یک ارجاع را در یک ساختار ذخیره کنید بدون اینکه طول عمرها را مشخص کنید، مانند مثال زیر؛ این کار نخواهد کرد:</p>
-</section>
+<h3 id="مالکیت-دادههای-ساختار"><a class="header" href="#مالکیت-دادههای-ساختار">مالکیت داده‌های ساختار</a></h3>
+<p>در تعریف <code>User</code> در مثال ۵-۱، به‌جای برش رشته‌ای <code>&amp;str</code> از
+نوع مالک <code>String</code> استفاده کردیم. می‌خواهیم هر نمونه مالک تمام
+داده‌هایش باشد تا این داده‌ها تا زمانی که نمونه معتبر است،
+معتبر بمانند.</p>
+<p>ساختار می‌تواند ارجاع به داده‌ای را هم نگه دارد که مالک دیگری
+دارد. برای این کار به <em>طول عمرها</em> نیاز داریم که در فصل ۱۰
+بررسی می‌کنیم. طول عمرها تضمین می‌کنند دادهٔ مورد اشاره تا
+زمانی که ساختار معتبر است، معتبر بماند. اگر بخواهید مانند
+نمونهٔ زیر در <em>src/main.rs</em> ارجاعی را بدون مشخص کردن طول عمر
+در ساختار بگذارید، کد کامپایل نمی‌شود.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
+<!-- CAN'T EXTRACT SEE https://github.com/rust-lang/mdBook/issues/1127 -->
 <pre><code class="language-rust ignore does_not_compile">struct User {
     active: bool,
     username: &amp;str,
@@ -441,7 +483,7 @@ fn main() {
     };
 }</code></pre>
 </figure>
-<p>کامپایلر شکایت خواهد کرد که به مشخص‌کننده‌های طول عمر نیاز دارد:</p>
+<p>کامپایلر گزارش می‌دهد که باید طول عمرها را مشخص کنیم:</p>
 <pre><code class="language-console">$ cargo run
    Compiling structs v0.1.0 (file:///projects/structs)
 error[E0106]: missing lifetime specifier
@@ -474,7 +516,10 @@ help: consider introducing a named lifetime parameter
 For more information about this error, try `rustc --explain E0106`.
 error: could not compile `structs` (bin "structs") due to 2 previous errors
 </code></pre>
-<p>در فصل ۱۰، ما بحث خواهیم کرد که چگونه این خطاها را برطرف کنید تا بتوانید ارجاع‌ها را در ساختارها ذخیره کنید، اما در حال حاضر، ما این خطاها را با استفاده از انواع مالک مانند <code>String</code> به جای ارجاع‌ها مانند <code>&amp;str</code> برطرف خواهیم کرد.</p>
+<p>در فصل ۱۰ می‌بینیم چگونه این خطاها را رفع کنیم تا بتوانیم ارجاع‌ها
+را در ساختار نگه داریم. فعلاً برای رفع این خطاها از نوع‌های
+مالک مانند <code>String</code> به‌جای ارجاع‌هایی مانند <code>&amp;str</code> استفاده می‌کنیم.</p>
+</section>
 <!-- manual-regeneration
 for the error above
 after running update-rustc.sh:
@@ -511,22 +556,6 @@ add `> ` before every line -->
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -545,7 +574,6 @@ add `> ` before every line -->
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,16 +160,35 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="برنامهنویسی-یک-بازی-حدس-زدن"><a class="header" href="#برنامهنویسی-یک-بازی-حدس-زدن">برنامه‌نویسی یک بازی حدس زدن</a></h1>
-<p>بیایید با کار روی یک پروژه عملی با هم به دنیای Rust وارد شویم! این فصل با نشان دادن نحوه استفاده از مفاهیم رایج Rust در یک برنامه واقعی، شما را با آن‌ها آشنا می‌کند. درباره <code>let</code>، <code>match</code>، متدها، توابع مرتبط (associated functions)، جعبه‌ها (crates)ی خارجی و موارد دیگر خواهید آموخت! در فصل‌های بعدی، این ایده‌ها را به طور مفصل بررسی خواهیم کرد. در این فصل، فقط اصول اولیه را تمرین می‌کنید.</p>
-<p>ما یک مسئله کلاسیک برنامه‌نویسی برای مبتدیان را پیاده‌سازی خواهیم کرد: یک بازی حدس زدن. این بازی به این صورت عمل می‌کند: برنامه یک عدد صحیح تصادفی بین 1 تا 100 تولید می‌کند. سپس از بازیکن می‌خواهد که یک حدس وارد کند. پس از وارد کردن حدس، برنامه مشخص می‌کند که آیا حدس خیلی پایین است یا خیلی بالا. اگر حدس درست باشد، برنامه یک پیام تبریک چاپ می‌کند و از بازی خارج می‌شود.</p>
+                        <h1 id="برنامهنویسی-یک-بازی-حدس-عدد"><a class="header" href="#برنامهنویسی-یک-بازی-حدس-عدد">برنامه‌نویسی یک بازی حدس عدد</a></h1>
+<p>کار با Rust را با یک پروژهٔ عملی آغاز می‌کنیم. در این فصل چند مفهوم
+رایج Rust را در یک برنامهٔ واقعی به کار می‌بریم. با <code>let</code>، <code>match</code>،
+متدها، توابع وابسته (associated functions)، crateهای بیرونی و چند
+مفهوم دیگر آشنا می‌شوید. اینجا اصول اولیه را تمرین می‌کنیم و در
+فصل‌های بعد به‌تفصیل به هر کدام می‌پردازیم.</p>
+<p>می‌خواهیم یکی از تمرین‌های کلاسیک برنامه‌نویسی برای تازه‌کارها را
+پیاده‌سازی کنیم: بازی حدس عدد. برنامه عدد صحیحی از ۱ تا ۱۰۰ به‌تصادف
+انتخاب می‌کند و از بازیکن می‌خواهد حدسش را وارد کند. سپس اعلام می‌کند
+که حدس از عدد مورد نظر کوچک‌تر است یا بزرگ‌تر. اگر بازیکن درست حدس
+بزند، برنامه پیام تبریک چاپ می‌کند و پایان می‌یابد.</p>
 <h2 id="راهاندازی-یک-پروژه-جدید"><a class="header" href="#راهاندازی-یک-پروژه-جدید">راه‌اندازی یک پروژه جدید</a></h2>
-<p>برای راه‌اندازی یک پروژه جدید، به دایرکتوری <em>projects</em> که در فصل 1 ایجاد کردید بروید و یک پروژه جدید با استفاده از Cargo ایجاد کنید، به این صورت:</p>
+<p>به پوشهٔ <em>projects</em> که در فصل ۱ ساختید بروید و با Cargo پروژه‌ای
+تازه بسازید.</p>
 <pre><code class="language-console">$ cargo new guessing_game
 $ cd guessing_game
 </code></pre>
-<p>دستور اول، <code>cargo new</code>، نام پروژه (<code>guessing_game</code>) را به عنوان آرگومان اول می‌گیرد. دستور دوم به دایرکتوری پروژه جدید منتقل می‌شود.</p>
-<p>فایل <em>Cargo.toml</em> تولیدشده را مشاهده کنید:</p>
+<p>دستور نخست، <code>cargo new</code>، نام پروژه (<code>guessing_game</code>) را به‌عنوان
+آرگومان نخست می‌گیرد. دستور دوم پوشهٔ جاری را به پوشهٔ پروژهٔ تازه
+تغییر می‌دهد.</p>
+<p>فایل <em>Cargo.toml</em> را که Cargo ساخته است بررسی کنید.</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial
+rm -rf no-listing-01-cargo-new
+cargo new no-listing-01-cargo-new --name guessing_game
+cd no-listing-01-cargo-new
+cargo run > output.txt 2>&1
+cd ../../..
+-->
 <p><span class="filename">Filename: Cargo.toml</span></p>
 <pre><code class="language-toml">[package]
 name = "guessing_game"
@@ -201,22 +197,28 @@ edition = "2024"
 
 [dependencies]
 </code></pre>
-<p>همان‌طور که در فصل 1 دیدید، <code>cargo new</code> یک برنامه “Hello, world!” برای شما تولید می‌کند. فایل <em>src/main.rs</em> را بررسی کنید:</p>
+<p>همان‌طور که در فصل ۱ دیدید، <code>cargo new</code> برنامهٔ «Hello, world!»
+را برایتان می‌سازد. فایل <em>src/main.rs</em> را باز کنید و به آن نگاه کنید.</p>
 <p><span class="filename">Filename: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     println!("Hello, world!");
 }</code></pre></pre>
-<p>حالا این برنامه “Hello, world!” را کامپایل کرده و در همان مرحله با استفاده از دستور <code>cargo run</code> اجرا کنید:</p>
+<p>حالا با <code>cargo run</code> برنامهٔ «Hello, world!» را در یک مرحله کامپایل
+و اجرا کنید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
      Running `target/debug/guessing_game`
 Hello, world!
 </code></pre>
-<p>دستور <code>run</code> زمانی که نیاز دارید به سرعت روی یک پروژه تکرار کنید مفید است، همان‌طور که در این بازی انجام خواهیم داد، و به سرعت هر مرحله را قبل از ادامه به مرحله بعدی آزمایش می‌کنیم.</p>
-<p>فایل <em>src/main.rs</em> را دوباره باز کنید. شما تمام کد را در این فایل خواهید نوشت.</p>
+<p>دستور <code>run</code> وقتی مفید است که بخواهید پروژه را در چند نوبت پیاپی
+تغییر دهید. در این بازی نیز هر تغییر را سریع می‌آزماییم و سپس به
+سراغ تغییر بعدی می‌رویم.</p>
+<p>فایل <em>src/main.rs</em> را دوباره باز کنید. همهٔ کد را در همین فایل می‌نویسیم.</p>
 <h2 id="پردازش-یک-حدس"><a class="header" href="#پردازش-یک-حدس">پردازش یک حدس</a></h2>
-<p>اولین بخش از برنامه بازی حدس زدن از کاربر درخواست ورودی می‌کند، آن ورودی را پردازش می‌کند و بررسی می‌کند که ورودی در قالب مورد انتظار باشد. برای شروع، به بازیکن اجازه می‌دهیم یک حدس وارد کند. کد موجود در لیستینگ 2-1 را در فایل <em>src/main.rs</em> وارد کنید.</p>
+<p>بخش نخست برنامه از کاربر ورودی می‌گیرد، آن را پردازش می‌کند و
+می‌سنجد که آیا قالب مورد انتظار را دارد. ابتدا به بازیکن امکان
+می‌دهیم حدسی وارد کند. کد مثال ۲-۱ را در <em>src/main.rs</em> بنویسید.</p>
 <figure class="listing" id="listing-2-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use std::io;
@@ -234,9 +236,12 @@ fn main() {
 
     println!("You guessed: {guess}");
 }</code></pre>
-<figcaption><a href="#listing-2-1">Listing 2-1</a>: کدی که یک حدس از کاربر دریافت کرده و آن را چاپ می‌کند</figcaption>
+<figcaption><a href="#listing-2-1">Listing 2-1</a>: دریافت حدس بازیکن و چاپ آن</figcaption>
 </figure>
-<p>این کد اطلاعات زیادی دارد، پس بیایید خط به خط آن را بررسی کنیم. برای گرفتن ورودی کاربر و سپس چاپ نتیجه به‌عنوان خروجی، نیاز داریم که کتابخانه ورودی/خروجی <code>io</code> را به دامنه بیاوریم. کتابخانه <code>io</code> از کتابخانه استاندارد که با نام <code>std</code> شناخته می‌شود، می‌آید:</p>
+<p>این کد نکته‌های زیادی دارد، پس آن را خط‌به‌خط بررسی می‌کنیم. برای
+دریافت ورودی کاربر و چاپ نتیجه، کتابخانهٔ ورودی و خروجی <code>io</code> را
+به دامنه می‌آوریم. <code>io</code> بخشی از کتابخانهٔ استاندارد Rust به نام
+<code>std</code> است.</p>
 <pre><code class="language-rust ignore">use std::io;
 <span class="boring">
 </span><span class="boring">fn main() {
@@ -252,9 +257,13 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>به‌طور پیش‌فرض، Rust مجموعه‌ای از آیتم‌ها را که در کتابخانه استاندارد تعریف شده‌اند به دامنه هر برنامه وارد می‌کند. این مجموعه <em>prelude</em> نامیده می‌شود و می‌توانید همه چیز در آن را <a href="https://doc.rust-lang.org/std/prelude/index.html">در مستندات کتابخانه استاندارد</a> ببینید.</p>
-<p>اگر نوعی که می‌خواهید استفاده کنید در prelude نباشد، باید آن نوع را به‌طور صریح با یک دستور <code>use</code> به دامنه بیاورید. استفاده از کتابخانه <code>std::io</code> به شما ویژگی‌های مفیدی مانند امکان پذیرش ورودی کاربر می‌دهد.</p>
-<p>همان‌طور که در فصل 1 دیدید، تابع <code>main</code> نقطه ورود به برنامه است:</p>
+<p>Rust به‌طور پیش‌فرض مجموعه‌ای از اجزای کتابخانهٔ استاندارد را به
+دامنهٔ هر برنامه می‌آورد. به این مجموعه <em>prelude</em> می‌گویند. فهرست
+کامل اجزای آن در <a href="https://doc.rust-lang.org/std/prelude/index.html">مستندات کتابخانهٔ استاندارد</a> آمده است.</p>
+<p>اگر نوع مورد نظرتان در prelude نباشد، باید با دستور <code>use</code> آن
+را به‌صراحت به دامنه بیاورید. <code>std::io</code> امکانات مفیدی از جمله
+دریافت ورودی کاربر را فراهم می‌کند.</p>
+<p>همان‌طور که در فصل ۱ دیدید، تابع <code>main</code> نقطهٔ ورود به برنامه است.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span>fn main() {
@@ -270,8 +279,11 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>نحو <code>fn</code> یک تابع جدید را اعلام می‌کند؛ پرانتزها <code>()</code> نشان می‌دهند که هیچ پارامتری وجود ندارد و کروشه باز <code>{</code> بدنه تابع را شروع می‌کند.</p>
-<p>همچنین در فصل 1 آموختید که <code>println!</code> یک ماکرو است که یک رشته را به صفحه چاپ می‌کند:</p>
+<p>کلیدواژهٔ <code>fn</code> تابع تازه‌ای را اعلان می‌کند. پرانتزهای خالی (<code>()</code>)
+نشان می‌دهند که تابع پارامتری ندارد و آکولاد باز (<code>{</code>) آغاز
+بدنهٔ تابع را مشخص می‌کند.</p>
+<p>در فصل ۱ همچنین دیدید که <code>println!</code> ماکرویی است که یک رشته را
+روی صفحه چاپ می‌کند.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -287,9 +299,11 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>این کد یک پیغام اعلام می‌کند که بازی چیست و از کاربر درخواست ورودی می‌کند.</p>
-<h3 id="ذخیره-مقادیر-با-متغیرها"><a class="header" href="#ذخیره-مقادیر-با-متغیرها">ذخیره مقادیر با متغیرها</a></h3>
-<p>سپس، یک <em>متغیر</em> ایجاد می‌کنیم تا ورودی کاربر را ذخیره کند، مانند این:</p>
+<p>این کد بازی را معرفی می‌کند و از کاربر می‌خواهد حدسش را وارد کند.</p>
+<p><a id="ذخیره-مقادیر-با-متغیرها"></a>
+<a id="storing-values-with-variables"></a></p>
+<h3 id="ذخیرهٔ-مقادیر-در-متغیرها"><a class="header" href="#ذخیرهٔ-مقادیر-در-متغیرها">ذخیرهٔ مقادیر در متغیرها</a></h3>
+<p>سپس برای ذخیرهٔ ورودی کاربر یک <em>متغیر</em> می‌سازیم.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -305,19 +319,41 @@ fn main() {
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>حالا برنامه جالب‌تر می‌شود! در این خط کوچک چیزهای زیادی در حال اتفاق است. ما از دستور <code>let</code> برای ایجاد متغیر استفاده می‌کنیم. در اینجا یک مثال دیگر آورده شده است:</p>
+<p>در این خط کوتاه چند کار انجام می‌شود. برای ساخت متغیر از دستور
+<code>let</code> استفاده می‌کنیم. نمونهٔ دیگری را ببینید.</p>
 <pre><code class="language-rust ignore">let apples = 5;</code></pre>
-<p>این خط یک متغیر جدید به نام <code>apples</code> ایجاد می‌کند و آن را به مقدار 5 متصل می‌کند. در Rust، متغیرها به‌طور پیش‌فرض غیرقابل‌تغییر هستند، به این معنا که پس از اختصاص مقدار به متغیر، مقدار تغییر نخواهد کرد. این مفهوم را به‌طور مفصل در بخش <a href="ch03-01-variables-and-mutability.html#variables-and-mutability">“متغیرها و تغییرپذیری”</a><!-- ignore --> در فصل 3 بررسی خواهیم کرد. برای متغیری که تغییرپذیر باشد، <code>mut</code> را قبل از نام متغیر اضافه می‌کنیم:</p>
+<p>این خط متغیر تازه‌ای به نام <code>apples</code> می‌سازد و مقدار <code>5</code> را
+به آن پیوند می‌دهد. متغیرها در Rust به‌طور پیش‌فرض تغییرناپذیرند.
+یعنی پس از مقداردهی، مقدار متغیر تغییر نمی‌کند. در بخش
+<a href="ch03-01-variables-and-mutability.html#variables-and-mutability">«متغیرها و تغییرپذیری»</a><!-- ignore -->
+در فصل ۳ به‌تفصیل به این موضوع می‌پردازیم. برای تغییرپذیر کردن
+متغیر، <code>mut</code> را پیش از نام آن می‌آوریم.</p>
 <pre><code class="language-rust ignore">let apples = 5; // immutable
 let mut bananas = 5; // mutable</code></pre>
 <blockquote>
-<p>نکته: نحو <code>//</code> یک نظر (comment) را آغاز می‌کند که تا انتهای خط ادامه دارد. Rust همه چیز در نظرات را نادیده می‌گیرد. نظرات را در <a href="ch03-04-comments.html">فصل 3</a><!-- ignore --> با جزئیات بیشتری بررسی خواهیم کرد.</p>
+<p>نکته: نشانهٔ <code>//</code> یک توضیح (comment) را آغاز می‌کند که تا انتهای
+خط ادامه دارد. Rust محتوای توضیح‌ها را نادیده می‌گیرد. در
+<a href="ch03-04-comments.html">فصل ۳</a><!-- ignore --> بیشتر دربارهٔ آن‌ها صحبت می‌کنیم.</p>
 </blockquote>
-<p>بازگشت به برنامه بازی حدس زدن: اکنون می‌دانید که <code>let mut guess</code> یک متغیر تغییرپذیر به نام <code>guess</code> معرفی می‌کند. علامت مساوی (<code>=</code>) به Rust می‌گوید که می‌خواهیم چیزی را به این متغیر متصل کنیم. در سمت راست علامت مساوی، مقداری قرار دارد که <code>guess</code> به آن متصل می‌شود، که نتیجه فراخوانی <code>String::new</code> است، یک تابع که یک نمونه جدید از نوع <code>String</code> بازمی‌گرداند. <a href="https://doc.rust-lang.org/std/string/struct.String.html"><code>String</code></a><!-- ignore --> یک نوع رشته‌ای ارائه‌شده توسط کتابخانه استاندارد است که بخشی از متن قابل رشد و با رمزگذاری UTF-8 است.</p>
-<p>نحو <code>::</code> در خط <code>::new</code> نشان می‌دهد که <code>new</code> یک تابع مرتبط با نوع <code>String</code> است. یک <em>تابع مرتبط</em> تابعی است که روی یک نوع پیاده‌سازی شده است، در اینجا <code>String</code>. این تابع <code>new</code> یک رشته جدید و خالی ایجاد می‌کند. شما در بسیاری از انواع یک تابع <code>new</code> پیدا خواهید کرد، زیرا این نام معمولاً برای تابعی که یک مقدار جدید از یک نوع خاص ایجاد می‌کند استفاده می‌شود.</p>
-<p>در مجموع، خط <code>let mut guess = String::new();</code> یک متغیر تغییرپذیر ایجاد کرده است که در حال حاضر به یک نمونه جدید و خالی از <code>String</code> متصل شده است. خوب!</p>
+<p>به بازی حدس عدد برگردیم. حالا می‌دانید که <code>let mut guess</code> متغیری
+تغییرپذیر به نام <code>guess</code> تعریف می‌کند. علامت مساوی (<code>=</code>) به Rust
+می‌گوید که همین‌جا می‌خواهیم مقداری را به این متغیر پیوند دهیم. سمت
+راست علامت مساوی، مقدار متغیر <code>guess</code> قرار دارد که حاصل فراخوانی
+تابع <code>String::new</code> است. این تابع نمونهٔ تازه‌ای از نوع <code>String</code>
+برمی‌گرداند. نوع رشته‌ای <a href="https://doc.rust-lang.org/std/string/struct.String.html"><code>String</code></a><!-- ignore --> در کتابخانهٔ
+استاندارد تعریف شده و متنی با کدگذاری UTF-8 را نگه می‌دارد که
+می‌تواند بزرگ‌تر شود.</p>
+<p>نشانهٔ <code>::</code> در <code>String::new</code> نشان می‌دهد که <code>new</code> یکی از
+توابع وابستهٔ نوع <code>String</code> است. <em>تابع وابسته</em> تابعی است که برای
+یک نوع پیاده‌سازی می‌شود، در اینجا نوع <code>String</code>. تابع <code>new</code> رشته‌ای
+تازه و خالی می‌سازد. در بسیاری از نوع‌ها تابعی به نام <code>new</code> می‌بینید،
+چون این نام برای تابعی که مقداری تازه می‌سازد رایج است.</p>
+<p>در مجموع، خط <code>let mut guess = String::new();</code> متغیری تغییرپذیر
+ساخته است که فعلاً به نمونه‌ای تازه و خالی از نوع <code>String</code> پیوند دارد.</p>
 <h3 id="دریافت-ورودی-کاربر"><a class="header" href="#دریافت-ورودی-کاربر">دریافت ورودی کاربر</a></h3>
-<p>به یاد آورید که با <code>use std::io;</code> در اولین خط برنامه، قابلیت ورودی/خروجی را از کتابخانه استاندارد اضافه کردیم. اکنون تابع <code>stdin</code> را از ماژول <code>io</code> فراخوانی می‌کنیم که به ما امکان مدیریت ورودی کاربر را می‌دهد:</p>
+<p>در خط نخست برنامه با <code>use std::io;</code> امکانات ورودی و خروجی را از
+کتابخانهٔ استاندارد به دامنه آوردیم. حالا تابع <code>stdin</code> را از ماژول
+<code>io</code> فرا می‌خوانیم تا بتوانیم ورودی کاربر را دریافت کنیم.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -333,17 +369,31 @@ let mut bananas = 5; // mutable</code></pre>
 </span><span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>اگر ماژول <code>io</code> را با دستور <code>use std::io;</code>
-در ابتدای برنامه وارد نکرده بودیم، همچنان
-می‌توانستیم از این تابع استفاده کنیم، به این شکل
-که آن را به‌صورت <code>std::io::stdin</code> فراخوانی کنیم.
-تابع <code>stdin</code> نمونه‌ای از <a href="https://doc.rust-lang.org/std/io/struct.Stdin.html"><code>std::io::Stdin</code></a>
-بازمی‌گرداند، که نوعی است برای نمایش یک
-دسته (handle) به ورودی استاندارد ترمینال شما.</p>
-<p>در خط بعدی، متد <code>.read_line(&amp;mut guess)</code> را روی handle ورودی استاندارد فراخوانی می‌کنیم تا ورودی کاربر را دریافت کنیم. همچنین <code>&amp;mut guess</code> را به‌عنوان آرگومان به <code>read_line</code> ارسال می‌کنیم تا به آن بگوییم ورودی کاربر را در چه رشته‌ای ذخیره کند. وظیفه کامل <code>read_line</code> این است که هر چیزی را که کاربر در ورودی استاندارد تایپ می‌کند به رشته‌ای اضافه کند (بدون بازنویسی محتوای آن)، بنابراین این رشته را به‌عنوان آرگومان ارسال می‌کنیم. آرگومان رشته باید تغییرپذیر باشد تا متد بتواند محتوای رشته را تغییر دهد.</p>
-<p>علامت <code>&amp;</code> نشان می‌دهد که این آرگومان یک <em>ارجاع</em> است، که به شما راهی می‌دهد تا به چندین بخش از کد اجازه دهید به یک قطعه داده دسترسی داشته باشند بدون اینکه نیاز به کپی کردن آن داده در حافظه چندین بار داشته باشید. ارجاعات یک ویژگی پیچیده هستند و یکی از مزایای اصلی Rust این است که استفاده از ارجاعات ایمن و آسان است. نیازی نیست جزئیات زیادی درباره آن بدانید تا این برنامه را کامل کنید. فعلاً، تنها چیزی که باید بدانید این است که، مانند متغیرها، ارجاعات به‌طور پیش‌فرض غیرقابل تغییر هستند. بنابراین، باید <code>&amp;mut guess</code> بنویسید به‌جای <code>&amp;guess</code> تا آن را تغییرپذیر کنید. (فصل 4 ارجاعات را به‌طور کامل توضیح خواهد داد.)</p>
+<p>اگر ماژول <code>io</code> را در آغاز برنامه با <code>use std::io;</code> وارد نکرده بودیم،
+باز هم می‌توانستیم تابع را با مسیر کامل <code>std::io::stdin</code> فرا بخوانیم.
+تابع <code>stdin</code> نمونه‌ای از نوع <a href="https://doc.rust-lang.org/std/io/struct.Stdin.html"><code>std::io::Stdin</code></a><!-- ignore -->
+برمی‌گرداند. این نوع دستگیره‌ای (handle) برای دسترسی به ورودی استاندارد
+ترمینال است.</p>
+<p>سپس با <code>.read_line(&amp;mut guess)</code> متد <a href="https://doc.rust-lang.org/std/io/struct.Stdin.html#method.read_line"><code>read_line</code></a><!-- ignore -->
+را روی دستگیرهٔ ورودی استاندارد فرا می‌خوانیم تا ورودی کاربر را بگیریم.
+آرگومان <code>&amp;mut guess</code> مشخص می‌کند که متد ورودی را در کدام رشته ذخیره کند.
+<code>read_line</code> آنچه کاربر در ورودی استاندارد تایپ می‌کند به انتهای رشته
+می‌افزاید و محتوای قبلی را حفظ می‌کند. برای همین، رشته را به‌عنوان
+آرگومان می‌دهیم و اجازه می‌دهیم متد محتوای آن را تغییر دهد.</p>
+<p>علامت <code>&amp;</code> نشان می‌دهد که آرگومان یک <em>ارجاع</em> (reference) است. با
+ارجاع می‌توان از بخش‌های مختلف کد به یک داده دسترسی داشت، بدون
+اینکه چند نسخه از داده در حافظه ایجاد کنیم. ارجاع‌ها جزئیات زیادی
+دارند و ایمنی و سهولت استفاده از آن‌ها از مزایای مهم Rust است.
+برای تکمیل این برنامه به همهٔ آن جزئیات نیاز ندارید. فعلاً کافی
+است بدانید که ارجاع‌ها، مانند متغیرها، به‌طور پیش‌فرض تغییرناپذیرند.
+برای ساخت ارجاع تغییرپذیر، به‌جای <code>&amp;guess</code> می‌نویسیم <code>&amp;mut guess</code>.
+در فصل ۴ ارجاع‌ها را دقیق‌تر بررسی می‌کنیم.</p>
+<p><a id="handling-potential-failure-with-the-result-type"></a>
+<a id="handling-potential-failure-with-result"></a></p>
 <h3 id="مدیریت-خطای-احتمالی-با-result"><a class="header" href="#مدیریت-خطای-احتمالی-با-result">مدیریت خطای احتمالی با <code>Result</code></a></h3>
-<p>ما همچنان روی همین خط کد کار می‌کنیم. اکنون در حال بحث درباره خط سوم هستیم، اما توجه داشته باشید که این هنوز بخشی از یک خط منطقی از کد است. قسمت بعدی این متد است:</p>
+<p>هنوز همان دستور را بررسی می‌کنیم. به سومین خط متن رسیده‌ایم، اما
+این خط از نظر منطقی بخشی از همان دستور است. بخش بعدی فراخوانی
+این متد است.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -359,14 +409,34 @@ let mut bananas = 5; // mutable</code></pre>
 <span class="boring">
 </span><span class="boring">    println!("You guessed: {guess}");
 </span><span class="boring">}</span></code></pre>
-<p>ما می‌توانستیم این کد را به این صورت بنویسیم:</p>
+<p>می‌توانستیم همهٔ این کد را در یک خط بنویسیم.</p>
 <pre><code class="language-rust ignore">io::stdin().read_line(&amp;mut guess).expect("Failed to read line");</code></pre>
-<p>با این حال، یک خط طولانی خواندن آن را دشوار می‌کند، بنابراین بهتر است آن را تقسیم کنیم. اغلب توصیه می‌شود یک خط جدید و فضای سفید معرفی کنید تا خطوط طولانی را هنگام فراخوانی متدی با نحو <code>.method_name()</code> تقسیم کنید. حالا بیایید ببینیم این خط چه می‌کند.</p>
-<p>همان‌طور که قبلاً ذکر شد، <code>read_line</code> هر چیزی که کاربر وارد می‌کند را در رشته‌ای که به آن ارسال می‌کنیم قرار می‌دهد، اما همچنین یک مقدار <code>Result</code> بازمی‌گرداند. <a href="https://doc.rust-lang.org/std/result/enum.Result.html"><code>Result</code></a><!-- ignore --> یک <a href="ch06-00-enums.html"><em>enumeration</em></a><!-- ignore --> است که اغلب به عنوان <em>enum</em> نامیده می‌شود و نوعی است که می‌تواند در یکی از چندین حالت ممکن باشد. ما هر حالت ممکن را یک <em>متغیر</em> (variant) می‌نامیم.</p>
-<p><a href="ch06-00-enums.html">فصل 6</a><!-- ignore --> به جزئیات بیشتری در مورد enumها خواهد پرداخت. هدف از انواع <code>Result</code> رمزگذاری اطلاعات مدیریت خطا است.</p>
-<p>متغیرهای <code>Result</code> شامل <code>Ok</code> و <code>Err</code> هستند. متغیر <code>Ok</code> نشان می‌دهد که عملیات موفقیت‌آمیز بوده و مقداری که با موفقیت تولید شده است را در خود دارد. متغیر <code>Err</code> به معنای این است که عملیات شکست خورده و اطلاعاتی درباره چگونگی یا دلیل شکست عملیات در خود دارد.</p>
-<p>مقادیر نوع <code>Result</code>، مانند مقادیر هر نوع دیگری، متدهایی تعریف‌شده بر روی خود دارند. یک نمونه از <code>Result</code> یک <a href="https://doc.rust-lang.org/std/result/enum.Result.html#method.expect">متد <code>expect</code></a><!-- ignore --> دارد که می‌توانید آن را فراخوانی کنید. اگر این نمونه از <code>Result</code> یک مقدار <code>Err</code> باشد، <code>expect</code> باعث می‌شود برنامه متوقف شده و پیغام خطایی که به‌عنوان آرگومان به <code>expect</code> پاس داده‌اید را نمایش دهد. اگر متد <code>read_line</code> یک <code>Err</code> بازگرداند، احتمالاً به دلیل خطایی از سیستم‌عامل زیربنایی است. اگر این نمونه از <code>Result</code> یک مقدار <code>Ok</code> باشد، <code>expect</code> مقدار بازگشتی که <code>Ok</code> در خود دارد را می‌گیرد و فقط آن مقدار را بازمی‌گرداند تا بتوانید از آن استفاده کنید. در این مورد، آن مقدار تعداد بایت‌های ورودی کاربر است.</p>
-<p>اگر <code>expect</code> را فراخوانی نکنید، برنامه کامپایل می‌شود، اما هشداری دریافت خواهید کرد:</p>
+<p>خواندن چنین خط بلندی دشوار است، پس بهتر است آن را بشکنیم.
+در زنجیرهٔ فراخوانی متدها با نحو <code>.method_name()</code>، رفتن به خط بعد
+و افزودن فاصله برای تورفتگی معمولاً خواندن کد را آسان‌تر می‌کند.
+حالا ببینیم متد چه کاری انجام می‌دهد.</p>
+<p>دیدیم که <code>read_line</code> ورودی کاربر را به رشته‌ای که به آن داده‌ایم
+اضافه می‌کند. این متد یک مقدار از نوع <a href="https://doc.rust-lang.org/std/result/enum.Result.html"><code>Result</code></a><!-- ignore -->
+هم برمی‌گرداند. <code>Result</code> یک <a href="ch06-00-enums.html">نوع شمارشی</a><!-- ignore --> (enum)
+است. مقدار هر نوع شمارشی می‌تواند یکی از چند حالت ممکن باشد. به
+هر حالت یک <em>گونه</em> (variant) می‌گوییم.</p>
+<p>در <a href="ch06-00-enums.html">فصل ۶</a><!-- ignore --> نوع‌های شمارشی را دقیق‌تر بررسی
+می‌کنیم. نوع‌هایی مانند <code>Result</code> اطلاعات لازم برای مدیریت خطا را
+در خود نگه می‌دارند.</p>
+<p>دو گونهٔ <code>Result</code> عبارت‌اند از <code>Ok</code> و <code>Err</code>. گونهٔ <code>Ok</code> نشان
+می‌دهد عملیات موفق بوده و مقدار حاصل را در خود دارد. گونهٔ <code>Err</code>
+نشان می‌دهد عملیات شکست خورده و اطلاعاتی دربارهٔ چگونگی یا علت
+خطا در خود دارد.</p>
+<p>برای نوع <code>Result</code> هم مانند هر نوع دیگری می‌توان متد تعریف کرد.
+روی یک مقدار <code>Result</code> می‌توانید متد <a href="https://doc.rust-lang.org/std/result/enum.Result.html#method.expect"><code>expect</code></a><!-- ignore -->
+را فرا بخوانید. اگر مقدار <code>Err</code> باشد، <code>expect</code> اجرای برنامه را
+متوقف می‌کند و پیامی را که به‌عنوان آرگومان داده‌اید نمایش می‌دهد.
+اگر <code>read_line</code> مقدار <code>Err</code> برگرداند، به‌احتمال زیاد خطا از
+سیستم‌عامل آمده است. اگر مقدار <code>Ok</code> باشد، <code>expect</code> مقدار درون
+آن را بیرون می‌آورد و همان را برمی‌گرداند تا بتوانید از آن استفاده
+کنید. در این مثال، آن مقدار تعداد بایت‌های ورودی کاربر است.</p>
+<p>اگر <code>expect</code> را فرا نخوانید، برنامه کامپایل می‌شود، اما این هشدار
+را می‌بینید.</p>
 <pre><code class="language-console">$ cargo build
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
 warning: unused `Result` that must be used
@@ -376,7 +446,7 @@ warning: unused `Result` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: this `Result` may be an `Err` variant, which should be handled
-   = note: `#[warn(unused_must_use)]` on by default
+   = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
 help: use `let _ = ...` to ignore the resulting value
    |
 10 |     let _ = io::stdin().read_line(&amp;mut guess);
@@ -385,10 +455,14 @@ help: use `let _ = ...` to ignore the resulting value
 warning: `guessing_game` (bin "guessing_game") generated 1 warning
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
 </code></pre>
-<p>Rust هشدار می‌دهد که از مقدار <code>Result</code> بازگشتی از <code>read_line</code> استفاده نکرده‌اید، که نشان می‌دهد برنامه یک خطای ممکن را مدیریت نکرده است.</p>
-<p>روش درست برای جلوگیری از هشدار این است که واقعاً کد مدیریت خطا بنویسید، اما در مورد ما فقط می‌خواهیم وقتی مشکلی پیش آمد این برنامه متوقف شود، بنابراین می‌توانیم از <code>expect</code> استفاده کنیم. درباره بازیابی از خطاها در <a href="ch09-02-recoverable-errors-with-result.html">فصل 9</a><!-- ignore --> خواهید آموخت.</p>
+<p>Rust هشدار می‌دهد که از مقدار <code>Result</code> بازگشتی <code>read_line</code>
+استفاده نکرده‌اید. یعنی برنامه خطای احتمالی را مدیریت نکرده است.</p>
+<p>راه درست برطرف کردن هشدار، نوشتن کد مدیریت خطاست. در این مثال
+می‌خواهیم برنامه در صورت بروز مشکل متوقف شود، پس می‌توانیم از
+<code>expect</code> استفاده کنیم. در <a href="ch09-02-recoverable-errors-with-result.html">فصل ۹</a><!-- ignore --> با
+بازیابی از خطا آشنا می‌شوید.</p>
 <h3 id="چاپ-مقادیر-با-جاینگهدارهای-println"><a class="header" href="#چاپ-مقادیر-با-جاینگهدارهای-println">چاپ مقادیر با جای‌نگهدارهای <code>println!</code></a></h3>
-<p>علاوه بر کروشه بسته، فقط یک خط دیگر برای بحث در کدی که تاکنون نوشته‌ایم باقی مانده است:</p>
+<p>گذشته از آکولاد بسته، تنها یک خط دیگر از کد مانده است.</p>
 <pre><code class="language-rust ignore"><span class="boring">use std::io;
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -404,7 +478,14 @@ warning: `guessing_game` (bin "guessing_game") generated 1 warning
 </span><span class="boring">
 </span>    println!("You guessed: {guess}");
 <span class="boring">}</span></code></pre>
-<p>این خط رشته‌ای را که اکنون ورودی کاربر را در خود دارد چاپ می‌کند. مجموعه <code>{}</code> از کروشه‌های باز و بسته یک جای‌نگهدار است: به <code>{}</code> به‌عنوان پنجه‌های کوچک خرچنگی فکر کنید که یک مقدار را در جای خود نگه می‌دارند. هنگام چاپ مقدار یک متغیر، نام متغیر می‌تواند داخل کروشه‌ها قرار گیرد. هنگام چاپ نتیجه ارزیابی یک عبارت، کروشه‌های باز و بسته خالی را در رشته فرمت قرار دهید، سپس رشته فرمت را با لیستی از عبارات جداشده با کاما دنبال کنید تا در هر جای‌نگهدار خالی به همان ترتیب چاپ شوند. چاپ یک متغیر و نتیجه یک عبارت در یک فراخوانی <code>println!</code> به این صورت خواهد بود:</p>
+<p>این خط رشتهٔ حاوی ورودی کاربر را چاپ می‌کند. جفت آکولاد <code>{}</code>
+یک جای‌نگهدار است. آن را مانند چنگال کوچک خرچنگی تصور کنید که
+مقداری را سر جایش نگه می‌دارد. برای چاپ مقدار متغیر، می‌توانید نام
+آن را درون آکولادها بگذارید. برای چاپ نتیجهٔ ارزیابی یک عبارت،
+آکولادهای خالی را در رشتهٔ قالب قرار دهید. پس از رشتهٔ قالب،
+عبارت‌ها را به‌ترتیب بنویسید و با ویرگول از هم جدا کنید. مقدار هر
+عبارت در جای‌نگهدار خالی متناظر چاپ می‌شود. برای چاپ مقدار یک
+متغیر و نتیجهٔ یک عبارت در یک فراخوانی <code>println!</code>، چنین می‌نویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let x = 5;
@@ -414,7 +495,13 @@ println!("x = {x} and y + 2 = {}", y + 2);
 <span class="boring">}</span></code></pre></pre>
 <p>این کد <code>x = 5 and y + 2 = 12</code> را چاپ می‌کند.</p>
 <h3 id="آزمایش-بخش-اول"><a class="header" href="#آزمایش-بخش-اول">آزمایش بخش اول</a></h3>
-<p>بیایید بخش اول بازی حدس زدن را آزمایش کنیم. با استفاده از دستور <code>cargo run</code> آن را اجرا کنید:</p>
+<p>برای آزمایش بخش نخست بازی حدس عدد، برنامه را با <code>cargo run</code>
+اجرا کنید.</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-01/
+cargo clean
+cargo run
+input 6 -->
 <pre><code class="language-console">$ cargo run
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.44s
@@ -424,19 +511,29 @@ Please input your guess.
 6
 You guessed: 6
 </code></pre>
-<p>در این مرحله، بخش اول بازی تمام شده است: ما ورودی را از صفحه‌کلید می‌گیریم و سپس آن را چاپ می‌کنیم.</p>
-<h2 id="تولید-یک-عدد-مخفی"><a class="header" href="#تولید-یک-عدد-مخفی">تولید یک عدد مخفی</a></h2>
-<p>در مرحله بعد، باید یک عدد مخفی تولید کنیم که کاربر سعی خواهد کرد آن را حدس بزند. عدد مخفی باید هر بار متفاوت باشد تا بازی بارها قابل بازی و لذت‌بخش باشد. از یک عدد تصادفی بین 1 تا 100 استفاده می‌کنیم تا بازی خیلی سخت نباشد. Rust هنوز قابلیت تولید اعداد تصادفی را در کتابخانه استاندارد خود ندارد. با این حال، تیم Rust یک <a href="https://crates.io/crates/rand">crate <code>rand</code></a> با این قابلیت ارائه می‌دهد.</p>
-<h3 id="استفاده-از-یک-crate-برای-دسترسی-به-قابلیتهای-بیشتر"><a class="header" href="#استفاده-از-یک-crate-برای-دسترسی-به-قابلیتهای-بیشتر">استفاده از یک crate برای دسترسی به قابلیت‌های بیشتر</a></h3>
-<p>به یاد داشته باشید که یک crate مجموعه‌ای از فایل‌های کد منبع Rust است. پروژه‌ای که ما در حال ساخت آن هستیم یک <em>crate دودویی</em> است که یک فایل اجرایی است. crate <code>rand</code> یک <em>crate کتابخانه‌ای</em> است که حاوی کدی است که قرار است در برنامه‌های دیگر استفاده شود و به تنهایی قابل اجرا نیست.</p>
-<p>هماهنگی Cargo با جعبه‌ها (crates)ی خارجی یکی از نقاط قوت آن است. قبل از اینکه بتوانیم کدی بنویسیم که از <code>rand</code> استفاده کند، باید فایل <em>Cargo.toml</em> را تغییر دهیم تا crate <code>rand</code> را به عنوان وابستگی اضافه کنیم. اکنون آن فایل را باز کنید و خط زیر را به انتهای آن، زیر بخش <code>[dependencies]</code> که Cargo برای شما ایجاد کرده است، اضافه کنید. مطمئن شوید که <code>rand</code> را دقیقاً همان‌طور که در اینجا آمده است با این شماره نسخه مشخص کنید، وگرنه مثال‌های کد در این آموزش ممکن است کار نکنند:</p>
+<p>بخش نخست بازی آماده است. برنامه ورودی را از صفحه‌کلید می‌گیرد و
+آن را چاپ می‌کند.</p>
+<p><a id="تولید-یک-عدد-مخفی"></a></p>
+<h2 id="تولید-عدد-پنهان"><a class="header" href="#تولید-عدد-پنهان">تولید عدد پنهان</a></h2>
+<p>حالا باید عددی پنهان بسازیم تا کاربر آن را حدس بزند. برای اینکه بازی در هر نوبت جذاب بماند، عدد باید هر بار متفاوت باشد. عددی تصادفی از ۱ تا ۱۰۰ انتخاب می‌کنیم تا بازی بیش از حد دشوار نشود. کتابخانهٔ استاندارد Rust هنوز امکانات تولید اعداد تصادفی ندارد، اما تیم Rust این امکانات را در <a href="https://crates.io/crates/rand">crate به نام <code>rand</code></a> فراهم کرده است.</p>
+<p><a id="using-a-crate-to-get-more-functionality"></a></p>
+<h3 id="افزودن-قابلیت-با-یک-crate"><a class="header" href="#افزودن-قابلیت-با-یک-crate">افزودن قابلیت با یک crate</a></h3>
+<p>هر crate مجموعه‌ای از فایل‌های منبع Rust است. پروژه‌ای که می‌سازیم یک <em>crate دودویی</em> است که می‌توان آن را اجرا کرد. در مقابل، <code>rand</code> یک <em>crate کتابخانه‌ای</em> است. کد آن برای استفاده در برنامه‌های دیگر نوشته شده و به‌تنهایی اجرا نمی‌شود.</p>
+<p>مدیریت crateهای بیرونی از نقاط قوت Cargo است. پیش از نوشتن کدی که از <code>rand</code> استفاده کند، باید آن را در فایل <em>Cargo.toml</em> به‌عنوان وابستگی ثبت کنیم. فایل را باز کنید و خط زیر را در انتهای آن، زیر عنوان <code>[dependencies]</code> که Cargo ساخته است، اضافه کنید. نسخهٔ <code>rand</code> را همان‌طور که اینجا آمده بنویسید. در غیر این صورت، ممکن است مثال‌های این فصل کار نکنند.</p>
+<!-- When updating the version of `rand` used, also update the version of
+`rand` used in these files so they all match:
+
+* ch01-01-installation.md
+* ch07-04-bringing-paths-into-scope-with-the-use-keyword.md
+* ch14-03-cargo-workspaces.md
+-->
 <p><span class="filename">Filename: Cargo.toml</span></p>
 <pre><code class="language-toml">[dependencies]
-rand = "0.8.5"
+rand = "0.10.1"
 </code></pre>
-<p>در فایل <em>Cargo.toml</em>، هر چیزی که بعد از یک سرآیند بیاید بخشی از آن بخش است و تا زمانی که بخش دیگری شروع نشود ادامه می‌یابد. در <code>[dependencies]</code> به Cargo می‌گویید پروژه شما به کدام جعبه‌ها (crates)ی خارجی وابسته است و کدام نسخه از آن جعبه‌ها (crates) را نیاز دارید. در این مورد، ما crate <code>rand</code> را با مشخص‌کننده نسخه <code>0.8.5</code> مشخص می‌کنیم. Cargo <a href="http://semver.org">نسخه‌بندی معنایی</a><!-- ignore --> (گاهی اوقات <em>SemVer</em> نامیده می‌شود) را درک می‌کند، که یک استاندارد برای نوشتن شماره نسخه‌ها است. مشخص‌کننده <code>0.8.5</code> در واقع مخفف <code>^0.8.5</code> است که به این معناست که هر نسخه‌ای که حداقل 0.8.5 باشد ولی کمتر از 0.9.0 باشد.</p>
-<p>Cargo این نسخه‌ها را دارای API عمومی سازگار با نسخه 0.8.5 در نظر می‌گیرد و این مشخصه تضمین می‌کند که آخرین نسخه patch را دریافت خواهید کرد که همچنان با کد موجود در این فصل کامپایل می‌شود. هیچ تضمینی وجود ندارد که نسخه 0.9.0 یا بالاتر همان API را داشته باشد که مثال‌های زیر استفاده می‌کنند.</p>
-<p>اکنون، بدون تغییر هیچ کدی، بیایید پروژه را بسازیم، همان‌طور که در لیستینگ 2-2 نشان داده شده است.</p>
+<p>در <em>Cargo.toml</em>، هرچه پس از عنوان یک بخش می‌آید تا آغاز بخش بعدی به همان بخش تعلق دارد. در بخش <code>[dependencies]</code>، crateهای بیرونی مورد نیاز پروژه و نسخه‌های مورد نیاز آن‌ها را مشخص می‌کنید. اینجا برای <code>rand</code> از قید نسخهٔ <code>0.10.1</code> استفاده می‌کنیم. Cargo از <a href="http://semver.org">نسخه‌بندی معنایی</a><!-- ignore --> (SemVer)، استانداردی برای شماره‌گذاری نسخه‌ها، پیروی می‌کند. قید <code>0.10.1</code> شکل کوتاه <code>^0.10.1</code> است و نسخه‌های 0.10.1 به بالا و کمتر از 0.11.0 را می‌پذیرد.</p>
+<p>Cargo رابط عمومی این نسخه‌ها را با نسخهٔ 0.10.1 سازگار می‌داند. این قید تازه‌ترین نسخهٔ اصلاحی را انتخاب می‌کند که کد فصل همچنان با آن کامپایل می‌شود. برای نسخهٔ 0.11.0 و بالاتر تضمینی وجود ندارد که API مورد استفاده در مثال‌های بعدی همان باشد.</p>
+<p>بدون دست زدن به کد، پروژه را بسازید. خروجی در مثال ۲-۲ آمده است.</p>
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-02/
 rm Cargo.lock
@@ -444,66 +541,80 @@ cargo clean
 cargo build -->
 <figure class="listing" id="listing-2-2">
 <pre><code class="language-console">$ cargo build
-  Updating crates.io index
-   Locking 15 packages to latest Rust 1.85.0 compatible versions
-    Adding rand v0.8.5 (available: v0.9.0)
- Compiling proc-macro2 v1.0.93
- Compiling unicode-ident v1.0.17
- Compiling libc v0.2.170
- Compiling cfg-if v1.0.0
- Compiling byteorder v1.5.0
- Compiling getrandom v0.2.15
- Compiling rand_core v0.6.4
- Compiling quote v1.0.38
- Compiling syn v2.0.98
- Compiling zerocopy-derive v0.7.35
- Compiling zerocopy v0.7.35
- Compiling ppv-lite86 v0.2.20
- Compiling rand_chacha v0.3.1
- Compiling rand v0.8.5
- Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
-  Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.48s
+    Updating crates.io index
+     Locking 8 packages to latest Rust 1.96.0 compatible versions
+  Downloaded rand_core v0.10.1
+  Downloaded chacha20 v0.10.1
+  Downloaded rand v0.10.1
+  Downloaded 3 crates (162.9KiB) in 0.59s
+   Compiling libc v0.2.186
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling cfg-if v1.0.4
+   Compiling chacha20 v0.10.1
+   Compiling rand v0.10.1
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
 </code></pre>
-<figcaption><a href="#listing-2-2">Listing 2-2</a>: خروجی اجرای <code>cargo build</code> پس از افزودن crate rand به عنوان وابستگی</figcaption>
+<figcaption><a href="#listing-2-2">Listing 2-2</a>: خروجی <code>cargo build</code> پس از افزودن وابستگی <code>rand</code></figcaption>
 </figure>
-<p>ممکن است نسخه‌های متفاوتی را ببینید (اما همه آن‌ها با کد سازگار خواهند بود، به لطف SemVer!) و خطوط متفاوتی (بسته به سیستم‌عامل) داشته باشید، و این خطوط ممکن است به ترتیب متفاوتی ظاهر شوند.</p>
-<p>وقتی یک وابستگی خارجی اضافه می‌کنیم، Cargo جدیدترین نسخه‌های هر چیزی که آن وابستگی نیاز دارد را از <em>رجیستری</em> دریافت می‌کند، که یک کپی از داده‌های <a href="https://crates.io/">Crates.io</a> است. Crates.io جایی است که افراد در اکوسیستم Rust پروژه‌های منبع‌باز Rust خود را برای استفاده دیگران ارسال می‌کنند.</p>
-<p>پس از به‌روزرسانی رجیستری، Cargo بخش <code>[dependencies]</code> را بررسی می‌کند و هر crateی را که در لیست نیست و هنوز دانلود نشده است دانلود می‌کند. در این مورد، اگرچه ما فقط <code>rand</code> را به‌عنوان یک وابستگی لیست کرده‌ایم، Cargo سایر جعبه‌ها (crates)یی را که <code>rand</code> برای کارکردن به آن‌ها وابسته است نیز دریافت کرده است. پس از دانلود جعبه‌ها (crates)، Rust آن‌ها را کامپایل می‌کند و سپس پروژه را با وابستگی‌های موجود کامپایل می‌کند.</p>
-<p>اگر بلافاصله دوباره دستور <code>cargo build</code> را اجرا کنید بدون اینکه هیچ تغییری ایجاد کرده باشید، خروجی‌ای به‌جز خط <code>Finished</code> دریافت نخواهید کرد. Cargo می‌داند که قبلاً وابستگی‌ها را دانلود و کامپایل کرده است، و شما هیچ تغییری در فایل <em>Cargo.toml</em> خود نداده‌اید. Cargo همچنین می‌داند که شما هیچ تغییری در کد خود نداده‌اید، بنابراین آن را هم دوباره کامپایل نمی‌کند. وقتی کاری برای انجام دادن وجود ندارد، فقط خارج می‌شود.</p>
-<p>اگر فایل <em>src/main.rs</em> را باز کنید، یک تغییر جزئی در آن ایجاد کنید، و سپس آن را ذخیره کرده و دوباره بسازید، فقط دو خط خروجی خواهید دید:</p>
+<p>ممکن است شمارهٔ نسخه‌ها متفاوت باشد، ولی به‌لطف SemVer با کد سازگار می‌مانند. خط‌های خروجی نیز ممکن است بسته به سیستم‌عامل فرق کنند یا به ترتیب دیگری ظاهر شوند.</p>
+<p>وقتی وابستگی بیرونی اضافه می‌کنیم، Cargo تازه‌ترین نسخهٔ اجزای مورد نیاز آن را از <em>رجیستری</em> می‌گیرد. رجیستری نسخه‌ای از داده‌های <a href="https://crates.io/">Crates.io</a> است، جایی که اعضای جامعهٔ Rust پروژه‌های متن‌بازشان را برای استفادهٔ دیگران منتشر می‌کنند.</p>
+<p>پس از به‌روزرسانی رجیستری، Cargo بخش <code>[dependencies]</code> را بررسی
+می‌کند و هر crate فهرست‌شده‌ای را که هنوز دریافت نکرده است، دانلود
+می‌کند. اگرچه در این مثال فقط <code>rand</code> را به‌عنوان وابستگی آورده‌ایم،
+Cargo وابستگی‌های خودِ <code>rand</code> را هم دریافت می‌کند. سپس Rust این
+crateها را کامپایل می‌کند و پروژه را با استفاده از آن‌ها می‌سازد.</p>
+<p>اگر بلافاصله و بدون تغییر دوباره <code>cargo build</code> را اجرا کنید، فقط خط <code>Finished</code> را می‌بینید. Cargo وابستگی‌ها را پیش‌تر دریافت و کامپایل کرده است و می‌داند که تنظیمات آن‌ها در <em>Cargo.toml</em> و خود کد تغییری نکرده‌اند. بنابراین بدون کامپایل دوباره خارج می‌شود.</p>
+<p>اگر <em>src/main.rs</em> را باز کنید، تغییری جزئی در آن بدهید، فایل را ذخیره کنید و دوباره پروژه را بسازید، فقط دو خط خروجی می‌بینید.</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-02/
+touch src/main.rs
+cargo build -->
 <pre><code class="language-console">$ cargo build
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
 </code></pre>
-<p>این خطوط نشان می‌دهند که Cargo فقط با تغییر کوچک شما در فایل <em>src/main.rs</em> بیلد را به‌روزرسانی کرده است. وابستگی‌های شما تغییری نکرده‌اند، بنابراین Cargo می‌داند که می‌تواند از آنچه قبلاً دانلود و کامپایل کرده است استفاده مجدد کند.</p>
-<h4 id="اطمینان-از-بیلدهای-قابل-بازتولید-با-فایل-cargolock"><a class="header" href="#اطمینان-از-بیلدهای-قابل-بازتولید-با-فایل-cargolock">اطمینان از بیلدهای قابل بازتولید با فایل <em>Cargo.lock</em></a></h4>
-<p>Cargo مکانیزمی دارد که اطمینان می‌دهد شما یا هر کس دیگری بتوانید هر بار که کد خود را بیلد می‌کنید، همان نتیجه را دریافت کنید: Cargo تنها از نسخه‌هایی از وابستگی‌ها که مشخص کرده‌اید استفاده می‌کند، مگر اینکه خلاف آن را اعلام کنید. برای مثال، فرض کنید هفته آینده نسخه 0.8.6 از crate <code>rand</code> منتشر می‌شود و آن نسخه شامل یک رفع باگ مهم است، اما همچنین شامل یک برگشت (regression) است که کد شما را خراب می‌کند. برای مدیریت این موضوع، Rust فایل <em>Cargo.lock</em> را در اولین باری که <code>cargo build</code> را اجرا می‌کنید ایجاد می‌کند، بنابراین اکنون این فایل در دایرکتوری <em>guessing_game</em> وجود دارد.</p>
-<p>وقتی برای اولین بار پروژه‌ای را بیلد می‌کنید، Cargo همه نسخه‌های وابستگی‌هایی که با معیارها تطابق دارند را پیدا می‌کند و سپس آن‌ها را به فایل <em>Cargo.lock</em> می‌نویسد. وقتی در آینده پروژه خود را بیلد می‌کنید، Cargo می‌بیند که فایل <em>Cargo.lock</em> وجود دارد و از نسخه‌های مشخص‌شده در آن استفاده می‌کند، به جای اینکه تمام کار پیدا کردن نسخه‌ها را دوباره انجام دهد. این کار به شما اجازه می‌دهد که به‌طور خودکار یک بیلد قابل بازتولید داشته باشید. به عبارت دیگر، پروژه شما در نسخه 0.8.5 باقی خواهد ماند تا زمانی که به صورت صریح آن را به‌روزرسانی کنید، به لطف فایل <em>Cargo.lock</em>. چون فایل <em>Cargo.lock</em> برای بیلدهای قابل بازتولید مهم است، معمولاً همراه با بقیه کد پروژه در سیستم کنترل نسخه (source control) ذخیره می‌شود.</p>
+<p>این دو خط نشان می‌دهند که Cargo فقط تغییر کوچک <em>src/main.rs</em> را در ساخت اعمال کرده است. وابستگی‌ها تغییر نکرده‌اند، پس Cargo از همان نسخه‌هایی استفاده می‌کند که پیش‌تر دریافت و کامپایل کرده است.</p>
+<p><a id="ensuring-reproducible-builds-with-the-cargo-lock-file"></a></p>
+<h4 id="ساخت-بازتولیدپذیر-با-فایل-cargolock"><a class="header" href="#ساخت-بازتولیدپذیر-با-فایل-cargolock">ساخت بازتولیدپذیر با فایل <em>Cargo.lock</em></a></h4>
+<p>Cargo سازوکاری دارد که شما یا هر کس دیگری بتوانید با ساخت دوبارهٔ کد، همان خروجی را به دست آورید. تا وقتی درخواست تغییر ندهید، Cargo از همان نسخه‌های مشخص‌شدهٔ وابستگی‌ها استفاده می‌کند. فرض کنید هفتهٔ بعد نسخهٔ 0.10.2 از <code>rand</code> منتشر شود و هم خطای مهمی را برطرف کند و هم پسرفتی (regression) داشته باشد که کد شما را از کار بیندازد. برای جلوگیری از چنین تغییری، نخستین اجرای <code>cargo build</code> فایل <em>Cargo.lock</em> را در پوشهٔ <em>guessing_game</em> می‌سازد.</p>
+<p>در نخستین ساخت، Cargo نسخه‌های سازگار با قیدها را پیدا می‌کند و در <em>Cargo.lock</em> می‌نویسد. در ساخت‌های بعدی، به‌جای انتخاب دوبارهٔ نسخه‌ها، از نسخه‌های ثبت‌شده در این فایل استفاده می‌کند. به این ترتیب، ساخت به‌طور خودکار بازتولیدپذیر است. به‌کمک <em>Cargo.lock</em>، پروژه از <code>rand</code> نسخهٔ 0.10.1 استفاده می‌کند تا زمانی که صریحاً آن را به‌روزرسانی کنید. چون این فایل برای ساخت بازتولیدپذیر مهم است، معمولاً آن را همراه کد پروژه در سامانهٔ کنترل نسخه ثبت می‌کنند.</p>
 <h4 id="بهروزرسانی-یک-crate-برای-دریافت-نسخه-جدید"><a class="header" href="#بهروزرسانی-یک-crate-برای-دریافت-نسخه-جدید">به‌روزرسانی یک crate برای دریافت نسخه جدید</a></h4>
-<p>وقتی <em>می‌خواهید</em> یک crate را به‌روزرسانی کنید، Cargo دستور <code>update</code> را فراهم می‌کند که فایل <em>Cargo.lock</em> را نادیده می‌گیرد و تمام نسخه‌های جدیدی که با مشخصات شما در فایل <em>Cargo.toml</em> سازگار هستند را پیدا می‌کند. سپس Cargo آن نسخه‌ها را به فایل <em>Cargo.lock</em> می‌نویسد. در این مورد، Cargo تنها به دنبال نسخه‌هایی می‌گردد که بالاتر از 0.8.5 و کمتر از 0.9.0 باشند. اگر crate <code>rand</code> دو نسخه جدید 0.8.6 و 0.9.0 را منتشر کرده باشد، با اجرای <code>cargo update</code> چنین چیزی را خواهید دید:</p>
+<p>اگر بخواهید crate را به‌روزرسانی کنید، دستور <code>cargo update</code> نسخه‌های قفل‌شده در <em>Cargo.lock</em> را کنار می‌گذارد، تازه‌ترین نسخه‌های سازگار با قیدهای <em>Cargo.toml</em> را پیدا می‌کند و آن‌ها را در <em>Cargo.lock</em> می‌نویسد. در این مثال، نسخهٔ تازه باید بالاتر از 0.10.1 و پایین‌تر از 0.11.0 باشد. فرض کنید دو نسخهٔ تازهٔ 0.10.2 و 0.999.0 از <code>rand</code> منتشر شده‌اند. خروجی <code>cargo update</code> چنین خواهد بود.</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-02/
+cargo update
+assuming there is a new version of rand; otherwise use another update
+as a guide to creating the hypothetical output shown here -->
 <pre><code class="language-console">$ cargo update
     Updating crates.io index
-     Locking 1 package to latest Rust 1.85.0 compatible version
-    Updating rand v0.8.5 -&gt; v0.8.6 (available: v0.9.0)
+     Locking 1 package to latest Rust 1.96.0 compatible version
+    Updating rand v0.10.1 -&gt; v0.10.2 (available: v0.999.0)
 </code></pre>
-<p>Cargo نسخه 0.9.0 را نادیده می‌گیرد. در این مرحله، شما همچنین تغییری در فایل <em>Cargo.lock</em> مشاهده می‌کنید که نشان می‌دهد نسخه crate <code>rand</code> که اکنون استفاده می‌کنید 0.8.6 است. برای استفاده از نسخه 0.9.0 <code>rand</code> یا هر نسخه‌ای در سری 0.9.<em>x</em>، باید فایل <em>Cargo.toml</em> را به این شکل تغییر دهید:</p>
+<p>Cargo نسخهٔ 0.999.0 را کنار می‌گذارد. در فایل <em>Cargo.lock</em> نیز می‌بینید
+که نسخهٔ <code>rand</code> به 0.10.2 تغییر کرده است. برای استفاده از 0.999.0 یا
+نسخه‌ای در سری 0.999.<em>x</em> باید فایل <em>Cargo.toml</em> را به صورت زیر تغییر
+دهید. در عمل این تغییر را اعمال نکنید، چون مثال‌های بعدی برای سری
+<code>0.10</code> نوشته شده‌اند.</p>
 <pre><code class="language-toml">[dependencies]
-rand = "0.9.0"
+rand = "0.999.0"
 </code></pre>
-<p>دفعه بعد که <code>cargo build</code> را اجرا کنید، Cargo رجیستری جعبه‌ها (crates)ی موجود را به‌روزرسانی می‌کند و نیازمندی‌های شما برای <code>rand</code> را بر اساس نسخه جدیدی که مشخص کرده‌اید ارزیابی می‌کند.</p>
-<p>چیزهای بیشتری درباره <a href="https://doc.rust-lang.org/cargo/">Cargo</a><!-- ignore --> و <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">اکوسیستم آن</a><!-- ignore --> وجود دارد که در فصل 14 بحث خواهیم کرد، اما فعلاً این تمام چیزی است که باید بدانید. Cargo استفاده از کتابخانه‌ها را بسیار آسان می‌کند، بنابراین Rustaceans می‌توانند پروژه‌های کوچک‌تری بنویسند که از تعدادی بسته تشکیل شده‌اند.</p>
+<p>در اجرای بعدی <code>cargo build</code>، Cargo رجیستری crateهای موجود را به‌روزرسانی می‌کند و وابستگی به <code>rand</code> را با توجه به قید نسخهٔ تازه دوباره بررسی می‌کند.</p>
+<p>در فصل ۱۴ بیشتر دربارهٔ <a href="https://doc.rust-lang.org/cargo/">Cargo</a><!-- ignore --> و <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">اکوسیستم آن</a><!-- ignore --> صحبت می‌کنیم. فعلاً همین مقدار کافی است. Cargo استفادهٔ دوباره از کتابخانه‌ها را آسان می‌کند و به برنامه‌نویسان Rust امکان می‌دهد پروژه‌های کوچک‌تری از ترکیب چند بسته بسازند.</p>
+<p><a id="generating-a-random-number"></a></p>
 <h3 id="تولید-یک-عدد-تصادفی"><a class="header" href="#تولید-یک-عدد-تصادفی">تولید یک عدد تصادفی</a></h3>
-<p>بیایید استفاده از <code>rand</code> را برای تولید یک عدد برای حدس زدن شروع کنیم. مرحله بعد به‌روزرسانی فایل <em>src/main.rs</em> است، همان‌طور که در لیستینگ 2-3 نشان داده شده است.</p>
+<p>اکنون با <code>rand</code> عددی برای حدس زدن تولید می‌کنیم. فایل <em>src/main.rs</em> را مطابق مثال ۲-۳ به‌روزرسانی کنید.</p>
 <figure class="listing" id="listing-2-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use std::io;
 
-use rand::Rng;
+use rand::prelude::*;
 
 fn main() {
     println!("Guess the number!");
 
-    let secret_number = rand::thread_rng().gen_range(1..=100);
+    let secret_number = rand::rng().random_range(1..=100);
 
     println!("The secret number is: {secret_number}");
 
@@ -517,14 +628,23 @@ fn main() {
 
     println!("You guessed: {guess}");
 }</code></pre>
-<figcaption><a href="#listing-2-3">Listing 2-3</a>: اضافه کردن کدی برای تولید یک عدد تصادفی</figcaption>
+<figcaption><a href="#listing-2-3">Listing 2-3</a>: افزودن کد تولید عدد تصادفی</figcaption>
 </figure>
-<p>ابتدا خط <code>use rand::Rng;</code> را اضافه می‌کنیم. صفت (trait) <code>Rng</code> متدهایی را تعریف می‌کند که تولیدکنندگان اعداد تصادفی پیاده‌سازی می‌کنند، و این صفت باید در دامنه باشد تا بتوانیم از آن متدها استفاده کنیم. فصل 10 به‌طور مفصل به بررسی صفت‌ها خواهد پرداخت.</p>
-<p>سپس دو خط در وسط اضافه می‌کنیم. در خط اول، تابع <code>rand::thread_rng</code> را فراخوانی می‌کنیم که تولیدکننده اعداد تصادفی خاصی را که می‌خواهیم استفاده کنیم به ما می‌دهد: تولیدکننده‌ای که محلی برای نخ فعلی اجرا است و توسط سیستم‌عامل seed می‌شود. سپس متد <code>gen_range</code> را روی تولیدکننده اعداد تصادفی فراخوانی می‌کنیم. این متد توسط صفت <code>Rng</code> که با دستور <code>use rand::Rng;</code> وارد دامنه کردیم، تعریف شده است. متد <code>gen_range</code> یک عبارت بازه‌ای را به‌عنوان آرگومان می‌گیرد و یک عدد تصادفی در آن بازه تولید می‌کند. نوع عبارت بازه‌ای که در اینجا استفاده می‌کنیم به صورت <code>start..=end</code> است و شامل حد پایین و بالا می‌شود، بنابراین باید <code>1..=100</code> را مشخص کنیم تا عددی بین 1 تا 100 درخواست کنیم.</p>
+<p>ابتدا خط <code>use rand::prelude::*;</code> را اضافه می‌کنیم. ماژول <code>prelude</code>
+پرکاربردترین اجزای crate به نام <code>rand</code> را در خود دارد و دستور <code>use</code> این اجزا را
+در دامنهٔ برنامه در دسترس قرار می‌دهد.</p>
+<p>سپس دو خط به میانهٔ برنامه اضافه می‌کنیم. در خط اول، تابع <code>rand::rng</code> را
+فرا می‌خوانیم تا مولد اعداد تصادفی ویژهٔ نخ در حال اجرا را به دست آوریم.
+سیستم‌عامل بذر اولیهٔ این مولد را فراهم می‌کند. سپس متد <code>random_range</code> را
+روی مولد فرا می‌خوانیم. این متد در صفت <code>RngExt</code> تعریف شده است. دستور
+<code>use rand::prelude::*;</code> این صفت را از ماژول <code>rand::prelude</code> به دامنه
+می‌آورد. متد <code>random_range</code> یک عبارت بازه‌ای می‌گیرد و عددی تصادفی در آن
+بازه تولید می‌کند. عبارت <code>start..=end</code> هر دو کران بازه را در بر می‌گیرد،
+پس <code>1..=100</code> یعنی عددی از ۱ تا ۱۰۰، با احتساب هر دو سر بازه.</p>
 <blockquote>
-<p>نکته: شما نمی‌توانید به‌طور پیش‌فرض بدانید که کدام صفت‌ها را باید استفاده کنید و کدام متدها و توابع را از یک crate فراخوانی کنید، بنابراین هر crate دارای مستنداتی با دستورالعمل‌هایی برای استفاده از آن است. ویژگی جالب دیگر Cargo این است که اجرای دستور <code>cargo doc --open</code> مستندات ارائه‌شده توسط تمام وابستگی‌های شما را به‌صورت محلی می‌سازد و در مرورگر شما باز می‌کند. اگر به دیگر قابلیت‌های crate <code>rand</code> علاقه‌مند هستید، برای مثال دستور <code>cargo doc --open</code> را اجرا کنید و روی <code>rand</code> در نوار کناری سمت چپ کلیک کنید.</p>
+<p>نکته: از پیش معلوم نیست چه چیزهایی را باید به دامنه بیاورید یا کدام متدها و توابع یک crate را فرا بخوانید. برای همین، هر crate مستنداتی برای شیوهٔ استفاده دارد. دستور <code>cargo doc --open</code> مستندات تمام وابستگی‌ها را روی رایانهٔ شما می‌سازد و در مرورگر باز می‌کند. برای آشنایی با دیگر قابلیت‌های <code>rand</code>، این دستور را اجرا کنید و در نوار کناری سمت چپ روی <code>rand</code> کلیک کنید.</p>
 </blockquote>
-<p>خط جدید دوم عدد مخفی را چاپ می‌کند. این خط در حین توسعه برنامه برای آزمایش آن مفید است، اما در نسخه نهایی آن را حذف خواهیم کرد. اگر برنامه به محض شروع پاسخ را چاپ کند، خیلی بازی هیجان‌انگیزی نخواهد بود!</p>
+<p>خط تازهٔ دوم عدد پنهان را چاپ می‌کند تا بتوانیم برنامه را هنگام توسعه آزمایش کنیم. در نسخهٔ نهایی آن را برمی‌داریم. اگر برنامه از همان ابتدا پاسخ را نشان دهد، بازی چندان جذاب نیست.</p>
 <p>برنامه را چند بار اجرا کنید:</p>
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-03/
@@ -552,21 +672,25 @@ Please input your guess.
 5
 You guessed: 5
 </code></pre>
-<p>شما باید اعداد تصادفی متفاوتی دریافت کنید و تمام آن‌ها باید بین 1 تا 100 باشند. عالی!</p>
-<h2 id="مقایسه-حدس-با-عدد-مخفی"><a class="header" href="#مقایسه-حدس-با-عدد-مخفی">مقایسه حدس با عدد مخفی</a></h2>
-<p>حالا که ورودی کاربر و یک عدد تصادفی داریم، می‌توانیم آن‌ها را مقایسه کنیم. این مرحله در لیستینگ 2-4 نشان داده شده است. توجه داشته باشید که این کد هنوز کامپایل نخواهد شد، همان‌طور که توضیح خواهیم داد.</p>
+<p>باید عددهای تصادفی متفاوتی از ۱ تا ۱۰۰ ببینید. اگر فقط هشدار دریافت کردید، می‌توانید از آن بگذرید. اگر خطایی دیدید، بررسی کنید که <code>rand = "0.10.1"</code> در فایل <em>Cargo.toml</em> آمده باشد. نسخه‌های آینده ممکن است API متفاوتی داشته باشند. نسخه‌های سری <code>0.10</code> باید با کد این فصل کار کنند.</p>
+<p><a id="comparing-the-guess-to-the-secret-number"></a>
+<a id="مقایسه-حدس-با-عدد-مخفی"></a></p>
+<h2 id="مقایسهٔ-حدس-با-عدد-پنهان"><a class="header" href="#مقایسهٔ-حدس-با-عدد-پنهان">مقایسهٔ حدس با عدد پنهان</a></h2>
+<p>حالا که ورودی کاربر و عدد تصادفی را داریم، می‌توانیم آن‌ها را
+مقایسه کنیم. مثال ۲-۴ این مرحله را نشان می‌دهد. در ادامه می‌بینیم
+چرا این کد هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-2-4">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use std::cmp::Ordering;
 use std::io;
 
-use rand::Rng;
+use rand::prelude::*;
 
 fn main() {
     // --snip--
 <span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -586,26 +710,48 @@ fn main() {
         Ordering::Equal =&gt; println!("You win!"),
     }
 }</code></pre>
-<figcaption><a href="#listing-2-4">Listing 2-4</a>: مدیریت مقادیر بازگشتی ممکن از مقایسه دو عدد</figcaption>
+<figcaption><a href="#listing-2-4">Listing 2-4</a>: مدیریت نتیجه‌های ممکن هنگام مقایسهٔ دو عدد</figcaption>
 </figure>
-<p>ابتدا یک دستور <code>use</code> دیگر اضافه می‌کنیم تا نوعی به نام <code>std::cmp::Ordering</code> را از کتابخانه استاندارد وارد دامنه کنیم. نوع <code>Ordering</code> یک enum دیگر است و دارای متغیرهای <code>Less</code>، <code>Greater</code> و <code>Equal</code> است. این‌ها سه نتیجه ممکن هنگام مقایسه دو مقدار هستند.</p>
-<p>سپس پنج خط جدید در انتهای کد اضافه می‌کنیم که از نوع <code>Ordering</code> استفاده می‌کنند. متد <code>cmp</code> دو مقدار را مقایسه می‌کند و می‌تواند روی هر چیزی که قابل مقایسه باشد فراخوانی شود. این متد یک ارجاع به مقداری که می‌خواهید مقایسه کنید می‌گیرد: در اینجا مقایسه بین <code>guess</code> و <code>secret_number</code> است. سپس یکی از متغیرهای enum <code>Ordering</code> که با دستور <code>use</code> به دامنه آوردیم را بازمی‌گرداند. از یک عبارت <a href="ch06-02-match.html"><code>match</code></a><!-- ignore --> برای تصمیم‌گیری در مورد اقدام بعدی بر اساس اینکه کدام متغیر <code>Ordering</code> از فراخوانی <code>cmp</code> با مقادیر <code>guess</code> و <code>secret_number</code> بازگشته است استفاده می‌کنیم.</p>
-<p>یک عبارت <code>match</code> از <em>شاخه‌ها (arms)</em> تشکیل شده است. یک شاخه شامل یک <em>الگو</em> برای مطابقت است و کدی که باید اجرا شود اگر مقدار داده‌شده به <code>match</code> با الگوی آن شاخه تطابق داشته باشد. Rust مقدار داده‌شده به <code>match</code> را گرفته و به ترتیب هر الگوی شاخه را بررسی می‌کند. الگوها و سازه <code>match</code> از ویژگی‌های قدرتمند Rust هستند: آن‌ها به شما اجازه می‌دهند موقعیت‌های مختلفی که کد شما ممکن است با آن‌ها روبرو شود را بیان کنید و اطمینان حاصل کنید که همه آن‌ها را مدیریت می‌کنید. این ویژگی‌ها به‌طور مفصل در فصل 6 و فصل 19 پوشش داده خواهند شد.</p>
-<p>بیایید با یک مثال از عبارت <code>match</code> که در اینجا استفاده کرده‌ایم، آن را بررسی کنیم. فرض کنید کاربر 50 را حدس زده و عدد مخفی که این بار به‌طور تصادفی تولید شده 38 است.</p>
-<p>وقتی کد 50 را با 38 مقایسه می‌کند، متد <code>cmp</code> مقدار <code>Ordering::Greater</code> را بازمی‌گرداند زیرا 50 بزرگ‌تر از 38 است. عبارت <code>match</code> مقدار <code>Ordering::Greater</code> را گرفته و شروع به بررسی هر الگوی شاخه می‌کند. به الگوی شاخه اول، <code>Ordering::Less</code> نگاه می‌کند و می‌بیند که مقدار <code>Ordering::Greater</code> با <code>Ordering::Less</code> تطابق ندارد، بنابراین کد موجود در آن شاخه را نادیده می‌گیرد و به شاخه بعدی می‌رود. الگوی شاخه بعدی <code>Ordering::Greater</code> است که با <code>Ordering::Greater</code> تطابق دارد! کد مرتبط با آن شاخه اجرا شده و عبارت <code>Too big!</code> را روی صفحه چاپ می‌کند. عبارت <code>match</code> پس از اولین تطابق موفقیت‌آمیز پایان می‌یابد، بنابراین در این سناریو به شاخه آخر نگاه نمی‌کند.</p>
-<p>با این حال، کد موجود در لیستینگ 2-4 هنوز کامپایل نخواهد شد. بیایید آن را امتحان کنیم:</p>
+<p>ابتدا با دستور <code>use</code> دیگری، نوع <code>std::cmp::Ordering</code> را از
+کتابخانهٔ استاندارد به دامنه می‌آوریم. <code>Ordering</code> نوع شمارشی
+دیگری با سه گونهٔ <code>Less</code>، <code>Greater</code> و <code>Equal</code> است. این سه
+گونه نتیجه‌های ممکن مقایسهٔ دو مقدار را نشان می‌دهند.</p>
+<p>سپس پنج خط به انتهای کد اضافه می‌کنیم که از <code>Ordering</code> استفاده
+می‌کنند. متد <code>cmp</code> دو مقدار را مقایسه می‌کند و می‌توان آن را روی
+هر مقدار مقایسه‌پذیری فرا خواند. آرگومان آن ارجاعی به مقداری است
+که می‌خواهیم با آن مقایسه کنیم. اینجا <code>guess</code> را با
+<code>secret_number</code> مقایسه می‌کنیم. متد یکی از گونه‌های <code>Ordering</code>
+را که با <code>use</code> به دامنه آوردیم برمی‌گرداند. عبارت
+<a href="ch06-02-match.html"><code>match</code></a><!-- ignore --> بر اساس گونه‌ای که <code>cmp</code> برمی‌گرداند،
+تعیین می‌کند بعد چه کاری انجام شود.</p>
+<p>عبارت <code>match</code> از چند <em>بازو</em> (arm) تشکیل شده است. هر بازو
+یک <em>الگو</em> (pattern) و کدی دارد که در صورت مطابقت مقدار ورودی
+<code>match</code> با آن الگو اجرا می‌شود. Rust مقدار ورودی را به‌ترتیب
+با الگوی هر بازو می‌سنجد. با الگوها و <code>match</code> می‌توانید حالت‌هایی
+را که کد ممکن است با آن‌ها روبه‌رو شود بیان کنید و مطمئن شوید هیچ
+حالتی از قلم نیفتاده است. این مباحث در فصل‌های ۶ و ۱۹ به‌تفصیل
+بررسی می‌شوند.</p>
+<p>فرض کنید کاربر ۵۰ را حدس زده و این بار عدد پنهان ۳۸ است.</p>
+<p>وقتی کد ۵۰ را با ۳۸ مقایسه می‌کند، چون ۵۰ بزرگ‌تر است، <code>cmp</code>
+مقدار <code>Ordering::Greater</code> را برمی‌گرداند. <code>match</code> الگوها را
+به‌ترتیب بررسی می‌کند. چون الگوی بازوی نخست، <code>Ordering::Less</code>،
+با مقدار ورودی مطابقت ندارد، از کد آن می‌گذرد. الگوی بازوی بعدی،
+<code>Ordering::Greater</code>، با مقدار ورودی مطابقت دارد. کد همین بازو
+اجرا می‌شود و <code>Too big!</code> را روی صفحه چاپ می‌کند. <code>match</code> پس از
+نخستین مطابقت پایان می‌یابد، بنابراین در این حالت به بازوی آخر
+نمی‌رسد.</p>
+<p>کد مثال ۲-۴ هنوز کامپایل نمی‌شود. آن را امتحان کنید.</p>
 <!--
 The error numbers in this output should be that of the code **WITHOUT** the
 anchor or snip comments
 -->
 <pre><code class="language-console">$ cargo build
-   Compiling libc v0.2.86
-   Compiling getrandom v0.2.2
+   Compiling libc v0.2.186
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.10.1
    Compiling cfg-if v1.0.0
-   Compiling ppv-lite86 v0.2.10
-   Compiling rand_core v0.6.2
-   Compiling rand_chacha v0.3.0
-   Compiling rand v0.8.5
+   Compiling chacha20 v0.10.1
+   Compiling rand v0.10.1
    Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
 error[E0308]: mismatched types
   --&gt; src/main.rs:23:21
@@ -618,23 +764,35 @@ error[E0308]: mismatched types
    = note: expected reference `&amp;String`
               found reference `&amp;{integer}`
 note: method defined here
-  --&gt; /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/core/src/cmp.rs:964:8
+  --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:1012:7
 
 For more information about this error, try `rustc --explain E0308`.
 error: could not compile `guessing_game` (bin "guessing_game") due to 1 previous error
 </code></pre>
-<p>هسته خطا بیان می‌کند که <em>انواع ناسازگار</em> وجود دارند. Rust دارای یک سیستم نوع قوی و ایستا است. با این حال، همچنین دارای استنباط نوع است. وقتی <code>let mut guess = String::new()</code> نوشتیم، Rust توانست استنباط کند که <code>guess</code> باید یک <code>String</code> باشد و نیازی نبود که نوع را به‌صورت صریح بنویسیم. از طرف دیگر، <code>secret_number</code> یک نوع عددی است. چند نوع عددی در Rust می‌توانند مقداری بین 1 و 100 داشته باشند: <code>i32</code>، یک عدد 32 بیتی؛ <code>u32</code>، یک عدد بدون علامت 32 بیتی؛ <code>i64</code>، یک عدد 64 بیتی؛ و دیگران. مگر اینکه خلاف آن مشخص شده باشد، Rust به‌طور پیش‌فرض از <code>i32</code> استفاده می‌کند، که نوع <code>secret_number</code> است مگر اینکه اطلاعات نوع دیگری اضافه کنید که باعث شود Rust نوع عددی دیگری را استنباط کند. دلیل خطا این است که Rust نمی‌تواند یک رشته و یک نوع عددی را مقایسه کند.</p>
-<p>در نهایت، می‌خواهیم <code>String</code> که برنامه به‌عنوان ورودی می‌خواند را به یک نوع عددی تبدیل کنیم تا بتوانیم آن را به‌صورت عددی با عدد مخفی مقایسه کنیم. این کار را با اضافه کردن این خط به بدنه تابع <code>main</code> انجام می‌دهیم:</p>
+<p>بخش اصلی پیام خطا از <em>ناسازگاری نوع‌ها</em> خبر می‌دهد. Rust سامانهٔ
+نوع ایستا و قوی دارد، اما نوع‌ها را هم استنباط می‌کند. وقتی
+<code>let mut guess = String::new()</code> را نوشتیم، Rust خودش تشخیص داد
+که نوع <code>guess</code> باید <code>String</code> باشد و لازم نبود نوع را بنویسیم.
+در مقابل، <code>secret_number</code> نوع عددی دارد. چند نوع عددی Rust،
+از جمله <code>i32</code>، عدد صحیح ۳۲ بیتی، <code>u32</code>، عدد صحیح ۳۲ بیتی
+بدون علامت، و <code>i64</code>، عدد صحیح ۶۴ بیتی، می‌توانند مقدارهای ۱
+تا ۱۰۰ را نگه دارند. اگر اطلاعات دیگری نوع متفاوتی را ایجاب
+نکند، Rust به‌طور پیش‌فرض <code>i32</code> را برای <code>secret_number</code> در نظر
+می‌گیرد. خطا رخ می‌دهد چون Rust نمی‌تواند یک رشته را با یک عدد
+مقایسه کند.</p>
+<p>می‌خواهیم <code>String</code> ورودی را به نوعی عددی تبدیل کنیم تا بتوانیم آن
+را با عدد پنهان مقایسه کنیم. برای این کار، خطی به بدنهٔ <code>main</code>
+اضافه می‌کنیم.</p>
 <p><span class="filename">Filename: src/main.rs</span></p>
 <pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
 </span><span class="boring">use std::io;
 </span><span class="boring">
-</span><span class="boring">use rand::Rng;
+</span><span class="boring">use rand::prelude::*;
 </span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -658,13 +816,50 @@ error: could not compile `guessing_game` (bin "guessing_game") due to 1 previous
         Ordering::Equal =&gt; println!("You win!"),
     }
 <span class="boring">}</span></code></pre>
-<p>خط موردنظر این است:</p>
+<p>خطی که اضافه کرده‌ایم این است.</p>
 <pre><code class="language-rust ignore">let guess: u32 = guess.trim().parse().expect("Please type a number!");</code></pre>
-<p>ما یک متغیر به نام <code>guess</code> ایجاد می‌کنیم. اما صبر کنید، آیا برنامه قبلاً یک متغیر به نام <code>guess</code> ندارد؟ دارد، اما Rust به‌طور مفیدی به ما اجازه می‌دهد مقدار قبلی <code>guess</code> را با یک مقدار جدید پوشش دهیم. <em>پوشش‌دهی</em> به ما اجازه می‌دهد که از نام متغیر <code>guess</code> دوباره استفاده کنیم، به‌جای اینکه مجبور شویم دو متغیر منحصربه‌فرد مانند <code>guess_str</code> و <code>guess</code> ایجاد کنیم. این موضوع را در <a href="ch03-01-variables-and-mutability.html#shadowing">فصل 3</a><!-- ignore --> با جزئیات بیشتری بررسی خواهیم کرد، اما فعلاً بدانید که این ویژگی اغلب زمانی استفاده می‌شود که بخواهید مقدار را از یک نوع به نوع دیگری تبدیل کنید.</p>
-<p>ما این متغیر جدید را به عبارت <code>guess.trim().parse()</code> متصل می‌کنیم. <code>guess</code> در این عبارت به متغیر اصلی <code>guess</code> که ورودی به‌صورت رشته‌ای بود اشاره دارد. متد <code>trim</code> روی یک نمونه <code>String</code> تمام فضای سفید در ابتدا و انتهای رشته را حذف می‌کند، که قبل از تبدیل رشته به <code>u32</code> که فقط می‌تواند داده‌های عددی داشته باشد، باید این کار را انجام دهیم. کاربر باید کلید <kbd>enter</kbd> را فشار دهد تا <code>read_line</code> مقدار ورودی را دریافت کند، که یک کاراکتر newline به رشته اضافه می‌کند. برای مثال، اگر کاربر کلید <kbd>5</kbd> را تایپ کند و <kbd>enter</kbd> را فشار دهد، <code>guess</code> به این شکل خواهد بود: <code>5\n</code>. <code>\n</code> نشان‌دهنده “خط جدید” است. (در ویندوز، فشار دادن <kbd>enter</kbd> منجر به carriage return و newline، یعنی <code>\r\n</code> می‌شود.) متد <code>trim</code> <code>\n</code> یا <code>\r\n</code> را حذف می‌کند و نتیجه فقط <code>5</code> است.</p>
-<p>متد <a href="https://doc.rust-lang.org/std/primitive.str.html#method.parse"><code>parse</code> روی رشته‌ها</a><!-- ignore --> یک رشته را به نوع دیگری تبدیل می‌کند. اینجا از آن برای تبدیل یک رشته به عدد استفاده می‌کنیم. باید به Rust نوع عدد دقیق موردنظرمان را با استفاده از <code>let guess: u32</code> بگوییم. علامت <code>:</code> بعد از <code>guess</code> به Rust می‌گوید که نوع متغیر را مشخص خواهیم کرد. Rust چند نوع عدد داخلی دارد؛ <code>u32</code> که اینجا دیده می‌شود، یک عدد صحیح 32 بیتی بدون علامت است. این یک انتخاب پیش‌فرض خوب برای یک عدد مثبت کوچک است. درباره دیگر انواع عددی در <a href="ch03-02-data-types.html#integer-types">فصل 3</a><!-- ignore --> خواهید آموخت.</p>
-<p>علاوه بر این، حاشیه‌نویسی <code>u32</code> در این برنامه نمونه و مقایسه با <code>secret_number</code> به این معناست که Rust استنباط خواهد کرد که <code>secret_number</code> نیز باید یک <code>u32</code> باشد. بنابراین اکنون مقایسه بین دو مقدار از یک نوع خواهد بود!</p>
-<p>متد <code>parse</code> فقط روی کاراکترهایی کار می‌کند که منطقی بتوان آن‌ها را به اعداد تبدیل کرد و بنابراین به‌راحتی می‌تواند باعث خطا شود. برای مثال، اگر رشته‌ای شامل <code>A👍%</code> باشد، هیچ راهی برای تبدیل آن به عدد وجود ندارد. چون ممکن است این عملیات شکست بخورد، متد <code>parse</code> نوع <code>Result</code> را برمی‌گرداند، دقیقاً مانند متد <code>read_line</code> (که قبلاً در <a href="#handling-potential-failure-with-result">“مدیریت خطای احتمالی با <code>Result</code>”</a><!-- ignore --> بحث کردیم). ما این <code>Result</code> را همان‌طور که قبلاً انجام دادیم با استفاده مجدد از متد <code>expect</code> مدیریت خواهیم کرد. اگر <code>parse</code> متغیر <code>Err</code> از نوع <code>Result</code> را برگرداند زیرا نتوانست یک عدد از رشته ایجاد کند، فراخوانی <code>expect</code> بازی را متوقف کرده و پیام مشخص‌شده را چاپ می‌کند. اگر <code>parse</code> بتواند با موفقیت رشته را به عدد تبدیل کند، متغیر <code>Ok</code> از نوع <code>Result</code> را برمی‌گرداند و <code>expect</code> عدد مورد نظر را از مقدار <code>Ok</code> بازمی‌گرداند.</p>
+<p>متغیر تازه‌ای به نام <code>guess</code> می‌سازیم، هرچند برنامه از قبل متغیری
+با همین نام دارد. Rust اجازه می‌دهد تعریف تازه، تعریف قبلی
+<code>guess</code> را بپوشاند. با این قابلیت که <em>پوشاندن</em> (shadowing)
+نام دارد، می‌توانیم نام <code>guess</code> را دوباره به کار ببریم و لازم
+نیست دو نام مانند <code>guess_str</code> و <code>guess</code> داشته باشیم. در
+<a href="ch03-01-variables-and-mutability.html#shadowing">فصل ۳</a><!-- ignore --> این قابلیت را دقیق‌تر بررسی
+می‌کنیم. یکی از کاربردهای رایج آن تبدیل مقداری از یک نوع به
+نوعی دیگر است.</p>
+<p>متغیر تازه را به نتیجهٔ عبارت <code>guess.trim().parse()</code> پیوند
+می‌دهیم. <code>guess</code> در سمت راست همان متغیر قبلی است که ورودی را
+به‌شکل رشته نگه می‌دارد. متد <code>trim</code> روی <code>String</code> فاصله‌ها و
+دیگر نویسه‌های سفید ابتدا و انتهای رشته را حذف می‌کند تا
+بتوانیم رشته را به <code>u32</code> تبدیل کنیم. کاربر برای اینکه
+<code>read_line</code> حدس را دریافت کند، باید <kbd>Enter</kbd> را بزند.
+این کار نویسهٔ پایان خط را به رشته اضافه می‌کند. مثلاً اگر
+کاربر <kbd>5</kbd> و سپس <kbd>Enter</kbd> را بزند، مقدار
+<code>guess</code> به‌شکل <code>5\n</code> است. <code>\n</code> نشانهٔ خط جدید است. در ویندوز،
+زدن <kbd>Enter</kbd> نویسهٔ بازگشت به ابتدای خط و نویسهٔ خط جدید
+را اضافه می‌کند، یعنی <code>\r\n</code>. متد <code>trim</code>، بخش <code>\n</code> یا
+<code>\r\n</code> را برمی‌دارد و فقط <code>5</code> می‌ماند.</p>
+<p>متد <a href="https://doc.rust-lang.org/std/primitive.str.html#method.parse"><code>parse</code> روی رشته‌ها</a><!-- ignore --> رشته را به
+نوع دیگری تبدیل می‌کند. اینجا از آن برای تبدیل رشته به عدد
+استفاده می‌کنیم. با <code>let guess: u32</code> نوع عدد مورد نظر را دقیق
+مشخص می‌کنیم. دونقطه (<code>:</code>) بعد از <code>guess</code> نشان می‌دهد که نوع
+متغیر را صریح می‌نویسیم. Rust چند نوع عددی داخلی دارد. نوع
+<code>u32</code> عدد صحیح ۳۲ بیتی بدون علامت است و برای عددهای مثبت کوچک
+انتخاب مناسبی است. در <a href="ch03-02-data-types.html#integer-types">فصل ۳</a><!-- ignore --> با
+نوع‌های عددی دیگر آشنا می‌شوید.</p>
+<p>چون نوع <code>guess</code> را <code>u32</code> نوشته‌ایم و آن را با <code>secret_number</code>
+مقایسه می‌کنیم، Rust استنباط می‌کند که نوع <code>secret_number</code> نیز
+<code>u32</code> است. اکنون هر دو مقدار هم‌نوع‌اند.</p>
+<p>متد <code>parse</code> تنها در صورتی موفق می‌شود که بتواند از نویسه‌های
+رشته عدد بسازد. مثلاً رشتهٔ <code>A👍%</code> به عدد تبدیل نمی‌شود.
+چون <code>parse</code> نیز ممکن است خطا بدهد، مانند <code>read_line</code> مقداری
+از نوع <code>Result</code> برمی‌گرداند. پیش‌تر این نوع را در بخش
+<a href="#handling-potential-failure-with-result">«مدیریت خطای احتمالی با <code>Result</code>»</a><!-- ignore -->
+دیدیم. این بار هم از <code>expect</code> استفاده می‌کنیم. اگر <code>parse</code>
+نتواند عدد بسازد و گونهٔ <code>Err</code> را برگرداند، <code>expect</code> بازی را
+متوقف و پیام داده‌شده را چاپ می‌کند. اگر تبدیل موفق باشد،
+<code>parse</code> گونهٔ <code>Ok</code> را برمی‌گرداند و <code>expect</code> عدد درون آن
+را به ما می‌دهد.</p>
+<p>اکنون برنامه را اجرا کنید.</p>
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/
 touch src/main.rs
@@ -682,20 +877,25 @@ Please input your guess.
 You guessed: 76
 Too big!
 </code></pre>
-<p>عالی! حتی با اینکه قبل از حدس کاربر فاصله‌هایی اضافه شده بود، برنامه همچنان تشخیص داد که کاربر عدد 76 را حدس زده است. برنامه را چند بار اجرا کنید تا رفتارهای مختلف را با انواع مختلف ورودی بررسی کنید: عدد را درست حدس بزنید، عددی که خیلی بزرگ است حدس بزنید، و عددی که خیلی کوچک است را حدس بزنید.</p>
-<p>اکنون بیشتر بخش‌های بازی کار می‌کند، اما کاربر فقط می‌تواند یک حدس بزند. بیایید این موضوع را با اضافه کردن یک حلقه تغییر دهیم!</p>
-<h2 id="اجازه-دادن-به-چندین-حدس-با-استفاده-از-حلقه"><a class="header" href="#اجازه-دادن-به-چندین-حدس-با-استفاده-از-حلقه">اجازه دادن به چندین حدس با استفاده از حلقه</a></h2>
-<p>کلمه کلیدی <code>loop</code> یک حلقه بی‌نهایت ایجاد می‌کند. ما یک حلقه اضافه می‌کنیم تا به کاربران فرصت‌های بیشتری برای حدس زدن عدد بدهیم:</p>
+<p>برنامه با وجود فاصله‌های پیش از حدس تشخیص داد که کاربر ۷۶ را
+وارد کرده است. برنامه را چند بار اجرا کنید و رفتار آن را با
+حدس درست، عددی بزرگ‌تر و عددی کوچک‌تر بررسی کنید.</p>
+<p>بیشتر بخش‌های بازی آماده‌اند، اما کاربر هنوز فقط یک بار می‌تواند
+حدس بزند. با افزودن حلقه این رفتار را تغییر می‌دهیم.</p>
+<p><a id="اجازه-دادن-به-چندین-حدس-با-استفاده-از-حلقه"></a></p>
+<h2 id="استفاده-از-حلقه-برای-چند-بار-حدس-زدن"><a class="header" href="#استفاده-از-حلقه-برای-چند-بار-حدس-زدن">استفاده از حلقه برای چند بار حدس زدن</a></h2>
+<p>کلیدواژهٔ <code>loop</code> حلقه‌ای بی‌پایان می‌سازد. حلقه‌ای به برنامه اضافه
+می‌کنیم تا کاربر چند فرصت برای حدس زدن داشته باشد.</p>
 <p><span class="filename">Filename: src/main.rs</span></p>
 <pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
 </span><span class="boring">use std::io;
 </span><span class="boring">
-</span><span class="boring">use rand::Rng;
+</span><span class="boring">use rand::prelude::*;
 </span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span>    // --snip--
 
@@ -724,8 +924,15 @@ Too big!
         }
     }
 }</code></pre>
-<p>همان‌طور که می‌بینید، ما همه چیز از درخواست ورودی حدس به بعد را داخل یک حلقه قرار داده‌ایم. مطمئن شوید که خطوط داخل حلقه را چهار فاصله دیگر تورفتگی (indentation) بدهید و برنامه را دوباره اجرا کنید. اکنون برنامه به‌طور بی‌پایان از شما حدس می‌خواهد، که در واقع یک مشکل جدید ایجاد می‌کند. به نظر می‌رسد که کاربر نمی‌تواند از برنامه خارج شود!</p>
-<p>کاربر همیشه می‌تواند برنامه را با استفاده از میانبر صفحه‌کلید <kbd>ctrl</kbd>-<kbd>c</kbd> متوقف کند. اما راه دیگری برای فرار از این هیولای سیری‌ناپذیر وجود دارد، همان‌طور که در بحث <code>parse</code> در <a href="#comparing-the-guess-to-the-secret-number">“مقایسه حدس با عدد مخفی”</a><!-- ignore --> ذکر شد: اگر کاربر پاسخی غیرعددی وارد کند، برنامه متوقف می‌شود. می‌توانیم از این موضوع استفاده کنیم تا به کاربر اجازه دهیم خارج شود، همان‌طور که در اینجا نشان داده شده است:</p>
+<p>از خط درخواست حدس به بعد، همهٔ کد را به درون حلقه منتقل کرده‌ایم.
+تورفتگی هر خط درون حلقه را چهار فاصله بیشتر کنید و برنامه را
+دوباره اجرا کنید. حالا برنامه مدام حدس دیگری می‌خواهد و مشکل
+تازه‌ای پیدا می‌شود. ظاهراً کاربر راهی برای خروج ندارد.</p>
+<p>کاربر همیشه می‌تواند با میانبر <kbd>Ctrl</kbd>–<kbd>C</kbd>
+اجرای برنامه را قطع کند. راه دیگری هم برای خروج هست. در
+<a href="#comparing-the-guess-to-the-secret-number">بخش مقایسهٔ حدس با عدد پنهان</a><!-- ignore -->
+دیدیم که اگر ورودی عدد نباشد، برنامه متوقف می‌شود. می‌توانیم از
+همین رفتار برای خروج استفاده کنیم.</p>
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/no-listing-04-looping/
 touch src/main.rs
@@ -756,23 +963,27 @@ You win!
 Please input your guess.
 quit
 
-thread 'main' panicked at src/main.rs:28:47:
+thread 'main' (6694925) panicked at src/main.rs:28:47:
 Please type a number!: ParseIntError { kind: InvalidDigit }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>تایپ کردن <code>quit</code> باعث خروج از بازی می‌شود، اما همان‌طور که متوجه خواهید شد، وارد کردن هر ورودی غیرعددی دیگر نیز همین کار را انجام می‌دهد. این رفتار چندان بهینه نیست؛ ما می‌خواهیم بازی همچنین وقتی عدد درست حدس زده شد متوقف شود.</p>
+<p>با وارد کردن <code>quit</code> از بازی خارج می‌شوید، ولی هر ورودی
+غیرعددی دیگری هم همین اثر را دارد. این رفتار چندان مناسب
+نیست. بازی باید پس از حدس درست هم تمام شود.</p>
+<p><a id="quitting-after-a-correct-guess"></a></p>
 <h3 id="خروج-پس-از-حدس-درست"><a class="header" href="#خروج-پس-از-حدس-درست">خروج پس از حدس درست</a></h3>
-<p>بیایید برنامه را طوری تنظیم کنیم که وقتی کاربر برنده می‌شود، با افزودن یک دستور <code>break</code> از بازی خارج شود:</p>
+<p>یک دستور <code>break</code> اضافه می‌کنیم تا بازی پس از برنده شدن کاربر
+تمام شود.</p>
 <p><span class="filename">Filename: src/main.rs</span></p>
 <pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
 </span><span class="boring">use std::io;
 </span><span class="boring">
-</span><span class="boring">use rand::Rng;
+</span><span class="boring">use rand::prelude::*;
 </span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -801,20 +1012,25 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
         }
     }
 }</code></pre>
-<p>اضافه کردن خط <code>break</code> بعد از <code>You win!</code> باعث می‌شود که برنامه وقتی کاربر عدد مخفی را به‌درستی حدس می‌زند، از حلقه خارج شود. خروج از حلقه همچنین به معنای خروج از برنامه است، زیرا حلقه آخرین بخش از <code>main</code> است.</p>
+<p>با قرار دادن <code>break</code> بعد از چاپ <code>You win!</code>، برنامه هنگام
+حدس درست از حلقه خارج می‌شود. خروج از حلقه به اجرای برنامه
+هم پایان می‌دهد، چون حلقه آخرین بخش <code>main</code> است.</p>
 <h3 id="مدیریت-ورودی-نامعتبر"><a class="header" href="#مدیریت-ورودی-نامعتبر">مدیریت ورودی نامعتبر</a></h3>
-<p>برای بهبود بیشتر رفتار بازی، به جای اینکه برنامه هنگام ورود ورودی غیرعددی توسط کاربر متوقف شود، بیایید بازی را طوری تنظیم کنیم که ورودی غیرعددی را نادیده بگیرد تا کاربر بتواند به حدس زدن ادامه دهد. این کار را می‌توان با تغییر خطی که در آن <code>guess</code> از یک <code>String</code> به یک <code>u32</code> تبدیل می‌شود انجام داد، همان‌طور که در لیستینگ 2-5 نشان داده شده است.</p>
+<p>برای بهتر شدن رفتار بازی، می‌خواهیم برنامه ورودی غیرعددی را
+نادیده بگیرد تا کاربر بتواند دوباره حدس بزند. همان‌طور که در
+مثال ۲-۵ می‌بینید، خطی را تغییر می‌دهیم که <code>guess</code> را از
+<code>String</code> به <code>u32</code> تبدیل می‌کند.</p>
 <figure class="listing" id="listing-2-5">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
 </span><span class="boring">use std::io;
 </span><span class="boring">
-</span><span class="boring">use rand::Rng;
+</span><span class="boring">use rand::prelude::*;
 </span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -848,25 +1064,29 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </span><span class="boring">        }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-2-5">Listing 2-5</a>: نادیده گرفتن یک حدس غیرعددی و درخواست یک حدس دیگر به جای متوقف کردن برنامه</figcaption>
+<figcaption><a href="#listing-2-5">Listing 2-5</a>: نادیده گرفتن حدس غیرعددی و درخواست حدس دوباره</figcaption>
 </figure>
-<p>ما از یک فراخوانی <code>expect</code> به یک عبارت <code>match</code> تغییر می‌دهیم تا به جای متوقف کردن برنامه در صورت خطا، خطا را مدیریت کنیم. به یاد داشته باشید که <code>parse</code> یک نوع <code>Result</code> بازمی‌گرداند و <code>Result</code> یک enum است که دارای متغیرهای <code>Ok</code> و <code>Err</code> است. ما در اینجا از یک عبارت <code>match</code> استفاده می‌کنیم، همان‌طور که با نتیجه <code>Ordering</code> از متد <code>cmp</code> انجام دادیم.</p>
-<p>اگر <code>parse</code> بتواند رشته را با موفقیت به یک عدد تبدیل کند، یک مقدار <code>Ok</code> بازمی‌گرداند که عدد تولیدشده را در خود دارد. مقدار <code>Ok</code> با الگوی شاخه اول مطابقت خواهد داشت و عبارت <code>match</code> فقط مقدار <code>num</code> که <code>parse</code> تولید کرده و در داخل مقدار <code>Ok</code> قرار داده است را بازمی‌گرداند. آن عدد در همان جایی که می‌خواهیم، در متغیر جدید <code>guess</code> که ایجاد می‌کنیم، قرار می‌گیرد.</p>
-<p>اگر <code>parse</code> نتواند رشته را به عدد تبدیل کند،
-یک مقدار <code>Err</code> بازمی‌گرداند که اطلاعات بیشتری
-درباره‌ی خطا در خود دارد. مقدار <code>Err</code> با الگوی
-<code>Ok(num)</code> در شاخه‌ی اول <code>match</code> تطابق ندارد،
-اما با الگوی <code>Err(_)</code> در شاخه‌ی دوم مطابقت دارد.
-کاراکتر زیرخط، یعنی <code>_</code>، یک مقدار عمومی است
-که همه‌چیز را شامل می‌شود؛ در این مثال، ما
-می‌گوییم که می‌خواهیم تمام مقادیر <code>Err</code> را
-صرف‌نظر از محتوای داخلی آن‌ها، تطبیق دهیم.
-در نتیجه، برنامه کد شاخه‌ی دوم یعنی <code>continue</code>
-را اجرا می‌کند، که به برنامه می‌گوید به دور بعدی
-حلقه‌ی <code>loop</code> برود و یک حدس دیگر بگیرد.
-در عمل، برنامه تمام خطاهایی را که <code>parse</code> ممکن است
-با آن مواجه شود نادیده می‌گیرد!</p>
-<p>حالا همه چیز در برنامه باید طبق انتظار کار کند. بیایید آن را امتحان کنیم:</p>
+<p>فراخوانی <code>expect</code> را با یک عبارت <code>match</code> جایگزین می‌کنیم تا
+برنامه خطا را مدیریت کند و متوقف نشود. <code>parse</code> از نوع
+<code>Result</code> مقدار برمی‌گرداند و <code>Result</code> نوعی شمارشی با دو
+گونهٔ <code>Ok</code> و <code>Err</code> است. همان‌طور که پیش‌تر برای نتیجهٔ
+<code>Ordering</code> از متد <code>cmp</code> انجام دادیم، اینجا هم از <code>match</code>
+استفاده می‌کنیم.</p>
+<p>اگر <code>parse</code> رشته را با موفقیت به عدد تبدیل کند، مقدار <code>Ok</code>
+حاوی آن عدد را برمی‌گرداند. <code>Ok</code> با الگوی بازوی نخست
+مطابقت دارد و عبارت <code>match</code> همان <code>num</code> را برمی‌گرداند که
+<code>parse</code> درون <code>Ok</code> گذاشته است. این عدد در متغیر تازهٔ
+<code>guess</code> قرار می‌گیرد.</p>
+<p>اگر <code>parse</code> نتواند رشته را به عدد تبدیل کند، مقدار <code>Err</code>
+حاوی اطلاعات خطا را برمی‌گرداند. <code>Err</code> با <code>Ok(num)</code> در
+بازوی نخست مطابقت ندارد، اما با <code>Err(_)</code> در بازوی دوم
+مطابقت دارد. زیرخط (<code>_</code>) الگویی است که هر مقداری را
+می‌پذیرد. در این مثال، <code>Err(_)</code> هر مقدار <code>Err</code> را با
+هر محتوایی می‌پذیرد. بنابراین برنامه دستور <code>continue</code> را
+در بازوی دوم اجرا می‌کند، به دور بعدی <code>loop</code> می‌رود و حدس
+تازه‌ای می‌خواهد. به این ترتیب، همهٔ خطاهای احتمالی <code>parse</code>
+نادیده گرفته می‌شوند.</p>
+<p>حالا برنامه باید مطابق انتظار کار کند. آن را امتحان کنید.</p>
 <!-- manual-regeneration
 cd listings/ch02-guessing-game-tutorial/listing-02-05/
 cargo run
@@ -896,18 +1116,21 @@ Please input your guess.
 You guessed: 61
 You win!
 </code></pre>
-<p>عالی! با یک تغییر کوچک نهایی، بازی حدس زدن را کامل خواهیم کرد. به یاد داشته باشید که برنامه همچنان عدد مخفی را چاپ می‌کند. این کار برای آزمایش خوب بود، اما بازی را خراب می‌کند. بیایید دستور <code>println!</code> که عدد مخفی را خروجی می‌دهد حذف کنیم. لیستینگ 2-6 کد نهایی را نشان می‌دهد.</p>
+<p>تنها یک تغییر کوچک مانده است. برنامه هنوز عدد پنهان را
+چاپ می‌کند. این کار برای آزمایش سودمند بود، اما پاسخ بازی را
+لو می‌دهد. دستور <code>println!</code> مربوط به عدد پنهان را حذف
+کنید. کد نهایی در مثال ۲-۶ آمده است.</p>
 <figure class="listing" id="listing-2-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use std::cmp::Ordering;
 use std::io;
 
-use rand::Rng;
+use rand::prelude::*;
 
 fn main() {
     println!("Guess the number!");
 
-    let secret_number = rand::thread_rng().gen_range(1..=100);
+    let secret_number = rand::rng().random_range(1..=100);
 
     loop {
         println!("Please input your guess.");
@@ -935,11 +1158,18 @@ fn main() {
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-2-6">Listing 2-6</a>: کد کامل بازی حدس زدن</figcaption>
+<figcaption><a href="#listing-2-6">Listing 2-6</a>: کد کامل بازی حدس عدد</figcaption>
 </figure>
-<p>در این مرحله، شما با موفقیت بازی حدس زدن را ساخته‌اید. تبریک می‌گویم!</p>
+<p>تبریک! بازی حدس عدد را ساختید.</p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>این پروژه یک روش عملی برای معرفی بسیاری از مفاهیم جدید Rust به شما بود: <code>let</code>، <code>match</code>، توابع، استفاده از جعبه‌ها (crates)ی خارجی، و موارد دیگر. در چند فصل بعدی، این مفاهیم را با جزئیات بیشتری یاد خواهید گرفت. فصل 3 مفاهیمی را که بیشتر زبان‌های برنامه‌نویسی دارند، مانند متغیرها، انواع داده و توابع را پوشش می‌دهد و نشان می‌دهد چگونه از آن‌ها در Rust استفاده کنید. فصل 4 مالکیت را بررسی می‌کند، ویژگی‌ای که Rust را از زبان‌های دیگر متمایز می‌کند. فصل 5 ساختارها و نحو متدها را مورد بحث قرار می‌دهد و فصل 6 توضیح می‌دهد که enumها چگونه کار می‌کنند.</p>
+<p>در این پروژه، چند مفهوم Rust را در عمل به کار بردید، از
+جمله <code>let</code>، <code>match</code>، توابع و crateهای بیرونی. در چند فصل
+بعد با این مفاهیم دقیق‌تر آشنا می‌شوید. فصل ۳ به مفاهیم
+مشترک بیشتر زبان‌های برنامه‌نویسی، مانند متغیرها، نوع‌های
+داده و توابع می‌پردازد و کاربردشان را در Rust نشان می‌دهد.
+فصل ۴ مالکیت را بررسی می‌کند که Rust را از زبان‌های دیگر
+متمایز می‌کند. فصل ۵ دربارهٔ ساختارها و نحو متدهاست و
+فصل ۶ سازوکار نوع‌های شمارشی را توضیح می‌دهد.</p>
 
                     </main>
 
@@ -970,22 +1200,6 @@ fn main() {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -1004,7 +1218,6 @@ fn main() {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

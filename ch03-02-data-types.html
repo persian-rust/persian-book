@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,14 +160,27 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="انواع-دادهها"><a class="header" href="#انواع-دادهها">انواع داده‌ها</a></h2>
-<p>هر مقدار در زبان راست نوع خاصی از <em>داده</em> را دارد که به راست می‌گوید چه نوع داده‌ای مشخص شده است تا بداند چگونه با آن داده کار کند. ما به دو زیرمجموعه از انواع داده نگاه خواهیم کرد: انواع ساده و ترکیبی.</p>
-<p>به خاطر داشته باشید که راست یک زبان <em>ایستا-تایپ</em> است، به این معنا که باید نوع تمام متغیرها در زمان کامپایل مشخص باشد. کامپایلر معمولاً می‌تواند بر اساس مقدار و نحوه استفاده از آن، نوع مورد نظر ما را حدس بزند. در مواردی که انواع متعددی ممکن است، مانند زمانی که یک <code>String</code> را به نوع عددی تبدیل کردیم در بخش <a href="ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number">“مقایسه حدس با عدد مخفی”</a><!-- ignore --> در فصل 2، باید یک تعریف نوع اضافه کنیم، مانند این:</p>
+                        <p><a id="data-types"></a>
+<a id="انواع-دادهها"></a></p>
+<h2 id="نوعهای-داده"><a class="header" href="#نوعهای-داده">نوع‌های داده</a></h2>
+<p>هر مقدار در Rust <em>نوع داده‌ای</em> دارد. نوع داده مشخص می‌کند با
+چه داده‌ای سروکار داریم تا Rust بداند چگونه با آن کار کند.
+در این بخش دو دسته از نوع‌ها را بررسی می‌کنیم: نوع‌های نرده‌ای
+(scalar) و نوع‌های مرکب (compound).</p>
+<p>Rust زبانی با <em>نوع‌دهی ایستا</em> است. یعنی نوع همهٔ متغیرها باید
+در زمان کامپایل معلوم باشد. کامپایلر معمولاً نوع مورد نظر را
+از روی مقدار و نحوهٔ استفاده از آن استنباط می‌کند. وقتی چند نوع
+ممکن است، باید نوع را صریح بنویسیم. نمونه‌ای از این وضعیت را
+در <a href="ch02-00-guessing-game-tutorial.html#comparing-the-guess-to-the-secret-number">بخش مقایسهٔ حدس با عدد پنهان</a><!-- ignore -->
+در فصل ۲ دیدیم که با <code>parse</code> یک <code>String</code> را به نوعی عددی
+تبدیل کردیم. نوع را می‌توانیم چنین مشخص کنیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let guess: u32 = "42".parse().expect("Not a number!");
 <span class="boring">}</span></code></pre></pre>
-<p>اگر تعریف نوع <code>: u32</code> را که در کد بالا آمده است اضافه نکنیم، راست خطای زیر را نمایش می‌دهد، که به معنای این است که کامپایلر به اطلاعات بیشتری از ما نیاز دارد تا بداند کدام نوع را می‌خواهیم استفاده کنیم:</p>
+<p>اگر نوع <code>: u32</code> را مانند نمونهٔ بالا مشخص نکنیم، Rust خطای
+زیر را نشان می‌دهد. یعنی کامپایلر اطلاعات بیشتری لازم دارد
+تا بداند کدام نوع را می‌خواهیم.</p>
 <pre><code class="language-console">$ cargo build
    Compiling no_type_annotations v0.1.0 (file:///projects/no_type_annotations)
 error[E0284]: type annotations needed
@@ -200,6 +190,9 @@ error[E0284]: type annotations needed
   |         ^^^^^        ----- type must be known at this point
   |
   = note: cannot satisfy `&lt;_ as FromStr&gt;::Err == _`
+  = note: the type must also implement `FromStr`
+note: required by a bound in `core::str::&lt;impl str&gt;::parse`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/str/mod.rs:2782:4
 help: consider giving `guess` an explicit type
   |
 2 |     let guess: /* Type */ = "42".parse().expect("Not a number!");
@@ -208,72 +201,114 @@ help: consider giving `guess` an explicit type
 For more information about this error, try `rustc --explain E0284`.
 error: could not compile `no_type_annotations` (bin "no_type_annotations") due to 1 previous error
 </code></pre>
-<p>شما تعریف‌های نوع مختلفی برای انواع داده‌های دیگر خواهید دید.</p>
-<h3 id="انواع-ساده"><a class="header" href="#انواع-ساده">انواع ساده</a></h3>
-<p>یک نوع <em>ساده</em> نمایانگر یک مقدار واحد است. راست چهار نوع ساده اصلی دارد: اعداد صحیح، اعداد اعشاری، بولین‌ها و کاراکترها. ممکن است این‌ها را از زبان‌های برنامه‌نویسی دیگر بشناسید. بیایید ببینیم چگونه در راست کار می‌کنند.</p>
+<p>برای نوع‌های دادهٔ دیگر، شکل‌های دیگری از مشخص کردن نوع را می‌بینید.</p>
+<p><a id="انواع-ساده"></a></p>
+<h3 id="نوعهای-نردهای"><a class="header" href="#نوعهای-نردهای">نوع‌های نرده‌ای</a></h3>
+<p>نوع <em>نرده‌ای</em> (scalar) یک مقدار واحد را نمایش می‌دهد. چهار نوع
+نرده‌ای اصلی در Rust عبارت‌اند از اعداد صحیح، اعداد ممیز شناور،
+مقادیر بولی و نویسه‌ها. شاید این نوع‌ها را از زبان‌های دیگر بشناسید.
+اکنون می‌بینیم در Rust چگونه کار می‌کنند.</p>
+<p><a id="integer-types"></a></p>
 <h4 id="انواع-اعداد-صحیح"><a class="header" href="#انواع-اعداد-صحیح">انواع اعداد صحیح</a></h4>
-<p>یک <em>عدد صحیح</em> عددی بدون جزء اعشاری است. ما در فصل 2 از یک نوع عدد صحیح به نام <code>u32</code> استفاده کردیم. این تعریف نوع نشان می‌دهد که مقدار مرتبط باید یک عدد صحیح بدون علامت (انواع اعداد صحیح با علامت با <code>i</code> به جای <code>u</code> شروع می‌شوند) باشد که 32 بیت فضا اشغال می‌کند. جدول 3-1 انواع اعداد صحیح ساخته شده در راست را نشان می‌دهد. ما می‌توانیم از هر یک از این حالت‌ها برای تعریف نوع یک مقدار عدد صحیح استفاده کنیم.</p>
-<p><span class="caption">جدول 3-1: انواع اعداد صحیح در راست</span></p>
-<div class="table-wrapper"><table><thead><tr><th>طول</th><th>علامت‌دار</th><th>بدون‌علامت</th></tr></thead><tbody>
-<tr><td>۸-بیتی</td><td><code>i8</code></td><td><code>u8</code></td></tr>
-<tr><td>۱۶-بیتی</td><td><code>i16</code></td><td><code>u16</code></td></tr>
-<tr><td>۳۲-بیتی</td><td><code>i32</code></td><td><code>u32</code></td></tr>
-<tr><td>۶۴-بیتی</td><td><code>i64</code></td><td><code>u64</code></td></tr>
-<tr><td>۱۲۸-بیتی</td><td><code>i128</code></td><td><code>u128</code></td></tr>
+<p><em>عدد صحیح</em> عددی است که بخش کسری ندارد. در فصل ۲ از نوع <code>u32</code>
+استفاده کردیم. این نوع نشان می‌دهد که مقدار باید عدد صحیحی بدون
+علامت باشد و ۳۲ بیت فضا بگیرد. نام نوع‌های علامت‌دار با <code>i</code> آغاز
+می‌شود و نام نوع‌های بدون علامت با <code>u</code>. جدول ۳-۱ نوع‌های صحیح
+داخلی Rust را نشان می‌دهد. می‌توانیم نوع هر مقدار صحیح را با یکی
+از آن‌ها مشخص کنیم.</p>
+<p><span class="caption">جدول ۳-۱: نوع‌های اعداد صحیح در Rust</span></p>
+<div class="table-wrapper"><table><thead><tr><th>اندازه</th><th>علامت‌دار</th><th>بدون علامت</th></tr></thead><tbody>
+<tr><td>۸ بیت</td><td><code>i8</code></td><td><code>u8</code></td></tr>
+<tr><td>۱۶ بیت</td><td><code>i16</code></td><td><code>u16</code></td></tr>
+<tr><td>۳۲ بیت</td><td><code>i32</code></td><td><code>u32</code></td></tr>
+<tr><td>۶۴ بیت</td><td><code>i64</code></td><td><code>u64</code></td></tr>
+<tr><td>۱۲۸ بیت</td><td><code>i128</code></td><td><code>u128</code></td></tr>
 <tr><td>وابسته به معماری</td><td><code>isize</code></td><td><code>usize</code></td></tr>
 </tbody></table>
 </div>
-<p>هر حالت می‌تواند یا با علامت یا بدون علامت باشد و اندازه صریحی دارد. <em>با علامت</em> و <em>بدون علامت</em> به این اشاره دارند که آیا ممکن است عدد منفی باشد یا خیر؛ به عبارت دیگر، آیا عدد نیاز به علامت دارد (با علامت) یا اینکه فقط مثبت خواهد بود و بنابراین می‌توان آن را بدون علامت نشان داد (بدون علامت). این شبیه به نوشتن اعداد روی کاغذ است: وقتی علامت مهم باشد، عدد با علامت مثبت یا منفی نشان داده می‌شود؛ اما وقتی فرض مثبت بودن عدد ایمن باشد، بدون علامت نشان داده می‌شود. اعداد با علامت با استفاده از نمایش <a href="https://en.wikipedia.org/wiki/Two%27s_complement">دو مکمل</a><!-- ignore --> ذخیره می‌شوند.</p>
-<p>هر نوع عدد صحیح علامت‌دار می‌تواند مقادیری از
-−(2<sup>n − 1</sup>) تا 2<sup>n − 1</sup> − 1 را
-در بر بگیرد، که در آن <em>n</em> تعداد بیت‌های استفاده‌شده
-توسط آن نوع است. بنابراین، یک <code>i8</code> می‌تواند
-مقادیر بین −(2<sup>7</sup>) تا 2<sup>7</sup> − 1
-را نگه دارد، یعنی از −۱۲۸ تا ۱۲۷.</p>
-<p>انواع بدون‌علامت (unsigned) می‌توانند مقادیر
-بین ۰ تا 2<sup>n</sup> − 1 را نگهداری کنند؛
-مثلاً یک <code>u8</code> می‌تواند مقادیری از ۰ تا
-2<sup>8</sup> − 1، یعنی از ۰ تا ۲۵۵ را ذخیره کند.</p>
-<p>علاوه بر این، نوع‌های <code>isize</code> و <code>usize</code> به
-معماری سیستمی بستگی دارند که برنامه روی آن
-اجرا می‌شود: اگر معماری ۶۴ بیتی باشد، این نوع‌ها
-۶۴ بیتی هستند، و اگر ۳۲ بیتی باشد، ۳۲ بیتی خواهند بود.</p>
-<p>شما می‌توانید اعداد صحیح را به هر یک از اشکال نشان داده شده در جدول 3-2 بنویسید. توجه داشته باشید که عددهایی که می‌توانند به چندین نوع عددی تبدیل شوند، یک پسوند نوع دارند، مانند <code>57u8</code>، برای تعیین نوع. اعداد همچنین می‌توانند از <code>_</code> به عنوان جداکننده بصری برای خواناتر کردن استفاده کنند، مانند <code>1_000</code>، که همان مقدار <code>1000</code> را دارد.</p>
-<p><span class="caption">جدول 3-2: نمایش اعداد صحیح در راست</span></p>
-<div class="table-wrapper"><table><thead><tr><th>نوع اعداد</th><th>مثال</th></tr></thead><tbody>
-<tr><td>دهدهی</td><td><code>98_222</code></td></tr>
-<tr><td>هگزادسیمال</td><td><code>0xff</code></td></tr>
-<tr><td>اکتال</td><td><code>0o77</code></td></tr>
-<tr><td>باینری</td><td><code>0b1111_0000</code></td></tr>
+<p>هر نوع اندازهٔ مشخصی دارد و یا علامت‌دار است یا بدون علامت.
+نوع <em>علامت‌دار</em> می‌تواند عدد منفی را هم نمایش دهد و نوع <em>بدون علامت</em>
+فقط مقدارهای نامنفی را در بر می‌گیرد. مانند نوشتن عدد روی کاغذ است:
+وقتی علامت اهمیت دارد، مثبت یا منفی بودن عدد را نشان می‌دهیم و وقتی
+عدد منفی نمی‌شود، نیازی به علامت نداریم. عددهای علامت‌دار با نمایش
+<a href="https://en.wikipedia.org/wiki/Two%27s_complement">متمم دو</a><!-- ignore --> ذخیره می‌شوند.</p>
+<p>نوع علامت‌دارِ <em>n</em> بیتی می‌تواند همهٔ مقدارها از
+−(2<sup>n − 1</sup>) تا 2<sup>n − 1</sup> − 1 را نگه دارد.
+برای نمونه، بازهٔ <code>i8</code> از −(2<sup>7</sup>) تا 2<sup>7</sup> − 1،
+یعنی از منفی ۱۲۸ تا ۱۲۷ است. نوع بدون علامت بازهٔ ۰ تا
+2<sup>n</sup> − 1 را پوشش می‌دهد. برای نمونه، <code>u8</code> از ۰ تا
+2<sup>8</sup> − 1، یعنی از ۰ تا ۲۵۵ را نگه می‌دارد. هر دو کران
+در این بازه‌ها گنجانده می‌شوند.</p>
+<p>اندازهٔ <code>isize</code> و <code>usize</code> به معماری رایانه‌ای بستگی دارد که
+برنامه روی آن اجرا می‌شود. در معماری ۶۴ بیتی، هر دو ۶۴ بیت
+دارند و در معماری ۳۲ بیتی، هر دو ۳۲ بیت.</p>
+<p>مقدارهای لفظی اعداد صحیح (integer literals) را می‌توانید به هر
+یک از شکل‌های جدول ۳-۲ بنویسید. اگر مقدار لفظی با چند نوع عددی
+سازگار باشد، می‌توانید با پسوندی مانند <code>57u8</code> نوع آن را مشخص
+کنید. برای خوانایی هم می‌توانید از زیرخط به‌عنوان جداکننده استفاده
+کنید. مثلاً مقدار <code>1_000</code> همان <code>1000</code> است.</p>
+<p><span class="caption">جدول ۳-۲: مقدارهای لفظی اعداد صحیح در Rust</span></p>
+<div class="table-wrapper"><table><thead><tr><th>شیوهٔ نوشتن</th><th>نمونه</th></tr></thead><tbody>
+<tr><td>ده‌دهی</td><td><code>98_222</code></td></tr>
+<tr><td>شانزده‌شانزدهی</td><td><code>0xff</code></td></tr>
+<tr><td>هشت‌هشتی</td><td><code>0o77</code></td></tr>
+<tr><td>دودویی</td><td><code>0b1111_0000</code></td></tr>
 <tr><td>بایت (فقط <code>u8</code>)</td><td><code>b'A'</code></td></tr>
 </tbody></table>
 </div>
-<p>حال چگونه می‌دانید که از کدام نوع عدد صحیح استفاده کنید؟ اگر مطمئن نیستید، مقادیر پیش‌فرض راست معمولاً مکان خوبی برای شروع هستند: نوع‌های عدد صحیح پیش‌فرض به <code>i32</code> تبدیل می‌شوند. وضعیت اصلی که در آن ممکن است از <code>isize</code> یا <code>usize</code> استفاده کنید زمانی است که می‌خواهید به یک نوع مجموعه اشاره کنید.</p>
+<p>اگر در انتخاب نوع عدد صحیح تردید دارید، پیش‌فرض Rust نقطهٔ شروع
+مناسبی است. نوع پیش‌فرض اعداد صحیح <code>i32</code> است. کاربرد اصلی
+<code>isize</code> یا <code>usize</code> هنگام کار با اندیس مجموعه‌هاست.</p>
 <section class="note" aria-role="note">
 <h5 id="سرریز-عدد-صحیح"><a class="header" href="#سرریز-عدد-صحیح">سرریز عدد صحیح</a></h5>
-<p>فرض کنید یک متغیر از نوع <code>u8</code> دارید که می‌تواند مقادیر بین 0 و 255 را نگه دارد. اگر تلاش کنید مقدار متغیر را به عددی خارج از این بازه، مانند 256، تغییر دهید، <em>سرریز عدد صحیح</em> رخ خواهد داد که می‌تواند منجر به یکی از دو رفتار شود. وقتی برنامه خود را در حالت دیباگ کامپایل می‌کنید، راست شامل بررسی‌هایی برای سرریز عدد صحیح است که باعث می‌شود برنامه شما در زمان اجرا <em>پانیک</em> کند اگر این رفتار رخ دهد. راست از اصطلاح <em>پانیک کردن</em> زمانی استفاده می‌کند که برنامه با یک خطا خارج شود؛ ما در بخش <a href="ch09-01-unrecoverable-errors-with-panic.html">“خطاهای غیرقابل بازیابی با <code>panic!</code>”</a><!-- ignore --> در فصل 9 به طور عمیق‌تر درباره پانیک‌ها بحث خواهیم کرد.</p>
-<p>وقتی برنامه خود را در حالت انتشار با پرچم <code>--release</code> کامپایل می‌کنید، راست این بررسی‌ها را برای سرریز عدد صحیح شامل نمی‌شود. در عوض، اگر سرریز رخ دهد، راست از <em>دو مکمل بسته‌بندی</em> استفاده می‌کند. به طور خلاصه، مقادیر بزرگتر از حداکثر مقداری که نوع می‌تواند نگه دارد به “حداقل مقادیر” بازه نوع بسته‌بندی می‌شوند. در مورد یک <code>u8</code>، مقدار 256 به 0 تبدیل می‌شود، مقدار 257 به 1 و غیره. برنامه پانیک نخواهد کرد، اما متغیر مقدار متفاوتی نسبت به آنچه انتظار می‌رفت خواهد داشت. اعتماد به رفتار بسته‌بندی سرریز عدد صحیح یک خطا محسوب می‌شود.</p>
-<p>برای مدیریت صریح امکان سرریز، می‌توانید از این خانواده‌های روش‌ها استفاده کنید که توسط کتابخانه استاندارد برای نوع‌های عددی اولیه ارائه شده‌اند:</p>
+<p>فرض کنید متغیری از نوع <code>u8</code> دارید که مقدارهای ۰ تا ۲۵۵ را نگه
+می‌دارد. اگر بکوشید مقدار آن را به عددی خارج از این بازه، مانند
+۲۵۶، تغییر دهید، <em>سرریز عدد صحیح</em> رخ می‌دهد و یکی از دو رفتار
+زیر پیش می‌آید. در حالت اشکال‌زدایی، Rust هنگام کامپایل بررسی‌هایی
+در برنامه می‌گنجاند که در صورت سرریز، برنامه در زمان اجرا با خطا متوقف
+شود. Rust اصطلاح <em>panic</em> را برای توقف همراه با خطا
+به کار می‌برد. در بخش
+<a href="ch09-01-unrecoverable-errors-with-panic.html">«خطاهای بازیابی‌ناپذیر با <code>panic!</code>»</a><!-- ignore -->
+از فصل ۹، این سازوکار را دقیق‌تر بررسی می‌کنیم.</p>
+<p>در حالت انتشار با گزینهٔ <code>--release</code>، Rust بررسی‌های سرریزی را
+که باعث توقف برنامه می‌شوند در کد نمی‌گنجاند. اگر سرریز رخ دهد،
+مقدار طبق نمایش متمم دو به ابتدای بازه برمی‌گردد (wrapping).
+مقدارهای بالاتر از بیشینه از کمینهٔ بازه ادامه پیدا می‌کنند.
+برای <code>u8</code>، مقدار ۲۵۶ به ۰، مقدار ۲۵۷ به ۱ و به همین ترتیب
+تبدیل می‌شود. برنامه متوقف نمی‌شود، اما متغیر احتمالاً مقداری
+دارد که انتظارش را نداشتید. تکیه بر این رفتار سرریز خطاست.</p>
+<p>برای مدیریت صریح سرریز، کتابخانهٔ استاندارد برای نوع‌های عددی
+پایه این خانواده‌های متد را فراهم می‌کند:</p>
 <ul>
-<li>در همه حالت‌ها با استفاده از متدهای <code>wrapping_*</code> مانند <code>wrapping_add</code>، مقدار را wrap می‌کند.</li>
-<li>در صورت بروز overflow، مقدار <code>None</code> را با متدهای <code>checked_*</code> بازمی‌گرداند.</li>
-<li>مقدار و یک مقدار Boolean که نشان می‌دهد overflow رخ داده یا نه، با متدهای <code>overflowing_*</code> بازمی‌گردد.</li>
-<li>در مقدار حداقل یا حداکثر نوع متوقف می‌شود (saturate) با استفاده از متدهای <code>saturating_*</code>.</li>
+<li>متدهای <code>wrapping_*</code> مانند <code>wrapping_add</code> در همهٔ حالت‌های
+کامپایل، مقدار را به‌صورت دوری در بازه نگه می‌دارند.</li>
+<li>متدهای <code>checked_*</code> در صورت سرریز <code>None</code> برمی‌گردانند.</li>
+<li>متدهای <code>overflowing_*</code> هم نتیجه و هم یک مقدار بولی برمی‌گردانند
+که نشان می‌دهد سرریز رخ داده است یا نه.</li>
+<li>متدهای <code>saturating_*</code> نتیجه را در کمینه یا بیشینهٔ نوع نگه می‌دارند.</li>
 </ul>
 </section>
-<h4 id="انواع-اعداد-اعشاری"><a class="header" href="#انواع-اعداد-اعشاری">انواع اعداد اعشاری</a></h4>
-<p>راست همچنین دو نوع اولیه برای <em>اعداد اعشاری</em> دارد، که اعدادی با نقطه اعشار هستند. نوع‌های اعشاری راست <code>f32</code> و <code>f64</code> هستند که به ترتیب 32 بیت و 64 بیت اندازه دارند. نوع پیش‌فرض <code>f64</code> است زیرا روی CPUهای مدرن، سرعت آن تقریباً مشابه <code>f32</code> است اما دقت بیشتری دارد. همه نوع‌های اعشاری علامت‌دار هستند.</p>
-<p>در اینجا مثالی که اعداد اعشاری را در عمل نشان می‌دهد آورده شده است:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p><a id="انواع-اعداد-اعشاری"></a></p>
+<h4 id="نوعهای-ممیز-شناور"><a class="header" href="#نوعهای-ممیز-شناور">نوع‌های ممیز شناور</a></h4>
+<p>Rust دو نوع پایه برای <em>اعداد ممیز شناور</em> دارد، یعنی اعدادی
+که ممیز اعشاری دارند. <code>f32</code> و <code>f64</code> به‌ترتیب ۳۲ و ۶۴ بیت
+اندازه دارند. پیش‌فرض <code>f64</code> است، چون روی پردازنده‌های امروزی
+سرعت آن تقریباً برابر با <code>f32</code> است و دقت بیشتری دارد. همهٔ
+نوع‌های ممیز شناور علامت‌دارند.</p>
+<p>در نمونهٔ زیر کاربرد اعداد ممیز شناور را می‌بینید.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let x = 2.0; // f64
 
     let y: f32 = 3.0; // f32
 }</code></pre></pre>
-<p>اعداد اعشاری طبق استاندارد IEEE-754 نمایش داده می‌شوند.</p>
+<p>اعداد ممیز شناور مطابق استاندارد IEEE-754 نمایش داده می‌شوند.</p>
 <h4 id="عملیات-عددی"><a class="header" href="#عملیات-عددی">عملیات عددی</a></h4>
-<p>راست از عملیات ریاضی پایه‌ای که برای تمام انواع عددی انتظار دارید پشتیبانی می‌کند: جمع، تفریق، ضرب، تقسیم و باقی‌مانده. تقسیم اعداد صحیح به نزدیک‌ترین عدد صحیح به سمت صفر گرد می‌شود. کد زیر نشان می‌دهد چگونه می‌توانید از هر عملیات عددی در یک عبارت <code>let</code> استفاده کنید:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>Rust برای همهٔ نوع‌های عددی از عملیات پایهٔ جمع، تفریق، ضرب،
+تقسیم و باقی‌مانده پشتیبانی می‌کند. تقسیم صحیح بخش کسری را
+در جهت صفر حذف می‌کند. نمونهٔ زیر کاربرد هر عملیات را در یک
+دستور <code>let</code> نشان می‌دهد.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     // addition
     let sum = 5 + 10;
@@ -291,51 +326,66 @@ error: could not compile `no_type_annotations` (bin "no_type_annotations") due t
     // remainder
     let remainder = 43 % 5;
 }</code></pre></pre>
-<p>هر عبارت در این دستورات از یک عملگر ریاضی استفاده می‌کند و به یک مقدار واحد ارزیابی می‌شود، که سپس به یک متغیر متصل می‌شود. <a href="appendix-02-operators.html">ضمیمه ب</a><!-- ignore --> شامل لیستی از تمام عملگرهایی است که راست فراهم می‌کند.</p>
-<h4 id="نوع-بولین"><a class="header" href="#نوع-بولین">نوع بولین</a></h4>
-<p>مانند اکثر زبان‌های برنامه‌نویسی دیگر، نوع بولین در راست دو مقدار ممکن دارد: <code>true</code> و <code>false</code>. نوع بولین در راست یک بایت اندازه دارد. نوع بولین در راست با استفاده از <code>bool</code> مشخص می‌شود. برای مثال:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>هر عبارت از یک عملگر ریاضی استفاده می‌کند و حاصل ارزیابی آن
+یک مقدار است که به متغیر پیوند می‌خورد. فهرست همهٔ عملگرهای Rust
+در <a href="appendix-02-operators.html">ضمیمهٔ ب</a><!-- ignore --> آمده است.</p>
+<p><a id="نوع-بولین"></a></p>
+<h4 id="نوع-بولی"><a class="header" href="#نوع-بولی">نوع بولی</a></h4>
+<p>مانند بیشتر زبان‌های برنامه‌نویسی، نوع بولی در Rust دو مقدار
+ممکن دارد: <code>true</code> و <code>false</code>. این نوع یک بایت جا می‌گیرد و
+با <code>bool</code> مشخص می‌شود.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let t = true;
 
     let f: bool = false; // with explicit type annotation
 }</code></pre></pre>
-<p>راه اصلی استفاده از مقادیر بولین از طریق عبارات شرطی، مانند عبارت <code>if</code> است. ما در بخش <a href="ch03-05-control-flow.html#control-flow">“جریان کنترل”</a><!-- ignore --> توضیح می‌دهیم که چگونه عبارات <code>if</code> در راست کار می‌کنند.</p>
-<h4 id="نوع-کاراکتر"><a class="header" href="#نوع-کاراکتر">نوع کاراکتر</a></h4>
-<p>نوع <code>char</code> در راست ابتدایی‌ترین نوع الفبایی زبان است. در اینجا برخی از مثال‌های اعلام مقادیر <code>char</code> آورده شده است:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>کاربرد اصلی مقدارهای بولی در ساختارهای شرطی، مانند عبارت <code>if</code>،
+است. در بخش <a href="ch03-05-control-flow.html#control-flow">«جریان کنترل»</a><!-- ignore --> سازوکار
+عبارت‌های <code>if</code> را بررسی می‌کنیم.</p>
+<p><a id="نوع-کاراکتر"></a></p>
+<h4 id="نوع-نویسه"><a class="header" href="#نوع-نویسه">نوع نویسه</a></h4>
+<p>نوع <code>char</code> پایه‌ای‌ترین نوع Rust برای نمایش نویسه‌هاست. در
+نمونهٔ زیر چند مقدار از این نوع تعریف شده‌اند.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let c = 'z';
     let z: char = 'ℤ'; // with explicit type annotation
     let heart_eyed_cat = '😻';
 }</code></pre></pre>
-<p>توجه داشته باشید که literals نوع <code>char</code> با
-نقل‌قول‌های تکی مشخص می‌شوند، در حالی که literals
-رشته‌ای (string) از نقل‌قول‌های دوتایی استفاده می‌کنند.
-نوع <code>char</code> در Rust اندازه‌ای برابر با چهار بایت
-دارد و نمایانگر یک مقدار اسکالر یونیکد است، به این
-معنا که می‌تواند بسیار بیشتر از فقط کاراکترهای
-ASCII را نمایش دهد. حروف دارای اعراب، کاراکترهای
-چینی، ژاپنی و کره‌ای، ایموجی‌ها و فضاهای بدون عرض
-همگی مقادیر معتبر <code>char</code> در Rust هستند. مقدارهای
-اسکالر یونیکد در بازه‌ی <code>U+0000</code> تا <code>U+D7FF</code> و
-<code>U+E000</code> تا <code>U+10FFFF</code> شامل می‌شوند. با این حال،
-مفهوم “کاراکتر” در یونیکد واقعاً وجود ندارد،
-بنابراین تصور انسانی شما از “کاراکتر” ممکن است با
-آنچه <code>char</code> در Rust است تفاوت داشته باشد. این موضوع
-را در بخش <a href="ch08-02-strings.html#storing-utf-8-encoded-text-with-strings">«ذخیره متن کدگذاری‌شده UTF-8 با رشته‌ها»</a>
-در فصل ۸ به‌طور مفصل بررسی خواهیم کرد.</p>
-<h3 id="انواع-ترکیبی"><a class="header" href="#انواع-ترکیبی">انواع ترکیبی</a></h3>
-<p><em>انواع ترکیبی</em> می‌توانند چندین مقدار را در یک نوع گروه‌بندی کنند. راست دو نوع ترکیبی اولیه دارد: تاپل‌ها و آرایه‌ها.</p>
-<h4 id="نوع-تاپل"><a class="header" href="#نوع-تاپل">نوع تاپل</a></h4>
-<p><em>تاپل</em> یک روش کلی برای گروه‌بندی چند مقدار با انواع مختلف در یک نوع ترکیبی است. تاپل‌ها طول ثابتی دارند: پس از اعلام، نمی‌توانند بزرگ‌تر یا کوچک‌تر شوند.</p>
-<p>ما یک تاپل را با نوشتن یک لیست جدا شده با کاما از مقادیر در داخل پرانتز ایجاد می‌کنیم. هر موقعیت در تاپل یک نوع دارد، و انواع مقادیر مختلف در تاپل نیازی به یکسان بودن ندارند. ما در این مثال حاشیه‌نویسی نوع اختیاری اضافه کرده‌ایم:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>مقدار لفظی <code>char</code> را میان تک‌نقل‌قول و مقدار لفظی رشته را
+میان دونقل‌قول می‌نویسیم. نوع <code>char</code> چهار بایت فضا می‌گیرد و
+یک مقدار نرده‌ای یونیکد را نمایش می‌دهد، پس به ASCII محدود
+نیست. حروف اعراب‌دار، نویسه‌های چینی، ژاپنی و کره‌ای، ایموجی‌ها
+و فاصله‌های بدون عرض همگی مقدارهای معتبر <code>char</code> هستند.
+مقدارهای نرده‌ای یونیکد در دو بازهٔ <code>U+0000</code> تا <code>U+D7FF</code> و
+<code>U+E000</code> تا <code>U+10FFFF</code> قرار دارند و هر دو کران هر بازه را شامل
+می‌شوند. با این حال، یونیکد «نویسه» را دقیقاً به معنای روزمرهٔ
+آن به کار نمی‌برد. آنچه در نگاه شما یک نویسه است، ممکن است
+با یک <code>char</code> در Rust هم‌خوان نباشد. این موضوع را در فصل ۸،
+در بخش <a href="ch08-02-strings.html#storing-utf-8-encoded-text-with-strings">«ذخیرهٔ متن کدگذاری‌شده با UTF-8 در رشته‌ها»</a><!-- ignore -->،
+دقیق‌تر بررسی می‌کنیم.</p>
+<p><a id="انواع-ترکیبی"></a></p>
+<h3 id="نوعهای-مرکب"><a class="header" href="#نوعهای-مرکب">نوع‌های مرکب</a></h3>
+<p><em>نوع‌های مرکب</em> چند مقدار را در یک نوع گرد می‌آورند. Rust دو
+نوع مرکب پایه دارد: چندتایی و آرایه.</p>
+<p><a id="the-tuple-type"></a>
+<a id="نوع-تاپل"></a></p>
+<h4 id="نوع-چندتایی"><a class="header" href="#نوع-چندتایی">نوع چندتایی</a></h4>
+<p><em>چندتایی</em> (tuple) راهی عمومی برای گرد آوردن چند مقدار با نوع‌های
+گوناگون در یک نوع مرکب است. طول چندتایی ثابت است و پس از اعلان
+کم یا زیاد نمی‌شود.</p>
+<p>برای ساخت چندتایی، مقدارها را میان پرانتز می‌نویسیم و با ویرگول
+جدا می‌کنیم. هر جایگاه نوع خودش را دارد و نوع مقدارها می‌تواند
+متفاوت باشد. در نمونهٔ زیر، نوع‌ها را به‌اختیار صریح نوشته‌ایم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let tup: (i32, f64, u8) = (500, 6.4, 1);
 }</code></pre></pre>
-<p>متغیر <code>tup</code> به کل تاپل متصل می‌شود زیرا یک تاپل به عنوان یک عنصر ترکیبی واحد در نظر گرفته می‌شود. برای استخراج مقادیر جداگانه از یک تاپل، می‌توانیم از تطابق الگو برای تجزیه مقدار تاپل استفاده کنیم، مانند این:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>متغیر <code>tup</code> به کل چندتایی پیوند می‌خورد، چون چندتایی یک
+مقدار مرکب واحد است. برای بیرون آوردن مقدارهای جداگانه، می‌توانیم
+با تطبیق الگو چندتایی را تجزیه کنیم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let tup = (500, 6.4, 1);
 
@@ -343,9 +393,14 @@ ASCII را نمایش دهد. حروف دارای اعراب، کاراکتره�
 
     println!("The value of y is: {y}");
 }</code></pre></pre>
-<p>این برنامه ابتدا یک تاپل ایجاد کرده و آن را به متغیر <code>tup</code> متصل می‌کند. سپس از یک الگو با <code>let</code> برای گرفتن <code>tup</code> و تبدیل آن به سه متغیر جداگانه، <code>x</code>، <code>y</code>، و <code>z</code> استفاده می‌کند. این فرآیند <em>تجزیه</em> نامیده می‌شود زیرا تاپل واحد را به سه قسمت تقسیم می‌کند. در نهایت، برنامه مقدار <code>y</code> را که <code>6.4</code> است، چاپ می‌کند.</p>
-<p>ما همچنین می‌توانیم یک عنصر از تاپل را مستقیماً با استفاده از یک نقطه (<code>.</code>) به دنبال شماره شاخص مقدار مورد نظر دسترسی داشته باشیم. برای مثال:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>برنامه ابتدا یک چندتایی می‌سازد و آن را به <code>tup</code> پیوند می‌دهد.
+سپس با یک الگو در دستور <code>let</code>، سه مقدار <code>tup</code> را در متغیرهای
+جداگانهٔ <code>x</code>، <code>y</code> و <code>z</code> قرار می‌دهد. به این کار <em>تجزیه</em>
+(destructuring) می‌گوییم، چون چندتایی واحد را به سه جزء تقسیم
+می‌کند. در پایان، برنامه مقدار <code>y</code>، یعنی <code>6.4</code>، را چاپ می‌کند.</p>
+<p>برای دسترسی مستقیم به یکی از عناصر چندتایی، پس از نقطه (<code>.</code>)
+اندیس عنصر مورد نظر را می‌نویسیم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let x: (i32, f64, u8) = (500, 6.4, 1);
 
@@ -355,58 +410,76 @@ ASCII را نمایش دهد. حروف دارای اعراب، کاراکتره�
 
     let one = x.2;
 }</code></pre></pre>
-<p>این برنامه تاپل <code>x</code> را ایجاد کرده و سپس به هر عنصر تاپل با استفاده از شاخص‌های مربوطه آنها دسترسی پیدا می‌کند. همانند اکثر زبان‌های برنامه‌نویسی، اولین شاخص در یک تاپل <code>0</code> است.</p>
-<p>تاپل بدون هیچ مقداری یک نام خاص دارد، <em>واحد</em>. این مقدار و نوع مربوط به آن هر دو با <code>()</code> نوشته می‌شوند و یک مقدار خالی یا یک نوع بازگشت خالی را نشان می‌دهند. عبارات به طور ضمنی مقدار واحد را بازمی‌گردانند اگر هیچ مقدار دیگری بازنگردانند.</p>
+<p>برنامه چندتایی <code>x</code> را می‌سازد و با اندیس هر عنصر به آن
+دسترسی پیدا می‌کند. مانند بیشتر زبان‌های برنامه‌نویسی، اندیس
+نخستین عنصر <code>0</code> است.</p>
+<p>چندتایی بدون عنصر نام ویژه‌ای دارد: <em>واحد</em> (unit). مقدار واحد
+و نوع آن هر دو با <code>()</code> نوشته می‌شوند و مقدار یا نوع بازگشتی
+خالی را نشان می‌دهند. عبارت‌هایی که مقدار دیگری برنمی‌گردانند،
+به‌طور ضمنی مقدار واحد را برمی‌گردانند.</p>
 <h4 id="نوع-آرایه"><a class="header" href="#نوع-آرایه">نوع آرایه</a></h4>
-<p>روش دیگری برای داشتن مجموعه‌ای از چند مقدار، استفاده از <em>آرایه</em> است. برخلاف تاپل، هر عنصر آرایه باید از یک نوع باشد. برخلاف آرایه‌ها در برخی زبان‌های دیگر، آرایه‌ها در راست طول ثابتی دارند.</p>
-<p>ما مقادیر یک آرایه را به صورت یک لیست جدا شده با کاما در داخل کروشه می‌نویسیم:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p><em>آرایه</em> راه دیگری برای گرد آوردن چند مقدار است. برخلاف چندتایی،
+همهٔ عناصر آرایه باید هم‌نوع باشند. طول آرایه در Rust ثابت است،
+در حالی که در برخی زبان‌های دیگر طول آرایه می‌تواند تغییر کند.</p>
+<p>مقدارهای آرایه را میان کروشه می‌نویسیم و با ویرگول جدا می‌کنیم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let a = [1, 2, 3, 4, 5];
 }</code></pre></pre>
-<p>آرایه‌ها زمانی کاربردی هستند که بخواهید داده‌هایتان
-روی stack تخصیص یابند، مشابه سایر نوع‌هایی که تاکنون
-دیدیم، نه روی heap (که در <a href="ch04-01-what-is-ownership.html#the-stack-and-the-heap">فصل ۴</a> بیشتر
-درباره‌ی stack و heap صحبت خواهیم کرد) یا زمانی که
-می‌خواهید همیشه تعداد ثابتی از عناصر داشته باشید.
-با این حال، آرایه به اندازه‌ی نوع vector انعطاف‌پذیر
-نیست. <em>وکتور</em> نوعی مجموعه مشابه است که توسط کتابخانه
-استاندارد ارائه شده و اجازه دارد اندازه‌اش تغییر کند،
-چون محتوای آن روی heap ذخیره می‌شود. اگر مطمئن نیستید
-که از آرایه استفاده کنید یا وکتور، احتمالاً بهتر است
-وکتور را انتخاب کنید. <a href="ch08-01-vectors.html">فصل ۸</a> به‌طور دقیق‌تر
-درباره‌ی وکتورها بحث می‌کند.</p>
-<p>با این حال، آرایه‌ها زمانی مفیدتر هستند که بدانید تعداد عناصر نیاز به تغییر ندارد. برای مثال، اگر از نام‌های ماه در یک برنامه استفاده می‌کردید، احتمالاً از یک آرایه به جای یک وکتور استفاده می‌کردید زیرا می‌دانید همیشه ۱۲ عنصر خواهد داشت:</p>
+<p>آرایه زمانی مفید است که بخواهید داده‌های خود را مانند نوع‌های
+پیشین روی پشته (stack) تخصیص دهید یا تعداد عناصر همیشه ثابت
+باشد. در <a href="ch04-01-what-is-ownership.html#the-stack-and-the-heap">فصل ۴</a><!-- ignore --> دربارهٔ پشته
+و هیپ (heap) بیشتر می‌خوانید. آرایه به‌اندازهٔ بردار انعطاف
+ندارد. <em>بردار</em> (vector) نوع مجموعهٔ مشابهی در کتابخانهٔ استاندارد
+است که چون محتوایش روی هیپ قرار دارد، می‌تواند بزرگ‌تر یا
+کوچک‌تر شود. اگر میان آرایه و بردار مردد هستید، احتمالاً بردار
+مناسب‌تر است. در <a href="ch08-01-vectors.html">فصل ۸</a><!-- ignore --> بردار را
+دقیق‌تر بررسی می‌کنیم.</p>
+<p>وقتی می‌دانید تعداد عناصر قرار نیست تغییر کند، آرایه مفیدتر است.
+مثلاً برای نام ماه‌های سال احتمالاً آرایه را انتخاب می‌کنید، چون
+می‌دانید همیشه ۱۲ عنصر خواهید داشت.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let months = ["January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December"];
 <span class="boring">}</span></code></pre></pre>
-<p>شما نوع یک آرایه را با استفاده از کروشه‌ها به همراه نوع هر عنصر، یک نقطه ویرگول، و سپس تعداد عناصر در آرایه می‌نویسید، مانند این:</p>
+<p>برای نوشتن نوع آرایه، میان کروشه ابتدا نوع عناصر، سپس یک
+نقطه‌ویرگول و بعد تعداد عناصر را می‌نویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let a: [i32; 5] = [1, 2, 3, 4, 5];
 <span class="boring">}</span></code></pre></pre>
-<p>در اینجا، <code>i32</code> نوع هر عنصر است. پس از نقطه ویرگول، عدد <code>۵</code> نشان می‌دهد که آرایه شامل پنج عنصر است.</p>
-<p>شما همچنین می‌توانید یک آرایه را طوری مقداردهی اولیه کنید که هر عنصر مقدار یکسانی داشته باشد، با مشخص کردن مقدار اولیه، یک نقطه ویرگول، و سپس طول آرایه در کروشه‌ها، مانند این:</p>
+<p><code>i32</code> نوع هر عنصر است و <code>5</code> پس از نقطه‌ویرگول نشان می‌دهد که
+آرایه پنج عنصر دارد.</p>
+<p>برای مقداردهی اولیهٔ همهٔ عناصر با یک مقدار مشترک، میان کروشه
+ابتدا مقدار اولیه، سپس نقطه‌ویرگول و بعد طول آرایه را می‌نویسیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let a = [3; 5];
 <span class="boring">}</span></code></pre></pre>
-<p>آرایه‌ای با نام <code>a</code> شامل <code>۵</code> عنصر خواهد بود که همه ابتدا مقدار <code>۳</code> دارند. این همان نوشتن <code>let a = [3, 3, 3, 3, 3];</code> است، اما به شیوه‌ای مختصرتر.</p>
-<h5 id="دسترسی-به-عناصر-آرایه"><a class="header" href="#دسترسی-به-عناصر-آرایه">دسترسی به عناصر آرایه</a></h5>
-<p>یک آرایه یک بخش واحد از حافظه با اندازه‌ای مشخص و ثابت است که می‌تواند روی استک تخصیص داده شود. شما می‌توانید به عناصر یک آرایه با استفاده از ایندکس دسترسی پیدا کنید، مانند این:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>آرایهٔ <code>a</code> پنج عنصر دارد که مقدار اولیهٔ همهٔ آن‌ها <code>3</code> است.
+این شکل کوتاه‌ترِ <code>let a = [3, 3, 3, 3, 3];</code> است.</p>
+<p><a id="accessing-array-elements"></a>
+<a id="array-element-access"></a></p>
+<h4 id="دسترسی-به-عناصر-آرایه"><a class="header" href="#دسترسی-به-عناصر-آرایه">دسترسی به عناصر آرایه</a></h4>
+<p>آرایه قطعه‌ای یکپارچه از حافظه با اندازهٔ معلوم و ثابت است
+که می‌توان آن را روی پشته تخصیص داد. برای دسترسی به عناصر
+آرایه از اندیس استفاده می‌کنیم.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let a = [1, 2, 3, 4, 5];
 
     let first = a[0];
     let second = a[1];
 }</code></pre></pre>
-<p>در این مثال، متغیری با نام <code>first</code> مقدار <code>1</code> را می‌گیرد زیرا این مقدار در ایندکس <code>[0]</code> در آرایه قرار دارد. متغیری با نام <code>second</code> مقدار <code>2</code> را از ایندکس <code>[1]</code> در آرایه می‌گیرد.</p>
-<h5 id="دسترسی-نامعتبر-به-عنصر-آرایه"><a class="header" href="#دسترسی-نامعتبر-به-عنصر-آرایه">دسترسی نامعتبر به عنصر آرایه</a></h5>
-<p>ببینیم چه اتفاقی می‌افتد اگر بخواهید به عنصری از آرایه دسترسی پیدا کنید که خارج از محدوده آرایه است. فرض کنید این کد را اجرا کنید که مشابه بازی حدس در فصل ۲ است، تا یک ایندکس آرایه را از کاربر دریافت کند:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>متغیر <code>first</code> مقدار <code>1</code> را می‌گیرد، چون این مقدار در
+اندیس <code>[0]</code> است. متغیر <code>second</code> نیز مقدار <code>2</code> را از
+اندیس <code>[1]</code> می‌گیرد.</p>
+<h4 id="دسترسی-نامعتبر-به-عنصر-آرایه"><a class="header" href="#دسترسی-نامعتبر-به-عنصر-آرایه">دسترسی نامعتبر به عنصر آرایه</a></h4>
+<p>ببینیم اگر کوششی برای دسترسی به عنصری پس از انتهای آرایه
+انجام شود، چه پیش می‌آید. برنامهٔ زیر مانند بازی حدس عدد
+در فصل ۲، ورودی کاربر را می‌گیرد. این بار ورودی اندیس آرایه است.</p>
+<p><span class="filename">نام فایل: src/main.rs</span></p>
 <pre><code class="language-rust ignore panics">use std::io;
 
 fn main() {
@@ -429,7 +502,10 @@ fn main() {
 
     println!("The value of the element at index {index} is: {element}");
 }</code></pre>
-<p>این کد به درستی کامپایل می‌شود. اگر این کد را با استفاده از <code>cargo run</code> اجرا کنید و مقادیری مانند <code>0</code>، <code>1</code>، <code>2</code>، <code>3</code> یا <code>4</code> را وارد کنید، برنامه مقدار متناظر در آن ایندکس از آرایه را چاپ می‌کند. اما اگر به جای آن عددی خارج از محدوده آرایه، مانند <code>10</code>، وارد کنید، خروجی چیزی شبیه به این خواهد بود:</p>
+<p>این کد کامپایل می‌شود. اگر آن را با <code>cargo run</code> اجرا کنید
+و <code>0</code>، <code>1</code>، <code>2</code>، <code>3</code> یا <code>4</code> را وارد کنید، برنامه
+مقدار متناظر را چاپ می‌کند. اگر عددی بیرون از بازه، مانند
+<code>10</code>، وارد کنید، خروجی شبیه این خواهد بود.</p>
 <!-- manual-regeneration
 cd listings/ch03-common-programming-concepts/no-listing-15-invalid-array-access
 cargo run
@@ -439,8 +515,18 @@ cargo run
 index out of bounds: the len is 5 but the index is 10
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>این برنامه در نقطه استفاده از مقدار نامعتبر در عملیات ایندکس‌گذاری دچار خطای <em>زمان اجرا</em> شد. برنامه با یک پیام خطا خاتمه یافت و دستور نهایی <code>println!</code> را اجرا نکرد. زمانی که شما تلاش می‌کنید به یک عنصر با استفاده از ایندکس دسترسی پیدا کنید، راست بررسی می‌کند که ایندکسی که مشخص کرده‌اید کمتر از طول آرایه باشد. اگر ایندکس بزرگ‌تر یا برابر با طول باشد، راست متوقف می‌شود (پانیک می‌کند). این بررسی باید در زمان اجرا انجام شود، به‌ویژه در این مورد، زیرا کامپایلر نمی‌تواند بداند که کاربر چه مقداری را هنگام اجرای کد وارد خواهد کرد.</p>
-<p>این یک مثال از اصول ایمنی حافظه راست در عمل است. در بسیاری از زبان‌های سطح پایین، این نوع بررسی انجام نمی‌شود و زمانی که شما یک ایندکس اشتباه ارائه می‌کنید، می‌توان به حافظه نامعتبر دسترسی پیدا کرد. راست شما را از این نوع خطا با متوقف کردن فوری برنامه به جای اجازه دسترسی به حافظه و ادامه برنامه محافظت می‌کند. فصل ۹ خطایابی در راست و نحوه نوشتن کد خوانا و ایمن که نه دچار پانیک شود و نه اجازه دسترسی نامعتبر به حافظه را بدهد، بیشتر بررسی می‌کند.</p>
+<p>در تلاش برای دسترسی با اندیس نامعتبر، خطایی در زمان اجرا رخ
+داد. برنامه با پیام خطا خاتمه یافت و آخرین دستور <code>println!</code>
+اجرا نشد. Rust هنگام دسترسی با اندیس بررسی می‌کند که اندیس
+کمتر از طول آرایه باشد. اگر اندیس برابر یا بزرگ‌تر از طول باشد،
+برنامه دچار panic می‌شود. این بررسی در زمان اجرا انجام می‌شود،
+چون کامپایلر نمی‌تواند از پیش بداند کاربر چه مقداری وارد می‌کند.</p>
+<p>این نمونه‌ای از ایمنی حافظه در Rust است. در بسیاری از زبان‌های
+سطح‌پایین چنین بررسی‌ای انجام نمی‌شود و اندیس اشتباه ممکن است
+به دسترسی نامعتبر به حافظه بینجامد. Rust با متوقف کردن برنامه
+جلوی آن دسترسی را می‌گیرد. فصل ۹ مدیریت خطا در Rust را بیشتر
+بررسی می‌کند و نشان می‌دهد چطور کدی خوانا و ایمن بنویسید
+که هم از panic و هم از دسترسی نامعتبر به حافظه جلوگیری کند.</p>
 
                     </main>
 
@@ -471,22 +557,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -505,7 +575,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

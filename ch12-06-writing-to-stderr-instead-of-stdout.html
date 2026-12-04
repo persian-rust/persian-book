@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,21 +160,25 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="نوشتن-پیامهای-خطا-به-خروجی-خطای-استاندارد-به-جای-خروجی-استاندارد"><a class="header" href="#نوشتن-پیامهای-خطا-به-خروجی-خطای-استاندارد-به-جای-خروجی-استاندارد">نوشتن پیام‌های خطا به خروجی خطای استاندارد به جای خروجی استاندارد</a></h2>
-<p>در حال حاضر، ما تمام خروجی‌های خود را با استفاده از ماکروی <code>println!</code> به ترمینال می‌نویسیم. در بیشتر ترمینال‌ها، دو نوع خروجی وجود دارد: <em>خروجی استاندارد</em> (<code>stdout</code>) برای اطلاعات عمومی و <em>خروجی خطای استاندارد</em> (<code>stderr</code>) برای پیام‌های خطا. این تمایز به کاربران امکان می‌دهد که خروجی موفقیت‌آمیز یک برنامه را به یک فایل هدایت کنند اما همچنان پیام‌های خطا را روی صفحه ببینند.</p>
-<p>ماکروی <code>println!</code> فقط قادر به نوشتن در خروجی استاندارد است، بنابراین برای نوشتن به خروجی خطای استاندارد باید از چیزی دیگر استفاده کنیم.</p>
-<h3 id="بررسی-محل-نوشتن-خطاها"><a class="header" href="#بررسی-محل-نوشتن-خطاها">بررسی محل نوشتن خطاها</a></h3>
-<p>ابتدا بررسی می‌کنیم که محتوای چاپ‌شده توسط <code>minigrep</code> در حال حاضر به خروجی استاندارد نوشته می‌شود، از جمله پیام‌های خطایی که می‌خواهیم به جای آن‌ها در خروجی خطای استاندارد نوشته شوند. این کار را با هدایت جریان خروجی استاندارد به یک فایل و عمداً ایجاد یک خطا انجام خواهیم داد. ما جریان خروجی خطای استاندارد را هدایت نمی‌کنیم، بنابراین هر محتوایی که به خروجی خطای استاندارد ارسال شود همچنان روی صفحه نمایش داده خواهد شد.</p>
-<p>برنامه‌های خط فرمان انتظار می‌رود که پیام‌های خطای خود را به جریان خروجی خطای استاندارد ارسال کنند تا در صورت هدایت جریان خروجی استاندارد به یک فایل، پیام‌های خطا همچنان روی صفحه نمایش داده شوند. برنامه ما در حال حاضر به درستی عمل نمی‌کند: ما به زودی خواهیم دید که پیام خطا به جای صفحه نمایش به فایل ذخیره می‌شود!</p>
-<p>برای نشان دادن این رفتار، برنامه را با استفاده از دستور <code>&gt;</code> و مسیر فایل <em>output.txt</em> که می‌خواهیم جریان خروجی استاندارد را به آن هدایت کنیم، اجرا می‌کنیم. هیچ آرگومانی ارائه نخواهیم کرد، که باید منجر به یک خطا شود:</p>
+                        <p><a id="writing-error-messages-to-standard-error-instead-of-standard-output"></a>
+<a id="redirecting-errors-to-standard-error"></a></p>
+<h2 id="فرستادن-پیامهای-خطا-به-جریان-خطای-استاندارد"><a class="header" href="#فرستادن-پیامهای-خطا-به-جریان-خطای-استاندارد">فرستادن پیام‌های خطا به جریان خطای استاندارد</a></h2>
+<p>اکنون همهٔ خروجی را با ماکروی <code>println!</code> در پایانه چاپ می‌کنیم. در بیشتر پایانه‌ها دو جریان خروجی داریم. <em>خروجی استاندارد</em> (<code>stdout</code>) برای اطلاعات عادی و <em>خطای استاندارد</em> (<code>stderr</code>) برای پیام‌های خطاست. با این جداسازی، کاربر می‌تواند نتیجهٔ اجرای موفق را به فایل بفرستد و همچنان پیام خطا را روی صفحه ببیند.</p>
+<p><code>println!</code> فقط در خروجی استاندارد می‌نویسد. برای نوشتن در جریان خطای استاندارد به ماکروی دیگری نیاز داریم.</p>
+<p><a id="checking-where-errors-are-written"></a></p>
+<h3 id="بررسی-مقصد-پیامهای-خطا"><a class="header" href="#بررسی-مقصد-پیامهای-خطا">بررسی مقصد پیام‌های خطا</a></h3>
+<p>ابتدا بررسی می‌کنیم که <code>minigrep</code> اکنون چه چیزی در خروجی استاندارد می‌نویسد، از جمله پیام‌هایی که می‌خواهیم به جریان خطای استاندارد بفرستیم. خروجی استاندارد را به فایل هدایت می‌کنیم و عمداً خطایی به وجود می‌آوریم. جریان خطای استاندارد را تغییر نمی‌دهیم، پس محتوایی که به آن فرستاده شود همچنان روی صفحه دیده می‌شود.</p>
+<p>انتظار می‌رود ابزار خط فرمان پیام خطا را به جریان خطای استاندارد بفرستد تا هنگام هدایت خروجی استاندارد به فایل هم بتوانیم آن را روی صفحه ببینیم. برنامهٔ فعلی پیام خطا را در فایل ذخیره می‌کند، چنان‌که در مثال بعد می‌بینیم.</p>
+<p>برای دیدن این رفتار، برنامه را با <code>&gt;</code> و مسیر فایل <em>output.txt</em> اجرا می‌کنیم. هیچ آرگومانی به برنامه نمی‌دهیم تا خطا رخ دهد:</p>
 <pre><code class="language-console">$ cargo run &gt; output.txt
 </code></pre>
-<p>دستور <code>&gt;</code> به شل می‌گوید که محتوای جریان خروجی استاندارد را به <em>output.txt</em> بنویسد به جای اینکه آن را روی صفحه نمایش دهد. ما پیام خطایی که انتظار داشتیم روی صفحه ببینیم را ندیدیم، بنابراین به این معنی است که باید در فایل ذخیره شده باشد. این همان چیزی است که <em>output.txt</em> شامل می‌شود:</p>
+<p><code>&gt;</code> به پوسته می‌گوید محتوای خروجی استاندارد را در <em>output.txt</em> بنویسد. پیام خطای مورد انتظار را روی صفحه ندیدیم، پس باید در فایل نوشته شده باشد. محتوای <em>output.txt</em> چنین است:</p>
 <pre><code class="language-text">Problem parsing arguments: not enough arguments
 </code></pre>
-<p>بله، پیام خطای ما به خروجی استاندارد چاپ می‌شود. برای پیام‌های خطایی مانند این بهتر است که به خروجی خطای استاندارد چاپ شوند تا فقط داده‌های حاصل از اجرای موفقیت‌آمیز در فایل قرار گیرند. ما این موضوع را تغییر خواهیم داد.</p>
-<h3 id="نوشتن-خطاها-به-خروجی-خطای-استاندارد"><a class="header" href="#نوشتن-خطاها-به-خروجی-خطای-استاندارد">نوشتن خطاها به خروجی خطای استاندارد</a></h3>
-<p>ما از کدی که در لیستینگ 12-24 نشان داده شده است برای تغییر نحوه چاپ پیام‌های خطا استفاده می‌کنیم. به دلیل بازسازی‌ای که قبلاً در این فصل انجام دادیم، تمام کدی که پیام‌های خطا را چاپ می‌کند در یک تابع به نام <code>main</code> قرار دارد. کتابخانه استاندارد ماکروی <code>eprintln!</code> را ارائه می‌دهد که به جریان خروجی خطای استاندارد چاپ می‌کند، بنابراین دو جایی که ما <code>println!</code> را برای چاپ خطاها فراخوانی کرده‌ایم را به <code>eprintln!</code> تغییر می‌دهیم.</p>
+<p>پیام خطا در خروجی استاندارد چاپ شده است. بهتر است چنین پیام‌هایی را به جریان خطای استاندارد بفرستیم تا فقط داده‌های اجرای موفق در فایل قرار بگیرند.</p>
+<p><a id="printing-errors-to-standard-error"></a></p>
+<h3 id="چاپ-پیامهای-خطا-در-جریان-خطای-استاندارد"><a class="header" href="#چاپ-پیامهای-خطا-در-جریان-خطای-استاندارد">چاپ پیام‌های خطا در جریان خطای استاندارد</a></h3>
+<p>در قطعه‌کد ۱۲-۲۴ شیوهٔ چاپ خطا را عوض می‌کنیم. به‌دلیل بازآرایی قبلی، همهٔ کدی که پیام خطا چاپ می‌کند در <code>main</code> است. کتابخانهٔ استاندارد ماکروی <code>eprintln!</code> را برای چاپ در جریان خطای استاندارد فراهم می‌کند. در هر دو محل چاپ پیام خطا، <code>println!</code> را با <code>eprintln!</code> جایگزین می‌کنیم.</p>
 <figure class="listing" id="listing-12-24">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use std::env;
@@ -261,24 +242,26 @@
 </span><span class="boring">
 </span><span class="boring">    Ok(())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-12-24">Listing 12-24</a>: نوشتن پیام‌های خطا به خروجی خطای استاندارد به جای خروجی استاندارد با استفاده از <code>eprintln!</code></figcaption>
+<figcaption><a href="#listing-12-24">Listing 12-24</a>: چاپ پیام‌های خطا در جریان خطای استاندارد با eprintln!</figcaption>
 </figure>
-<p>حالا برنامه را دوباره اجرا می‌کنیم به همان روش، بدون هیچ آرگومانی و با هدایت خروجی استاندارد با استفاده از <code>&gt;</code>:</p>
+<p>دوباره برنامه را بدون آرگومان اجرا می‌کنیم و با <code>&gt;</code> خروجی استاندارد را به فایل می‌فرستیم:</p>
 <pre><code class="language-console">$ cargo run &gt; output.txt
 Problem parsing arguments: not enough arguments
 </code></pre>
-<p>حالا خطا را روی صفحه می‌بینیم و <em>output.txt</em> خالی است، که همان رفتاری است که از برنامه‌های خط فرمان انتظار داریم.</p>
-<p>برنامه را دوباره اجرا می‌کنیم با آرگومان‌هایی که خطایی ایجاد نمی‌کنند اما همچنان خروجی استاندارد را به یک فایل هدایت می‌کنند، مانند این:</p>
+<p>اکنون پیام خطا روی صفحه دیده می‌شود و <em>output.txt</em> خالی است. این همان رفتار مورد انتظار از ابزار خط فرمان است.</p>
+<p>حالا با آرگومان‌های معتبر برنامه را اجرا می‌کنیم و دوباره خروجی استاندارد را به فایل می‌فرستیم:</p>
 <pre><code class="language-console">$ cargo run -- to poem.txt &gt; output.txt
 </code></pre>
-<p>هیچ خروجی روی ترمینال نخواهیم دید و <em>output.txt</em> شامل نتایج ما خواهد بود:</p>
-<p><span class="filename">Filename: output.txt</span></p>
+<p>برنامه چیزی در پایانه چاپ نمی‌کند و <em>output.txt</em> نتیجه‌ها را در خود دارد:</p>
+<p><span class="filename">نام فایل: output.txt</span></p>
 <pre><code class="language-text">Are you nobody, too?
 How dreary to be somebody!
 </code></pre>
-<p>این نشان می‌دهد که اکنون از خروجی استاندارد برای خروجی‌های موفقیت‌آمیز و از خروجی خطای استاندارد برای خروجی‌های خطا استفاده می‌کنیم، همان‌طور که مناسب است.</p>
+<p>نتیجهٔ اجرای موفق در خروجی استاندارد و پیام خطا در جریان خطای استاندارد نوشته می‌شود.</p>
+<p><a id="chapter-12-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>این فصل به طور خلاصه برخی از مفاهیم اصلی که تاکنون آموخته‌اید را مرور کرد و توضیح داد که چگونه عملیات ورودی/خروجی معمول را در Rust انجام دهید. با استفاده از آرگومان‌های خط فرمان، فایل‌ها، متغیرهای محیطی و ماکروی <code>eprintln!</code> برای چاپ خطاها، شما اکنون آماده‌اید تا برنامه‌های خط فرمان بنویسید. همراه با مفاهیم فصل‌های قبلی، کد شما سازماندهی خوبی خواهد داشت، داده‌ها را به طور مؤثر در ساختارهای داده مناسب ذخیره می‌کند، خطاها را به خوبی مدیریت می‌کند و به خوبی تست شده است.</p>
+<p>در این فصل چند مفهوم اصلی فصل‌های قبل را مرور کردیم و عملیات رایج ورودی و خروجی را در راست انجام دادیم. اکنون می‌توانید با آرگومان‌های خط فرمان، فایل‌ها، متغیرهای محیطی و ماکروی <code>eprintln!</code> برنامهٔ خط فرمان بسازید. با استفاده از مفاهیم فصل‌های قبل، می‌توانید کد را منظم کنید، داده‌ها را در ساختارهای مناسب نگه دارید، خطاها را مدیریت کنید و برای رفتار برنامه آزمون بنویسید.</p>
+<p>در فصل بعد با بستارها و پیمایشگرها آشنا می‌شویم، دو قابلیت راست که از زبان‌های تابعی تأثیر گرفته‌اند.</p>
 
                     </main>
 
@@ -309,22 +292,6 @@ How dreary to be somebody!
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -343,7 +310,6 @@ How dreary to be somebody!
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

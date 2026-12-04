@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,23 +160,24 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="مقایسه-عملکرد-حلقهها-در-برابر-iteratorها"><a class="header" href="#مقایسه-عملکرد-حلقهها-در-برابر-iteratorها">مقایسه عملکرد: حلقه‌ها در برابر Iteratorها</a></h2>
-<p>برای تعیین اینکه از حلقه‌ها یا iteratorها استفاده کنید، باید بدانید کدام پیاده‌سازی سریع‌تر است: نسخه تابع <code>search</code> با حلقه صریح <code>for</code> یا نسخه با iteratorها.</p>
-<p>ما یک بنچمارک اجرا کردیم که در آن تمام محتوای کتاب <em>The Adventures of Sherlock Holmes</em> اثر سر آرتور کانن دویل را در یک <code>String</code> بارگذاری کردیم و به دنبال کلمه <em>the</em> در محتوا گشتیم. نتایج بنچمارک برای نسخه <code>search</code> با استفاده از حلقه <code>for</code> و نسخه با iteratorها به شرح زیر است:</p>
+                        <p><a id="comparing-performance-loops-vs-iterators"></a>
+<a id="performance-in-loops-vs-iterators"></a></p>
+<h2 id="کارایی-حلقهها-و-پیمایشگرها"><a class="header" href="#کارایی-حلقهها-و-پیمایشگرها">کارایی حلقه‌ها و پیمایشگرها</a></h2>
+<p>برای انتخاب میان حلقه و پیمایشگر، باید بدانیم کدام پیاده‌سازی <code>search</code> سریع‌تر است. یکی حلقهٔ صریح <code>for</code> دارد و دیگری از پیمایشگرها استفاده می‌کند.</p>
+<p>برای سنجش کارایی، متن کامل کتاب <em>ماجراهای شرلوک هولمز</em> نوشتهٔ سر آرتور کانن دویل را در یک <code>String</code> گذاشتیم و واژهٔ <em>the</em> را جست‌وجو کردیم. نتایج نسخهٔ حلقه و نسخهٔ پیمایشگر چنین بود:</p>
 <pre><code class="language-text">test bench_search_for  ... bench:  19,620,300 ns/iter (+/- 915,700)
 test bench_search_iter ... bench:  19,234,900 ns/iter (+/- 657,200)
 </code></pre>
-<p>دو پیاده‌سازی عملکرد مشابهی دارند! ما کد بنچمارک (benchmark) را اینجا توضیح نمی‌دهیم، زیرا هدف این نیست که ثابت کنیم این دو نسخه معادل هستند، بلکه هدف این است که به یک درک کلی از نحوه مقایسه عملکردی این دو پیاده‌سازی برسیم.</p>
-<p>برای یک بنچمارک جامع‌تر، باید از متن‌های مختلف با اندازه‌های گوناگون به‌عنوان <code>contents</code>، کلمات مختلف و کلماتی با طول‌های متفاوت به‌عنوان <code>query</code>، و انواع دیگری از تغییرات استفاده کنید. نکته این است: iteratorها، اگرچه یک انتزاع سطح بالا هستند، به کدی که تقریباً همان سطح پایینی دارد کامپایل می‌شوند، انگار خودتان کد سطح پایین را نوشته باشید. iteratorها یکی از <em>انتزاع‌های بدون هزینه</em> Rust هستند، به این معنی که استفاده از انتزاع هیچ هزینه اضافی زمان اجرای برنامه را تحمیل نمی‌کند. این موضوع مشابه تعریفی است که بیارنه استراس‌تروپ، طراح و پیاده‌ساز اصلی ++C، در مقاله “Foundations of C++” (2012) برای <em>بدون هزینه اضافی</em> ارائه می‌دهد:</p>
+<p>کارایی دو پیاده‌سازی نزدیک است. کد سنجش را اینجا توضیح نمی‌دهیم، چون هدف این آزمایش به دست آوردن تصویری کلی از کارایی دو نسخه است.</p>
+<p>برای سنجش جامع‌تر می‌توانید متن‌هایی با اندازه‌های مختلف را برای <code>contents</code> و واژه‌هایی با طول‌های متفاوت را برای <code>query</code> امتحان کنید و شرایط دیگر را هم تغییر دهید. کامپایلر پیمایشگرها را، با وجود اینکه انتزاعی سطح بالا هستند، تقریباً به همان کدی تبدیل می‌کند که می‌توانستید در سطح پایین دستی بنویسید. پیمایشگرها نمونه‌ای از <em>انتزاع‌های بدون هزینه</em> (zero-cost abstractions) در راست‌اند، یعنی خود انتزاع سربار تازه‌ای در زمان اجرا تحمیل نمی‌کند. بیارنه استروستروپ، طراح و پیاده‌ساز اولیهٔ ++C، در سخنرانی «Foundations of C++» در ETAPS سال ۲۰۱۲ اصل سربار صفر را چنین توصیف کرد:</p>
 <blockquote>
-<p>به طور کلی، پیاده‌سازی‌های ++C از اصل بدون هزینه اضافی پیروی می‌کنند: چیزی که استفاده نمی‌کنید، هزینه‌ای برای شما ندارد. و علاوه بر این: چیزی که استفاده می‌کنید، نمی‌توانید بهتر از این دستی کدنویسی کنید.</p>
+<p>در حالت کلی، پیاده‌سازی‌های ++C از اصل سربار صفر پیروی می‌کنند. برای چیزی که به کار نمی‌برید هزینه‌ای نمی‌پردازید. آنچه را هم به کار می‌برید، با کدنویسی دستی بهتر از آن پیاده نمی‌کنید.</p>
 </blockquote>
-<p>در بسیاری از موارد، کدی که در Rust با استفاده از پیمایشگرها نوشته می‌شود، به همان کدی در اسمبلی کامپایل می‌شود که اگر دستی می‌نوشتید تولید می‌شد. بهینه‌سازی‌هایی مانند بازگشایی حلقه‌ها (loop unrolling) و حذف بررسی محدوده (bounds checking) در دسترسی به آرایه‌ها اعمال می‌شوند و کد نهایی را بسیار بهینه می‌سازند. اکنون که این را می‌دانید، می‌توانید با خیال راحت از پیمایشگرها و closures استفاده کنید! آن‌ها باعث می‌شوند کد سطح بالاتری به نظر برسد، اما هیچ جریمه‌ای از نظر عملکرد در زمان اجرا به همراه ندارند.</p>
+<p>در بسیاری از موارد، کد راستِ مبتنی بر پیمایشگر به همان اسمبلی‌ای تبدیل می‌شود که می‌توانستید دستی بنویسید. بهینه‌سازی‌هایی مانند باز کردن حلقه و حذف بررسی کران هنگام دسترسی به آرایه می‌توانند کد حاصل را بسیار کارآمد کنند. بنابراین می‌توانید از بستارها و پیمایشگرها برای بیان کد در سطحی بالاتر استفاده کنید، بی‌آنکه صرفِ استفاده از این انتزاع‌ها سربار زمان اجرا داشته باشد.</p>
+<p><a id="chapter-13-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<div dir="rtl">
-closureها و iteratorها ویژگی‌های Rust هستند که از ایده‌های زبان‌های برنامه‌نویسی تابعی الهام گرفته‌اند. آن‌ها به توانایی Rust در بیان واضح ایده‌های سطح بالا با عملکرد سطح پایین کمک می‌کنند. پیاده‌سازی closureها و iteratorها به گونه‌ای است که عملکرد زمان اجرا تحت تأثیر قرار نمی‌گیرد. این بخشی از هدف Rust برای ارائه انتزاع‌های بدون هزینه است.
-</div>
-<p>اکنون که قابلیت بیان پروژه I/O خود را بهبود داده‌ایم، بیایید نگاهی به برخی ویژگی‌های بیشتر <code>cargo</code> بیندازیم که به ما کمک می‌کنند پروژه را با دنیا به اشتراک بگذاریم.</p>
+<p>بستارها و پیمایشگرها از ایده‌های زبان‌های تابعی الهام گرفته‌اند و به راست کمک می‌کنند مفاهیم سطح بالا را روشن و با کارایی کد سطح پایین بیان کند. طراحی این امکانات به‌گونه‌ای است که خود انتزاع سربار زمان اجرا نداشته باشد. این یکی از هدف‌های راست در ارائهٔ انتزاع‌های بدون هزینه است.</p>
+<p>حالا که منطق پروژهٔ ورودی و خروجی را روشن‌تر بیان کردیم، در فصل بعد با امکانات دیگری از <code>cargo</code> آشنا می‌شویم که به انتشار پروژه کمک می‌کنند.</p>
 
                     </main>
 
@@ -230,22 +208,6 @@ closureها و iteratorها ویژگی‌های Rust هستند که از اید
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -264,7 +226,6 @@ closureها و iteratorها ویژگی‌های Rust هستند که از اید
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

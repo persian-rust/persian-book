@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,31 +160,33 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="شخصیسازی-فرآیند-ساخت-با-استفاده-از-پروفایلهای-نسخه-انتشار"><a class="header" href="#شخصیسازی-فرآیند-ساخت-با-استفاده-از-پروفایلهای-نسخه-انتشار">شخصی‌سازی فرآیند ساخت با استفاده از پروفایل‌های نسخه انتشار</a></h2>
-<p>در Rust، <em>پروفایل‌های نسخه انتشار</em> پروفایل‌هایی از پیش تعریف‌شده و قابل شخصی‌سازی هستند که با پیکربندی‌های مختلف به برنامه‌نویس اجازه می‌دهند کنترل بیشتری روی گزینه‌های مختلف کامپایل کد داشته باشد. هر پروفایل به صورت مستقل از دیگران پیکربندی می‌شود.</p>
-<p>‌Cargo دو پروفایل اصلی دارد: پروفایل <code>dev</code> که Cargo هنگام اجرای دستور <code>cargo build</code> از آن استفاده می‌کند، و پروفایل <code>release</code> که هنگام اجرای <code>cargo build --release</code> استفاده می‌شود. پروفایل <code>dev</code> با مقادیر پیش‌فرض مناسبی برای توسعه تعریف شده است، و پروفایل <code>release</code> دارای مقادیر پیش‌فرض مناسبی برای ساخت نسخه نهایی (انتشار) است.</p>
-<p>این نام‌های پروفایل ممکن است از خروجی‌های ساخت شما آشنا به نظر برسند:</p>
+                        <p><a id="customizing-builds-with-release-profiles"></a></p>
+<h2 id="تنظیم-فرایند-ساخت-با-نمایههای-انتشار"><a class="header" href="#تنظیم-فرایند-ساخت-با-نمایههای-انتشار">تنظیم فرایند ساخت با نمایه‌های انتشار</a></h2>
+<p>در راست، <em>نمایه‌های انتشار</em> (release profiles) مجموعه‌تنظیم‌های از پیش تعریف‌شده و قابل‌تغییری هستند که به برنامه‌نویس اختیار بیشتری بر گزینه‌های کامپایل می‌دهند. تنظیم هر نمایه از نمایه‌های دیگر مستقل است.</p>
+<p>کارگو دو نمایهٔ اصلی دارد. با <code>cargo build</code> از نمایهٔ <code>dev</code> و با <code>cargo build --release</code> از نمایهٔ <code>release</code> استفاده می‌کند. تنظیمات پیش‌فرض <code>dev</code> برای توسعه و تنظیمات پیش‌فرض <code>release</code> برای ساخت نسخهٔ انتشار مناسب‌اند.</p>
+<p>شاید نام این نمایه‌ها را در خروجی فرمان‌های ساخت دیده باشید:</p>
 <pre><code class="language-console">$ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
 $ cargo build --release
     Finished `release` profile [optimized] target(s) in 0.32s
 </code></pre>
-<p><code>dev</code> و <code>release</code> پروفایل‌های متفاوتی هستند که توسط کامپایلر استفاده می‌شوند.</p>
-<p>Cargo تنظیمات پیش‌فرضی برای هر یک از پروفایل‌ها دارد که زمانی اعمال می‌شوند که هیچ بخش <code>[profile.*]</code> در فایل <em>Cargo.toml</em> پروژه شما به طور صریح اضافه نشده باشد. با افزودن بخش‌های <code>[profile.*]</code> برای هر پروفایلی که می‌خواهید سفارشی کنید، می‌توانید هر بخشی از تنظیمات پیش‌فرض را بازنویسی کنید. به عنوان مثال، در اینجا مقادیر پیش‌فرض تنظیم <code>opt-level</code> برای پروفایل‌های <code>dev</code> و <code>release</code> آورده شده است:</p>
-<p><span class="filename">Filename: Cargo.toml</span></p>
+<p>عبارت‌های <code>dev</code> و <code>release</code> در خروجی نشان می‌دهند کدام نمایه برای ساخت به کار رفته است.</p>
+<p>اگر برای نمایه‌ای در فایل <em>Cargo.toml</em> پروژه بخش <code>[profile.*]</code> ننویسید، کارگو تنظیمات پیش‌فرض آن نمایه را به کار می‌گیرد. با افزودن بخش مربوط به نمایه، می‌توانید هر تعداد از تنظیمات پیش‌فرضش را تغییر دهید. برای نمونه، مقدارهای پیش‌فرض <code>opt-level</code> در نمایه‌های <code>dev</code> و <code>release</code> چنین‌اند:</p>
+<p><span class="filename">نام فایل: Cargo.toml</span></p>
 <pre><code class="language-toml">[profile.dev]
 opt-level = 0
 
 [profile.release]
 opt-level = 3
 </code></pre>
-<p>تنظیم <code>opt-level</code> تعیین می‌کند که چه مقدار بهینه‌سازی توسط Rust روی کد شما اعمال شود، و این مقدار در بازه‌ای از ۰ تا ۳ قرار دارد. اعمال بهینه‌سازی‌های بیشتر زمان کامپایل را افزایش می‌دهد، بنابراین اگر در حال توسعه هستید و کدتان را مرتباً کامپایل می‌کنید، ترجیح می‌دهید بهینه‌سازی کمتری انجام شود تا سرعت کامپایل بالاتر باشد، حتی اگر اجرای نهایی برنامه کندتر باشد. به همین دلیل، مقدار پیش‌فرض <code>opt-level</code> برای پروفایل <code>dev</code> برابر با <code>0</code> است. زمانی که آماده‌ی انتشار کد خود هستید، بهتر است زمان بیشتری را صرف کامپایل کنید. شما فقط یک‌بار در حالت انتشار کامپایل انجام می‌دهید، اما برنامه‌ی کامپایل‌شده را بارها اجرا خواهید کرد، بنابراین حالت انتشار زمان کامپایل بیشتر را با اجرای سریع‌تر برنامه مبادله می‌کند. به همین دلیل، مقدار پیش‌فرض <code>opt-level</code> برای پروفایل <code>release</code> برابر با <code>3</code> است.</p>
-<p><span class="filename">Filename: Cargo.toml</span></p>
+<p>تنظیم <code>opt-level</code> سطح بهینه‌سازی کد را تعیین می‌کند. در این مثال با سطح‌های عددی ۰ تا ۳ سروکار داریم. بهینه‌سازی بیشتر می‌تواند زمان کامپایل را افزایش دهد. هنگام توسعه که کد را مرتب کامپایل می‌کنید، کامپایل سریع‌تر معمولاً ارزش بیشتری دارد، حتی اگر برنامهٔ حاصل کندتر اجرا شود. به همین دلیل، مقدار پیش‌فرض <code>opt-level</code> برای <code>dev</code> برابر با <code>0</code> است. وقتی آمادهٔ انتشار هستید، معمولاً هر نسخه را یک بار می‌سازید، اما برنامهٔ کامپایل‌شده بارها اجرا می‌شود. در این حالت، زمان بیشتر برای کامپایل در ازای اجرای سریع‌تر می‌ارزد. به همین دلیل، مقدار پیش‌فرض <code>opt-level</code> برای <code>release</code> برابر با <code>3</code> است.</p>
+<p>برای تغییر مقدار پیش‌فرض، مقدار دلخواه را در <em>Cargo.toml</em> بنویسید. مثلاً برای استفاده از سطح بهینه‌سازی ۱ در نمایهٔ توسعه، این دو سطر را به فایل اضافه می‌کنیم:</p>
+<p><span class="filename">نام فایل: Cargo.toml</span></p>
 <pre><code class="language-toml">[profile.dev]
 opt-level = 1
 </code></pre>
-<p>این کد تنظیم پیش‌فرض <code>0</code> را بازنویسی می‌کند. اکنون، زمانی که <code>cargo build</code> را اجرا می‌کنیم، Cargo از تنظیمات پیش‌فرض برای پروفایل <code>dev</code> به همراه سفارشی‌سازی ما برای <code>opt-level</code> استفاده خواهد کرد. از آنجایی که ما مقدار <code>opt-level</code> را به <code>1</code> تنظیم کرده‌ایم، Cargo بهینه‌سازی‌های بیشتری نسبت به پیش‌فرض اعمال خواهد کرد، اما نه به اندازه یک ساخت در حالت <code>release</code>.</p>
-<p>برای مشاهده لیست کامل گزینه‌های پیکربندی و تنظیمات پیش‌فرض برای هر پروفایل، به <a href="https://doc.rust-lang.org/cargo/reference/profiles.html">مستندات Cargo</a> مراجعه کنید.</p>
+<p>این تنظیم مقدار پیش‌فرض <code>0</code> را با <code>1</code> جایگزین می‌کند. حالا با اجرای <code>cargo build</code>، کارگو سایر تنظیمات پیش‌فرض <code>dev</code> را حفظ می‌کند و <code>opt-level</code> را از روی فایل می‌خواند. سطح <code>1</code> بهینه‌سازی بیشتری از پیش‌فرض نمایهٔ توسعه و بهینه‌سازی کمتری از پیش‌فرض نمایهٔ انتشار اعمال می‌کند.</p>
+<p>برای فهرست کامل گزینه‌ها و مقدارهای پیش‌فرض هر نمایه، <a href="https://doc.rust-lang.org/cargo/reference/profiles.html">مستندات کارگو</a> را ببینید.</p>
 
                     </main>
 
@@ -238,22 +217,6 @@ opt-level = 1
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -272,7 +235,6 @@ opt-level = 1
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,24 +160,27 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="futures-و-سینتکس-async"><a class="header" href="#futures-و-سینتکس-async">Futures و سینتکس Async</a></h2>
-<p>عناصر کلیدی برنامه‌نویسی ناهمزمان در Rust شامل <em>futures</em> و کلمات کلیدی <code>async</code> و <code>await</code> هستند.</p>
-<p>یک <em>future</em> مقداری است که ممکن است اکنون آماده نباشد، اما در آینده در نقطه‌ای آماده خواهد شد. (این مفهوم در بسیاری از زبان‌ها وجود دارد، گاهی با نام‌های دیگر مانند <em>task</em> یا <em>promise</em>.) Rust یک ویژگی <code>Future</code> به عنوان یک بلوک سازنده فراهم می‌کند تا عملیات‌های async مختلف با ساختارهای داده متفاوت اما با یک رابط مشترک پیاده‌سازی شوند. در Rust، futures نوع‌هایی هستند که ویژگی <code>Future</code> را پیاده‌سازی می‌کنند. هر future اطلاعات خود را در مورد پیشرفت و اینکه “آماده” به چه معناست نگه می‌دارد.</p>
-<p>می‌توانید کلمه کلیدی <code>async</code> را به بلوک‌ها و توابع اعمال کنید تا مشخص کنید که می‌توانند متوقف شده و از سر گرفته شوند. درون یک بلوک async یا تابع async، می‌توانید از کلمه کلیدی <code>await</code> برای <em>انتظار یک future</em> (یعنی منتظر ماندن تا آماده شود) استفاده کنید. هر نقطه‌ای که در آن یک future را در یک بلوک یا تابع async انتظار می‌کشید، یک نقطه بالقوه برای متوقف و از سر گرفتن آن بلوک یا تابع async است. فرآیند بررسی یک future برای اینکه ببیند مقدار آن هنوز آماده است یا خیر، <em>polling</em> نامیده می‌شود.</p>
-<p>برخی زبان‌های دیگر، مانند C# و JavaScript، نیز از کلمات کلیدی <code>async</code> و <code>await</code> برای برنامه‌نویسی ناهمزمان استفاده می‌کنند. اگر با این زبان‌ها آشنا هستید، ممکن است تفاوت‌های قابل توجهی در نحوه عملکرد Rust، از جمله نحوه مدیریت سینتکس آن، مشاهده کنید. این تفاوت‌ها دلایل خوبی دارند، همان‌طور که خواهیم دید!</p>
-<p>هنگام نوشتن کد async در Rust، بیشتر اوقات از کلمات کلیدی <code>async</code> و <code>await</code> استفاده می‌کنیم. Rust آن‌ها را به کدی معادل با استفاده از ویژگی <code>Future</code> کامپایل می‌کند، همان‌طور که حلقه‌های <code>for</code> را به کدی معادل با استفاده از ویژگی <code>Iterator</code> کامپایل می‌کند. با این حال، از آنجا که Rust ویژگی <code>Future</code> را ارائه می‌دهد، می‌توانید آن را برای نوع‌های داده خودتان نیز پیاده‌سازی کنید. بسیاری از توابعی که در طول این فصل مشاهده خواهیم کرد نوع‌هایی را بازمی‌گردانند که پیاده‌سازی‌های خود از <code>Future</code> را دارند. در انتهای فصل به تعریف این ویژگی بازمی‌گردیم و بیشتر در مورد نحوه عملکرد آن بحث می‌کنیم، اما این توضیحات برای ادامه کافی است.</p>
-<p>ممکن است این توضیحات کمی انتزاعی به نظر برسند، بنابراین بیایید اولین برنامه async خود را بنویسیم: یک web scraper کوچک. ما دو URL را از خط فرمان دریافت می‌کنیم، هر دو را به صورت همزمان دریافت می‌کنیم و نتیجه اولین URL که به پایان می‌رسد را بازمی‌گردانیم. این مثال دارای سینتکس جدیدی خواهد بود، اما نگران نباشید—همه چیزهایی که باید بدانید را در طول مسیر توضیح خواهیم داد.</p>
-<h2 id="اولین-برنامه-async-ما"><a class="header" href="#اولین-برنامه-async-ما">اولین برنامه Async ما</a></h2>
-<p>برای تمرکز این فصل روی یادگیری async به جای مدیریت بخش‌های اکوسیستم، یک crate به نام <code>trpl</code> ایجاد کرده‌ایم (<code>trpl</code> مخفف “The Rust Programming Language” است). این crate همه نوع‌ها، ویژگی‌ها، و توابع مورد نیاز شما را بازصادر می‌کند، عمدتاً از crateهای <a href="https://crates.io/crates/futures"><code>futures</code></a><!-- ignore --> و <a href="https://tokio.rs"><code>tokio</code></a><!-- ignore -->. crate <code>futures</code> خانه رسمی برای آزمایش کد async در Rust است و در واقع جایی است که ویژگی <code>Future</code> در ابتدا طراحی شد. <code>tokio</code> امروز رایج‌ترین Runtime async در Rust است، به ویژه برای برنامه‌های وب. Runtimeهای عالی دیگری نیز وجود دارند که ممکن است برای اهداف شما مناسب‌تر باشند. ما از crate <code>tokio</code> در زیرساخت <code>trpl</code> استفاده می‌کنیم زیرا به خوبی تست شده و به طور گسترده استفاده می‌شود.</p>
-<p>در برخی موارد، <code>trpl</code> همچنین APIهای اصلی را تغییر نام داده یا آن‌ها را پوشش می‌دهد تا شما را بر روی جزئیات مرتبط با این فصل متمرکز نگه دارد. اگر می‌خواهید بفهمید این crate چه می‌کند، ما شما را تشویق می‌کنیم که <a href="https://github.com/persian-rust/book/tree/main/packages/trpl">سورس کد آن</a><!-- ignore --> را بررسی کنید. می‌توانید ببینید که هر بازصادر از کدام crate می‌آید، و توضیحات گسترده‌ای در مورد آنچه که crate انجام می‌دهد گذاشته‌ایم.</p>
-<p>یک پروژه باینری جدید به نام <code>hello-async</code> ایجاد کنید و crate <code>trpl</code> را به عنوان وابستگی اضافه کنید:</p>
+                        <p><a id="futures-and-the-async-syntax"></a></p>
+<h2 id="آیندهها-و-نحو-ناهمگام"><a class="header" href="#آیندهها-و-نحو-ناهمگام">آینده‌ها و نحو ناهمگام</a></h2>
+<p>آینده‌ها و کلیدواژه‌های <code>async</code> و <code>await</code> عناصر اصلی برنامه‌نویسی ناهمگام در راست‌اند.</p>
+<p><em>آینده</em> (future) مقداری است که نتیجه‌اش ممکن است هنوز آماده نباشد و بعداً آماده شود. در زبان‌های دیگر هم این مفهوم وجود دارد و گاهی آن را <em>وظیفه</em> (task) یا <em>وعده</em> (promise) می‌نامند. در راست، آینده‌ها نوع‌هایی هستند که صفت <code>Future</code> را پیاده‌سازی می‌کنند. این صفت رابط مشترکی فراهم می‌کند تا عملیات ناهمگام مختلف بتوانند با ساختارهای دادهٔ متفاوت پیاده‌سازی شوند. هر آینده اطلاعات مربوط به پیشرفت عملیات و معنای «آماده بودن» را برای خودش نگه می‌دارد.</p>
+<p>با کلیدواژهٔ <code>async</code> مشخص می‌کنیم که اجرای یک بلوک یا تابع می‌تواند مکث کند و سپس ادامه یابد. درون تابع یا بلوک ناهمگام می‌توانیم با <code>await</code> منتظر آماده شدن یک آینده بمانیم. هر نقطهٔ <code>await</code> جایی است که اجرا ممکن است متوقف شود و بعد از همان‌جا ادامه پیدا کند. بررسی اینکه نتیجهٔ آینده آماده است یا نه، <em>وارسی</em> (polling) نام دارد.</p>
+<p>در زبان‌هایی مانند <code>C#</code> و جاوااسکریپت هم از <code>async</code> و <code>await</code> برای برنامه‌نویسی ناهمگام استفاده می‌شود. اگر با آن زبان‌ها آشنا باشید، احتمالاً تفاوت‌های مهمی در شیوهٔ کار این نحو در راست می‌بینید. در ادامه دلیل این تفاوت‌ها را بررسی می‌کنیم.</p>
+<p>هنگام نوشتن کد ناهمگام در راست بیشتر با <code>async</code> و <code>await</code> سروکار داریم. راست این نحو را به کدی معادل بر پایهٔ صفت <code>Future</code> تبدیل می‌کند، همان‌طور که حلقه‌های <code>for</code> را به کدی بر پایهٔ صفت <code>Iterator</code> تبدیل می‌کند. در صورت نیاز می‌توانید <code>Future</code> را برای نوع‌های خودتان هم پیاده‌سازی کنید. بسیاری از توابع این فصل نوع‌هایی برمی‌گردانند که پیاده‌سازی خودشان از <code>Future</code> را دارند. در پایان فصل به تعریف این صفت برمی‌گردیم و سازوکارش را دقیق‌تر بررسی می‌کنیم.</p>
+<p>برای ملموس شدن این مفاهیم، نخستین برنامهٔ ناهمگام خود را می‌نویسیم. این ابزار کوچک استخراج داده از وب، دو نشانی را از خط فرمان می‌گیرد و هر دو را به‌صورت هم‌روند درخواست می‌کند. نتیجهٔ هرکدام را که زودتر آماده شود برمی‌گرداند. در طول مثال با نحو تازه آشنا می‌شویم.</p>
+<p><a id="our-first-async-program"></a></p>
+<h2 id="نخستین-برنامهٔ-ناهمگام"><a class="header" href="#نخستین-برنامهٔ-ناهمگام">نخستین برنامهٔ ناهمگام</a></h2>
+<p>برای اینکه بتوانیم بر یادگیری برنامه‌نویسی ناهمگام تمرکز کنیم، کریت <code>trpl</code> را ساخته‌ایم. نام آن کوتاه‌شدهٔ <em>The Rust Programming Language</em> است. این کریت نوع‌ها، صفت‌ها و توابع مورد نیاز را عمدتاً از کریت‌های <a href="https://crates.io/crates/futures"><code>futures</code></a><!-- ignore --> و <a href="https://tokio.rs"><code>tokio</code></a><!-- ignore --> بازصادر می‌کند. کریت <code>futures</code> بستر رسمی آزمایش قابلیت‌های ناهمگام راست است و صفت <code>Future</code> نخست در همین کریت طراحی شد. در زمان نگارش متن، توکیو پرکاربردترین محیط اجرای ناهمگام راست است، به‌ویژه در برنامه‌های وب. محیط‌های اجرای دیگری هم وجود دارند که شاید برای کار شما مناسب‌تر باشند. در پیاده‌سازی <code>trpl</code> از <code>tokio</code> استفاده می‌کنیم، چون به‌خوبی آزموده شده و کاربرد گسترده‌ای دارد.</p>
+<p>گاهی <code>trpl</code> نام رابط‌های اصلی را تغییر می‌دهد یا آن‌ها را در رابطی دیگر می‌پوشاند تا توجه شما به جزئیات همین فصل معطوف بماند. در <a href="https://github.com/persian-rust/book/tree/main/packages/trpl">کد منبع کریت</a> می‌توانید ببینید هر عضو بازصادرشده از کدام کریت آمده است. توضیحات مفصلی هم در کد نوشته‌ایم که کار بخش‌های مختلف را شرح می‌دهند.</p>
+<p>پروژهٔ اجرایی تازه‌ای به نام <code>hello-async</code> بسازید و <code>trpl</code> را به وابستگی‌هایش اضافه کنید:</p>
 <pre><code class="language-console">$ cargo new hello-async
 $ cd hello-async
 $ cargo add trpl
 </code></pre>
-<p>اکنون می‌توانیم از بخش‌های مختلف ارائه‌شده توسط <code>trpl</code> استفاده کنیم تا اولین برنامه async خود را بنویسیم. ما یک ابزار کوچک خط فرمان ایجاد خواهیم کرد که دو صفحه وب را دریافت می‌کند، عنصر <code>&lt;title&gt;</code> را از هرکدام استخراج می‌کند و عنوان صفحه‌ای که سریع‌تر کل این فرآیند را تکمیل می‌کند، چاپ می‌کند.</p>
+<p>با امکانات <code>trpl</code> ابزار کوچکی برای خط فرمان می‌سازیم که دو صفحهٔ وب را دریافت می‌کند و عنصر <code>&lt;title&gt;</code> هر صفحه را استخراج می‌کند. عنوان صفحه‌ای چاپ می‌شود که کل این فرایند برای آن زودتر تمام شده باشد.</p>
+<p><a id="defining-the-page_title-function"></a></p>
 <h3 id="تعریف-تابع-page_title"><a class="header" href="#تعریف-تابع-page_title">تعریف تابع <code>page_title</code></a></h3>
-<p>بیایید با نوشتن یک تابع که یک URL صفحه را به عنوان پارامتر می‌گیرد، یک درخواست به آن ارسال می‌کند و متن عنصر <code>&lt;title&gt;</code> را بازمی‌گرداند شروع کنیم (نگاه کنید به لیست ۱۷-۱).</p>
+<p>ابتدا تابعی می‌نویسیم که نشانی یک صفحه را می‌گیرد، برای آن درخواست می‌فرستد و متن عنصر <code>&lt;title&gt;</code> را برمی‌گرداند. قطعه‌کد ۱۷-۱ این تابع را نشان می‌دهد.</p>
 <figure class="listing" id="listing-17-1">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
@@ -218,15 +198,15 @@ async fn page_title(url: &amp;str) -&gt; Option&lt;String&gt; {
         .select_first("title")
         .map(|title| title.inner_html())
 }</code></pre></pre>
-<figcaption><a href="#listing-17-1">Listing 17-1</a>: تعریف یک تابع async برای دریافت عنصر <code>&lt;title&gt;</code> از یک صفحه HTML</figcaption>
+<figcaption><a href="#listing-17-1">Listing 17-1</a>: تعریف تابعی ناهمگام برای استخراج عنوان از صفحهٔ HTML</figcaption>
 </figure>
-<p>ابتدا یک تابع به نام <code>page_title</code> تعریف می‌کنیم و آن را با کلمه کلیدی <code>async</code> علامت‌گذاری می‌کنیم. سپس از تابع <code>trpl::get</code> برای دریافت هر URL که به آن ارسال می‌شود استفاده می‌کنیم و کلمه کلیدی <code>await</code> را اضافه می‌کنیم تا منتظر پاسخ بمانیم. برای دریافت متن پاسخ، متد <code>text</code> را فراخوانی می‌کنیم و دوباره با کلمه کلیدی <code>await</code> منتظر آن می‌مانیم. هر دو این مراحل ناهمزمان هستند. برای تابع <code>get</code>، باید منتظر باشیم تا سرور اولین قسمت از پاسخ خود را ارسال کند که شامل هدرهای HTTP، کوکی‌ها و غیره است و می‌تواند جدا از بدنه پاسخ ارسال شود. به ویژه اگر بدنه بسیار بزرگ باشد، ممکن است مدتی طول بکشد تا همه آن برسد. از آنجا که باید منتظر <em>تمامیت</em> پاسخ بمانیم، متد <code>text</code> نیز async است.</p>
-<p>باید به‌صراحت منتظر هر دو future باشیم، زیرا futures در Rust <em>تنبل</em> هستند: تا زمانی که از آن‌ها با کلمه کلیدی <code>await</code> درخواست نشود، هیچ کاری انجام نمی‌دهند. (در واقع، Rust یک هشدار کامپایلر نمایش می‌دهد اگر از یک future استفاده نکنید.) این ممکن است شما را به یاد بحث فصل ۱۳ درباره iteratorها در بخش <a href="ch13-02-iterators.html">پردازش یک سری از آیتم‌ها با iteratorها</a><!-- ignore --> بیندازد. iteratorها هیچ کاری انجام نمی‌دهند مگر اینکه متد <code>next</code> آن‌ها را فراخوانی کنید—چه به صورت مستقیم یا با استفاده از حلقه‌های <code>for</code> یا متدهایی مانند <code>map</code> که در پشت صحنه از <code>next</code> استفاده می‌کنند. به همین ترتیب، futures هیچ کاری انجام نمی‌دهند مگر اینکه به‌صراحت از آن‌ها درخواست شود. این ویژگی تنبلی به Rust اجازه می‌دهد تا کد async را تا زمانی که واقعاً مورد نیاز است، اجرا نکند.</p>
+<p>تابع <code>page_title</code> را با کلیدواژهٔ <code>async</code> تعریف می‌کنیم. سپس نشانی ورودی را به <code>trpl::get</code> می‌دهیم و با <code>.await</code> منتظر پاسخ می‌مانیم. برای گرفتن متن پاسخ، متد <code>text</code> را روی <code>response</code> فراخوانی می‌کنیم و دوباره با <code>.await</code> منتظر نتیجه می‌مانیم. هر دو مرحله ناهمگام‌اند. در مرحلهٔ نخست باید منتظر اولین بخش پاسخ سرور بمانیم که سرآیندهای HTTP، کوکی‌ها و مانند آن‌ها را در بر دارد و می‌تواند جدا از بدنه برسد. رسیدن تمام بدنه، به‌ویژه اگر حجیم باشد، ممکن است طول بکشد. چون <code>text</code> باید منتظر رسیدن <em>کل</em> بدنه بماند، این متد هم ناهمگام است.</p>
+<p>باید برای هر دو آینده صریحاً از <code>.await</code> استفاده کنیم. آینده‌ها در راست <em>تنبل</em> هستند و تا زمانی که وارسی نشوند پیش نمی‌روند. راست حتی برای آینده‌ای که از آن استفاده نکنید هشدار می‌دهد. این رفتار شبیه پیمایشگرهایی است که در فصل ۱۳، بخش <a href="ch13-02-iterators.html">«پردازش دنباله‌ای از عناصر با پیمایشگرها»</a><!-- ignore --> بررسی کردیم. پیمایشگر تا وقتی <code>next</code> فراخوانی نشود پیش نمی‌رود. این فراخوانی می‌تواند مستقیم باشد یا در جریان مصرف پیمایشگر، مثلاً در حلقهٔ <code>for</code>، انجام شود. اگر مبدلی مانند <code>map</code> به کار ببریم، آن هم فقط هنگامی از پیمایشگر زیرین عنصر می‌گیرد که پیمایشگر حاصل پیش برود. به همین ترتیب، تنبلی آینده‌ها کمک می‌کند اجرای کد ناهمگام را تا زمان نیاز به تعویق بیندازیم.</p>
 <blockquote>
-<p>توجه: این رفتار با چیزی که در فصل قبل هنگام استفاده از <code>thread::spawn</code> در <a href="ch16-01-threads.html#creating-a-new-thread-with-spawn">ایجاد یک نخ جدید با spawn</a><!--ignore--> دیدیم متفاوت است، جایی که closure‌ای که به نخ دیگر منتقل کردیم بلافاصله شروع به اجرا کرد. همچنین این رفتار با رویکرد بسیاری از زبان‌های دیگر در مورد async نیز تفاوت دارد. اما این موضوع برای Rust اهمیت دارد تا بتواند تضمین‌های عملکردی خود را همانند کاری که با پیمایشگرها انجام می‌دهد، حفظ کند.</p>
+<p>یادداشت: این رفتار با <a href="ch16-01-threads.html#creating-a-new-thread-with-spawn">«ساخت ریسهٔ تازه با <code>spawn</code>»</a><!-- ignore --> در فصل ۱۶ فرق دارد. بستاری که به <code>thread::spawn</code> می‌دهیم بدون انتظار برای فراخوانی دیگری آمادهٔ اجرا می‌شود. رفتار راست با شیوهٔ بسیاری از زبان‌های دیگر در اجرای کد ناهمگام هم تفاوت دارد. این ویژگی، مانند تنبلی پیمایشگرها، به راست کمک می‌کند تضمین‌های کارایی خود را فراهم کند.</p>
 </blockquote>
-<p>زمانی که <code>response_text</code> را دریافت کردیم، می‌توانیم آن را با استفاده از <code>Html::parse</code> به نمونه‌ای از نوع <code>Html</code> تبدیل کنیم. به جای یک رشته‌ی خام، اکنون یک نوع داده داریم که می‌توانیم از آن برای کار با HTML به‌عنوان یک ساختار داده‌ی غنی‌تر استفاده کنیم. به‌ویژه می‌توانیم از متد <code>select_first</code> برای یافتن اولین نمونه از یک سلکتور CSS مشخص استفاده کنیم. با ارسال رشته‌ی <code>"title"</code>، اولین عنصر <code>&lt;title&gt;</code> موجود در سند را دریافت خواهیم کرد، اگر عنصری وجود داشته باشد. از آن‌جایی که ممکن است هیچ عنصر مطابقت‌یافته‌ای وجود نداشته باشد، <code>select_first</code> یک <code>Option&lt;ElementRef&gt;</code> بازمی‌گرداند. در نهایت، از متد <code>Option::map</code> استفاده می‌کنیم که به ما اجازه می‌دهد اگر مقداری در <code>Option</code> وجود داشت با آن کار کنیم، و اگر وجود نداشت، هیچ کاری انجام ندهیم. (می‌توانستیم از یک عبارت <code>match</code> نیز استفاده کنیم، اما استفاده از <code>map</code> در این‌جا ایدیاتیک‌تر است.) در بدنه‌ی تابعی که به <code>map</code> می‌دهیم، متد <code>inner_html</code> را روی <code>title</code> فراخوانی می‌کنیم تا محتوای آن را به‌صورت یک <code>String</code> دریافت کنیم. در پایان، نتیجه‌ی ما یک <code>Option&lt;String&gt;</code> خواهد بود.</p>
-<p>توجه داشته باشید که کلمه‌ی کلیدی <code>await</code> در Rust <strong>پس از</strong> عبارتی که منتظر آن هستید می‌آید، نه قبل از آن. به عبارت دیگر، این یک کلمه‌ی کلیدی <strong>پسوندی</strong> است. این ممکن است با چیزی که در زبان‌های دیگر هنگام استفاده از <code>async</code> تجربه کرده‌اید متفاوت باشد، اما در Rust این موضوع باعث می‌شود زنجیره‌های توابع خواناتر و قابل‌مدیریت‌تر شوند. بنابراین، می‌توانیم بدنه‌ی تابع <code>page_title</code> را طوری تغییر دهیم که توابع <code>trpl::get</code> و <code>text</code> را با استفاده از <code>await</code> بین آن‌ها به‌صورت زنجیره‌ای صدا بزنیم، همان‌طور که در لیست 17-2 نشان داده شده است.</p>
+<p>پس از دریافت <code>response_text</code>، با <code>Html::parse</code> آن را به نمونه‌ای از نوع <code>Html</code> تبدیل می‌کنیم. به این ترتیب به ساختار سند دسترسی داریم. متد <code>select_first</code> نخستین عنصر منطبق با انتخابگر CSS را پیدا می‌کند. با انتخابگر <code>"title"</code>، اگر سند عنصر <code>&lt;title&gt;</code> داشته باشد، اولین نمونهٔ آن را می‌گیریم. چون ممکن است هیچ عنصری منطبق نباشد، نوع بازگشتی <code>Option&lt;ElementRef&gt;</code> است. سپس با <code>Option::map</code> تنها در صورت وجود عنصر روی آن کار می‌کنیم. عبارت <code>match</code> هم در اینجا جواب می‌دهد، اما <code>map</code> در راست رایج‌تر است. در بستاری که به <code>map</code> می‌دهیم، <code>inner_html</code> را روی <code>title</code> فراخوانی می‌کنیم تا محتوای آن را به‌صورت <code>String</code> بگیریم. نتیجهٔ نهایی <code>Option&lt;String&gt;</code> است.</p>
+<p>در راست، <code>.await</code> پس از عبارتی می‌آید که منتظر نتیجهٔ آن هستیم. به این نحو <em>پسوندی</em> می‌گوییم. اگر در زبان دیگری کد ناهمگام نوشته باشید، شاید به نحو دیگری عادت داشته باشید. جایگاه پسوندی، زنجیره کردن متدها را آسان‌تر می‌کند. در قطعه‌کد ۱۷-۲، فراخوانی‌های <code>trpl::get</code> و <code>text</code> را در یک زنجیره می‌نویسیم و در هر مرحله از <code>.await</code> استفاده می‌کنیم.</p>
 <figure class="listing" id="listing-17-2">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">extern crate trpl; // required for mdbook test
@@ -243,11 +223,11 @@ async fn page_title(url: &amp;str) -&gt; Option&lt;String&gt; {
 </span><span class="boring">        .select_first("title")
 </span><span class="boring">        .map(|title| title.inner_html())
 </span><span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-17-2">Listing 17-2</a>: زنجیره کردن با کلمه کلیدی <code>await</code></figcaption>
+<figcaption><a href="#listing-17-2">Listing 17-2</a>: زنجیره کردن فراخوانی‌ها با await</figcaption>
 </figure>
-<p>با این توضیحات، ما اولین تابع async خود را با موفقیت نوشتیم! پیش از اضافه کردن کدی در <code>main</code> برای فراخوانی آن، بیایید کمی بیشتر درباره آنچه نوشته‌ایم و معنای آن صحبت کنیم.</p>
-<p>هنگامی که Rust یک بلوک که با کلمه کلیدی <code>async</code> علامت‌گذاری شده است را می‌بیند، آن را به یک نوع داده منحصربه‌فرد و ناشناس که ویژگی <code>Future</code> را پیاده‌سازی می‌کند، کامپایل می‌کند. هنگامی که Rust یک تابع که با <code>async</code> علامت‌گذاری شده است را می‌بیند، آن را به یک تابع غیر-async که بدنه آن یک بلوک async است، کامپایل می‌کند. نوع بازگشتی یک تابع async نوع داده ناشناسی است که کامپایلر برای آن بلوک async ایجاد می‌کند.</p>
-<p>بنابراین، نوشتن <code>async fn</code> معادل نوشتن تابعی است که یک <em>future</em> از نوع بازگشتی برمی‌گرداند. برای کامپایلر، یک تعریف تابع مانند <code>async fn page_title</code> در لیست ۱۷-۱ معادل یک تابع غیر-async به شکل زیر است:</p>
+<p>نخستین تابع ناهمگام را نوشتیم. پیش از فراخوانی آن در <code>main</code>، ببینیم این تعریف برای کامپایلر چه معنایی دارد.</p>
+<p>راست هر <em>بلوک</em> <code>async</code> را به نوع داده‌ای یکتا و بی‌نام تبدیل می‌کند که صفت <code>Future</code> را پیاده‌سازی می‌کند. هر <em>تابع</em> <code>async</code> نیز به تابعی معمولی تبدیل می‌شود که بدنه‌اش یک بلوک ناهمگام است. نوع بازگشتی تابع همان نوع بی‌نامی است که کامپایلر برای آن بلوک می‌سازد.</p>
+<p>بنابراین، <code>async fn</code> تابعی است که آینده‌ای برای تولید مقدار بازگشتیِ اعلام‌شده برمی‌گرداند. تعریف <code>async fn page_title</code> در قطعه‌کد ۱۷-۱ تقریباً معادل این تابع معمولی است:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate trpl; // required for mdbook test
@@ -263,17 +243,19 @@ fn page_title(url: &amp;str) -&gt; impl Future&lt;Output = Option&lt;String&gt;&
     }
 }
 <span class="boring">}</span></code></pre></pre>
-<p>بیایید هر بخش از نسخه تبدیل‌شده را بررسی کنیم:</p>
+<p>بخش‌های این تعریف را بررسی کنیم:</p>
 <ul>
-<li>این تابع از سینتکس <code>impl Trait</code> استفاده می‌کند که در فصل ۱۰ در بخش [«Traits به‌عنوان پارامتر»][impl-trait]<!-- ignore --> بررسی کردیم.</li>
-<li>trait بازگشتی یک <code>Future</code> است با نوع مرتبطی به نام <code>Output</code>. دقت کنید که نوع <code>Output</code> مقدار <code>Option&lt;String&gt;</code> است، که همان نوع بازگشتی نسخه‌ی اصلی <code>async fn</code> تابع <code>page_title</code> می‌باشد.</li>
-<li>تمام کدی که در بدنه‌ی تابع اصلی فراخوانی می‌شد، اکنون درون یک بلاک <code>async move</code> قرار گرفته است. به یاد داشته باشید که بلاک‌ها در Rust یک عبارت محسوب می‌شوند. این بلاک به‌طور کامل همان عبارتی است که از تابع بازگردانده می‌شود.</li>
-<li>این بلاک async یک مقدار با نوع <code>Option&lt;String&gt;</code> تولید می‌کند، همان‌طور که توصیف شد. این مقدار با نوع <code>Output</code> در نوع بازگشتی مطابقت دارد. این موضوع مشابه بلاک‌های دیگری است که تاکنون دیده‌اید.</li>
-<li>بدنه‌ی تابع جدید یک بلاک <code>async move</code> است، به دلیل نحوه‌ی استفاده از پارامتر <code>url</code> درون بلاک. (در ادامه‌ی این فصل، به‌طور مفصل‌تر درباره‌ی تفاوت <code>async</code> و <code>async move</code> صحبت خواهیم کرد.)</li>
+<li>از نحو <code>impl Trait</code> استفاده می‌کند که در فصل ۱۰، بخش <a href="ch10-02-traits.html#traits-as-parameters">«استفاده از صفت در نوع پارامتر»</a><!-- ignore --> دیدیم.</li>
+<li>مقدار بازگشتی صفت <code>Future</code> را با نوع وابستهٔ <code>Output</code> پیاده‌سازی می‌کند. <code>Output</code> برابر با <code>Option&lt;String&gt;</code> است، همان نوع نتیجه‌ای که در نسخهٔ <code>async fn</code> نوشته بودیم.</li>
+<li>تمام کد بدنهٔ تابع اولیه در بلوک <code>async move</code> قرار دارد. بلوک خودش یک عبارت است و تابع همین عبارت را برمی‌گرداند.</li>
+<li>بلوک ناهمگام در نهایت مقداری از نوع <code>Option&lt;String&gt;</code> تولید می‌کند که با <code>Output</code> سازگار است. نوع نتیجه از عبارت پایانی بلوک به دست می‌آید، همان‌طور که در بلوک‌های دیگر دیدیم.</li>
+<li>به‌دلیل شیوهٔ استفاده از پارامتر <code>url</code> از <code>async move</code> استفاده می‌کنیم تا بلوک مرجعِ ورودی را با خود بگیرد. تفاوت <code>async</code> و <code>async move</code> را بعدتر دقیق‌تر بررسی می‌کنیم.</li>
 </ul>
-<p>حالا می‌توانیم <code>page_title</code> را در <code>main</code> فراخوانی کنیم.</p>
-<h2 id="تعیین-عنوان-یک-صفحه"><a class="header" href="#تعیین-عنوان-یک-صفحه">تعیین عنوان یک صفحه</a></h2>
-<p>برای شروع، فقط عنوان یک صفحه را دریافت می‌کنیم. در لیست ۱۷-۳، همان الگویی که در فصل ۱۲ برای دریافت آرگومان‌های خط فرمان در بخش <a href="ch12-01-accepting-command-line-arguments.html">پذیرفتن آرگومان‌های خط فرمان</a><!-- ignore --> استفاده کردیم را دنبال می‌کنیم. سپس URL اول را به <code>page_title</code> ارسال کرده و نتیجه را انتظار می‌کشیم. چون مقداری که توسط future تولید می‌شود یک <code>Option&lt;String&gt;</code> است، از یک عبارت <code>match</code> برای چاپ پیام‌های مختلف استفاده می‌کنیم تا مشخص شود آیا صفحه یک <code>&lt;title&gt;</code> داشته است یا خیر.</p>
+<p>اکنون می‌توانیم <code>page_title</code> را در <code>main</code> فراخوانی کنیم.</p>
+<p><a id="determining-a-single-pages-title"></a>
+<a id="executing-an-async-function-with-a-runtime"></a></p>
+<h3 id="اجرای-تابع-ناهمگام-با-محیط-اجرا"><a class="header" href="#اجرای-تابع-ناهمگام-با-محیط-اجرا">اجرای تابع ناهمگام با محیط اجرا</a></h3>
+<p>ابتدا می‌خواهیم عنوان یک صفحه را بگیریم. قطعه‌کد ۱۷-۳ تلاش نخست را نشان می‌دهد. این کد هنوز کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-17-3">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">extern crate trpl; // required for mdbook test
@@ -295,24 +277,20 @@ fn page_title(url: &amp;str) -&gt; impl Future&lt;Output = Option&lt;String&gt;&
 </span><span class="boring">        .select_first("title")
 </span><span class="boring">        .map(|title| title.inner_html())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-3">Listing 17-3</a>: Calling the <code>page_title</code> function from <code>main</code> with a user-supplied argument</figcaption>
+<figcaption><a href="#listing-17-3">Listing 17-3</a>: فراخوانی page_title از main با آرگومان کاربر</figcaption>
 </figure>
-<p>متأسفانه، این کد کامپایل نمی‌شود. تنها جایی که می‌توانیم از کلمه کلیدی <code>await</code> استفاده کنیم، در توابع یا بلوک‌های async است، و Rust اجازه نمی‌دهد تابع ویژه <code>main</code> را به‌عنوان <code>async</code> علامت‌گذاری کنیم.</p>
-<!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-03
-cargo build
-copy just the compiler error
--->
+<p>آرگومان‌ها را به همان شیوهٔ بخش <a href="ch12-01-accepting-command-line-arguments.html">«دریافت آرگومان‌های خط فرمان»</a><!-- ignore --> در فصل ۱۲ می‌خوانیم. سپس نشانی را به <code>page_title</code> می‌دهیم و با <code>.await</code> منتظر نتیجه می‌مانیم. چون آینده مقداری از نوع <code>Option&lt;String&gt;</code> تولید می‌کند، با <code>match</code> بسته به اینکه صفحه عنصر <code>&lt;title&gt;</code> داشته باشد، پیام متفاوتی چاپ می‌کنیم.</p>
+<p>از <code>await</code> فقط در تابع یا بلوک ناهمگام می‌توان استفاده کرد و راست اجازه نمی‌دهد تابع ویژهٔ <code>main</code> را مستقیماً <code>async</code> تعریف کنیم.</p>
 <pre><code class="language-text">error[E0752]: `main` function is not allowed to be `async`
  --&gt; src/main.rs:6:1
   |
 6 | async fn main() {
   | ^^^^^^^^^^^^^^^ `main` function is not allowed to be `async`
 </code></pre>
-<p>دلیل اینکه نمی‌توان <code>main</code> را به‌عنوان <code>async</code> علامت‌گذاری کرد این است که کد async به یک <em>runtime</em> نیاز دارد: یک crate در Rust که جزئیات اجرای کد ناهمزمان را مدیریت می‌کند. تابع <code>main</code> یک برنامه می‌تواند یک runtime را <em>مقداردهی اولیه</em> کند، اما خودش یک runtime نیست. (در ادامه، بیشتر خواهیم دید که چرا این‌گونه است.) هر برنامه Rust که کد async اجرا می‌کند، حداقل یک مکان دارد که در آن یک runtime راه‌اندازی کرده و futures را اجرا می‌کند.</p>
-<p>بیشتر زبان‌هایی که از async پشتیبانی می‌کنند، یک runtime همراه دارند، اما Rust این کار را نمی‌کند. در عوض، بسیاری از runtimeهای async مختلف موجود هستند که هرکدام موازنه‌های متفاوتی برای موارد استفاده خاص خود ارائه می‌دهند. برای مثال، یک وب سرور با توان عملیاتی بالا که دارای هسته‌های CPU متعدد و مقدار زیادی RAM است، نیازهای بسیار متفاوتی نسبت به یک میکروکنترلر با یک هسته، مقدار کمی RAM و بدون قابلیت تخصیص heap دارد. crateهایی که این runtimeها را فراهم می‌کنند اغلب نسخه‌های async از قابلیت‌های عمومی مانند I/O فایل یا شبکه را نیز ارائه می‌دهند.</p>
-<p>اینجا و در بقیه این فصل، از تابع <code>run</code> از crate <code>trpl</code> استفاده خواهیم کرد، که یک future را به‌عنوان آرگومان می‌گیرد و آن را تا پایان اجرا می‌کند. در پشت صحنه، فراخوانی <code>run</code> یک runtime راه‌اندازی می‌کند که برای اجرای future ارسال‌شده استفاده می‌شود. وقتی future کامل شد، <code>run</code> هر مقداری که future تولید کرده باشد، بازمی‌گرداند.</p>
-<p>می‌توانستیم future بازگردانده‌شده توسط <code>page_title</code> را مستقیماً به <code>run</code> ارسال کنیم، و وقتی کامل شد، می‌توانستیم بر اساس <code>Option&lt;String&gt;</code> نتیجه، یک <code>match</code> انجام دهیم، همان‌طور که در لیست ۱۷-۳ تلاش کردیم. با این حال، برای بیشتر مثال‌های این فصل (و بیشتر کد async در دنیای واقعی)، بیش از یک فراخوانی تابع async انجام خواهیم داد، بنابراین به‌جای آن یک بلوک <code>async</code> ارسال می‌کنیم و صراحتاً نتیجه فراخوانی <code>page_title</code> را انتظار می‌کشیم، همان‌طور که در لیست ۱۷-۴ نشان داده شده است.</p>
+<p>کد ناهمگام به <em>محیط اجرا</em> (runtime) نیاز دارد، یعنی کریتی که جزئیات اجرای این کد را مدیریت کند. تابع <code>main</code> می‌تواند محیط اجرا را راه‌اندازی کند. در ادامه می‌بینیم چرا راه‌اندازی آن باید در جایی جدا از خودِ آینده انجام شود. هر برنامهٔ راستی که کد ناهمگام اجرا می‌کند، دست‌کم یک نقطه برای راه‌اندازی محیط اجرا دارد تا آینده‌ها در آن پیش بروند.</p>
+<p>بیشتر زبان‌هایی که از برنامه‌نویسی ناهمگام پشتیبانی می‌کنند، محیط اجرا را همراه زبان عرضه می‌کنند. در راست می‌توانیم از میان چند محیط اجرا یکی را متناسب با نیازمان انتخاب کنیم. مثلاً وب‌سروری با توان عملیاتی بالا، هسته‌های زیاد و حافظهٔ فراوان نیازهایی متفاوت با ریزکنترل‌گری تک‌هسته‌ای دارد که حافظهٔ محدودی دارد و نمی‌تواند روی هیپ حافظه تخصیص دهد. کریت‌های محیط اجرا اغلب نسخه‌های ناهمگام عملیات رایج مانند ورودی و خروجی فایل یا شبکه را هم فراهم می‌کنند.</p>
+<p>در ادامهٔ فصل از تابع <code>block_on</code> در کریت <code>trpl</code> استفاده می‌کنیم. این تابع یک آینده می‌گیرد و ریسهٔ فعلی را تا کامل شدن آن مسدود می‌کند. در پشت صحنه، <code>block_on</code> با کریت <code>tokio</code> محیط اجرای لازم را راه می‌اندازد تا آیندهٔ ورودی پیش برود. رفتار آن مانند توابع <code>block_on</code> در دیگر کریت‌های محیط اجراست. پس از تکمیل آینده، <code>block_on</code> مقداری را که آینده تولید کرده است برمی‌گرداند.</p>
+<p>می‌توانستیم آیندهٔ بازگشتیِ <code>page_title</code> را مستقیم به <code>block_on</code> بدهیم و پس از پایان آن، مانند تلاشمان در قطعه‌کد ۱۷-۳، مقدار <code>Option&lt;String&gt;</code> را با <code>match</code> بررسی کنیم. در بیشتر مثال‌های این فصل و در بیشتر کدهای ناهمگام واقعی، بیش از یک فراخوانی ناهمگام داریم. بنابراین، مانند قطعه‌کد ۱۷-۴، یک بلوک <code>async</code> به <code>block_on</code> می‌دهیم و درون آن صریحاً با <code>.await</code> منتظر نتیجهٔ <code>page_title</code> می‌مانیم.</p>
 <figure class="listing" id="listing-17-4">
 <span class="file-name">Filename: src/main.rs</span>
 <!-- should_panic,noplayground because mdbook test does not pass args -->
@@ -323,7 +301,7 @@ copy just the compiler error
 </span>fn main() {
     let args: Vec&lt;String&gt; = std::env::args().collect();
 
-    trpl::run(async {
+    trpl::block_on(async {
         let url = &amp;args[1];
         match page_title(url).await {
             Some(title) =&gt; println!("The title for {url} was {title}"),
@@ -338,23 +316,17 @@ copy just the compiler error
 </span><span class="boring">        .select_first("title")
 </span><span class="boring">        .map(|title| title.inner_html())
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-17-4">Listing 17-4</a>: منتظر ماندن یک بلوک async با <code>trpl::run</code></figcaption>
+<figcaption><a href="#listing-17-4">Listing 17-4</a>: پیش بردن یک بلوک async تا پایان با trpl::block_on</figcaption>
 </figure>
-<p>وقتی این کد را اجرا می‌کنیم، رفتاری را که ممکن است ابتدا انتظار داشتیم دریافت می‌کنیم:</p>
-<!-- manual-regeneration
-cd listings/ch17-async-await/listing-17-04
-cargo build # skip all the build noise
-cargo run https://www.rust-lang.org
-# copy the output here
--->
-<pre><code class="language-console">$ cargo run -- https://www.rust-lang.org
+<p>اجرای کد نتیجه‌ای را می‌دهد که از ابتدا انتظار داشتیم:</p>
+<pre><code class="language-console">$ cargo run -- "https://www.rust-lang.org"
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
      Running `target/debug/async_await 'https://www.rust-lang.org'`
 The title for https://www.rust-lang.org was
             Rust Programming Language
 </code></pre>
-<p>پوووف—بالاخره مقداری کد async کارا داریم! اما قبل از اینکه کدی اضافه کنیم که دو سایت را در مقابل یکدیگر رقابت دهد، بیایید به‌طور مختصر دوباره به نحوه کار futures توجه کنیم.</p>
-<p>هر <em>نقطه انتظار</em>—یعنی هر جایی که کد از کلمه کلیدی <code>await</code> استفاده می‌کند—نمایانگر جایی است که کنترل به runtime بازمی‌گردد. برای اینکه این کار انجام شود، Rust نیاز دارد وضعیت مربوط به بلوک async را پیگیری کند تا runtime بتواند کار دیگری را آغاز کند و سپس وقتی آماده شد دوباره برای پیشرفت بلوک اول بازگردد. این یک ماشین حالت نامرئی است، گویی که شما یک enum مانند این نوشته‌اید تا وضعیت فعلی را در هر نقطه انتظار ذخیره کند:</p>
+<p>اکنون کد ناهمگام اجرا می‌شود. پیش از اینکه دو وب‌سایت را وارد رقابت کنیم، دوباره به سازوکار آینده‌ها برمی‌گردیم.</p>
+<p>هر <em>نقطهٔ انتظار</em>، یعنی هر جایی که <code>await</code> داریم، می‌تواند نقطهٔ واگذاری کنترل به محیط اجرا باشد. اگر آیندهٔ مورد انتظار هنوز آماده نباشد، راست باید وضعیت بلوک ناهمگام را نگه دارد تا محیط اجرا بتواند در این فاصله کار دیگری را پیش ببرد و بعداً دوباره به آیندهٔ اول سر بزند. این سازوکار مانند یک ماشین حالت پنهان است. گویی نوع شمارشی زیر را نوشته‌اید تا وضعیت جاری در هر نقطهٔ انتظار ذخیره شود:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate trpl; // required for mdbook test
@@ -365,15 +337,17 @@ The title for https://www.rust-lang.org was
     TextAwaitPoint { response: trpl::Response },
 }
 <span class="boring">}</span></code></pre></pre>
-<p>نوشتن کدی که به صورت دستی بین هر حالت انتقال یابد خسته‌کننده و مستعد خطا خواهد بود، به‌ویژه زمانی که بخواهید عملکرد بیشتری اضافه کرده و حالات بیشتری به کد اضافه کنید. خوشبختانه، کامپایلر Rust به طور خودکار ساختارهای داده مربوط به ماشین حالت را برای کد async ایجاد و مدیریت می‌کند. قوانین عادی مالکیت و قرض‌گیری در مورد ساختارهای داده همچنان اعمال می‌شوند، و خوشبختانه، کامپایلر بررسی این موارد را نیز برای ما انجام می‌دهد و پیام‌های خطای مفیدی ارائه می‌دهد. در ادامه فصل چند مورد از این پیام‌ها را بررسی خواهیم کرد.</p>
-<p>در نهایت، چیزی باید این ماشین حالت را اجرا کند، و آن چیز یک runtime است. (به همین دلیل ممکن است در بررسی runtimeها به ارجاعاتی به <em>executors</em> برخورد کنید: یک executor بخشی از runtime است که مسئول اجرای کد async است.)</p>
-<p>اکنون می‌توانید دلیل این‌که چرا کامپایلر اجازه نداد تابع <code>main</code> را در لیستینگ 17-3 به‌صورت <code>async</code> تعریف کنیم، بهتر درک کنید. اگر <code>main</code> یک تابع async بود، باید یک جزء دیگر مسئول مدیریت ماشین حالت برای <code>future</code>ای می‌بود که <code>main</code> بازمی‌گرداند؛ اما <code>main</code> نقطه‌ی شروع برنامه است! بنابراین، به‌جای آن در تابع <code>main</code>، تابع <code>trpl::run</code> را فراخوانی کردیم تا یک runtime راه‌اندازی کند و <code>future</code> بازگردانده‌شده از بلاک async را تا زمان اتمام اجرا کند.</p>
+<p>نوشتن دستی گذار میان حالت‌ها دشوار و مستعد خطاست، به‌ویژه وقتی بعدها قابلیت‌ها و حالت‌های بیشتری اضافه می‌کنیم. کامپایلر راست ساختارهای دادهٔ این ماشین حالت را خودکار می‌سازد و مدیریت می‌کند. قواعد معمول مالکیت و قرض‌گیری همچنان برقرارند. کامپایلر رعایت آن‌ها را هم بررسی می‌کند و در صورت مشکل پیام خطا می‌دهد. چند نمونه از این خطاها را بعدتر می‌بینیم.</p>
+<p>در نهایت، محیط اجرا این ماشین حالت را پیش می‌برد. اگر در توضیح محیط‌های اجرا اصطلاح <em>اجراکننده</em> (executor) را ببینید، منظور بخشی از محیط اجراست که اجرای کد ناهمگام را بر عهده دارد.</p>
+<p>اکنون روشن است چرا کامپایلر <code>main</code> ناهمگام را در قطعه‌کد ۱۷-۳ نپذیرفت. اگر <code>main</code> آینده‌ای برمی‌گرداند، سازوکاری دیگر باید ماشین حالت آن را پیش می‌برد، در حالی که خود <code>main</code> نقطهٔ آغاز برنامه است. به همین دلیل، <code>trpl::block_on</code> را در <code>main</code> فراخواندیم تا محیط اجرا راه بیفتد و آیندهٔ حاصل از بلوک <code>async</code> را تا پایان پیش ببرد.</p>
 <blockquote>
-<p>نکته: برخی runtimeها ماکروهایی فراهم می‌کنند که به شما اجازه می‌دهند یک تابع <code>main</code> به‌صورت async بنویسید. این ماکروها عبارت <code>async fn main() { ... }</code> را بازنویسی می‌کنند به یک تابع <code>fn main</code> معمولی که همان کاری را انجام می‌دهد که ما در لیستینگ 17-4 به‌صورت دستی انجام دادیم: فراخوانی تابعی که یک future را تا تکمیل اجرا می‌کند، مانند کاری که <code>trpl::run</code> انجام می‌دهد.</p>
+<p>یادداشت: بعضی محیط‌های اجرا ماکروهایی دارند که اجازه می‌دهند <code>main</code> را به‌شکل ناهمگام بنویسید. این ماکروها <code>async fn main() { ... }</code> را به یک <code>fn main</code> معمولی تبدیل می‌کنند که همان کار قطعه‌کد ۱۷-۴ را انجام می‌دهد. تابعی مانند <code>trpl::block_on</code> را فراخوانی می‌کند تا آینده را تا پایان پیش ببرد.</p>
 </blockquote>
-<p>حالا بیایید این بخش‌ها را کنار هم قرار دهیم و ببینیم چگونه می‌توان کدی همزمان نوشت.</p>
-<h3 id="رقابت-بین-دو-url"><a class="header" href="#رقابت-بین-دو-url">رقابت بین دو URL</a></h3>
-<p>در لیست ۱۷-۵، ما <code>page_title</code> را با دو URL مختلف که از خط فرمان ارسال شده‌اند، فراخوانی کرده و آن‌ها را با یکدیگر رقابت می‌دهیم.</p>
+<p>حالا این اجزا را کنار هم می‌گذاریم تا کدی هم‌روند بنویسیم.</p>
+<p><a id="racing-our-two-urls-against-each-other"></a>
+<a id="racing-two-urls-against-each-other-concurrently"></a></p>
+<h3 id="رقابت-همروند-میان-دو-نشانی"><a class="header" href="#رقابت-همروند-میان-دو-نشانی">رقابت هم‌روند میان دو نشانی</a></h3>
+<p>در قطعه‌کد ۱۷-۵، <code>page_title</code> را برای دو نشانی دریافتی از خط فرمان فراخوانی می‌کنیم. نتیجهٔ آینده‌ای را انتخاب می‌کنیم که زودتر کامل شود.</p>
 <figure class="listing" id="listing-17-5">
 <span class="file-name">Filename: src/main.rs</span>
 <!-- should_panic,noplayground because mdbook does not pass args -->
@@ -384,12 +358,12 @@ The title for https://www.rust-lang.org was
 fn main() {
     let args: Vec&lt;String&gt; = std::env::args().collect();
 
-    trpl::run(async {
+    trpl::block_on(async {
         let title_fut_1 = page_title(&amp;args[1]);
         let title_fut_2 = page_title(&amp;args[2]);
 
         let (url, maybe_title) =
-            match trpl::race(title_fut_1, title_fut_2).await {
+            match trpl::select(title_fut_1, title_fut_2).await {
                 Either::Left(left) =&gt; left,
                 Either::Right(right) =&gt; right,
             };
@@ -409,13 +383,13 @@ async fn page_title(url: &amp;str) -&gt; (&amp;str, Option&lt;String&gt;) {
         .map(|title| title.inner_html());
     (url, title)
 }</code></pre>
-<figcaption><a href="#listing-17-5">Listing 17-5</a>: </figcaption>
+<figcaption><a href="#listing-17-5">Listing 17-5</a>: فراخوانی page_title برای دو نشانی و انتخاب نخستین نتیجه</figcaption>
 </figure>
-<p>ما با فراخوانی <code>page_title</code> برای هر یک از URLهایی که توسط کاربر ارسال شده‌اند، شروع می‌کنیم. Futureهای حاصل را به نام‌های <code>title_fut_1</code> و <code>title_fut_2</code> ذخیره می‌کنیم. به یاد داشته باشید، این‌ها هنوز کاری انجام نمی‌دهند، زیرا futures تنبل هستند و هنوز منتظر آن‌ها نمانده‌ایم. سپس این futures را به <code>trpl::race</code> ارسال می‌کنیم، که مقداری بازمی‌گرداند تا نشان دهد کدام یک از futures ارسال‌شده به آن ابتدا کامل شده است.</p>
+<p>ابتدا <code>page_title</code> را برای هر دو نشانی فراخوانی می‌کنیم و آینده‌های حاصل را در <code>title_fut_1</code> و <code>title_fut_2</code> نگه می‌داریم. در این مرحله فقط آینده‌ها را ساخته‌ایم. چون هنوز هیچ‌کدام وارسی نشده است، درخواست‌ها پیش نرفته‌اند. سپس هر دو را به <code>trpl::select</code> می‌دهیم و با <code>.await</code> منتظر نتیجهٔ انتخاب می‌مانیم. مقدار بازگشتی مشخص می‌کند کدام آینده زودتر کامل شده است.</p>
 <blockquote>
-<p>نکته: در پشت صحنه، <code>race</code> بر اساس یک تابع عمومی‌تر به نام <code>select</code> ساخته شده است، که اغلب در کدهای واقعی Rust با آن مواجه خواهید شد. یک تابع <code>select</code> می‌تواند کارهایی انجام دهد که تابع <code>trpl::race</code> نمی‌تواند، اما همچنین دارای پیچیدگی‌های اضافی است که فعلاً می‌توانیم از آن صرف‌نظر کنیم.</p>
+<p>یادداشت: <code>trpl::select</code> بر پایهٔ تابع عمومی‌تر <code>select</code> در کریت <code>futures</code> ساخته شده است. تابع آن کریت امکانات بیشتری دارد، اما جزئیات بیشتری هم دارد که فعلاً می‌توانیم از آن‌ها بگذریم.</p>
 </blockquote>
-<p>هرکدام از futures می‌توانند به طور قانونی “برنده” شوند، بنابراین بازگرداندن یک <code>Result</code> منطقی نیست. در عوض، <code>race</code> نوعی را بازمی‌گرداند که قبلاً ندیده‌ایم: <code>trpl::Either</code>. نوع <code>Either</code> تا حدودی شبیه به <code>Result</code> است به این معنا که دو حالت دارد. اما برخلاف <code>Result</code>، هیچ مفهومی از موفقیت یا شکست در <code>Either</code> وجود ندارد. در عوض، از <code>Left</code> و <code>Right</code> برای نشان دادن “یکی یا دیگری” استفاده می‌کند:</p>
+<p>هر یک از دو آینده می‌تواند زودتر کامل شود. اول یا دوم بودن نتیجه به‌خودی‌خود نشان‌دهندهٔ موفقیت یا خطا نیست، پس <code>trpl::select</code> از نوع <code>trpl::Either</code> استفاده می‌کند. <code>Either</code> مانند <code>Result</code> دو گونه دارد. نام‌های <code>Left</code> و <code>Right</code> فقط مشخص می‌کنند کدام‌یک از دو طرف انتخاب شده است:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>enum Either&lt;A, B&gt; {
@@ -423,10 +397,9 @@ async fn page_title(url: &amp;str) -&gt; (&amp;str, Option&lt;String&gt;) {
     Right(B),
 }
 <span class="boring">}</span></code></pre></pre>
-<p>تابع <code>race</code> در صورتی که اولین future‌ ارائه‌شده زودتر به پایان برسد، مقدار <code>Left</code> را همراه با خروجی آن بازمی‌گرداند، و اگر دومین future زودتر به پایان برسد، مقدار <code>Right</code> را همراه با خروجی آن بازمی‌گرداند. این رفتار با ترتیبی که آرگومان‌ها هنگام فراخوانی تابع ظاهر می‌شوند مطابقت دارد: آرگومان اول در سمت چپ آرگومان دوم قرار دارد.</p>
-<p>همچنین تابع <code>page_title</code> را به‌روزرسانی می‌کنیم تا همان URL ارسال‌شده را بازگرداند. به این ترتیب، اگر صفحه‌ای که ابتدا بازمی‌گردد، دارای یک <code>&lt;title&gt;</code> نباشد که بتوانیم آن را استخراج کنیم، همچنان می‌توانیم یک پیام معنادار چاپ کنیم. با در دسترس بودن این اطلاعات، خروجی <code>println!</code> خود را به‌روزرسانی می‌کنیم تا مشخص کند کدام URL اول کامل شده است و <code>&lt;title&gt;</code> صفحه وب در آن URL چیست (اگر وجود داشته باشد).</p>
-<p>شما اکنون یک web scraper کوچک و کارا ساخته‌اید! چند URL انتخاب کنید و ابزار خط فرمان را اجرا کنید. ممکن است متوجه شوید که برخی سایت‌ها به طور مداوم سریع‌تر از بقیه هستند، در حالی که در موارد دیگر، سایت سریع‌تر از اجرای به اجرای دیگر متفاوت است. مهم‌تر از همه، شما اصول کار با futures را آموخته‌اید، بنابراین حالا می‌توانیم عمیق‌تر به آنچه می‌توان با async انجام داد، بپردازیم.</p>
-<!-- TODO: map source link version to version of Rust? -->
+<p>اگر آیندهٔ اول زودتر کامل شود، <code>select</code> خروجی آن را در <code>Left</code> می‌گذارد. اگر آیندهٔ دوم زودتر کامل شود، خروجی آن در <code>Right</code> قرار می‌گیرد. این نام‌ها با جای آرگومان‌ها در فراخوانی تابع مطابقت دارند. آرگومان اول سمت چپ آرگومان دوم نوشته می‌شود.</p>
+<p><code>page_title</code> را هم تغییر می‌دهیم تا همان نشانی ورودی را همراه نتیجه برگرداند. به این ترتیب، حتی اگر در صفحه‌ای که زودتر آماده شده است نتوانیم عنصر <code>&lt;title&gt;</code> را پیدا کنیم، باز هم پیام روشنی چاپ می‌کنیم. در پایان، <code>println!</code> را طوری تغییر می‌دهیم که نشانی صفحهٔ برنده و عنوان آن را، اگر وجود داشته باشد، نشان دهد.</p>
+<p>اکنون ابزار کوچکی برای استخراج داده از وب داریم. دو نشانی انتخاب کنید و ابزار خط فرمان را اجرا کنید. ممکن است یک سایت معمولاً سریع‌تر باشد یا برنده از اجرایی به اجرای دیگر تغییر کند. حالا که اصول کار با آینده‌ها را آموخته‌ایم، می‌توانیم کاربردهای بیشتری از برنامه‌نویسی ناهمگام را بررسی کنیم.</p>
 
                     </main>
 
@@ -457,22 +430,6 @@ async fn page_title(url: &amp;str) -&gt; (&amp;str, Option&lt;String&gt;) {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -491,7 +448,6 @@ async fn page_title(url: &amp;str) -&gt; (&amp;str, Option&lt;String&gt;) {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

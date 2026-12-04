@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,47 +160,50 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ذخیره-متنهای-کدگذاری-شده-utf-8-با--رشتهها-strings"><a class="header" href="#ذخیره-متنهای-کدگذاری-شده-utf-8-با--رشتهها-strings">ذخیره متن‌های کدگذاری شده UTF-8 با  رشته‌ها (strings)</a></h2>
-<p>ما در فصل ۴ درباره رشته‌ها صحبت کردیم، اما اکنون به آن‌ها با عمق بیشتری نگاه خواهیم کرد.
-Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی از سه عامل در رشته‌ها دچار مشکل می‌شوند:
-گرایش Rust به آشکارسازی خطاهای ممکن، رشته‌ها به عنوان یک ساختار داده پیچیده‌تر از آنچه
-بسیاری از برنامه‌نویسان تصور می‌کنند، و UTF-8. این عوامل به نحوی ترکیب می‌شوند که می‌توانند
-برای کسانی که از زبان‌های برنامه‌نویسی دیگر می‌آیند دشوار باشند.</p>
-<p>ما رشته‌ها را در زمینه مجموعه‌ها بررسی می‌کنیم، زیرا رشته‌ها به عنوان مجموعه‌ای از بایت‌ها
-پیاده‌سازی شده‌اند، به علاوه تعدادی متد برای ارائه قابلیت‌های مفید زمانی که این بایت‌ها
-به عنوان متن تفسیر می‌شوند. در این بخش، درباره عملیات‌هایی که روی <code>String</code> انجام می‌شود
-و هر نوع مجموعه‌ای آن‌ها را دارد، مانند ایجاد، به‌روزرسانی، و خواندن صحبت خواهیم کرد.
-همچنین تفاوت‌های <code>String</code> با سایر مجموعه‌ها را مورد بحث قرار می‌دهیم، به‌ویژه نحوه پیچیدگی
-اندیس‌گذاری در یک <code>String</code> به دلیل تفاوت‌های بین تفسیر داده‌های <code>String</code> توسط انسان‌ها
-و کامپیوترها.</p>
-<h3 id="رشته-string-چیست"><a class="header" href="#رشته-string-چیست">رشته (string) چیست؟</a></h3>
-<p>ابتدا تعریف می‌کنیم که منظور ما از اصطلاح <em>رشته</em> چیست. Rust فقط یک نوع رشته در زبان
-هسته خود دارد که همان قطعه رشته <code>str</code> است که معمولاً به صورت قرض گرفته شده <code>&amp;str</code>
-دیده می‌شود. در فصل ۴ درباره <em>قطعه‌های رشته</em> صحبت کردیم، که ارجاعاتی به داده‌های رشته‌ای
-کدگذاری شده UTF-8 هستند که در جای دیگری ذخیره شده‌اند. به عنوان مثال، رشته‌های
-لیترال در باینری برنامه ذخیره می‌شوند و بنابراین قطعه‌های رشته هستند.</p>
-<p>نوع <code>String</code>، که توسط کتابخانه استاندارد Rust ارائه شده است و نه مستقیماً در زبان هسته
-کدگذاری شده، یک نوع رشته رشدپذیر، قابل تغییر، و مالک UTF-8 است. وقتی Rustaceanها
-به “رشته‌ها” در Rust اشاره می‌کنند، ممکن است به نوع <code>String</code> یا قطعه رشته <code>&amp;str</code> اشاره
-کنند، نه فقط یکی از این دو نوع. اگرچه این بخش عمدتاً درباره <code>String</code> است، اما هر دو نوع
-در کتابخانه استاندارد Rust به شدت مورد استفاده قرار می‌گیرند و هر دو <code>String</code> و قطعه‌های
-رشته کدگذاری UTF-8 دارند.</p>
-<h3 id="ایجاد-یک-رشته-strings-جدید"><a class="header" href="#ایجاد-یک-رشته-strings-جدید">ایجاد یک رشته (strings) جدید</a></h3>
-<p>بسیاری از عملیات مشابه موجود در <code>Vec&lt;T&gt;</code> برای <code>String</code> نیز در دسترس است، زیرا <code>String</code>
-در واقع به عنوان یک پوششی بر روی یک بردار از بایت‌ها پیاده‌سازی شده است، با برخی
-ضمانت‌ها، محدودیت‌ها، و قابلیت‌های اضافی. مثالی از یک تابع که به همان روش با
-<code>Vec&lt;T&gt;</code> و <code>String</code> کار می‌کند، تابع <code>new</code> برای ایجاد یک نمونه است، همانطور که در لیست
-۸-۱۱ نشان داده شده است.</p>
+                        <p><a id="storing-utf-8-encoded-text-with-strings"></a></p>
+<h2 id="ذخیرهٔ-متن-کدگذاریشده-با-utf-8-در-رشتهها"><a class="header" href="#ذخیرهٔ-متن-کدگذاریشده-با-utf-8-در-رشتهها">ذخیرهٔ متن کدگذاری‌شده با UTF-8 در رشته‌ها</a></h2>
+<p>در فصل ۴ با رشته‌ها آشنا شدیم و حالا دقیق‌تر بررسی‌شان می‌کنیم.
+کار با رشته‌ها برای تازه‌کاران Rust معمولاً به سه دلیل دشوار است:
+Rust خطاهای احتمالی را آشکار می‌کند، ساختار رشته از آنچه بسیاری
+از برنامه‌نویسان تصور می‌کنند پیچیده‌تر است و متن با UTF-8
+کدگذاری می‌شود. ترکیب این سه عامل ممکن است برای کسانی که از
+زبان‌های دیگر می‌آیند دشوار به نظر برسد.</p>
+<p>رشته‌ها را در کنار مجموعه‌ها بررسی می‌کنیم چون از مجموعه‌ای از
+بایت‌ها و متدهایی تشکیل شده‌اند که هنگام تفسیر آن بایت‌ها به‌صورت
+متن به کار می‌آیند. هم عملیات مشترک با مجموعه‌ها، مانند ساختن،
+به‌روزرسانی و خواندن <code>String</code>، را می‌بینیم و هم تفاوت‌ها را.
+به‌ویژه، تفاوت برداشت انسان و رایانه از دادهٔ رشته‌ای، اندیس‌گذاری
+را پیچیده می‌کند.</p>
+<p><a id="what-is-a-string"></a>
+<a id="defining-strings"></a></p>
+<h3 id="تعریف-رشتهها"><a class="header" href="#تعریف-رشتهها">تعریف رشته‌ها</a></h3>
+<p>ابتدا منظورمان را از <em>رشته</em> روشن کنیم. در هستهٔ Rust فقط یک
+نوع رشته‌ای داریم: برش رشتهٔ <code>str</code> که معمولاً به‌صورت قرض‌گرفته‌شده،
+یعنی <code>&amp;str</code>، دیده می‌شود. در فصل ۴ دیدیم که برش رشته‌ای
+ارجاعی به دادهٔ کدگذاری‌شده با UTF-8 است که در جای دیگری ذخیره
+شده است. برای نمونه، مقدارهای لفظی رشته در فایل دودویی برنامه
+ذخیره می‌شوند و به‌صورت برش رشته‌ای در دسترس‌اند.</p>
+<p>نوع <code>String</code> را کتابخانهٔ استاندارد فراهم می‌کند. این نوع مالک
+دادهٔ UTF-8 خود است و می‌تواند تغییر کند و بزرگ‌تر شود. در گفت‌وگو
+دربارهٔ Rust، «رشته» می‌تواند به <code>String</code> یا برش <code>&amp;str</code> اشاره
+کند. تمرکز این بخش بر <code>String</code> است، اما کتابخانهٔ استاندارد از هر
+دو بسیار استفاده می‌کند و کدگذاری هر دو UTF-8 است.</p>
+<h3 id="ساخت-رشتهٔ-تازه"><a class="header" href="#ساخت-رشتهٔ-تازه">ساخت رشتهٔ تازه</a></h3>
+<p><code>String</code> پوششی روی بردار بایت است که تضمین‌ها، محدودیت‌ها و
+امکانات بیشتری دارد. برای همین، بسیاری از عملیات <code>Vec&lt;T&gt;</code>
+برای <code>String</code> هم در دسترس‌اند. مثلاً تابع <code>new</code> برای ساخت
+نمونه در هر دو به یک شیوه کار می‌کند. مثال ۸-۱۱ را ببینید.</p>
 <figure class="listing" id="listing-8-11">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s = String::new();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-11">Listing 8-11</a>: ایجاد یک <code>String</code> جدید و خالی</figcaption>
+<figcaption><a href="#listing-8-11">Listing 8-11</a>: ساخت یک <code>String</code> خالی</figcaption>
 </figure>
-<p>این خط یک رشته جدید و خالی به نام <code>s</code> ایجاد می‌کند که می‌توانیم داده‌ها را در آن بارگذاری کنیم.
-اغلب، داده‌های اولیه‌ای خواهیم داشت که می‌خواهیم رشته را با آن‌ها شروع کنیم. برای این کار،
-از متد <code>to_string</code> استفاده می‌کنیم که بر روی هر نوعی که ویژگی <code>Display</code> را پیاده‌سازی
-می‌کند، همانند رشته‌های لیترال، در دسترس است. لیست ۸-۱۲ دو مثال را نشان می‌دهد.</p>
+<p>این خط رشتهٔ خالی <code>s</code> را می‌سازد تا بعد بتوانیم در آن داده
+بگذاریم. اغلب از پیش محتوای اولیه داریم. در این صورت می‌توانیم
+از <code>to_string</code> استفاده کنیم که برای هر نوع پیاده‌کنندهٔ صفت
+<code>Display</code>، از جمله نوع مقدار لفظی رشته، در دسترس است.
+مثال ۸-۱۲ دو نمونه دارد.</p>
 <figure class="listing" id="listing-8-12">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let data = "initial contents";
@@ -233,24 +213,24 @@ Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی ا
     // The method also works on a literal directly:
     let s = "initial contents".to_string();
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-12">Listing 8-12</a>: استفاده از متد <code>to_string</code> برای ایجاد یک <code>String</code> از یک رشته لیترال</figcaption>
+<figcaption><a href="#listing-8-12">Listing 8-12</a>: ساخت <code>String</code> از مقدار لفظی رشته با <code>to_string</code></figcaption>
 </figure>
-<p>این کد یک رشته حاوی <code>initial contents</code> ایجاد می‌کند.</p>
-<p>ما همچنین می‌توانیم از تابع <code>String::from</code> برای ایجاد یک <code>String</code> از یک رشته لیترال
-استفاده کنیم. کد در لیست ۸-۱۳ معادل کدی است که در لیست ۸-۱۲ از <code>to_string</code> استفاده می‌کند.</p>
+<p>این کد رشته‌ای با محتوای <code>initial contents</code> می‌سازد.</p>
+<p>تابع <code>String::from</code> هم از مقدار لفظی رشته یک <code>String</code> می‌سازد.
+مثال ۸-۱۳ با مثال ۸-۱۲ که <code>to_string</code> داشت معادل است.</p>
 <figure class="listing" id="listing-8-13">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s = String::from("initial contents");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-13">Listing 8-13</a>: استفاده از تابع <code>String::from</code> برای ایجاد یک <code>String</code> از یک رشته لیترال</figcaption>
+<figcaption><a href="#listing-8-13">Listing 8-13</a>: ساخت <code>String</code> از مقدار لفظی رشته با <code>String::from</code></figcaption>
 </figure>
-<p>از آنجا که رشته‌ها برای موارد بسیاری استفاده می‌شوند، می‌توانیم از بسیاری از APIهای
-جنریک مختلف برای رشته‌ها استفاده کنیم که گزینه‌های زیادی را در اختیار ما قرار می‌دهند.
-برخی از این‌ها ممکن است به نظر اضافی بیایند، اما هرکدام جایگاه خاص خود را دارند!
-در این مورد، <code>String::from</code> و <code>to_string</code> عملکرد یکسانی دارند، بنابراین انتخاب بین آن‌ها
-مسئله سبک و خوانایی کد است.</p>
-<p>به یاد داشته باشید که رشته‌ها با کدگذاری UTF-8 هستند، بنابراین می‌توانیم هر داده‌ای که
-به طور صحیح کدگذاری شده باشد را در آن‌ها قرار دهیم، همانطور که در لیست ۸-۱۴ نشان داده شده است.</p>
+<p>رشته‌ها کاربردهای متنوعی دارند و APIهای جنریک گوناگونی برایشان
+فراهم شده است. بعضی از آن‌ها ممکن است تکراری به نظر برسند، اما
+هر کدام کاربردی دارند. در این نمونه، <code>String::from</code> و
+<code>to_string</code> نتیجهٔ یکسانی دارند، پس انتخاب به سبک و خوانایی کد
+بستگی دارد.</p>
+<p>رشته‌ها با UTF-8 کدگذاری می‌شوند، پس می‌توانند هر دادهٔ معتبر
+در این کدگذاری را نگه دارند. مثال ۸-۱۴ چند نمونه دارد.</p>
 <figure class="listing" id="listing-8-14">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let hello = String::from("السلام عليكم");
@@ -265,26 +245,29 @@ Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی ا
     let hello = String::from("Здравствуйте");
     let hello = String::from("Hola");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-14">Listing 8-14</a>: ذخیره سلام‌ها به زبان‌های مختلف در رشته‌ها</figcaption>
+<figcaption><a href="#listing-8-14">Listing 8-14</a>: ذخیرهٔ عبارت‌های سلام به زبان‌های مختلف در رشته‌ها</figcaption>
 </figure>
-<p>تمام این موارد مقادیر معتبر <code>String</code> هستند.</p>
-<h3 id="بهروزرسانی-یک-رشته"><a class="header" href="#بهروزرسانی-یک-رشته">به‌روزرسانی یک رشته</a></h3>
-<p>یک <code>String</code> می‌تواند از نظر اندازه رشد کند و محتوای آن تغییر کند، همانطور که محتوای
-یک <code>Vec&lt;T&gt;</code> تغییر می‌کند، اگر داده بیشتری به آن اضافه کنیم. علاوه بر این، می‌توانیم به راحتی
-از عملگر <code>+</code> یا ماکروی <code>format!</code> برای الحاق مقادیر <code>String</code> استفاده کنیم.</p>
-<h4 id="الحاق-به-یک-رشته-string-با-push_str-و-push"><a class="header" href="#الحاق-به-یک-رشته-string-با-push_str-و-push">الحاق به یک رشته (string) با <code>push_str</code> و <code>push</code></a></h4>
-<p>ما می‌توانیم یک <code>String</code> را با استفاده از متد <code>push_str</code> برای الحاق یک قطعه رشته رشد دهیم،
-همانطور که در لیست ۸-۱۵ نشان داده شده است.</p>
+<p>همهٔ این‌ها مقدارهای معتبر <code>String</code> هستند.</p>
+<h3 id="بهروزرسانی-رشته"><a class="header" href="#بهروزرسانی-رشته">به‌روزرسانی رشته</a></h3>
+<p>با اضافه کردن داده به <code>String</code>، اندازه و محتوای آن می‌تواند
+مانند <code>Vec&lt;T&gt;</code> عوض شود. همچنین می‌توانیم با عملگر <code>+</code> یا
+ماکروی <code>format!</code> چند رشته را به هم بچسبانیم.</p>
+<p><a id="appending-to-a-string-with-push_str-and-push"></a>
+<a id="appending-with-push_str-or-push"></a></p>
+<h4 id="افزودن-به-انتهای-رشته-با-push_str-یا-push"><a class="header" href="#افزودن-به-انتهای-رشته-با-push_str-یا-push">افزودن به انتهای رشته با <code>push_str</code> یا <code>push</code></a></h4>
+<p>متد <code>push_str</code> برشی رشته‌ای را به انتهای <code>String</code> اضافه
+می‌کند، مانند مثال ۸-۱۵.</p>
 <figure class="listing" id="listing-8-15">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s = String::from("foo");
     s.push_str("bar");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-15">Listing 8-15</a>: الحاق یک قطعه رشته به یک <code>String</code> با استفاده از متد <code>push_str</code></figcaption>
+<figcaption><a href="#listing-8-15">Listing 8-15</a>: افزودن یک برش رشته‌ای به <code>String</code> با <code>push_str</code></figcaption>
 </figure>
-<p>بعد از این دو خط، مقدار <code>s</code> شامل <code>foobar</code> خواهد بود. متد <code>push_str</code> یک قطعه رشته را به عنوان آرگومان می‌گیرد
-زیرا ما لزوماً نمی‌خواهیم مالکیت پارامتر را بگیریم. برای مثال، در کدی که در لیست ۸-۱۶ نشان داده شده است،
-ما می‌خواهیم بتوانیم پس از الحاق محتوای <code>s2</code> به <code>s1</code> همچنان از <code>s2</code> استفاده کنیم.</p>
+<p>پس از این دو خط، محتوای <code>s</code> برابر با <code>foobar</code> است.
+<code>push_str</code> برش رشته‌ای می‌گیرد تا مالکیت آرگومان را
+نگیرد. برای نمونه، در مثال ۸-۱۶ می‌خواهیم پس از افزودن
+محتوای <code>s2</code> به <code>s1</code> همچنان از <code>s2</code> استفاده کنیم.</p>
 <figure class="listing" id="listing-8-16">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s1 = String::from("foo");
@@ -292,55 +275,61 @@ Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی ا
     s1.push_str(s2);
     println!("s2 is {s2}");
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-16">Listing 8-16</a>: استفاده از یک قطعه رشته پس از الحاق محتوای آن به یک <code>String</code></figcaption>
+<figcaption><a href="#listing-8-16">Listing 8-16</a>: استفاده از برش رشته‌ای پس از افزودن محتوایش به <code>String</code></figcaption>
 </figure>
-<p>اگر متد <code>push_str</code> مالکیت <code>s2</code> را می‌گرفت، نمی‌توانستیم مقدار آن را در خط آخر چاپ کنیم. با این حال،
-این کد همانطور که انتظار می‌رود کار می‌کند!</p>
-<p>متد <code>push</code> یک کاراکتر را به عنوان پارامتر می‌گیرد و آن را به <code>String</code> اضافه می‌کند. لیست ۸-۱۷
-حرف <em>l</em> را با استفاده از متد <code>push</code> به یک <code>String</code> اضافه می‌کند.</p>
+<p>اگر <code>push_str</code> مالکیت <code>s2</code> را می‌گرفت، چاپ آن در خط
+آخر ممکن نبود. این کد همان‌طور که انتظار داریم کار می‌کند.</p>
+<p>متد <code>push</code> یک نویسه می‌گیرد و به <code>String</code> اضافه می‌کند.
+در مثال ۸-۱۷، با این متد حرف <em>l</em> را می‌افزاییم.</p>
 <figure class="listing" id="listing-8-17">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s = String::from("lo");
     s.push('l');
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-17">Listing 8-17</a>: اضافه کردن یک کاراکتر به مقدار <code>String</code> با استفاده از <code>push</code></figcaption>
+<figcaption><a href="#listing-8-17">Listing 8-17</a>: افزودن یک نویسه به <code>String</code> با <code>push</code></figcaption>
 </figure>
-<p>در نتیجه، مقدار <code>s</code> شامل <code>lol</code> خواهد بود.</p>
-<h4 id="الحاق-با-استفاده-از-عملگر--یا-ماکروی-format"><a class="header" href="#الحاق-با-استفاده-از-عملگر--یا-ماکروی-format">الحاق با استفاده از عملگر <code>+</code> یا ماکروی <code>format!</code></a></h4>
-<p>اغلب، ممکن است بخواهید دو رشته موجود را با هم ترکیب کنید. یکی از راه‌های انجام این کار
-استفاده از عملگر <code>+</code> است، همانطور که در لیست ۸-۱۸ نشان داده شده است.</p>
+<p>در نتیجه، <code>s</code> مقدار <code>lol</code> را دارد.</p>
+<p><a id="concatenation-with-the--operator-or-the-format-macro"></a>
+<a id="concatenating-with--or-format"></a></p>
+<h4 id="اتصال-رشتهها-با--یا-format"><a class="header" href="#اتصال-رشتهها-با--یا-format">اتصال رشته‌ها با <code>+</code> یا <code>format!</code></a></h4>
+<p>برای اتصال دو رشته می‌توانیم مانند مثال ۸-۱۸ از عملگر <code>+</code>
+استفاده کنیم.</p>
 <figure class="listing" id="listing-8-18">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s1 = String::from("Hello, ");
     let s2 = String::from("world!");
     let s3 = s1 + &amp;s2; // note s1 has been moved here and can no longer be used
 <span class="boring">}</span></code></pre></pre>
-<figcaption><a href="#listing-8-18">Listing 8-18</a>: استفاده از عملگر <code>+</code> برای ترکیب دو مقدار <code>String</code> در یک مقدار <code>String</code> جدید</figcaption>
+<figcaption><a href="#listing-8-18">Listing 8-18</a>: اتصال دو رشته با عملگر <code>+</code> و به دست آوردن <code>String</code> حاصل</figcaption>
 </figure>
-<p>مقدار <code>s3</code> شامل <code>Hello, world!</code> خواهد بود. دلیل اینکه <code>s1</code> پس از این الحاق دیگر معتبر نیست
-و دلیل اینکه ما از یک مرجع به <code>s2</code> استفاده کردیم، به امضای متدی که هنگام استفاده از
-عملگر <code>+</code> فراخوانی می‌شود مربوط است. عملگر <code>+</code> از متد <code>add</code> استفاده می‌کند که امضای آن به شکل زیر است:</p>
+<p>محتوای <code>s3</code> برابر با <code>Hello, world!</code> می‌شود. اینکه چرا
+<code>s1</code> پس از اتصال دیگر معتبر نیست و چرا به <code>s2</code> ارجاع
+داده‌ایم، به امضای متد <code>add</code> برمی‌گردد که عملگر <code>+</code>
+آن را فرا می‌خواند. شکل ساده‌شدهٔ امضای آن چنین است.</p>
 <pre><code class="language-rust ignore">fn add(self, s: &amp;str) -&gt; String {</code></pre>
-<p>در کتابخانه استاندارد، شما <code>add</code> را خواهید دید که با استفاده از جنریک‌ها و انواع مرتبط تعریف شده است.
-اینجا، ما انواع مشخصی را جایگزین کرده‌ایم، که این همان چیزی است که هنگام فراخوانی این متد با مقادیر
-<code>String</code> اتفاق می‌افتد. درباره جنریک‌ها در فصل ۱۰ صحبت خواهیم کرد. این امضا به ما سرنخ‌هایی می‌دهد
-تا بتوانیم بخش‌های چالش‌برانگیز عملگر <code>+</code> را درک کنیم.</p>
-<p>اول، <code>s2</code> یک <code>&amp;</code> دارد، به این معنی که ما یک <em>مرجع</em> از رشته دوم را به رشته اول اضافه می‌کنیم.
-این به دلیل پارامتر <code>s</code> در تابع <code>add</code> است: ما فقط می‌توانیم یک <code>&amp;str</code> را به یک <code>String</code> اضافه کنیم؛
-نمی‌توانیم دو مقدار <code>String</code> را با هم جمع کنیم. اما صبر کنید—نوع <code>&amp;s2</code>، <code>&amp;String</code> است، نه <code>&amp;str</code>
-همانطور که در پارامتر دوم <code>add</code> مشخص شده است. پس چرا کد در لیست ۸-۱۸ کامپایل می‌شود؟</p>
-<p>دلیل اینکه می‌توانیم از <code>&amp;s2</code> در فراخوانی <code>add</code> استفاده کنیم این است که کامپایلر می‌تواند آرگومان
-<code>&amp;String</code> را به <code>&amp;str</code> تبدیل کند. هنگامی که ما متد <code>add</code> را فراخوانی می‌کنیم، Rust از یک
-<em>coercion deref</em> استفاده می‌کند که در اینجا <code>&amp;s2</code> را به <code>&amp;s2[..]</code> تبدیل می‌کند. ما این موضوع
-را در فصل ۱۵ به طور عمیق‌تری بررسی خواهیم کرد. از آنجا که <code>add</code> مالکیت پارامتر <code>s</code> را نمی‌گیرد،
-<code>s2</code> پس از این عملیات همچنان یک <code>String</code> معتبر باقی خواهد ماند.</p>
-<p>دوم، می‌توانیم در امضا ببینیم که <code>add</code> مالکیت <code>self</code> را می‌گیرد زیرا <code>self</code> یک <code>&amp;</code> ندارد.
-این بدان معناست که <code>s1</code> در لیست ۸-۱۸ به فراخوانی <code>add</code> منتقل می‌شود و پس از آن دیگر معتبر نخواهد بود.
-بنابراین، اگرچه <code>let s3 = s1 + &amp;s2;</code> به نظر می‌رسد که هر دو رشته را کپی می‌کند و یک رشته جدید ایجاد
-می‌کند، این عبارت در واقع مالکیت <code>s1</code> را می‌گیرد، یک کپی از محتوای <code>s2</code> را اضافه می‌کند، و سپس مالکیت
-نتیجه را بازمی‌گرداند. به عبارت دیگر، به نظر می‌رسد که کپی‌های زیادی انجام می‌دهد، اما اینطور نیست؛
-پیاده‌سازی کارآمدتر از کپی کردن است.</p>
-<p>اگر نیاز به الحاق چندین رشته داشته باشیم، رفتار عملگر <code>+</code> دست‌وپاگیر می‌شود:</p>
+<p>در کتابخانهٔ استاندارد، <code>add</code> با نوع‌های جنریک و نوع‌های
+وابسته تعریف شده است. اینجا نوع‌های مشخصی را نوشته‌ایم که
+هنگام استفاده از عملگر برای <code>String</code> به کار می‌روند. نوع‌های
+جنریک را در فصل ۱۰ بررسی می‌کنیم. این امضا دو نکته را دربارهٔ
+<code>+</code> روشن می‌کند.</p>
+<p>نخست، <code>&amp;s2</code> یعنی رشتهٔ دوم را به‌صورت ارجاع می‌دهیم.
+پارامتر دوم <code>add</code> از نوع <code>&amp;str</code> است، پس می‌توان برشی
+رشته‌ای را به یک <code>String</code> افزود و نمی‌توان دو <code>String</code>
+را مستقیماً با هم جمع کرد. با این حال، نوع <code>&amp;s2</code> برابر
+با <code>&amp;String</code> است. پس چرا مثال ۸-۱۸ کامپایل می‌شود؟</p>
+<p>کامپایلر می‌تواند <code>&amp;String</code> را به <code>&amp;str</code> تبدیل کند.
+در فراخوانی <code>add</code>، Rust از <em>تبدیل ضمنی ارجاع‌زدایی</em> (deref
+coercion) استفاده می‌کند و <code>&amp;s2</code> عملاً به <code>&amp;s2[..]</code> تبدیل
+می‌شود. در فصل ۱۵ این تبدیل را دقیق‌تر بررسی می‌کنیم. چون
+<code>add</code> مالکیت رشتهٔ دوم را نمی‌گیرد، <code>s2</code> معتبر می‌ماند.</p>
+<p>دوم، <code>self</code> در امضا <code>&amp;</code> ندارد و <code>add</code> مالکیت آن را
+می‌گیرد. مالکیت <code>s1</code> در مثال ۸-۱۸ منتقل می‌شود و پس از
+فراخوانی دیگر نمی‌توانیم از <code>s1</code> استفاده کنیم. شاید
+<code>let s3 = s1 + &amp;s2;</code> شبیه کپی هر دو رشته به نظر برسد،
+اما مالکیت <code>s1</code> را می‌گیرد، نسخه‌ای از محتوای <code>s2</code> را
+به انتهای آن می‌افزاید و مالکیت حاصل را برمی‌گرداند. این
+پیاده‌سازی از کپی کردن هر دو رشته کارآمدتر است.</p>
+<p>اتصال چند رشته با <code>+</code> به‌سرعت دست‌وپاگیر می‌شود.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s1 = String::from("tic");
     let s2 = String::from("tac");
@@ -348,9 +337,9 @@ Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی ا
 
     let s = s1 + "-" + &amp;s2 + "-" + &amp;s3;
 <span class="boring">}</span></code></pre></pre>
-<p>در این نقطه، مقدار <code>s</code> برابر با <code>tic-tac-toe</code> خواهد بود. با تمام این <code>+</code> و کاراکترهای <code>"</code>،
-دیدن اینکه چه اتفاقی می‌افتد دشوار است. برای ترکیب رشته‌ها به روش‌های پیچیده‌تر، می‌توانیم
-به جای آن از ماکروی <code>format!</code> استفاده کنیم:</p>
+<p>حاصل <code>tic-tac-toe</code> است، اما در میان همهٔ <code>+</code>ها و علامت‌های
+نقل‌قول به‌آسانی نمی‌توان فهمید چه می‌گذرد. برای ترکیب‌های
+پیچیده‌تر می‌توانیم از ماکروی <code>format!</code> استفاده کنیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s1 = String::from("tic");
     let s2 = String::from("tac");
@@ -358,23 +347,24 @@ Rustaceanهای تازه‌وارد معمولاً به دلیل ترکیبی ا
 
     let s = format!("{s1}-{s2}-{s3}");
 <span class="boring">}</span></code></pre></pre>
-<p>این کد نیز مقدار <code>s</code> را به <code>tic-tac-toe</code> تنظیم می‌کند. ماکروی <code>format!</code> شبیه به <code>println!</code> کار می‌کند،
-اما به جای چاپ خروجی روی صفحه، یک <code>String</code> با محتوای مورد نظر بازمی‌گرداند. نسخه کد با استفاده از
-<code>format!</code> بسیار خواناتر است و کدی که توسط ماکروی <code>format!</code> تولید می‌شود از مراجع استفاده می‌کند،
-بنابراین این فراخوانی مالکیت هیچ‌یک از پارامترهایش را نمی‌گیرد.</p>
-<h3 id="اندیسگذاری-در-رشتهها"><a class="header" href="#اندیسگذاری-در-رشتهها">اندیس‌گذاری در رشته‌ها</a></h3>
-<p>در بسیاری از زبان‌های برنامه‌نویسی دیگر، دسترسی به کاراکترهای منفرد در یک رشته با اشاره به آن‌ها
-توسط اندیس (index)یک عملیات معتبر و رایج است. با این حال، اگر تلاش کنید در Rust با استفاده از سینتکس
-اندیس‌گذاری به بخش‌هایی از یک <code>String</code> دسترسی پیدا کنید، با خطا مواجه می‌شوید. کد نامعتبر
-در لیست ۸-۱۹ را در نظر بگیرید.</p>
+<p>اینجا هم مقدار <code>s</code> برابر با <code>tic-tac-toe</code> است.
+<code>format!</code> مانند <code>println!</code> قالب‌بندی می‌کند، ولی متن را
+به‌صورت <code>String</code> برمی‌گرداند. این نسخه خواناتر است و کدی
+که ماکرو تولید می‌کند از ارجاع استفاده می‌کند، پس فراخوانی
+مالکیت آرگومان‌ها را نمی‌گیرد.</p>
+<p><a id="indexing-into-strings"></a></p>
+<h3 id="اندیسگذاری-رشتهها"><a class="header" href="#اندیسگذاری-رشتهها">اندیس‌گذاری رشته‌ها</a></h3>
+<p>در بسیاری از زبان‌ها می‌توان با اندیس به نویسه‌های رشته
+دسترسی پیدا کرد. در Rust، اندیس‌گذاری <code>String</code> با یک
+عدد خطا می‌دهد. مثال نامعتبر ۸-۱۹ را ببینید.</p>
 <figure class="listing" id="listing-8-19">
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let s1 = String::from("hi");
     let h = s1[0];
 <span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-8-19">Listing 8-19</a>: تلاش برای استفاده از سینتکس اندیس‌گذاری با یک <code>String</code></figcaption>
+<figcaption><a href="#listing-8-19">Listing 8-19</a>: تلاش برای اندیس‌گذاری <code>String</code> با یک عدد</figcaption>
 </figure>
-<p>این کد به خطای زیر منجر خواهد شد:</p>
+<p>کامپایلر این خطا را گزارش می‌کند.</p>
 <pre><code class="language-console">$ cargo run
    Compiling collections v0.1.0 (file:///projects/collections)
 error[E0277]: the type `str` cannot be indexed by `{integer}`
@@ -383,21 +373,27 @@ error[E0277]: the type `str` cannot be indexed by `{integer}`
 3 |     let h = s1[0];
   |                ^ string indices are ranges of `usize`
   |
+  = help: the trait `SliceIndex&lt;str&gt;` is not implemented for `{integer}`
   = note: you can use `.chars().nth()` or `.bytes().nth()`
           for more information, see chapter 8 in The Book: &lt;https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings&gt;
-  = help: the trait `SliceIndex&lt;str&gt;` is not implemented for `{integer}`
-          but trait `SliceIndex&lt;[_]&gt;` is implemented for `usize`
-  = help: for that trait implementation, expected `[_]`, found `str`
+help: `usize` implements trait `SliceIndex&lt;T&gt;`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:179:0
+  |
+  = note: `SliceIndex&lt;[T]&gt;`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/bstr/traits.rs:197:0
+  |
+  = note: `SliceIndex&lt;ByteStr&gt;`
   = note: required for `String` to implement `Index&lt;{integer}&gt;`
 
 For more information about this error, try `rustc --explain E0277`.
 error: could not compile `collections` (bin "collections") due to 1 previous error
 </code></pre>
-<p>خطا و توضیحات آن گویای موضوع است: رشته‌های Rust از اندیس‌گذاری پشتیبانی نمی‌کنند. اما چرا؟
-برای پاسخ به این سؤال، باید درباره نحوه ذخیره‌سازی رشته‌ها در حافظه توسط Rust صحبت کنیم.</p>
+<p>رشته‌های Rust از این نوع اندیس‌گذاری پشتیبانی نمی‌کنند.
+برای فهم دلیل آن، نحوهٔ ذخیرهٔ رشته در حافظه را بررسی کنیم.</p>
+<p><a id="internal-representation"></a></p>
 <h4 id="نمایش-داخلی"><a class="header" href="#نمایش-داخلی">نمایش داخلی</a></h4>
-<p>یک <code>String</code> در واقع یک پوشش بر روی <code>Vec&lt;u8&gt;</code> است. بیایید به برخی از مثال‌های رشته‌های کدگذاری
-شده UTF-8 در لیست ۸-۱۴ نگاه کنیم. ابتدا این مورد:</p>
+<p><code>String</code> پوششی روی <code>Vec&lt;u8&gt;</code> است. به دو رشتهٔ معتبر
+UTF-8 در مثال ۸-۱۴ نگاه کنید. نخست:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let hello = String::from("السلام عليكم");
 </span><span class="boring">    let hello = String::from("Dobrý den");
@@ -411,10 +407,10 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
 </span><span class="boring">    let hello = String::from("Здравствуйте");
 </span>    let hello = String::from("Hola");
 <span class="boring">}</span></code></pre></pre>
-<p>در این حالت، مقدار <code>len</code> برابر با <code>4</code> خواهد بود، به این معنی که برداری که رشته <code>"Hola"</code> را
-ذخیره می‌کند ۴ بایت طول دارد. هر یک از این حروف هنگام کدگذاری در UTF-8 یک بایت می‌گیرد.
-با این حال، خط زیر ممکن است شما را شگفت‌زده کند (توجه داشته باشید که این رشته با حرف بزرگ
-سیریلیک <em>Ze</em> آغاز می‌شود، نه عدد ۳):</p>
+<p><code>len</code> برابر با <code>4</code> است. بردارِ نگه‌دارندهٔ <code>"Hola"</code> چهار
+بایت طول دارد و هر حرف در UTF-8 یک بایت می‌گیرد. اما رشتهٔ
+نمونهٔ بعد با حرف بزرگ سیریلیک <em>Ze</em> آغاز می‌شود که شبیه عدد
+۳ است و با آن تفاوت دارد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let hello = String::from("السلام عليكم");
 </span><span class="boring">    let hello = String::from("Dobrý den");
@@ -428,119 +424,134 @@ error: could not compile `collections` (bin "collections") due to 1 previous err
 </span>    let hello = String::from("Здравствуйте");
 <span class="boring">    let hello = String::from("Hola");
 </span><span class="boring">}</span></code></pre></pre>
-<p>اگر از شما پرسیده شود طول این رشته چقدر است، ممکن است بگویید ۱۲. اما در واقع، پاسخ Rust
-۲۴ است: این تعداد بایت‌هایی است که برای کدگذاری “Здравствуйте” در UTF-8 نیاز است، زیرا هر مقدار
-اسکالر Unicode در این رشته ۲ بایت فضای ذخیره‌سازی می‌گیرد. بنابراین، یک اندیس (index)در بایت‌های رشته
-همیشه با یک مقدار اسکالر Unicode معتبر مطابقت ندارد. برای نشان دادن این موضوع، کد نامعتبر
-زیر در Rust را در نظر بگیرید:</p>
+<p>شاید طول «Здравствуйте» را ۱۲ بدانید. پاسخ <code>len</code> در Rust
+۲۴ است، چون کدگذاری هر مقدار نرده‌ای یونیکد در این رشته
+دو بایت می‌گیرد. بنابراین اندیس یک بایت لزوماً با یک
+مقدار نرده‌ای معتبر متناظر نیست. کد نامعتبر زیر را در نظر بگیرید.</p>
 <pre><code class="language-rust ignore does_not_compile">let hello = "Здравствуйте";
 let answer = &amp;hello[0];</code></pre>
-<p>شما قبلاً می‌دانید که مقدار <code>answer</code> برابر با <code>З</code>، اولین حرف، نخواهد بود. وقتی در UTF-8 کدگذاری
-می‌شود، اولین بایت از <code>З</code> برابر با <code>208</code> و دومین بایت برابر با <code>151</code> است، بنابراین ممکن است به نظر
-برسد که <code>answer</code> باید در واقع <code>208</code> باشد، اما <code>208</code> به تنهایی یک کاراکتر معتبر نیست. بازگرداندن
-<code>208</code> احتمالاً چیزی نیست که یک کاربر بخواهد اگر درخواست اولین حرف این رشته را داشته باشد؛
-با این حال، این تنها داده‌ای است که Rust در اندیس (index)بایت ۰ دارد. کاربران به طور کلی نمی‌خواهند
-مقدار بایت بازگردانده شود، حتی اگر رشته فقط حروف لاتین داشته باشد: اگر <code>&amp;"hi"[0]</code> یک کد معتبر
-بود که مقدار بایت را بازمی‌گرداند، مقدار <code>104</code> و نه <code>h</code> را بازمی‌گرداند.</p>
-<p>پاسخ این است که برای جلوگیری از بازگرداندن یک مقدار غیرمنتظره و ایجاد باگ‌هایی که ممکن است فوراً
-کشف نشوند، Rust این کد را اصلاً کامپایل نمی‌کند و از سوءتفاهم‌ها در اوایل فرآیند توسعه جلوگیری می‌کند.</p>
-<h4 id="بایتها-مقادیر-اسکالر-و-خوشههای-گرافیمی-اوه-خدای-من"><a class="header" href="#بایتها-مقادیر-اسکالر-و-خوشههای-گرافیمی-اوه-خدای-من">بایت‌ها، مقادیر اسکالر و خوشه‌های گرافیمی! اوه خدای من!</a></h4>
-<p>نکته دیگری درباره UTF-8 این است که در واقع سه روش مرتبط برای مشاهده رشته‌ها از دیدگاه Rust وجود دارد:
-به صورت بایت، مقادیر اسکالر، و خوشه‌های گرافیمی (نزدیک‌ترین چیز به چیزی که ما <em>حروف</em> می‌نامیم).</p>
-<p>اگر به کلمه هندی “नमस्ते” نوشته شده در اسکریپت Devanagari نگاه کنیم، این کلمه به صورت یک بردار
-از مقادیر <code>u8</code> ذخیره می‌شود که به شکل زیر است:</p>
+<p><code>answer</code> نمی‌تواند نخستین حرف، یعنی <code>З</code>، باشد. بایت نخست
+این حرف در UTF-8 برابر با <code>208</code> و بایت دوم <code>151</code> است.
+شاید انتظار داشته باشیم نتیجه <code>208</code> باشد، اما این بایت
+به‌تنهایی نویسه‌ای معتبر نیست. اگر کاربر حرف اول را بخواهد،
+احتمالاً <code>208</code> را نمی‌خواهد، هرچند همین تنها دادهٔ موجود
+در اندیس بایتی صفر است. حتی برای رشته‌ای که فقط حروف لاتین
+دارد، معمولاً مقدار بایت را نمی‌خواهیم. اگر <code>&amp;"hi"[0]</code>
+مجاز بود و بایت می‌داد، نتیجه <code>104</code> بود، نه <code>h</code>.</p>
+<p>Rust این کد را کامپایل نمی‌کند تا از همان آغاز جلوی
+نتیجهٔ غیرمنتظره و خطاهایی را بگیرد که شاید دیر آشکار شوند.</p>
+<p><a id="bytes-and-scalar-values-and-grapheme-clusters-oh-my"></a>
+<a id="bytes-scalar-values-and-grapheme-clusters"></a></p>
+<h4 id="بایتها-مقدارهای-نردهای-و-خوشههای-نویسهای"><a class="header" href="#بایتها-مقدارهای-نردهای-و-خوشههای-نویسهای">بایت‌ها، مقدارهای نرده‌ای و خوشه‌های نویسه‌ای</a></h4>
+<p>رشتهٔ UTF-8 را به سه شیوه می‌توان دید: دنبالهٔ بایت‌ها،
+دنبالهٔ مقدارهای نرده‌ای و دنبالهٔ خوشه‌های نویسه‌ای
+(grapheme clusters) که به تصور ما از «حرف» نزدیک‌ترند.</p>
+<p>واژهٔ هندی «नमस्ते» به خط دِواناگَری به‌صورت این بردار
+از مقدارهای <code>u8</code> ذخیره می‌شود:</p>
 <pre><code class="language-text">[224, 164, 168, 224, 164, 174, 224, 164, 184, 224, 165, 141, 224, 164, 164,
 224, 165, 135]
 </code></pre>
-<p>این ۱۸ بایت است و این همان چیزی است که کامپیوترها در نهایت این داده را ذخیره می‌کنند.
-اگر به آن‌ها به عنوان مقادیر اسکالر Unicode نگاه کنیم، که همان نوع <code>char</code> در Rust است، این بایت‌ها
-به این صورت به نظر می‌رسند:</p>
+<p>این نمایش ۱۸ بایت دارد و همان داده‌ای است که رایانه
+ذخیره می‌کند. اگر آن را به‌صورت مقدارهای نرده‌ای یونیکد،
+یعنی مقدارهای نوع <code>char</code> در Rust، ببینیم، چنین می‌شود:</p>
 <pre><code class="language-text">['न', 'म', 'स', '्', 'त', 'े']
 </code></pre>
-<p>اینجا شش مقدار <code>char</code> وجود دارد، اما مقدار چهارم و ششم حروف نیستند: این‌ها دیاکریتیک‌هایی هستند که
-به تنهایی معنایی ندارند. در نهایت، اگر به آن‌ها به عنوان خوشه‌های گرافیمی نگاه کنیم، همان چیزی
-که یک فرد به عنوان حروف کلمه هندی تشخیص می‌دهد، اینطور خواهد بود:</p>
+<p>شش مقدار <code>char</code> داریم، اما مقدار چهارم و ششم حرف نیستند.
+این‌ها نشانه‌هایی‌اند که به‌تنهایی معنا ندارند. اگر به‌جای
+آن خوشه‌های نویسه‌ای را در نظر بگیریم، به چهار واحدی
+می‌رسیم که خواننده آن‌ها را حروف واژه می‌داند:</p>
 <pre><code class="language-text">["न", "म", "स्", "ते"]
 </code></pre>
-<p>Rust روش‌های مختلفی برای تفسیر داده خام رشته ارائه می‌دهد که کامپیوترها ذخیره می‌کنند، بنابراین هر
-برنامه می‌تواند تفسیری را که نیاز دارد انتخاب کند، صرف نظر از اینکه داده به چه زبان انسانی است.</p>
-<p>یکی دیگر از دلایل اینکه Rust به ما اجازه نمی‌دهد در یک <code>String</code> اندیس‌گذاری کنیم تا یک کاراکتر را
-دریافت کنیم این است که عملیات اندیس‌گذاری باید همیشه در زمان ثابت (O(1)) انجام شود. اما امکان
-تضمین این عملکرد با یک <code>String</code> وجود ندارد، زیرا Rust باید محتویات را از ابتدا تا اندیس (index)مرور کند تا
-تعیین کند که چند کاراکتر معتبر وجود دارد.</p>
+<p>Rust راه‌های متفاوتی برای تفسیر دادهٔ خام رشته در اختیار
+برنامه می‌گذارد تا بتوانیم متناسب با نیاز برنامه و مستقل
+از زبان متن، تفسیر مناسب را انتخاب کنیم.</p>
+<p>دلیل دیگرِ مجاز نبودن اندیس‌گذاری <code>String</code> برای گرفتن
+نویسه این است که انتظار داریم اندیس‌گذاری در زمان ثابت،
+یعنی O(1)، انجام شود. برای تضمین چنین زمانی در <code>String</code>
+راهی نداریم، چون برای پیدا کردن نویسهٔ مورد نظر باید محتوا
+را از ابتدا پیمایش کنیم و نویسه‌های معتبر را بشماریم.</p>
+<p><a id="slicing-strings"></a></p>
 <h3 id="برش-رشتهها"><a class="header" href="#برش-رشتهها">برش رشته‌ها</a></h3>
-<p>اندیس‌گذاری در یک رشته اغلب ایده خوبی نیست زیرا مشخص نیست که نوع بازگشتی عملیات اندیس‌گذاری
-رشته چه باید باشد: یک مقدار بایت، یک کاراکتر، یک خوشه گرافیمی، یا یک قطعه رشته. بنابراین،
-اگر واقعاً نیاز به استفاده از اندیس‌ها برای ایجاد قطعه‌های رشته دارید، Rust از شما می‌خواهد
-بیشتر مشخص کنید.</p>
-<p>به جای اندیس‌گذاری با استفاده از <code>[]</code> و یک عدد، می‌توانید از <code>[]</code> با یک بازه استفاده کنید
-تا یک قطعه رشته که شامل بایت‌های خاصی است ایجاد کنید:</p>
+<p>در اندیس‌گذاری با یک عدد معلوم نیست نتیجه باید بایت،
+نویسه، خوشهٔ نویسه‌ای یا برش رشته‌ای باشد. اگر واقعاً می‌خواهید
+با اندیس برش بگیرید، Rust از شما می‌خواهد بازه را مشخص کنید.</p>
+<p>می‌توانید در <code>[]</code> به‌جای یک عدد، بازه‌ای بنویسید تا
+برشی از بایت‌های مشخص به دست آورید.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let hello = "Здравствуйте";
 
 let s = &amp;hello[0..4];
 <span class="boring">}</span></code></pre></pre>
-<p>اینجا، <code>s</code> یک <code>&amp;str</code> خواهد بود که شامل چهار بایت اول رشته است. پیش‌تر اشاره کردیم که هر
-یک از این کاراکترها دو بایت طول دارند، که به این معنی است که مقدار <code>s</code> برابر با <code>Зд</code> خواهد بود.</p>
-<p>اگر سعی کنیم فقط بخشی از بایت‌های یک کاراکتر را با چیزی مثل <code>&amp;hello[0..1]</code> برش دهیم،
-Rust در زمان اجرا دچار خطا می‌شود، به همان شکلی که اگر یک اندیس (index)نامعتبر در یک بردار
-دسترسی داده شود:</p>
+<p><code>s</code> از نوع <code>&amp;str</code> است و چهار بایت نخست را در بر دارد.
+چون هر یک از دو نویسهٔ نخست دو بایت دارد، حاصل <code>Зд</code> است.</p>
+<p>اگر مانند <code>&amp;hello[0..1]</code> فقط بخشی از بایت‌های یک نویسه را
+برداریم، Rust در زمان اجرا دچار panic می‌شود، همان‌طور که
+با اندیس نامعتبر بردار رخ می‌دهد.</p>
 <pre><code class="language-console">$ cargo run
    Compiling collections v0.1.0 (file:///projects/collections)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
      Running `target/debug/collections`
 
-thread 'main' panicked at src/main.rs:4:19:
-byte index 1 is not a char boundary; it is inside 'З' (bytes 0..2) of `Здравствуйте`
+thread 'main' (6017738) panicked at src/main.rs:4:19:
+end byte index 1 is not a char boundary; it is inside 'З' (bytes 0..2 of string)
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 </code></pre>
-<p>هنگام ایجاد قطعه‌های رشته با بازه‌ها باید احتیاط کنید، زیرا این کار ممکن است باعث خرابی
-برنامه شما شود.</p>
-<h3 id="متدهایی-برای-پیمایش-در-رشتهها"><a class="header" href="#متدهایی-برای-پیمایش-در-رشتهها">متدهایی برای پیمایش در رشته‌ها</a></h3>
-<p>بهترین راه برای کار با بخش‌هایی از رشته‌ها این است که به وضوح مشخص کنید که آیا می‌خواهید
-روی کاراکترها یا بایت‌ها کار کنید. برای مقادیر اسکالر Unicode منفرد، از متد <code>chars</code> استفاده کنید.
-فراخوانی <code>chars</code> روی <code>"Зд"</code> دو مقدار از نوع <code>char</code> را جدا کرده و بازمی‌گرداند، و می‌توانید
-با استفاده از نتیجه پیمایش کنید تا به هر عنصر دسترسی پیدا کنید:</p>
+<p>هنگام برش با بازه دقت کنید که کران‌ها روی مرز نویسه‌ها
+باشند، وگرنه برنامه ممکن است متوقف شود.</p>
+<p><a id="methods-for-iterating-over-strings"></a>
+<a id="iterating-over-strings"></a></p>
+<h3 id="پیمایش-رشتهها"><a class="header" href="#پیمایش-رشتهها">پیمایش رشته‌ها</a></h3>
+<p>برای کار با اجزای رشته، روشن کنید که بایت می‌خواهید یا
+نویسه. برای پیمایش مقدارهای نرده‌ای یونیکد از <code>chars</code>
+استفاده کنید. فراخوانی آن روی «Зд» دو مقدار <code>char</code>
+می‌دهد که می‌توانید آن‌ها را یکی‌یکی پیمایش کنید.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>for c in "Зд".chars() {
     println!("{c}");
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد خروجی زیر را چاپ خواهد کرد:</p>
+<p>خروجی چنین است.</p>
 <pre><code class="language-text">З
 д
 </code></pre>
-<p>به صورت جایگزین، متد <code>bytes</code> هر بایت خام را بازمی‌گرداند که ممکن است برای حوزه کاری شما مناسب باشد:</p>
+<p>اگر بایت خام برای کارتان مناسب‌تر است، متد <code>bytes</code>
+بایت‌ها را یکی‌یکی در اختیار می‌گذارد.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>for b in "Зд".bytes() {
     println!("{b}");
 }
 <span class="boring">}</span></code></pre></pre>
-<p>این کد چهار بایتی که این رشته را تشکیل می‌دهند چاپ خواهد کرد:</p>
+<p>این کد چهار بایت رشته را چاپ می‌کند.</p>
 <pre><code class="language-text">208
 151
 208
 180
 </code></pre>
-<p>اما حتماً به یاد داشته باشید که مقادیر اسکالر Unicode معتبر ممکن است از بیش از یک بایت تشکیل شده باشند.</p>
-<p>دریافت خوشه‌های گرافیمی از رشته‌ها، همانند اسکریپت Devanagari، پیچیده است، بنابراین این قابلیت
-توسط کتابخانه استاندارد ارائه نمی‌شود. اگر به این قابلیت نیاز دارید، کرایت‌هایی در
-<a href="https://crates.io/">crates.io</a><!-- ignore --> موجود هستند.</p>
-<h3 id="رشتهها-اینقدر-ساده-نیستند"><a class="header" href="#رشتهها-اینقدر-ساده-نیستند">رشته‌ها اینقدر ساده نیستند</a></h3>
-<p>به طور خلاصه، رشته‌ها پیچیده هستند. زبان‌های برنامه‌نویسی مختلف انتخاب‌های متفاوتی درباره نحوه
-نمایش این پیچیدگی به برنامه‌نویس می‌کنند. Rust انتخاب کرده است که مدیریت صحیح داده‌های
-<code>String</code> رفتار پیش‌فرض برای تمام برنامه‌های Rust باشد، که به این معنی است که برنامه‌نویسان
-باید در ابتدا بیشتر درباره مدیریت داده‌های UTF-8 فکر کنند. این معامله پیچیدگی بیشتری از رشته‌ها
-را نسبت به سایر زبان‌های برنامه‌نویسی نشان می‌دهد، اما از مواجهه با خطاهای مربوط به کاراکترهای
-غیر-ASCII در مراحل بعدی چرخه توسعه جلوگیری می‌کند.</p>
-<p>خبر خوب این است که کتابخانه استاندارد عملکردهای زیادی را بر اساس انواع <code>String</code> و <code>&amp;str</code>
-برای کمک به مدیریت صحیح این شرایط پیچیده ارائه می‌دهد. حتماً مستندات را برای متدهای مفیدی مانند
-<code>contains</code> برای جستجو در یک رشته و <code>replace</code> برای جایگزینی بخش‌هایی از یک رشته با رشته‌ای دیگر
-بررسی کنید.</p>
-<p>بیایید به چیزی کمی کمتر پیچیده برویم: هش مپ‌ها!</p>
+<p>به یاد داشته باشید که یک مقدار نرده‌ای معتبر یونیکد
+ممکن است بیش از یک بایت داشته باشد.</p>
+<p>جداسازی خوشه‌های نویسه‌ای، مانند نمونهٔ خط دِواناگَری،
+پیچیده است و کتابخانهٔ استاندارد این امکان را فراهم
+نمی‌کند. اگر به آن نیاز دارید، در
+<a href="https://crates.io/">crates.io</a><!-- ignore --> crateهایی
+برای این کار هست.</p>
+<p><a id="strings-are-not-so-simple"></a>
+<a id="handling-the-complexities-of-strings"></a></p>
+<h3 id="کار-با-پیچیدگیهای-رشتهها"><a class="header" href="#کار-با-پیچیدگیهای-رشتهها">کار با پیچیدگی‌های رشته‌ها</a></h3>
+<p>رشته‌ها پیچیده‌اند و هر زبان بخشی از این پیچیدگی را به
+شکلی به برنامه‌نویس نشان می‌دهد. Rust پردازش درست دادهٔ
+<code>String</code> را رفتار پیش‌فرض قرار داده است. در نتیجه،
+برنامه‌نویس باید از ابتدا به UTF-8 توجه بیشتری کند. این
+انتخاب پیچیدگی رشته‌ها را بیش از بعضی زبان‌ها آشکار می‌کند،
+اما از خطاهای نویسه‌های خارج از ASCII در مراحل بعدی توسعه
+جلوگیری می‌کند.</p>
+<p>کتابخانهٔ استاندارد برای کار درست با متن، امکانات زیادی
+بر پایهٔ <code>String</code> و <code>&amp;str</code> دارد. در مستندات می‌توانید
+متدهایی مانند <code>contains</code> برای جست‌وجو و <code>replace</code> برای
+جایگزینی بخشی از رشته با رشته‌ای دیگر را پیدا کنید.</p>
+<p>حالا سراغ مجموعه‌ای دیگر می‌رویم: نگاشت هش.</p>
 
                     </main>
 
@@ -571,22 +582,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -605,7 +600,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

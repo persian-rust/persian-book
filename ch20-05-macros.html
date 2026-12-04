@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,30 +160,34 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ماکروها-macros"><a class="header" href="#ماکروها-macros">ماکروها (Macros)</a></h2>
-<p>ما در طول این کتاب از ماکروهایی مانند <code>println!</code> استفاده کرده‌ایم، اما هنوز به طور کامل بررسی نکرده‌ایم که یک ماکرو چیست و چگونه کار می‌کند. اصطلاح <em>ماکرو</em> به مجموعه‌ای از قابلیت‌ها در Rust اشاره دارد: ماکروهای <em>اعلانی</em> (declarative) با <code>macro_rules!</code> و سه نوع ماکرو <em>رویه‌ای</em> (procedural):</p>
+                        <p><a id="macros"></a></p>
+<h2 id="ماکروها"><a class="header" href="#ماکروها">ماکروها</a></h2>
+<p>در سراسر کتاب از ماکروهایی مانند <code>println!</code> استفاده کرده‌ایم، اما هنوز ماهیت ماکرو و شیوهٔ کارش را به‌تفصیل بررسی نکرده‌ایم. <em>ماکرو</em> در راست نام خانواده‌ای از قابلیت‌هاست که ماکروهای اعلانیِ <code>macro_rules!</code> و سه گونه ماکروی رویه‌ای را در بر می‌گیرد:</p>
 <ul>
-<li>ماکروهای سفارشی <code>#[derive]</code> که کدی را که با ویژگی <code>derive</code> برای ساختارها (structs) و شمارش‌ها (enums) اضافه می‌شود مشخص می‌کنند.</li>
-<li>ماکروهای شبیه ویژگی (Attribute-like) که ویژگی‌های سفارشی تعریف می‌کنند که می‌توانند روی هر آیتمی استفاده شوند.</li>
-<li>ماکروهای شبیه تابع (Function-like) که مانند فراخوانی تابع به نظر می‌رسند اما روی توکن‌هایی که به عنوان آرگومان مشخص شده‌اند عمل می‌کنند.</li>
+<li>ماکروهای سفارشی <code>#[derive]</code> که کد افزوده‌شده با صفت <code>derive</code> را برای ساختارها و انواع شمارشی تعیین می‌کنند.</li>
+<li>ماکروهای صفت‌مانند که صفت‌های سفارشی برای اعضای برنامه تعریف می‌کنند.</li>
+<li>ماکروهای تابع‌مانند که ظاهرشان شبیه فراخوانی تابع است و روی توکن‌های آرگومان خود کار می‌کنند.</li>
 </ul>
-<p>ما به نوبت درباره هر یک از این‌ها صحبت خواهیم کرد، اما ابتدا بیایید نگاهی بیندازیم که چرا اصلاً به ماکروها نیاز داریم وقتی قبلاً توابع را داریم.</p>
-<h3 id="تفاوت-بین-ماکروها-و-توابع"><a class="header" href="#تفاوت-بین-ماکروها-و-توابع">تفاوت بین ماکروها و توابع</a></h3>
-<p>در اصل، ماکروها روشی برای نوشتن کدی هستند که کد دیگری را می‌نویسد، که به عنوان <em>فرابرنامه‌نویسی</em> (metaprogramming) شناخته می‌شود. در پیوست C، ما ویژگی <code>derive</code> را بررسی می‌کنیم که پیاده‌سازی ویژگی‌های مختلف را برای شما تولید می‌کند. همچنین ما از ماکروهای <code>println!</code> و <code>vec!</code> در طول کتاب استفاده کرده‌ایم. همه این ماکروها <em>توسعه</em> پیدا می‌کنند تا کدی بیشتر از کدی که به صورت دستی نوشته‌اید تولید کنند.</p>
-<p>برنامه‌نویسی فراداده (Metaprogramming) برای کاهش میزان کدی که باید بنویسید و نگهداری کنید مفید است، که این نیز یکی از وظایف توابع است. با این حال، ماکروها توانایی‌های اضافی‌ای دارند که توابع از آن‌ها برخوردار نیستند.</p>
-<p>یک امضای تابع باید تعداد و نوع پارامترهایی که تابع دارد را مشخص کند. از سوی دیگر، ماکروها می‌توانند تعداد متغیری از پارامترها را بپذیرند: می‌توانیم <code>println!("hello")</code> را با یک آرگومان یا <code>println!("hello {}", name)</code> را با دو آرگومان فراخوانی کنیم. همچنین، ماکروها قبل از اینکه کامپایلر معنی کد را تفسیر کند گسترش می‌یابند، بنابراین یک ماکرو می‌تواند، به عنوان مثال، یک ویژگی را روی یک نوع مشخص پیاده‌سازی کند. اما یک تابع نمی‌تواند، زیرا در زمان اجرا فراخوانی می‌شود و یک ویژگی باید در زمان کامپایل پیاده‌سازی شود.</p>
-<p>عیب پیاده‌سازی یک ماکرو به جای یک تابع این است که تعریف ماکروها پیچیده‌تر از تعریف توابع است زیرا شما در حال نوشتن کدی در Rust هستید که کد دیگری را در Rust می‌نویسد. به دلیل این واسطه‌گری، تعریف ماکروها به طور کلی سخت‌تر از توابع خوانده می‌شود، فهمیده می‌شود و نگهداری می‌شود.</p>
-<p>یکی دیگر از تفاوت‌های مهم بین ماکروها و توابع این است که شما باید ماکروها را <em>قبل</em> از فراخوانی آن‌ها در یک فایل تعریف کنید یا به دامنه بیاورید، برخلاف توابع که می‌توانید آن‌ها را در هر جایی تعریف کرده و در هر جایی فراخوانی کنید.</p>
-<h3 id="ماکروهای-اعلانی-با-macro_rules-برای-فرابرنامهنویسی-عمومی"><a class="header" href="#ماکروهای-اعلانی-با-macro_rules-برای-فرابرنامهنویسی-عمومی">ماکروهای اعلانی با <code>macro_rules!</code> برای فرابرنامه‌نویسی عمومی</a></h3>
-<p>رایج‌ترین شکل استفاده از ماکروها در Rust، <em>ماکروهای اعلامی</em> (declarative macro) هستند. این نوع ماکروها گاهی با عنوان‌هایی مانند “ماکروهای بر پایه‌ی مثال”، “ماکروهای <code>macro_rules!</code>”، یا به‌سادگی “ماکروها” شناخته می‌شوند. در هسته‌ی خود، ماکروهای اعلامی به شما اجازه می‌دهند چیزی مشابه یک عبارت <code>match</code> در Rust بنویسید. همان‌طور که در فصل ۶ بیان شد، عبارات <code>match</code> ساختارهای کنترلی‌ای هستند که یک عبارت را می‌گیرند، مقدار حاصل از آن را با الگوها مقایسه می‌کنند، و سپس کدی که با الگوی مطابق مرتبط است را اجرا می‌کنند. ماکروها نیز یک مقدار را با الگوهایی مقایسه می‌کنند که با کد خاصی مرتبط‌اند: در این حالت، مقدار، کد منبع Rust است که به ماکرو داده می‌شود؛ الگوها با ساختار این کد منبع مقایسه می‌شوند؛ و کدی که با هر الگو مرتبط است، در صورت تطابق، جایگزین کدی می‌شود که به ماکرو داده شده است. تمام این فرآیند در زمان کامپایل اتفاق می‌افتد.</p>
-<p>برای تعریف یک ماکرو، از ساختار <code>macro_rules!</code> استفاده می‌کنید. بیایید بررسی کنیم چگونه از <code>macro_rules!</code> استفاده کنیم با نگاهی به نحوه تعریف ماکروی <code>vec!</code>. فصل ۸ پوشش داد که چگونه می‌توانیم از ماکروی <code>vec!</code> برای ایجاد یک بردار جدید با مقادیر خاص استفاده کنیم. به عنوان مثال، ماکروی زیر یک بردار جدید حاوی سه عدد صحیح ایجاد می‌کند:</p>
+<p>هر کدام را جداگانه بررسی می‌کنیم. ابتدا ببینیم با وجود تابع، ماکرو چه نیازی را برطرف می‌کند.</p>
+<p><a id="the-difference-between-macros-and-functions"></a></p>
+<h3 id="تفاوت-ماکروها-و-تابعها"><a class="header" href="#تفاوت-ماکروها-و-تابعها">تفاوت ماکروها و تابع‌ها</a></h3>
+<p>ماکرو راهی برای نوشتن کدی است که کد دیگری تولید می‌کند. به این کار <em>فرابرنامه‌نویسی</em> (metaprogramming) می‌گویند. در پیوست C، صفت <code>derive</code> را بررسی می‌کنیم که پیاده‌سازی صفت‌های گوناگون را برایمان تولید می‌کند. در فصل‌های قبل هم از <code>println!</code> و <code>vec!</code> استفاده کردیم. همهٔ این ماکروها <em>گسترش</em> می‌یابند و کدی را تولید می‌کنند که لازم نیست خودمان بنویسیم.</p>
+<p>فرابرنامه‌نویسی حجم کدی را که باید بنویسیم و نگه داریم کم می‌کند. تابع‌ها هم در کاهش این حجم نقش دارند، اما ماکروها امکانات بیشتری دارند.</p>
+<p>امضای تابع باید تعداد و نوع پارامترها را مشخص کند. ماکرو می‌تواند تعداد متغیری آرگومان بپذیرد. مثلاً می‌توانیم <code>println!("hello")</code> را با یک آرگومان یا <code>println!("hello {}", name)</code> را با دو آرگومان فراخوانی کنیم. همچنین ماکرو پیش از تحلیل معنای کد گسترش می‌یابد، پس می‌تواند برای نمونه پیاده‌سازی صفتی را برای یک نوع تولید کند. تابع هنگام اجرا فراخوانی می‌شود، اما پیاده‌سازی صفت باید در زمان کامپایل وجود داشته باشد.</p>
+<p>تعریف ماکرو معمولاً پیچیده‌تر از تعریف تابع است، چون با کد راست، کد راست تولید می‌کنیم. این واسطه خواندن، فهمیدن و نگهداری ماکرو را دشوارتر می‌کند.</p>
+<p>ترتیب تعریف و فراخوانی نیز اهمیت دارد. برای مثال، ماکروی محلی <code>macro_rules!</code> باید پیش از فراخوانی در حوزهٔ متنی قرار گرفته باشد. ماکروهای واردشده با مسیر از قواعد حوزهٔ مسیری پیروی می‌کنند. تابع را می‌توان در بخش دیگری از همان حوزه تعریف کرد و پیش از محل تعریفش فراخواند.</p>
+<p><a id="declarative-macros-with-macro_rules-for-general-metaprogramming"></a>
+<a id="declarative-macros-for-general-metaprogramming"></a></p>
+<h3 id="ماکروهای-اعلانی-برای-فرابرنامهنویسی-عمومی"><a class="header" href="#ماکروهای-اعلانی-برای-فرابرنامهنویسی-عمومی">ماکروهای اعلانی برای فرابرنامه‌نویسی عمومی</a></h3>
+<p>رایج‌ترین شکل ماکرو در راست <em>ماکروی اعلانی</em> است. به آن «ماکرو بر پایهٔ مثال»، «ماکروی <code>macro_rules!</code>» یا به‌اختصار «ماکرو» هم می‌گویند. ساختار آن به عبارت <code>match</code> شباهت دارد. در فصل ۶ دیدیم که <code>match</code> مقدار حاصل از ارزیابی یک عبارت را با الگوها می‌سنجد و کد بازوی منطبق را اجرا می‌کند. در ماکروی اعلانی، ورودی خودِ کد منبعی است که به ماکرو می‌دهیم. الگوها با ساختار این ورودی سنجیده می‌شوند و کد وابسته به الگوی منطبق جای فراخوانی ماکرو را می‌گیرد. تمام این فرایند هنگام کامپایل انجام می‌شود.</p>
+<p>برای تعریف ماکرو از سازهٔ <code>macro_rules!</code> استفاده می‌کنیم. برای آشنایی با آن به تعریف <code>vec!</code> نگاه می‌کنیم. در فصل ۸ دیدیم که این ماکرو برداری با مقدارهای مشخص می‌سازد. برای نمونه، کد زیر برداری با سه عدد صحیح می‌سازد:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let v: Vec&lt;u32&gt; = vec![1, 2, 3];
 <span class="boring">}</span></code></pre></pre>
-<p>ما همچنین می‌توانیم از ماکروی <code>vec!</code> برای ساخت یک بردار شامل دو عدد صحیح یا یک بردار شامل پنج برش رشته استفاده کنیم. نمی‌توانیم از یک تابع برای انجام همین کار استفاده کنیم زیرا نمی‌دانیم تعداد یا نوع مقادیر از پیش چیست.</p>
-<p>فهرست 20-35 نسخه‌ای کمی ساده‌شده از تعریف ماکروی <code>vec!</code> را نشان می‌دهد.</p>
-<figure class="listing" id="listing-20-29">
+<p>با <code>vec!</code> می‌توان برداری با دو عدد صحیح یا پنج برش رشته‌ای هم ساخت. تابعی با فهرست ثابت پارامترها نمی‌تواند همین شکل فراخوانی را برای تعدادهای متفاوت فراهم کند.</p>
+<p>در قطعه‌کد ۲۰-۳۵ تعریف ساده‌شدهٔ <code>vec!</code> آمده است.</p>
+<figure class="listing" id="listing-20-35">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">#[macro_export]
 macro_rules! vec {
@@ -220,19 +201,19 @@ macro_rules! vec {
         }
     };
 }</code></pre>
-<figcaption><a href="#listing-20-29">Listing 20-29</a>: یک نسخه ساده‌شده از تعریف ماکروی <code>vec!</code></figcaption>
+<figcaption><a href="#listing-20-35">Listing 20-35</a>: تعریف ساده‌شدهٔ ماکروی vec!</figcaption>
 </figure>
 <blockquote>
-<p>نکته: تعریف واقعی ماکروی <code>vec!</code> در کتابخانه استاندارد شامل کدی برای پیش‌اختصاص دادن مقدار مناسبی از حافظه به‌صورت اولیه است. این کد یک بهینه‌سازی است که برای ساده‌تر شدن مثال، در این‌جا گنجانده نشده است.</p>
+<p>یادداشت: پیاده‌سازی واقعی <code>vec!</code> در کتابخانهٔ استاندارد از ابتدا مقدار مناسب حافظه را تخصیص می‌دهد. برای ساده ماندن نمونه، این بهینه‌سازی را اینجا نیاورده‌ایم.</p>
 </blockquote>
-<p>حاشیه‌نویسی <code>#[macro_export]</code> نشان می‌دهد که این ماکرو باید هر زمان که crate‌ای که ماکرو در آن تعریف شده است به دامنه آورده شود، در دسترس قرار گیرد. بدون این حاشیه‌نویسی، ماکرو نمی‌تواند به دامنه آورده شود.</p>
-<p>سپس تعریف ماکرو را با <code>macro_rules!</code> و نام ماکرویی که تعریف می‌کنیم <em>بدون</em> علامت تعجب شروع می‌کنیم. نام، که در اینجا <code>vec</code> است، با آکولادهایی دنبال می‌شود که بدنه تعریف ماکرو را مشخص می‌کنند.</p>
-<p>ساختار بدنه <code>vec!</code> مشابه ساختار یک عبارت <code>match</code> است. در اینجا یک بازو با الگوی <code>( $( $x:expr ),* )</code> داریم، که با <code>=&gt;</code> و بلوک کدی که با این الگو مرتبط است دنبال می‌شود. اگر الگو تطابق یابد، بلوک کد مرتبط گسترش می‌یابد. با توجه به اینکه این تنها الگو در این ماکرو است، تنها یک روش معتبر برای تطابق وجود دارد؛ هر الگوی دیگری باعث خطا خواهد شد. ماکروهای پیچیده‌تر ممکن است بیش از یک بازو داشته باشند.</p>
-<p>سینتکس الگوهای معتبر در تعریف ماکروها با سینتکس الگوهایی که در فصل ۱۹ بررسی کردیم متفاوت است، زیرا الگوهای ماکرو در برابر ساختار کد راست مطابقت داده می‌شوند، نه در برابر مقادیر. بیایید قدم‌به‌قدم بررسی کنیم که اجزای الگو در لیست ۲۰-۲۹ چه معنایی دارند؛ برای مشاهده‌ی کامل سینتکس الگوهای ماکرو، به <a href="../reference/macros-by-example.html">مرجع رسمی Rust</a> مراجعه کنید.</p>
-<p>ابتدا از یک جفت پرانتز برای در بر گرفتن کل الگو استفاده می‌کنیم. از علامت دلار (<code>$</code>) برای تعریف یک متغیر در سیستم ماکرو استفاده می‌شود که کد راستی را که با الگو مطابقت دارد، در خود نگه می‌دارد. علامت دلار نشان می‌دهد که این یک متغیر ماکرو است و نه یک متغیر معمولی در راست. سپس یک جفت پرانتز می‌آید که مقادیری را که با الگو مطابقت دارند، در خود می‌گیرد تا در کد جایگزین مورد استفاده قرار گیرند. درون <code>$()</code>، عبارت <code>$x:expr</code> قرار دارد، که هر عبارت راست را مطابقت می‌دهد و به آن نام <code>$x</code> می‌دهد.</p>
-<p>کامی که بعد از <code>$()</code> آمده است نشان می‌دهد که باید بین هر نمونه از کدی که با الگوی درون <code>$()</code> مطابقت دارد، یک کاراکتر ویرگول قرار داشته باشد. علامت <code>*</code> مشخص می‌کند که الگو صفر یا تعداد بیشتری از موردی را که قبل از <code>*</code> آمده، مطابقت می‌دهد.</p>
-<p>وقتی این ماکرو را با <code>vec![1, 2, 3];</code> فراخوانی می‌کنیم، الگوی <code>$x</code> سه بار با سه عبارت <code>1</code>، <code>2</code> و <code>3</code> تطابق پیدا می‌کند.</p>
-<p>حالا بیایید به الگویی که در بدنه کد مرتبط با این بازو وجود دارد نگاه کنیم: <code>temp_vec.push()</code> درون <code>$()*</code> برای هر بخشی که با <code>$()</code> در الگو تطابق دارد، صفر یا بیشتر بار بسته به اینکه الگو چند بار تطابق پیدا می‌کند، تولید می‌شود. <code>$x</code> با هر عبارتی که تطابق پیدا کند جایگزین می‌شود. وقتی این ماکرو را با <code>vec![1, 2, 3];</code> فراخوانی می‌کنیم، کدی که جایگزین این فراخوانی ماکرو می‌شود به شکل زیر خواهد بود:</p>
+<p>صفت <code>#[macro_export]</code> ماکرو را در ریشهٔ کریت صادر می‌کند تا کد بیرونی هم بتواند آن را وارد حوزه کند یا از مسیر کریت فراخواند. بدون این صفت، تعریف محلی همچنان در حوزهٔ متنیِ خود قابل استفاده است.</p>
+<p>تعریف را با <code>macro_rules!</code> آغاز می‌کنیم و سپس نام ماکرو، یعنی <code>vec</code>، را بدون علامت تعجب می‌نویسیم. آکولادهای بعد از نام، بدنهٔ تعریف را مشخص می‌کنند.</p>
+<p>بدنه به <code>match</code> شبیه است. اینجا یک بازو با الگوی <code>( $( $x:expr ),* )</code> داریم که پس از آن <code>=&gt;</code> و بلوک کد متناظر می‌آیند. اگر ورودی با الگو منطبق شود، بلوک متناظر تولید می‌شود. چون فقط یک بازو داریم، ورودی‌ای که با آن منطبق نباشد خطا می‌دهد. ماکروهای پیچیده‌تر می‌توانند چند بازو داشته باشند.</p>
+<p>نحو الگوهای ماکرو با الگوهای فصل ۱۹ فرق دارد، چون الگوهای ماکرو با ساختار کد راست تطبیق داده می‌شوند. اجزای الگوی قطعه‌کد ۲۰-۳۵ را بررسی می‌کنیم. برای نحو کامل به <a href="https://doc.rust-lang.org/reference/macros-by-example.html">مرجع راست</a> رجوع کنید.</p>
+<p>پرانتز بیرونی کل الگو را در بر می‌گیرد. علامت <code>$</code> در تعریف فرامتغیر مشخص می‌کند که با نامی در سامانهٔ ماکرو سروکار داریم. شکل <code>$()</code> گروهی را مشخص می‌کند که می‌تواند تکرار شود و بخش‌های منطبق را برای استفاده در کد جایگزین بگیرد. درون آن، <code>$x:expr</code> قطعه‌ای از نحو راست را به‌عنوان عبارت می‌پذیرد و نام <code>$x</code> را به آن می‌دهد.</p>
+<p>ویرگول پس از <code>$()</code> جداکنندهٔ لفظیِ تکرارهاست. علامت <code>*</code> می‌گوید گروه می‌تواند صفر بار یا بیشتر تکرار شود.</p>
+<p>با فراخوانی <code>vec![1, 2, 3];</code>، الگوی <code>$x</code> سه بار با عبارت‌های <code>1</code>، <code>2</code> و <code>3</code> منطبق می‌شود.</p>
+<p>در کد جایگزین، عبارت <code>temp_vec.push($x)</code> در گروه تکرار <code>$()*</code> است. این فراخوانی به تعداد تطبیق‌ها تولید می‌شود و هر بار یکی از عبارت‌های منطبق به‌جای <code>$x</code> می‌آید. در نتیجه کدی که جای <code>vec![1, 2, 3];</code> را می‌گیرد چنین است:</p>
 <pre><code class="language-rust ignore">{
     let mut temp_vec = Vec::new();
     temp_vec.push(1);
@@ -240,24 +221,27 @@ macro_rules! vec {
     temp_vec.push(3);
     temp_vec
 }</code></pre>
-<p>ما یک ماکرو تعریف کرده‌ایم که می‌تواند هر تعداد آرگومان از هر نوعی را بپذیرد و کدی برای ایجاد یک بردار که شامل عناصر مشخص‌شده است تولید کند.</p>
-<p>برای یادگیری بیشتر در مورد نحوه نوشتن ماکروها، به مستندات آنلاین یا منابع دیگر مانند <a href="https://veykril.github.io/tlborm/">“The Little Book of Rust Macros”</a> که توسط Daniel Keep آغاز و توسط Lukas Wirth ادامه داده شده است، مراجعه کنید.</p>
-<h3 id="ماکروهای-رویهای-procedural-برای-تولید-کد-از-ویژگیها-attributes"><a class="header" href="#ماکروهای-رویهای-procedural-برای-تولید-کد-از-ویژگیها-attributes">ماکروهای رویه‌ای (Procedural) برای تولید کد از ویژگی‌ها (Attributes)</a></h3>
-<p>نوع دوم ماکروها، ماکروهای رویه‌ای (procedural macros) هستند که رفتاری شبیه به توابع دارند (و در واقع نوعی رویه محسوب می‌شوند). <em>ماکروهای رویه‌ای</em> قطعه‌ای از کد را به عنوان ورودی دریافت می‌کنند، روی آن کد پردازش انجام می‌دهند و کدی را به عنوان خروجی تولید می‌کنند، در حالی که ماکروهای اعلامی (declarative) با الگوها مطابقت داده و کد را با کدی دیگر جایگزین می‌کنند. سه نوع از ماکروهای رویه‌ای وجود دارد: <code>derive</code> سفارشی، ماکروهای شبیه-صفت (attribute-like)، و ماکروهای شبیه-تابع (function-like)، و همگی به شکلی مشابه عمل می‌کنند.</p>
-<p>هنگام ایجاد ماکروهای رویه‌ای، تعریف آن‌ها باید در یک crate جداگانه قرار گیرد که نوع crate آن به‌صورت ویژه مشخص شده باشد. این الزام به دلایل فنی پیچیده‌ای است که امیدواریم در آینده برطرف شوند. در لیست 20-36، نحوه تعریف یک ماکرو رویه‌ای را نشان می‌دهیم که در آن <code>some_attribute</code> یک جایگزین برای نوع خاصی از ماکرو است.</p>
+<p>ماکرو می‌تواند هر تعداد عبارت بپذیرد و کد ساخت برداری از نتیجهٔ آن‌ها را تولید کند. نتیجه‌ها باید با نوع عنصر همان بردار سازگار باشند.</p>
+<p>برای آشنایی بیشتر با نوشتن ماکروها، می‌توانید به مستندات یا منابعی مانند <a href="https://veykril.github.io/tlborm/">«کتاب کوچک ماکروهای راست»</a> رجوع کنید که دنیل کیپ آن را آغاز کرد و لوکاس ویرت ادامه داد.</p>
+<p><a id="procedural-macros-for-generating-code-from-attributes"></a></p>
+<h3 id="ماکروهای-رویهای-برای-تولید-کد-از-صفتها"><a class="header" href="#ماکروهای-رویهای-برای-تولید-کد-از-صفتها">ماکروهای رویه‌ای برای تولید کد از صفت‌ها</a></h3>
+<p>گونهٔ دوم، <em>ماکروی رویه‌ای</em>، بیشتر شبیه تابع عمل می‌کند. ماکروی رویه‌ای کد را به‌عنوان ورودی می‌گیرد، آن را با کد راست پردازش می‌کند و کدی را به‌عنوان خروجی می‌دهد. ماکروی اعلانی این کار را از راه تطبیق الگو و جایگزینی انجام می‌دهد. ماکروهای سفارشی <code>derive</code>، صفت‌مانند و تابع‌مانند همگی گونه‌هایی از ماکروی رویه‌ای‌اند و سازوکار مشابهی دارند.</p>
+<p>تعریف ماکروهای رویه‌ای باید در کریتی با نوع ویژهٔ <code>proc-macro</code> قرار بگیرد. این محدودیت دلیل‌های فنی دارد و شاید در آینده برداشته شود. در قطعه‌کد ۲۰-۳۶، <code>some_attribute</code> جای‌نگهدار صفتی است که گونهٔ ماکرو را مشخص می‌کند.</p>
 <figure class="listing" id="listing-20-36">
 <span class="file-name">Filename: src/lib.rs</span>
-<pre><code class="language-rust ignore">use proc_macro;
+<pre><code class="language-rust ignore">use proc_macro::TokenStream;
 
 #[some_attribute]
 pub fn some_name(input: TokenStream) -&gt; TokenStream {
 }</code></pre>
-<figcaption><a href="#listing-20-36">Listing 20-36</a>: نمونه‌ای از تعریف یک ماکرو رویه‌ای</figcaption>
+<figcaption><a href="#listing-20-36">Listing 20-36</a>: شکل کلی تعریف ماکروی رویه‌ای</figcaption>
 </figure>
-<p>تابعی که یک ماکروی رویه‌ای را تعریف می‌کند، یک <code>TokenStream</code> را به عنوان ورودی می‌گیرد و یک <code>TokenStream</code> را به عنوان خروجی تولید می‌کند. نوع <code>TokenStream</code> توسط crate به نام <code>proc_macro</code> تعریف شده است که با Rust همراه است و نمایانگر یک توالی از توکن‌ها است. این هسته ماکرو است: کد منبعی که ماکرو روی آن عمل می‌کند ورودی <code>TokenStream</code> را تشکیل می‌دهد و کدی که ماکرو تولید می‌کند خروجی <code>TokenStream</code> است. این تابع همچنین دارای یک ویژگی (attribute) متصل به خود است که مشخص می‌کند کدام نوع از ماکروی رویه‌ای را ایجاد می‌کنیم. ما می‌توانیم چندین نوع از ماکروهای رویه‌ای را در یک crate داشته باشیم.</p>
-<p>بیایید نگاهی به انواع مختلف ماکروهای رویه‌ای بیندازیم. ابتدا با یک ماکرو <code>derive</code> سفارشی شروع می‌کنیم و سپس تفاوت‌های جزئی که باعث تمایز شکل‌های دیگر می‌شوند را توضیح خواهیم داد.</p>
-<h3 id="نحوه-نوشتن-یک-ماکروی-derive-سفارشی"><a class="header" href="#نحوه-نوشتن-یک-ماکروی-derive-سفارشی">نحوه نوشتن یک ماکروی <code>derive</code> سفارشی</a></h3>
-<p>بیایید یک crate به نام <code>hello_macro</code> ایجاد کنیم که یک <code>trait</code> به نام <code>HelloMacro</code> را تعریف می‌کند با یک تابع مرتبط به نام <code>hello_macro</code>. به‌جای آن‌که کاربرانمان مجبور باشند <code>trait</code>‌ مربوطه را برای هرکدام از نوع‌هایشان پیاده‌سازی کنند، ما یک ماکروی روندی فراهم خواهیم کرد تا کاربران بتوانند نوع خود را با <code>#[derive(HelloMacro)]</code> مشخص کنند و به‌طور خودکار یک پیاده‌سازی پیش‌فرض از تابع <code>hello_macro</code> دریافت کنند. این پیاده‌سازی پیش‌فرض، عبارت <code>Hello, Macro! My name is TypeName!</code> را چاپ خواهد کرد، جایی که <code>TypeName</code> نام نوعی است که این <code>trait</code> روی آن تعریف شده است. به بیان دیگر، ما یک crate خواهیم نوشت که به برنامه‌نویس دیگری اجازه می‌دهد کدی شبیه لیست ۲۰-۳۷ را با استفاده از crate ما بنویسد.</p>
+<p>تابع تعریف‌کنندهٔ ماکرو <code>TokenStream</code> را به‌عنوان ورودی می‌گیرد و <code>TokenStream</code> برمی‌گرداند. این نوع در کریت <code>proc_macro</code> که همراه راست عرضه می‌شود تعریف شده و دنباله‌ای از توکن‌ها را نمایش می‌دهد. توکن‌های کد منبعی که ماکرو روی آن کار می‌کند ورودی‌اند و توکن‌های کدی که تولید می‌کند خروجی. صفت روی تابع تعیین می‌کند کدام گونهٔ ماکروی رویه‌ای را می‌سازیم. یک کریت می‌تواند چند گونه از این ماکروها داشته باشد.</p>
+<p>ابتدا ماکروی سفارشی <code>derive</code> را بررسی می‌کنیم و سپس تفاوت‌های دو گونهٔ دیگر را می‌بینیم.</p>
+<p><a id="how-to-write-a-custom-derive-macro"></a>
+<a id="custom-derive-macros"></a></p>
+<h3 id="ماکروهای-سفارشی-derive"><a class="header" href="#ماکروهای-سفارشی-derive">ماکروهای سفارشی <code>derive</code></a></h3>
+<p>کریتی به نام <code>hello_macro</code> می‌سازیم که صفت <code>HelloMacro</code> را با تابع وابستهٔ <code>hello_macro</code> تعریف کند. برای آنکه کاربران مجبور نباشند صفت را برای تک‌تک نوع‌هایشان پیاده کنند، ماکرویی رویه‌ای فراهم می‌کنیم. با افزودن <code>#[derive(HelloMacro)]</code> به نوع، پیاده‌سازی <code>hello_macro</code> تولید می‌شود. این تابع <code>Hello, Macro! My name is TypeName!</code> را چاپ می‌کند که در آن <code>TypeName</code> نام نوعِ پیاده‌کنندهٔ صفت است. در نتیجه، کاربر می‌تواند کدی مانند قطعه‌کد ۲۰-۳۷ بنویسد.</p>
 <figure class="listing" id="listing-20-37">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use hello_macro::HelloMacro;
@@ -269,20 +253,20 @@ struct Pancakes;
 fn main() {
     Pancakes::hello_macro();
 }</code></pre>
-<figcaption><a href="#listing-20-37">Listing 20-37</a>: کدی که کاربر crate ما می‌تواند هنگام استفاده از ماکروی روندی ما بنویسد</figcaption>
+<figcaption><a href="#listing-20-37">Listing 20-37</a>: نمونهٔ کد کاربر با ماکروی رویه‌ای</figcaption>
 </figure>
-<p>این کد متن <code>Hello, Macro! My name is Pancakes!</code> را چاپ می‌کند وقتی کار ما تمام شود. اولین قدم این است که یک crate جدید از نوع کتابخانه بسازیم، به این صورت:</p>
+<p>پس از تکمیل ماکرو، این برنامه <code>Hello, Macro! My name is Pancakes!</code> را چاپ می‌کند. ابتدا کریت کتابخانه‌ای تازه‌ای می‌سازیم:</p>
 <pre><code class="language-console">$ cargo new hello_macro --lib
 </code></pre>
-<p>سپس، در لیست ۲۰-۳۸، <code>trait</code> مربوط به <code>HelloMacro</code> و تابع مرتبط با آن را تعریف خواهیم کرد.</p>
+<p>در قطعه‌کد ۲۰-۳۸ صفت <code>HelloMacro</code> و تابع وابسته‌اش را تعریف می‌کنیم.</p>
 <figure class="listing" id="listing-20-38">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub trait HelloMacro {
     fn hello_macro();
 }</code></pre>
-<figcaption><a href="#listing-20-38">Listing 20-38</a>: A simple trait that we will use with the <code>derive</code> macro</figcaption>
+<figcaption><a href="#listing-20-38">Listing 20-38</a>: صفت ساده‌ای برای استفاده با ماکروی derive</figcaption>
 </figure>
-<p>ما یک <code>trait</code> و تابع مربوط به آن داریم. در این مرحله، کاربر crate ما می‌تواند این trait را به صورت دستی پیاده‌سازی کند تا به عملکرد مورد نظر دست یابد، همان‌طور که در لیست ۲۰-۳۹ نشان داده شده است.</p>
+<p>اکنون صفت و تابعش را داریم. کاربر می‌تواند همین رفتار را با پیاده‌سازی دستی صفت، مانند قطعه‌کد ۲۰-۳۹، به دست آورد.</p>
 <figure class="listing" id="listing-20-39">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore">use hello_macro::HelloMacro;
@@ -298,15 +282,15 @@ impl HelloMacro for Pancakes {
 fn main() {
     Pancakes::hello_macro();
 }</code></pre>
-<figcaption><a href="#listing-20-39">Listing 20-39</a>: نحوه‌ای که کاربران می‌توانند پیاده‌سازی دستی trait به نام <code>HelloMacro</code> را انجام دهند</figcaption>
+<figcaption><a href="#listing-20-39">Listing 20-39</a>: پیاده‌سازی دستی صفت HelloMacro</figcaption>
 </figure>
-<p>با این حال، آن‌ها باید بلوک پیاده‌سازی را برای هر نوعی که می‌خواهند با <code>hello_macro</code> استفاده کنند بنویسند؛ ما می‌خواهیم آن‌ها را از انجام این کار معاف کنیم.</p>
-<p>علاوه بر این، ما هنوز نمی‌توانیم برای تابع <code>hello_macro</code> یک پیاده‌سازی پیش‌فرض ارائه دهیم که نام نوعی که ویژگی روی آن پیاده‌سازی شده است را چاپ کند: Rust قابلیت‌های بازتاب (reflection) ندارد، بنابراین نمی‌تواند نام نوع را در زمان اجرا جستجو کند. ما به یک ماکرو نیاز داریم تا کد را در زمان کامپایل تولید کند.</p>
-<p>گام بعدی تعریف ماکروی رویه‌ای است. در زمان نگارش این مطلب، ماکروهای رویه‌ای باید در یک کرِیت جداگانه قرار داشته باشند. ممکن است این محدودیت در آینده برداشته شود. قرارداد ساختاردهی کرِیت‌ها و کرِیت‌های ماکرو به این صورت است: برای کرِیتی به نام <code>foo</code>، کرِیت ماکروی <code>derive</code> سفارشی با نام <code>foo_derive</code> شناخته می‌شود. بیایید یک کرِیت جدید با نام <code>hello_macro_derive</code> درون پروژه <code>hello_macro</code> خود ایجاد کنیم:</p>
+<p>اما برای هر نوعی که قرار است از <code>hello_macro</code> استفاده کند باید یک بلوک پیاده‌سازی بنویسد. هدف ما حذف این تکرار است.</p>
+<p>راست بازتاب عمومی در زمان اجرا ندارد که بتوانیم با آن شناسهٔ اصلی نوع را به‌صورت قراردادی به دست آوریم. تابع <code>type_name</code> هم نامی برای اشکال‌زدایی می‌دهد و تضمین نمی‌کند همان شناسهٔ نوشته‌شده در کد منبع را برگرداند. با ماکرو می‌توانیم شناسهٔ نوع را از خود کد بگیریم و پیاده‌سازی را در زمان کامپایل بسازیم.</p>
+<p>گام بعد ساخت ماکروی رویه‌ای است. در زمان نگارش کتاب، این ماکروها باید در کریتی جداگانه باشند. شاید این محدودیت در آینده برداشته شود. طبق قرارداد، کریت ماکروی سفارشی <code>derive</code> برای کریت <code>foo</code> را <code>foo_derive</code> می‌نامند. درون پروژهٔ <code>hello_macro</code> کریت <code>hello_macro_derive</code> را می‌سازیم:</p>
 <pre><code class="language-console">$ cargo new hello_macro_derive --lib
 </code></pre>
-<p>دو crate ما به شدت به هم مرتبط هستند، بنابراین ما crate ماکروی رویه‌ای را درون دایرکتوری crate <code>hello_macro</code> ایجاد می‌کنیم. اگر تعریف ویژگی را در <code>hello_macro</code> تغییر دهیم، باید پیاده‌سازی ماکروی رویه‌ای در <code>hello_macro_derive</code> را نیز تغییر دهیم. این دو crate باید به طور جداگانه منتشر شوند و برنامه‌نویسانی که از این جعبه‌ها (crates) استفاده می‌کنند باید هر دو را به عنوان وابستگی اضافه کرده و آن‌ها را به دامنه بیاورند. در عوض، می‌توانستیم crate <code>hello_macro</code> از <code>hello_macro_derive</code> به عنوان یک وابستگی استفاده کند و کد ماکروی رویه‌ای را دوباره صادر کند. با این حال، روشی که پروژه را ساختاربندی کرده‌ایم، این امکان را فراهم می‌کند که برنامه‌نویسان از <code>hello_macro</code> حتی اگر عملکرد <code>derive</code> را نخواهند، استفاده کنند.</p>
-<p>ما باید crate <code>hello_macro_derive</code> را به عنوان یک crate ماکروی رویه‌ای اعلام کنیم. همچنین به عملکردهایی از جعبه‌ها (crates)ی <code>syn</code> و <code>quote</code> نیاز خواهیم داشت، همان‌طور که به زودی خواهید دید، بنابراین باید آن‌ها را به عنوان وابستگی اضافه کنیم. موارد زیر را به فایل <em>Cargo.toml</em> برای <code>hello_macro_derive</code> اضافه کنید:</p>
+<p>چون دو کریت به هم وابستگی مفهومی نزدیکی دارند، کریت ماکرو را در پوشهٔ <code>hello_macro</code> قرار می‌دهیم. اگر تعریف صفت در <code>hello_macro</code> عوض شود، باید پیاده‌سازی ماکرو در <code>hello_macro_derive</code> را هم هماهنگ کنیم. این دو کریت جداگانه منتشر می‌شوند و کاربران این طرح هر دو را به وابستگی‌ها اضافه می‌کنند و به حوزه می‌آورند. می‌توانستیم <code>hello_macro_derive</code> را وابستگی <code>hello_macro</code> کنیم و ماکرو را از آنجا بازصادر کنیم. ساختار فعلی اجازه می‌دهد کاربر حتی بدون قابلیت <code>derive</code> از <code>hello_macro</code> استفاده کند.</p>
+<p>باید نوع کریت <code>hello_macro_derive</code> را ماکروی رویه‌ای تعیین کنیم. کمی بعد به امکانات کریت‌های <code>syn</code> و <code>quote</code> هم نیاز داریم و آن‌ها را به وابستگی‌ها اضافه می‌کنیم. این بخش را در فایل <em>Cargo.toml</em> مربوط به <code>hello_macro_derive</code> بنویسید:</p>
 <figure class="listing">
 <span class="file-name">Filename: hello_macro_derive/Cargo.toml</span>
 <pre><code class="language-toml">[lib]
@@ -317,7 +301,7 @@ syn = "2.0"
 quote = "1.0"
 </code></pre>
 </figure>
-<p>برای شروع تعریف ماکروی رویه‌ای، کد موجود در لیست 20-40 را در فایل <em>src/lib.rs</em> کرِیت <code>hello_macro_derive</code> قرار دهید. توجه داشته باشید که این کد تا زمانی که یک تعریف برای تابع <code>impl_hello_macro</code> اضافه نکنیم، کامپایل نخواهد شد.</p>
+<p>برای آغاز پیاده‌سازی، کد قطعه‌کد ۲۰-۴۰ را در <em>src/lib.rs</em> کریت <code>hello_macro_derive</code> قرار دهید. تا وقتی <code>impl_hello_macro</code> را تعریف نکنیم، کد کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-20-40">
 <span class="file-name">Filename: hello_macro_derive/src/lib.rs</span>
 <pre><code class="language-rust ignore does_not_compile">use proc_macro::TokenStream;
@@ -332,13 +316,13 @@ pub fn hello_macro_derive(input: TokenStream) -&gt; TokenStream {
     // Build the trait implementation.
     impl_hello_macro(&amp;ast)
 }</code></pre>
-<figcaption><a href="#listing-20-40">Listing 20-40</a>: کدی که اکثر کرِیت‌های ماکروی رویه‌ای برای پردازش کد Rust نیاز دارند</figcaption>
+<figcaption><a href="#listing-20-40">Listing 20-40</a>: چارچوب پردازش کد راست در کریت ماکروی رویه‌ای</figcaption>
 </figure>
-<p>توجه کنید که کد را به دو تابع تقسیم کرده‌ایم: <code>hello_macro_derive</code> که مسئول پردازش <code>TokenStream</code> است، و <code>impl_hello_macro</code> که مسئول تبدیل درخت نحوی است. این کار نوشتن یک ماکروی رویه‌ای را آسان‌تر می‌کند. کد تابع بیرونی (<code>hello_macro_derive</code> در اینجا) تقریباً برای تمام جعبه‌ها (crates)ی ماکروی رویه‌ای که می‌بینید یا ایجاد می‌کنید یکسان خواهد بود. کدی که در بدنه تابع داخلی (<code>impl_hello_macro</code> در اینجا) مشخص می‌کنید بسته به هدف ماکروی رویه‌ای شما متفاوت خواهد بود.</p>
-<p>ما سه crate جدید معرفی کرده‌ایم: <code>proc_macro</code>، [<code>syn</code>]، و [<code>quote</code>]. crate <code>proc_macro</code> همراه با Rust ارائه می‌شود، بنابراین نیازی به افزودن آن به وابستگی‌ها در <em>Cargo.toml</em> نداریم. crate <code>proc_macro</code> API کامپایلر است که به ما اجازه می‌دهد کد Rust را از کد خود بخوانیم و دستکاری کنیم.</p>
-<p>crate <code>syn</code> کد Rust را از یک رشته به یک ساختار داده‌ای تبدیل می‌کند که می‌توانیم عملیات روی آن انجام دهیم. crate <code>quote</code> ساختارهای داده <code>syn</code> را دوباره به کد Rust تبدیل می‌کند. این جعبه‌ها (crates) پردازش هر نوع کد Rust که بخواهیم مدیریت کنیم را بسیار ساده‌تر می‌کنند: نوشتن یک تجزیه‌کننده کامل برای کد Rust کار ساده‌ای نیست.</p>
-<p>تابع <code>hello_macro_derive</code> زمانی فراخوانی می‌شود که یک کاربر از کتابخانه ما ویژگی <code>#[derive(HelloMacro)]</code> را روی یک نوع مشخص کند. این امر به این دلیل ممکن است که ما تابع <code>hello_macro_derive</code> را با <code>proc_macro_derive</code> حاشیه‌نویسی کرده‌ایم و نام <code>HelloMacro</code> را مشخص کرده‌ایم، که با نام ویژگی ما مطابقت دارد؛ این روش معمولی‌ای است که بیشتر ماکروهای رویه‌ای دنبال می‌کنند.</p>
-<p>تابع <code>hello_macro_derive</code> ابتدا <code>input</code> را از یک <code>TokenStream</code> به یک ساختار داده تبدیل می‌کند که سپس می‌توانیم آن را تفسیر کرده و عملیات‌هایی روی آن انجام دهیم. اینجاست که crate <code>syn</code> به کار می‌آید. تابع <code>parse</code> در <code>syn</code> یک <code>TokenStream</code> می‌گیرد و یک ساختار <code>DeriveInput</code> را که نمایانگر کد Rust تجزیه‌شده است، بازمی‌گرداند. لیست ۲۰-۳۳ بخش‌های مرتبط از ساختار <code>DeriveInput</code> را نشان می‌دهد که هنگام تجزیه کد <code>struct Pancakes;</code> دریافت می‌کنیم:</p>
+<p>کار را به دو تابع تقسیم کرده‌ایم. <code>hello_macro_derive</code>، <code>TokenStream</code> را تجزیه می‌کند و <code>impl_hello_macro</code> با استفاده از درخت نحو، کد تازه تولید می‌کند. این تقسیم کار نوشتن ماکرو را آسان‌تر می‌کند. کد تابع بیرونی در بسیاری از ماکروهای مشابه یکسان است و بدنهٔ تابع درونی با هدف ماکرو تغییر می‌کند.</p>
+<p>سه کریت تازه به کار برده‌ایم: <code>proc_macro</code>، <a href="https://crates.io/crates/syn"><code>syn</code></a><!-- ignore --> و <a href="https://crates.io/crates/quote"><code>quote</code></a><!-- ignore -->. <code>proc_macro</code> همراه راست عرضه می‌شود، پس نیازی نیست آن را در وابستگی‌های <em>Cargo.toml</em> بنویسیم. این کریت API کامپایلر برای خواندن و دست‌کاری کد راست از درون ماکروست.</p>
+<p>کریت <code>syn</code> کد راست را، مثلاً از توکن‌ها یا رشته، به ساختار داده‌ای قابل‌پردازش تجزیه می‌کند. کریت <code>quote</code> برای تولید توکن‌های کد راست از روی الگو و ساختارهای نحوی به کار می‌رود. این دو تجزیه و تولید صورت‌های گوناگون کد راست را ساده‌تر می‌کنند. نوشتن تجزیه‌گر کامل راست کار آسانی نیست.</p>
+<p>وقتی کاربر <code>#[derive(HelloMacro)]</code> را روی نوعی بنویسد، کامپایلر <code>hello_macro_derive</code> را فراخوانی می‌کند. این ارتباط را با صفت <code>proc_macro_derive</code> و نام <code>HelloMacro</code> تعیین کرده‌ایم. نام ماکروی <code>derive</code> طبق قرارداد با نام صفت یکی است.</p>
+<p>تابع <code>hello_macro_derive</code> ابتدا <code>input</code> را از <code>TokenStream</code> به ساختار داده‌ای تبدیل می‌کند که بتوانیم تفسیر و پردازش کنیم. تابع <code>syn::parse</code> سلسلهٔ توکن‌ها را می‌گیرد و ساختار <code>DeriveInput</code> را برای نمایش کد تجزیه‌شده برمی‌گرداند. قطعه‌کد ۲۰-۴۱ بخش‌های مرتبطِ <code>DeriveInput</code> را پس از تجزیهٔ <code>struct Pancakes;</code> نشان می‌دهد.</p>
 <figure class="listing" id="listing-20-41">
 <pre><code class="language-rust ignore">DeriveInput {
     // --snip--
@@ -357,12 +341,12 @@ pub fn hello_macro_derive(input: TokenStream) -&gt; TokenStream {
         }
     )
 }</code></pre>
-<figcaption><a href="#listing-20-41">Listing 20-41</a>: نمونه‌ای از <code>DeriveInput</code> که هنگام تجزیه کدی که ویژگی ماکرو در لیست 20-37 را دارد، دریافت می‌کنیم</figcaption>
+<figcaption><a href="#listing-20-41">Listing 20-41</a>: بخش‌هایی از DeriveInput حاصل از تجزیهٔ اعلان قطعه‌کد ۲۰-۳۷</figcaption>
 </figure>
-<p>فیلدهای این <code>struct</code> نشان می‌دهند که کدی که در Rust تجزیه کرده‌ایم یک ساختار واحد (unit struct) با <code>ident</code> (شناساگر، یعنی نام) به نام <code>Pancakes</code> است. فیلدهای بیشتری نیز در این <code>struct</code> وجود دارند که برای توصیف انواع مختلفی از کدهای Rust استفاده می‌شوند؛ برای اطلاعات بیشتر به <a href="https://docs.rs/syn/2.0/syn/struct.DeriveInput.html">مستندات <code>syn</code> درباره‌ی <code>DeriveInput</code></a> مراجعه کنید.</p>
-<p>به‌زودی تابع <code>impl_hello_macro</code> را تعریف خواهیم کرد؛ این تابع جایی است که کد جدید Rust را که می‌خواهیم به کد اضافه کنیم، تولید خواهیم کرد. اما پیش از آن، توجه داشته باشید که خروجی ماکروی <code>derive</code> ما نیز یک <code>TokenStream</code> است. این <code>TokenStream</code> بازگشتی به کدی که کاربران crate ما نوشته‌اند اضافه می‌شود، بنابراین زمانی که crate خود را کامپایل می‌کنند، عملکرد اضافه‌ای که ما در <code>TokenStream</code> تغییر‌یافته فراهم کرده‌ایم به کدشان افزوده خواهد شد.</p>
-<p>ممکن است متوجه شده باشید که ما از <code>unwrap</code> استفاده می‌کنیم تا در صورتی که فراخوانی تابع <code>syn::parse</code> شکست بخورد، تابع <code>hello_macro_derive</code> به وحشت بیفتد (<em>panic</em>). لازم است ماکروی رویه‌ای ما در صورت بروز خطا به وحشت بیفتد، زیرا توابع <code>proc_macro_derive</code> باید به جای <code>Result</code> یک <code>TokenStream</code> بازگردانند تا با API ماکروهای رویه‌ای سازگار باشند. برای ساده کردن این مثال از <code>unwrap</code> استفاده کرده‌ایم؛ در کد تولیدی، بهتر است پیام‌های خطای خاص‌تری درباره مشکل ایجاد شده با استفاده از <code>panic!</code> یا <code>expect</code> ارائه دهید.</p>
-<p>اکنون که کدی داریم که کد Rust حاشیه‌نویسی‌شده را از یک <code>TokenStream</code> به نمونه‌ای از <code>DeriveInput</code> تبدیل می‌کند، بیایید کدی را تولید کنیم که <code>trait</code> مربوط به <code>HelloMacro</code> را برای نوع حاشیه‌نویسی‌شده پیاده‌سازی می‌کند، همان‌طور که در لیستینگ 20-42 نشان داده شده است.</p>
+<p>فیلدهای ساختار نشان می‌دهند کد تجزیه‌شده ساختاری واحد با شناسهٔ <code>Pancakes</code> است که در فیلد <code>ident</code> آمده است. <code>DeriveInput</code> فیلدهای دیگری هم برای توصیف کد دارد. برای جزئیات به <a href="https://docs.rs/syn/2.0/syn/struct.DeriveInput.html">مستندات DeriveInput در syn</a> مراجعه کنید.</p>
+<p>در ادامه <code>impl_hello_macro</code> را تعریف می‌کنیم تا کد تازه را بسازد. خروجی ماکروی <code>derive</code> هم <code>TokenStream</code> است. توکن‌های بازگشتی به کد نوشته‌شدهٔ کاربر افزوده می‌شوند، پس هنگام کامپایل کریت کاربر، قابلیت تازه نیز در دسترس خواهد بود.</p>
+<p>در این مثال اگر <code>syn::parse</code> خطا بدهد، <code>unwrap</code> باعث پنیک می‌شود. API ماکروی <code>proc_macro_derive</code> خروجی <code>TokenStream</code> می‌خواهد و نمی‌توان مستقیماً <code>Result</code> برگرداند. برای ساده ماندن نمونه از <code>unwrap</code> استفاده کرده‌ایم. در کد کاربردی می‌توان پیام مشخص‌تری با <code>expect</code> یا <code>panic!</code> داد، یا توکن‌های <code>compile_error!</code> را برگرداند تا کامپایلر خطا را گزارش کند.</p>
+<p>اکنون که می‌توانیم توکن‌های کد نشانه‌گذاری‌شده را به <code>DeriveInput</code> تبدیل کنیم، در قطعه‌کد ۲۰-۴۲ پیاده‌سازی <code>HelloMacro</code> را برای همان نوع تولید می‌کنیم.</p>
 <figure class="listing" id="listing-20-42">
 <span class="file-name">Filename: hello_macro_derive/src/lib.rs</span>
 <pre><code class="language-rust ignore"><span class="boring">use proc_macro::TokenStream;
@@ -389,42 +373,42 @@ pub fn hello_macro_derive(input: TokenStream) -&gt; TokenStream {
     };
     generated.into()
 }</code></pre>
-<figcaption><a href="#listing-20-42">Listing 20-42</a>: پیاده‌سازی trait مربوط به <code>HelloMacro</code> با استفاده از کد Rust تجزیه‌شده</figcaption>
+<figcaption><a href="#listing-20-42">Listing 20-42</a>: تولید پیاده‌سازی HelloMacro از کد تجزیه‌شده</figcaption>
 </figure>
-<p>با استفاده از <code>ast.ident</code>، یک نمونه از ساختار <code>Ident</code> دریافت می‌کنیم که شامل نام (identifier) نوعی است که با ماکرو حاشیه‌نویسی شده است. ساختار نشان‌داده‌شده در لیستینگ 20-41 نشان می‌دهد که زمانی که تابع <code>impl_hello_macro</code> را بر روی کد موجود در لیستینگ 20-37 اجرا کنیم، فیلد <code>ident</code> که دریافت می‌کنیم، دارای مقدار <code>"Pancakes"</code> خواهد بود. بنابراین، متغیر <code>name</code> در لیستینگ 20-42 شامل یک نمونه از ساختار <code>Ident</code> خواهد بود که هنگام چاپ، رشته <code>"Pancakes"</code> را نشان می‌دهد؛ یعنی نام <code>struct</code> موجود در لیستینگ 20-37.</p>
-<p>ماکروی <code>quote!</code> به ما اجازه می‌دهد کد Rust مورد نظر خود برای بازگرداندن را تعریف کنیم. کامپایلر به چیزی متفاوت از نتیجه مستقیم اجرای ماکروی <code>quote!</code> نیاز دارد، بنابراین باید آن را به یک <code>TokenStream</code> تبدیل کنیم. این کار را با فراخوانی متد <code>into</code> انجام می‌دهیم که این نمایش میانی را مصرف کرده و مقداری از نوع <code>TokenStream</code> مورد نیاز بازمی‌گرداند.</p>
-<p>ماکروی <code>quote!</code> همچنین برخی قابلیت‌های جالب الگوگذاری (templating) ارائه می‌دهد: می‌توانیم <code>#name</code> را وارد کنیم و <code>quote!</code> آن را با مقدار موجود در متغیر <code>name</code> جایگزین می‌کند. حتی می‌توانید تکرارهایی مشابه با نحوه کار ماکروهای معمولی انجام دهید. برای مقدمه‌ای جامع به <a href="https://docs.rs/quote">مستندات crate <code>quote</code></a> مراجعه کنید.</p>
-<p>ما می‌خواهیم ماکروی رویه‌ای ما یک پیاده‌سازی از ویژگی <code>HelloMacro</code> برای نوعی که کاربر حاشیه‌نویسی کرده است تولید کند، که می‌توانیم با استفاده از <code>#name</code> به آن دسترسی پیدا کنیم. پیاده‌سازی ویژگی شامل یک تابع به نام <code>hello_macro</code> است که بدنه آن قابلیت مورد نظر ما، یعنی چاپ <code>Hello, Macro! My name is</code> و سپس نام نوع حاشیه‌نویسی‌شده، را ارائه می‌دهد.</p>
-<p>ماکروی <code>stringify!</code> که در این‌جا استفاده شده، یکی از ماکروهای توکار در Rust است. این ماکرو یک عبارت Rust، مانند <code>1 + 2</code> را می‌گیرد و در زمان کامپایل آن را به یک رشتهٔ متنی (string literal)، مانند <code>"1 + 2"</code> تبدیل می‌کند. این رفتار با ماکروهایی مانند <code>format!</code> یا <code>println!</code> متفاوت است؛ چرا که آن‌ها ابتدا مقدار عبارت را ارزیابی می‌کنند و سپس نتیجه را به یک <code>String</code> تبدیل می‌کنند. از آن‌جا که امکان دارد ورودی <code>#name</code> یک عبارت باشد که باید به صورت متنی چاپ شود، از <code>stringify!</code> استفاده می‌کنیم. همچنین استفاده از <code>stringify!</code> باعث صرفه‌جویی در حافظه می‌شود زیرا <code>#name</code> را در زمان کامپایل به یک رشتهٔ متنی تبدیل می‌کند.</p>
-<p>در این مرحله، اجرای دستور <code>cargo build</code> باید در هر دو crate یعنی <code>hello_macro</code> و <code>hello_macro_derive</code> با موفقیت کامل شود. حال بیایید این دو crate را به کدی که در لیستینگ 20-37 آمده متصل کنیم تا عملکرد ماکروی procedural را در عمل ببینیم! در دایرکتوری <em>projects</em> خود، یک پروژهٔ باینری جدید با دستور <code>cargo new pancakes</code> ایجاد کنید. سپس باید <code>hello_macro</code> و <code>hello_macro_derive</code> را به عنوان وابستگی در فایل <em>Cargo.toml</em> مربوط به crate پروژهٔ <code>pancakes</code> اضافه کنید. اگر قصد دارید نسخه‌های خود از <code>hello_macro</code> و <code>hello_macro_derive</code> را در <a href="https://crates.io/">crates.io</a><!-- ignore --> منتشر کنید، آن‌ها را به‌صورت وابستگی معمولی اضافه کنید؛ در غیر این صورت، می‌توانید آن‌ها را به‌صورت وابستگی مسیر (<code>path</code>) مانند نمونهٔ زیر مشخص کنید:</p>
+<p>با <code>ast.ident</code> ساختار <code>Ident</code> را می‌گیریم که شناسهٔ نوع نشانه‌گذاری‌شده را نگه می‌دارد. همان‌طور که در قطعه‌کد ۲۰-۴۱ دیدیم، برای ورودی قطعه‌کد ۲۰-۳۷ شناسه <code>Pancakes</code> است. بنابراین <code>name</code> در قطعه‌کد ۲۰-۴۲ حاوی <code>Ident</code> است که در نمایش متنی به شکل <code>Pancakes</code> درمی‌آید.</p>
+<p>ماکروی <code>quote!</code> اجازه می‌دهد کد راستِ مورد نظر برای خروجی را بنویسیم. نوع حاصل از اجرای <code>quote!</code> با نوع مورد انتظار کامپایلر یکسان نیست. با متد <code>into</code> نمایش میانی را مصرف و آن را به <code>TokenStream</code> لازم تبدیل می‌کنیم.</p>
+<p>در قالب <code>quote!</code>، نوشتن <code>#name</code> توکن‌های متناظر با مقدار <code>name</code> را در همان محل می‌گذارد. برای تکرار هم نحوی شبیه ماکروهای اعلانی وجود دارد. برای توضیح کامل‌تر <a href="https://docs.rs/quote">مستندات quote</a> را ببینید.</p>
+<p>می‌خواهیم ماکرو برای نوع نشانه‌گذاری‌شدهٔ کاربر که با <code>#name</code> در دسترس است، پیاده‌سازی صفت <code>HelloMacro</code> را تولید کند. این پیاده‌سازی یک تابع <code>hello_macro</code> دارد که <code>Hello, Macro! My name is</code> و سپس نام نوع را چاپ می‌کند.</p>
+<p>ماکروی داخلی <code>stringify!</code> توکن‌های ورودی را در زمان کامپایل به رشتهٔ لفظی تبدیل می‌کند. برای مثال، از <code>1 + 2</code>، رشتهٔ <code>"1 + 2"</code> را می‌سازد. <code>format!</code> و <code>println!</code> عبارت را ارزیابی و نتیجه را قالب‌بندی می‌کنند. اینجا می‌خواهیم متن توکن‌هایی را که به‌جای <code>#name</code> می‌آیند به کار ببریم، پس از <code>stringify!</code> استفاده می‌کنیم. تولید رشتهٔ لفظی در زمان کامپایل به تخصیص تازه برای نام نوع در زمان اجرا نیاز ندارد.</p>
+<p>اکنون <code>cargo build</code> باید هم در <code>hello_macro</code> و هم در <code>hello_macro_derive</code> موفق شود. برای دیدن ماکرو در عمل، با <code>cargo new pancakes</code> پروژهٔ اجرایی تازه‌ای در پوشهٔ <em>projects</em> بسازید و هر دو کریت را به وابستگی‌های <em>Cargo.toml</em> پروژه اضافه کنید. اگر آن‌ها را در <a href="https://crates.io/">crates.io</a><!-- ignore --> منتشر کرده باشید، وابستگی معمولی می‌نویسید. در غیر این صورت، می‌توانید مانند نمونه، وابستگی مسیری تعریف کنید:</p>
 <pre><code class="language-toml">[dependencies]
 hello_macro = { path = "../hello_macro" }
 hello_macro_derive = { path = "../hello_macro/hello_macro_derive" }
 </code></pre>
-<p>کد موجود در لیستینگ 20-37 را در فایل <em>src/main.rs</em> قرار دهید و سپس دستور <code>cargo run</code> را اجرا کنید؛ باید خروجی زیر را مشاهده کنید:</p>
-<pre><code>Hello, Macro! My name is Pancakes!
-</code></pre>
-<p>پیاده‌سازی <code>trait</code> مربوط به <code>HelloMacro</code> توسط ماکروی procedural اضافه شده است، بدون این‌که crate مربوط به <code>pancakes</code> نیاز داشته باشد آن را خودش پیاده‌سازی کند؛ استفاده از <code>#[derive(HelloMacro)]</code> باعث شد پیاده‌سازی <code>trait</code> به کد اضافه شود.</p>
-<p>اکنون، بیایید بررسی کنیم که سایر انواع ماکروهای procedural چه تفاوتی با ماکروهای سفارشی <code>derive</code> دارند.</p>
-<h3 id="ماکروهای-شبیه-به-صفت-attribute-like-macros"><a class="header" href="#ماکروهای-شبیه-به-صفت-attribute-like-macros">ماکروهای شبیه به صفت (Attribute-Like Macros)</a></h3>
-<p>ماکروهای شبیه به صفت شباهت زیادی به ماکروهای سفارشی <code>derive</code> دارند، با این تفاوت که به‌جای تولید کد برای صفت <code>derive</code>، به شما اجازه می‌دهند که صفت‌های جدید ایجاد کنید. این نوع ماکروها انعطاف‌پذیرتر نیز هستند: <code>derive</code> فقط برای <code>struct</code>ها و <code>enum</code>ها کار می‌کند؛ در حالی که صفات می‌توانند روی سایر آیتم‌ها نیز اعمال شوند، مانند توابع. در ادامه، نمونه‌ای از استفاده از یک ماکروی شبیه به صفت را مشاهده می‌کنید. فرض کنید صفتی به نام <code>route</code> دارید که برای علامت‌گذاری توابع در یک فریم‌ورک برنامه‌های وب استفاده می‌شود:</p>
+<p>کد قطعه‌کد ۲۰-۳۷ را در <em>src/main.rs</em> بگذارید و <code>cargo run</code> را اجرا کنید. باید <code>Hello, Macro! My name is Pancakes!</code> چاپ شود. کریت <code>pancakes</code> پیاده‌سازی دستی ندارد، چون <code>#[derive(HelloMacro)]</code> پیاده‌سازی صفت را اضافه کرده است.</p>
+<p>حالا تفاوت دو گونهٔ دیگر ماکروی رویه‌ای با <code>derive</code> سفارشی را بررسی می‌کنیم.</p>
+<p><a id="attribute-like-macros"></a></p>
+<h3 id="ماکروهای-صفتمانند"><a class="header" href="#ماکروهای-صفتمانند">ماکروهای صفت‌مانند</a></h3>
+<p>این ماکروها شبیه <code>derive</code> سفارشی‌اند، اما به‌جای تولید کد برای صفت <code>derive</code>، خودشان صفت تازه‌ای تعریف می‌کنند. دامنهٔ کاربردشان هم گسترده‌تر است. <code>derive</code> را روی ساختار، نوع شمارشی یا یونیون می‌توان به کار برد، اما ماکروی صفت‌مانند روی اعضای دیگری مانند تابع هم کاربرد دارد. فرض کنید چارچوب وب صفت <code>route</code> را برای نشانه‌گذاری تابع‌ها فراهم کند:</p>
 <pre><code class="language-rust ignore">#[route(GET, "/")]
 fn index() {</code></pre>
-<p>این ویژگی <code>#[route]</code> توسط فریم‌ورک به عنوان یک ماکروی رویه‌ای تعریف می‌شود. امضای تابع تعریف ماکرو به این صورت خواهد بود:</p>
+<p>چارچوب، <code>#[route]</code> را به‌صورت ماکروی رویه‌ای تعریف می‌کند. امضای تابع تعریف آن می‌تواند چنین باشد:</p>
 <pre><code class="language-rust ignore">#[proc_macro_attribute]
 pub fn route(attr: TokenStream, item: TokenStream) -&gt; TokenStream {</code></pre>
-<p>در اینجا، دو پارامتر از نوع <code>TokenStream</code> داریم. پارامتر اول برای محتوای ویژگی است: بخش <code>GET, "/"</code>. پارامتر دوم برای بدنه آیتمی است که ویژگی به آن متصل شده است: در این مورد، <code>fn index() {}</code> و باقی بدنه تابع.</p>
-<p>به‌جز این تفاوت، ماکروهای شبیه به صفت دقیقاً به همان روشی کار می‌کنند که ماکروهای سفارشی <code>derive</code> کار می‌کنند: شما یک crate با نوع <code>proc-macro</code> ایجاد می‌کنید و تابعی را پیاده‌سازی می‌کنید که کدی را تولید می‌کند که می‌خواهید!</p>
-<h3 id="ماکروهای-شبیه-تابع-function-like-macros"><a class="header" href="#ماکروهای-شبیه-تابع-function-like-macros">ماکروهای شبیه تابع (Function-Like Macros)</a></h3>
-<p>ماکروهای شبیه تابع، ماکروهایی هستند که شبیه به فراخوانی تابع به نظر می‌رسند. مشابه ماکروهای <code>macro_rules!</code>، این ماکروها نسبت به توابع انعطاف‌پذیرتر هستند؛ برای مثال، می‌توانند تعداد نامشخصی از آرگومان‌ها را بپذیرند. با این حال، ماکروهای <code>macro_rules!</code> فقط می‌توانند با استفاده از نحوی مشابه <code>match</code> که قبلاً در بخش [«ماکروهای اعلامی با <code>macro_rules!</code> برای فرا-برنامه‌نویسی عمومی»][decl]<!-- ignore --> بحث شد، تعریف شوند. ماکروهای شبیه تابع یک پارامتر از نوع <code>TokenStream</code> می‌گیرند و تعریف آن‌ها با استفاده از کد Rust، مانند دو نوع دیگر از ماکروهای procedural، آن <code>TokenStream</code> را پردازش می‌کند. برای مثال، یک ماکروی <code>sql!</code> را در نظر بگیرید که ممکن است به صورت زیر فراخوانی شود:</p>
+<p>این تابع دو پارامتر از نوع <code>TokenStream</code> می‌گیرد. اولی محتوای صفت، یعنی <code>GET, "/"</code>، و دومی کل عضوِ نشانه‌گذاری‌شده، یعنی امضای <code>fn index()</code> و بدنهٔ آن است.</p>
+<p>بقیهٔ کار مانند <code>derive</code> سفارشی است. کریتی از نوع <code>proc-macro</code> می‌سازیم و تابعی را پیاده می‌کنیم که کد مورد نیاز را تولید کند.</p>
+<p><a id="function-like-macros"></a></p>
+<h3 id="ماکروهای-تابعمانند"><a class="header" href="#ماکروهای-تابعمانند">ماکروهای تابع‌مانند</a></h3>
+<p>این ماکروها شبیه فراخوانی تابع‌اند و مانند ماکروهای <code>macro_rules!</code> انعطاف بیشتری از تابع دارند. مثلاً می‌توانند تعداد از پیش نامعلومی آرگومان بپذیرند. تعریف <code>macro_rules!</code> از نحو تطبیق‌مانندی پیروی می‌کند که در <a href="#declarative-macros-with-macro_rules-for-general-metaprogramming">«ماکروهای اعلانی برای فرابرنامه‌نویسی عمومی»</a><!-- ignore --> دیدیم. ماکروی تابع‌مانند یک <code>TokenStream</code> می‌گیرد و مانند دو گونهٔ دیگر ماکروی رویه‌ای، با کد راست روی توکن‌های آن کار می‌کند. مثلاً ممکن است ماکروی <code>sql!</code> را چنین فراخوانی کنیم:</p>
 <pre><code class="language-rust ignore">let sql = sql!(SELECT * FROM posts WHERE id=1);</code></pre>
-<p>این ماکرو عبارت SQL داخل خود را تجزیه کرده و بررسی می‌کند که از نظر نحوی درست باشد، که پردازش بسیار پیچیده‌تری نسبت به آنچه یک ماکروی <code>macro_rules!</code> می‌تواند انجام دهد، دارد. ماکروی <code>sql!</code> به این صورت تعریف می‌شود:</p>
+<p>این ماکرو می‌تواند دستور SQL درون فراخوانی را تجزیه و درستی نحو آن را بررسی کند. چنین پردازشی از تطبیق و جایگزینی معمول در <code>macro_rules!</code> پیچیده‌تر است. تعریف <code>sql!</code> می‌تواند چنین آغاز شود:</p>
 <pre><code class="language-rust ignore">#[proc_macro]
 pub fn sql(input: TokenStream) -&gt; TokenStream {</code></pre>
-<p>این تعریف مشابه امضای ماکروی سفارشی <code>derive</code> است: توکن‌هایی را که داخل پرانتز قرار دارند دریافت می‌کنیم و کدی را که می‌خواهیم تولید کنیم بازمی‌گردانیم.</p>
+<p>این امضا شبیه امضای ماکروی سفارشی <code>derive</code> است. توکن‌های درون جداکننده‌های فراخوانی را می‌گیریم و توکن‌های کدی را که می‌خواهیم تولید کنیم برمی‌گردانیم.</p>
+<p><a id="chapter-20-summary"></a></p>
 <h2 id="خلاصه"><a class="header" href="#خلاصه">خلاصه</a></h2>
-<p>ووف! حالا شما با برخی از ویژگی‌های Rust آشنا شده‌اید که احتمالاً زیاد از آن‌ها استفاده نخواهید کرد، اما می‌دانید که در شرایط خاصی در دسترس هستند. ما چندین موضوع پیچیده را معرفی کردیم تا زمانی که در پیام‌های خطا یا در کد دیگران با آن‌ها روبه‌رو شدید، بتوانید این مفاهیم و نحو را تشخیص دهید. از این فصل به‌عنوان یک مرجع استفاده کنید تا شما را به‌سمت راه‌حل‌ها راهنمایی کند.</p>
-<p>در ادامه، همه چیزهایی که در طول کتاب بحث کردیم را در عمل پیاده‌سازی می‌کنیم و یک پروژه دیگر انجام خواهیم داد!</p>
+<p>در این فصل با قابلیت‌هایی از راست آشنا شدید که شاید زیاد به کار نبرید، اما در موقعیت‌های خاص به کار می‌آیند. چند موضوع پیچیده را معرفی کردیم تا اگر در پیام کامپایلر یا کد دیگران با این مفاهیم و نحو روبه‌رو شدید، آن‌ها را بشناسید. برای پیدا کردن راه‌حل می‌توانید به این فصل رجوع کنید.</p>
+<p>در فصل بعد، آموخته‌های سراسر کتاب را در یک پروژهٔ دیگر به کار می‌گیریم.</p>
 
                     </main>
 
@@ -455,22 +439,6 @@ pub fn sql(input: TokenStream) -&gt; TokenStream {</code></pre>
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -489,7 +457,6 @@ pub fn sql(input: TokenStream) -&gt; TokenStream {</code></pre>
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,13 +160,12 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="نوشتن-تستهای-خودکار"><a class="header" href="#نوشتن-تستهای-خودکار">نوشتن تست‌های خودکار</a></h1>
-<p>در مقاله‌ی خود در سال ۱۹۷۲ با عنوان «برنامه‌نویس فروتن»، اَدسگر و. دایکسترا بیان کرد که «تست برنامه می‌تواند راهی بسیار مؤثر برای نشان دادن وجود باگ‌ها باشد، اما برای اثبات عدم وجود آن‌ها کاملاً ناکافی است.»
-این بدان معنا نیست که نباید تا حد امکان تلاش کنیم برنامه را تست کنیم!</p>
-<p>درستی در برنامه‌های ما میزان انطباق کد ما با آنچه که قصد انجامش را داریم، است. Rust با نگرانی بالایی درباره درستی برنامه‌ها طراحی شده است، اما درستی پیچیده و اثبات آن آسان نیست. سیستم نوع Rust بخش عظیمی از این بار را به دوش می‌کشد، اما سیستم نوع نمی‌تواند همه چیز را پوشش دهد. به همین دلیل، Rust شامل پشتیبانی برای نوشتن تست‌های خودکار نرم‌افزار است.</p>
-<p>فرض کنید یک تابع به نام <code>add_two</code> می‌نویسیم که ۲ را به هر عددی که به آن پاس داده شود اضافه می‌کند. امضای این تابع یک عدد صحیح به عنوان پارامتر می‌پذیرد و یک عدد صحیح به عنوان نتیجه بازمی‌گرداند. هنگامی که این تابع را پیاده‌سازی و کامپایل می‌کنیم، Rust تمام بررسی‌های نوع و قرض‌گیری را که تا کنون آموخته‌اید انجام می‌دهد تا اطمینان حاصل شود که، به عنوان مثال، ما یک مقدار <code>String</code> یا یک مرجع نامعتبر را به این تابع پاس نمی‌دهیم. اما Rust <em>نمی‌تواند</em> بررسی کند که این تابع دقیقاً همان کاری را که ما قصد داریم انجام دهد، که بازگرداندن پارامتر به علاوه ۲ است نه مثلاً پارامتر به علاوه ۱۰ یا پارامتر منهای ۵۰! اینجا جایی است که تست‌ها وارد می‌شوند.</p>
-<p>ما می‌توانیم تست‌هایی بنویسیم که، به عنوان مثال، تأیید می‌کنند که وقتی <code>3</code> را به تابع <code>add_two</code> پاس می‌دهیم، مقدار بازگردانده شده <code>5</code> است. می‌توانیم این تست‌ها را هر زمان که تغییری در کد خود ایجاد می‌کنیم اجرا کنیم تا مطمئن شویم که هر رفتار درستی که وجود داشته تغییر نکرده است.</p>
-<p>تست‌نویسی یک مهارت پیچیده است: اگرچه نمی‌توانیم در یک فصل تمام جزئیات مربوط به نحوه نوشتن تست‌های خوب را پوشش دهیم، در این فصل درباره مکانیک تسهیلات تست Rust بحث خواهیم کرد. درباره حاشیه‌نویسی‌ها و ماکروهایی که هنگام نوشتن تست‌ها در اختیار دارید صحبت خواهیم کرد، رفتار پیش‌فرض و گزینه‌های ارائه‌شده برای اجرای تست‌ها را بررسی خواهیم کرد، و نحوه سازماندهی تست‌ها به تست‌های واحد و تست‌های یکپارچه را یاد خواهیم گرفت.</p>
+                        <h1 id="نوشتن-آزمونهای-خودکار"><a class="header" href="#نوشتن-آزمونهای-خودکار">نوشتن آزمون‌های خودکار</a></h1>
+<p>اِدسگر و. دایکسترا در مقالهٔ «برنامه‌نویس فروتن» در سال ۱۹۷۲ نوشت که آزمودن برنامه می‌تواند راه بسیار مؤثری برای نشان دادن وجود اشکال‌ها باشد، اما برای نشان دادن نبودشان به‌هیچ‌وجه کافی نیست. با این حال، ارزش دارد تا جایی که می‌توانیم برنامه را بیازماییم.</p>
+<p><em>درستی</em> (correctness) برنامه یعنی اینکه کد تا چه اندازه همان کاری را انجام می‌دهد که از آن انتظار داریم. در طراحی راست به درستی برنامه‌ها توجه ویژه‌ای شده است، اما درستی مفهومی پیچیده است و اثبات آن آسان نیست. سامانهٔ نوع راست بخش بزرگی از این مسئولیت را بر عهده دارد، ولی نمی‌تواند همهٔ اشکال‌ها را تشخیص دهد. به همین دلیل، راست از نوشتن آزمون‌های خودکار نرم‌افزار پشتیبانی می‌کند.</p>
+<p>فرض کنید تابعی به نام <code>add_two</code> می‌نویسیم که ۲ را به عدد ورودی اضافه کند. امضای تابع نشان می‌دهد که عددی صحیح می‌گیرد و عددی صحیح برمی‌گرداند. هنگام کامپایل تابع، راست بررسی‌های نوع و قرض‌گیری را که تاکنون آموخته‌اید انجام می‌دهد تا مثلاً نتوانیم یک <code>String</code> یا مرجعی نامعتبر به تابع بدهیم. بااین‌حال، راست نمی‌تواند بررسی کند که تابع دقیقاً همان کاری را انجام می‌دهد که می‌خواهیم. قرار است تابع ورودی را به‌علاوهٔ ۲ برگرداند، اما ممکن است به‌اشتباه ۱۰ به آن اضافه کند یا ۵۰ از آن کم کند. اینجا آزمون‌ها به کار می‌آیند.</p>
+<p>برای نمونه، می‌توانیم آزمونی بنویسیم که بررسی کند <code>add_two</code> با دریافت <code>3</code>، مقدار <code>5</code> را برمی‌گرداند. پس از هر تغییر در کد می‌توانیم آزمون‌ها را اجرا کنیم تا مطمئن شویم رفتارهایی که پیش از تغییر درست بودند همچنان درست‌اند.</p>
+<p>آزمون‌نویسی مهارتی پیچیده است و نمی‌توان همهٔ جزئیات نوشتن آزمون خوب را در یک فصل پوشش داد. در این فصل با سازوکار آزمون‌نویسی در راست آشنا می‌شویم. صفت‌ها و ماکروهای در دسترس هنگام نوشتن آزمون، رفتار پیش‌فرض و گزینه‌های اجرای آزمون، و شیوهٔ سازمان‌دهی آزمون‌ها به آزمون واحد (unit test) و آزمون یکپارچگی (integration test) را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -220,22 +196,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -254,7 +214,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

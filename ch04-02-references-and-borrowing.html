@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,17 +160,19 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ارجاعات-و-قرض-گرفتن-references-and-borrowing"><a class="header" href="#ارجاعات-و-قرض-گرفتن-references-and-borrowing">ارجاعات و قرض گرفتن (References and Borrowing)</a></h2>
-<p>مشکل کدی که در لیستینگ 4-5 با استفاده از تاپل وجود دارد این است که باید
-<code>String</code> را به تابع فراخوانی‌کننده بازگردانیم تا بعد از فراخوانی
-<code>calculate_length</code> بتوانیم همچنان از
-<code>String</code> استفاده کنیم، زیرا
-<code>String</code> به
-<code>calculate_length</code> منتقل شده است. در عوض، می‌توانیم یک ارجاع به مقدار
-<code>String</code> ارائه دهیم. یک <em>ارجاع</em> مشابه یک اشاره‌گر (Pointer) است، به این معنا که یک آدرس است که می‌توانیم از آن پیروی کنیم تا به داده‌هایی که در آن آدرس ذخیره شده‌اند دسترسی پیدا کنیم؛ این داده‌ها متعلق به متغیر دیگری هستند. برخلاف اشاره‌گر (Pointer)، یک ارجاع تضمین می‌کند که به یک مقدار معتبر از نوع خاصی در طول عمر آن ارجاع اشاره می‌کند.</p>
-<p>در اینجا نحوه تعریف و استفاده از یک تابع
-<code>calculate_length</code> آورده شده است که به جای گرفتن مالکیت مقدار، یک ارجاع به یک شی به عنوان پارامتر دارد:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+                        <p><a id="references-and-borrowing"></a></p>
+<h2 id="ارجاعها-و-قرض-گرفتن"><a class="header" href="#ارجاعها-و-قرض-گرفتن">ارجاع‌ها و قرض گرفتن</a></h2>
+<p>در مثال ۴-۵، مالکیت <code>String</code> به <code>calculate_length</code> منتقل می‌شود.
+برای اینکه کد فراخواننده پس از فراخوانی همچنان بتواند از رشته استفاده
+کند، باید آن را در یک چندتایی پس بگیرد. راه دیگر این است که به تابع
+یک ارجاع به مقدار <code>String</code> بدهیم. <em>ارجاع</em> مانند اشاره‌گر نشانی
+داده‌ای است که می‌توانیم از آن برای دسترسی به داده استفاده کنیم. مالک
+آن داده متغیر دیگری است. برخلاف اشاره‌گر خام، ارجاع تضمین می‌کند که
+در تمام طول عمرش به مقداری معتبر از نوعی مشخص اشاره کند.</p>
+<p>در نمونهٔ زیر، <code>calculate_length</code> به‌جای گرفتن مالکیت مقدار، ارجاع
+به آن را به‌عنوان پارامتر می‌پذیرد.</p>
+<figure class="listing">
+<span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
     let s1 = String::from("hello");
 
@@ -205,17 +184,20 @@
 fn calculate_length(s: &amp;String) -&gt; usize {
     s.len()
 }</code></pre></pre>
-<p>اول، توجه کنید که تمام کد مربوط به تاپل در اعلام متغیر و مقدار بازگشتی تابع حذف شده است. دوم، دقت کنید که ما
-<code>&amp;s1</code> را به
-<code>calculate_length</code> می‌دهیم و در تعریف آن،
-<code>&amp;String</code> می‌گیریم به جای
-<code>String</code>. این علامت‌های &amp; نماینده‌ی <em>ارجاعات</em> هستند و به شما اجازه می‌دهند تا به مقداری اشاره کنید بدون اینکه مالکیت آن را بگیرید. شکل 4-6 این مفهوم را نشان می‌دهد.</p>
-<img alt="سه جدول: جدول s فقط یک اشاره‌گر (Pointer) به جدول s1 دارد. جدول s1 شامل داده‌های استک برای s1 است و به داده‌های رشته‌ای در هیپ اشاره می‌کند." src="img/trpl04-06.svg" class="center" />
-<p><span class="caption">شکل 4-6: نمودار <code>&amp;String s</code> که به <code>String s1</code> اشاره می‌کند</span></p>
+</figure>
+<p>دقت کنید که دیگر در اعلان متغیر و مقدار بازگشتی تابع خبری از چندتایی
+نیست. همچنین <code>&amp;s1</code> را به <code>calculate_length</code> می‌دهیم و در تعریف
+تابع، پارامتر از نوع <code>&amp;String</code> است. علامت <code>&amp;</code> ارجاع را مشخص
+می‌کند و اجازه می‌دهد بدون گرفتن مالکیت به مقدار دسترسی پیدا کنیم.
+شکل ۴-۶ این رابطه را نشان می‌دهد.</p>
+<img alt="سه جدول. جدول s فقط اشاره‌گری به جدول s1 دارد. جدول s1 داده‌های روی پشته را نشان می‌دهد و به محتوای رشته روی هیپ اشاره می‌کند." src="img/trpl04-06.svg" class="center" />
+<p><span class="caption">شکل ۴-۶: ارجاع <code>s</code> از نوع <code>&amp;String</code> به <code>s1</code> از نوع <code>String</code></span></p>
 <blockquote>
-<p>توجه: متضاد ارجاع دادن با استفاده از <code>&amp;</code>، <em>عدم ارجاع</em> است که با عملگر عدم ارجاع، یعنی <code>*</code>، انجام می‌شود. برخی از موارد استفاده از عملگر عدم ارجاع را در فصل 8 خواهیم دید و جزئیات مربوط به عدم ارجاع را در فصل 15 بحث خواهیم کرد.</p>
+<p>نکته: عمل معکوس ارجاع گرفتن با <code>&amp;</code>، <em>ارجاع‌زدایی</em> (dereferencing)
+است که با عملگر <code>*</code> انجام می‌شود. نمونه‌هایی از کاربرد آن را در
+فصل ۸ می‌بینیم و جزئیات ارجاع‌زدایی را در فصل ۱۵ بررسی می‌کنیم.</p>
 </blockquote>
-<p>بیایید نگاهی دقیق‌تر به فراخوانی تابع بیندازیم:</p>
+<p>فراخوانی تابع را دقیق‌تر ببینید.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let s1 = String::from("hello");
 
@@ -227,9 +209,11 @@ fn calculate_length(s: &amp;String) -&gt; usize {
 </span><span class="boring">fn calculate_length(s: &amp;String) -&gt; usize {
 </span><span class="boring">    s.len()
 </span><span class="boring">}</span></code></pre></pre>
-<p>سینتکس <code>&amp;s1</code> به ما اجازه می‌دهد یک ارجاع ایجاد کنیم که به مقدار
-<code>s1</code> <em>اشاره می‌کند</em> اما مالک آن نیست. از آنجایی که ارجاع مالک آن نیست، مقداری که به آن اشاره می‌کند زمانی که ارجاع استفاده نمی‌شود حذف نخواهد شد.</p>
-<p>به همین ترتیب، امضای تابع از <code>&amp;</code> استفاده می‌کند تا نشان دهد که نوع پارامتر <code>s</code> یک ارجاع است. بیایید برخی توضیحات اضافه کنیم:</p>
+<p>با <code>&amp;s1</code> ارجاعی می‌سازیم که به مقدار <code>s1</code> <em>اشاره می‌کند</em>،
+اما مالک آن نیست. پایان استفاده از ارجاع، باعث پاک‌سازی مقدار
+مورد اشاره نمی‌شود.</p>
+<p>در امضای تابع هم <code>&amp;</code> نشان می‌دهد که <code>s</code> از نوع ارجاع است.
+توضیح‌های نمونهٔ زیر این رفتار را روشن‌تر می‌کنند.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let s1 = String::from("hello");
 </span><span class="boring">
@@ -242,9 +226,15 @@ fn calculate_length(s: &amp;String) -&gt; usize {
     s.len()
 } // Here, s goes out of scope. But because s does not have ownership of what
   // it refers to, the String is not dropped.</code></pre></pre>
-<p>دامنه‌ای که متغیر <code>s</code> در آن معتبر است، مشابه دامنه‌ی هر پارامتر تابع است، اما مقدار اشاره‌شده توسط ارجاع زمانی که <code>s</code> استفاده نمی‌شود حذف نمی‌شود، زیرا <code>s</code> مالکیت ندارد. وقتی توابع ارجاعات را به جای مقادیر واقعی به عنوان پارامتر دارند، نیازی نخواهیم داشت مقادیر را بازگردانیم تا مالکیت را بازگردانیم، زیرا هرگز مالکیتی نداشته‌ایم.</p>
-<p>ما عمل ایجاد یک ارجاع را <em>قرض گرفتن</em> می‌نامیم. همانند زندگی واقعی، اگر شخصی چیزی را مالک باشد، شما می‌توانید آن را از او قرض بگیرید. وقتی کارتان تمام شد، باید آن را بازگردانید. شما مالک آن نیستید.</p>
-<p>پس چه اتفاقی می‌افتد اگر بخواهیم چیزی که قرض گرفته‌ایم را تغییر دهیم؟ کد موجود در لیستینگ 4-6 را امتحان کنید. هشدار: این کار نمی‌کند!</p>
+<p>دامنهٔ متغیر <code>s</code> مانند هر پارامتر تابع است، اما چون مالک مقدار
+مورد اشاره نیست، با پایان استفاده از <code>s</code> آن مقدار پاک‌سازی نمی‌شود.
+وقتی تابع ارجاع می‌گیرد، لازم نیست مقدار را برای پس دادن مالکیت
+برگرداند، چون از ابتدا مالک آن نبوده است.</p>
+<p>ساخت ارجاع را <em>قرض گرفتن</em> (borrowing) می‌نامیم. مانند زندگی
+روزمره، می‌توانید چیزی را از صاحبش قرض بگیرید و پس از پایان کار
+پس بدهید. در این مدت مالک آن نمی‌شوید.</p>
+<p>اگر بخواهیم مقداری را که قرض گرفته‌ایم تغییر دهیم چه می‌شود؟
+کد مثال ۴-۶ را امتحان کنید. این نمونه کامپایل نمی‌شود.</p>
 <figure class="listing" id="listing-4-6">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
@@ -256,16 +246,16 @@ fn calculate_length(s: &amp;String) -&gt; usize {
 fn change(some_string: &amp;String) {
     some_string.push_str(", world");
 }</code></pre>
-<figcaption><a href="#listing-4-6">Listing 4-6</a>: تلاش برای تغییر مقدار قرض گرفته شده</figcaption>
+<figcaption><a href="#listing-4-6">Listing 4-6</a>: تلاش برای تغییر مقدار قرض‌گرفته‌شده</figcaption>
 </figure>
-<p>در اینجا خطا آورده شده است:</p>
+<p>این پیام خطا را می‌بینید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling ownership v0.1.0 (file:///projects/ownership)
 error[E0596]: cannot borrow `*some_string` as mutable, as it is behind a `&amp;` reference
  --&gt; src/main.rs:8:5
   |
 8 |     some_string.push_str(", world");
-  |     ^^^^^^^^^^^ `some_string` is a `&amp;` reference, so the data it refers to cannot be borrowed as mutable
+  |     ^^^^^^^^^^^ `some_string` is a `&amp;` reference, so it cannot be borrowed as mutable
   |
 help: consider changing this to be a mutable reference
   |
@@ -275,9 +265,14 @@ help: consider changing this to be a mutable reference
 For more information about this error, try `rustc --explain E0596`.
 error: could not compile `ownership` (bin "ownership") due to 1 previous error
 </code></pre>
-<p>همانطور که متغیرها به صورت پیش‌فرض غیرقابل تغییر هستند، ارجاعات نیز به همین صورت هستند. ما اجازه نداریم چیزی که به آن ارجاع داریم را تغییر دهیم.</p>
-<h3 id="ارجاعات-متغیر"><a class="header" href="#ارجاعات-متغیر">ارجاعات متغیر</a></h3>
-<p>ما می‌توانیم کد موجود در لیستینگ 4-6 را طوری اصلاح کنیم که به ما اجازه دهد یک مقدار قرض گرفته شده را تغییر دهیم، با چند تغییر کوچک که به جای آن از <em>ارجاع متغیر</em> استفاده کنیم:</p>
+<p>ارجاع‌ها هم مانند متغیرها به‌طور پیش‌فرض تغییرناپذیرند.
+با چنین ارجاعی اجازه نداریم مقدار مورد اشاره را تغییر دهیم.</p>
+<p><a id="mutable-references"></a>
+<a id="ارجاعات-متغیر"></a></p>
+<h3 id="ارجاعهای-تغییرپذیر"><a class="header" href="#ارجاعهای-تغییرپذیر">ارجاع‌های تغییرپذیر</a></h3>
+<p>با چند تغییر کوچک می‌توانیم مثال ۴-۶ را طوری بنویسیم که
+مقدار قرض‌گرفته‌شده تغییر کند. برای این کار از <em>ارجاع تغییرپذیر</em>
+(mutable reference) استفاده می‌کنیم.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><pre class="playground"><code class="language-rust edition2024">fn main() {
@@ -290,8 +285,14 @@ fn change(some_string: &amp;mut String) {
     some_string.push_str(", world");
 }</code></pre></pre>
 </figure>
-<p>ابتدا <code>s</code> را به <code>mut</code> تغییر می‌دهیم. سپس یک ارجاع متغیر با <code>&amp;mut s</code> ایجاد می‌کنیم، جایی که تابع <code>change</code> را فراخوانی می‌کنیم، و امضای تابع را به‌روزرسانی می‌کنیم تا یک ارجاع متغیر با <code>some_string: &amp;mut String</code> بپذیرد. این بسیار واضح می‌کند که تابع <code>change</code> مقدار قرض گرفته شده را تغییر خواهد داد.</p>
-<p>ارجاعات متغیر یک محدودیت بزرگ دارند: اگر یک ارجاع متغیر به یک مقدار داشته باشید، نمی‌توانید هیچ ارجاع دیگری به آن مقدار داشته باشید. این کد که تلاش می‌کند دو ارجاع متغیر به <code>s</code> ایجاد کند، ناموفق خواهد بود:</p>
+<p>ابتدا <code>s</code> را با <code>mut</code> تغییرپذیر می‌کنیم. هنگام فراخوانی
+<code>change</code>، با <code>&amp;mut s</code> ارجاع تغییرپذیر می‌سازیم. امضای تابع
+را هم به‌شکل <code>some_string: &amp;mut String</code> تغییر می‌دهیم تا چنین
+ارجاعی را بپذیرد. حالا روشن است که <code>change</code> می‌تواند مقدار
+قرض‌گرفته‌شده را تغییر دهد.</p>
+<p>ارجاع تغییرپذیر محدودیت مهمی دارد. تا وقتی چنین ارجاعی به یک مقدار
+دارید، نمی‌توانید ارجاع دیگری به همان مقدار داشته باشید. کد زیر
+می‌کوشد دو ارجاع تغییرپذیر به <code>s</code> بسازد و کامپایل نمی‌شود.</p>
 <figure class="listing">
 <span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
@@ -303,7 +304,7 @@ fn change(some_string: &amp;mut String) {
     println!("{r1}, {r2}");
 <span class="boring">}</span></code></pre>
 </figure>
-<p>در اینجا خطا آورده شده است:</p>
+<p>کامپایلر این خطا را گزارش می‌دهد.</p>
 <pre><code class="language-console">$ cargo run
    Compiling ownership v0.1.0 (file:///projects/ownership)
 error[E0499]: cannot borrow `s` as mutable more than once at a time
@@ -315,20 +316,31 @@ error[E0499]: cannot borrow `s` as mutable more than once at a time
   |              ^^^^^^ second mutable borrow occurs here
 6 |
 7 |     println!("{r1}, {r2}");
-  |               ---- first borrow later used here
+  |                -- first borrow later used here
 
 For more information about this error, try `rustc --explain E0499`.
 error: could not compile `ownership` (bin "ownership") due to 1 previous error
 </code></pre>
-<p>این خطا می‌گوید که این کد نامعتبر است زیرا نمی‌توانیم <code>s</code> را به طور همزمان بیش از یک بار به صورت متغیر قرض بگیریم. اولین قرض متغیر در <code>r1</code> است و باید تا زمانی که در <code>println!</code> استفاده شود باقی بماند، اما بین ایجاد آن ارجاع متغیر و استفاده از آن، ما سعی کردیم یک ارجاع متغیر دیگر در <code>r2</code> ایجاد کنیم که همان داده‌ای را قرض می‌گیرد که <code>r1</code> نیز قرض گرفته است.</p>
-<p>محدودیتی که از ایجاد چند ارجاع متغیر به داده‌های یکسان به طور همزمان جلوگیری می‌کند، امکان تغییر داده‌ها را فراهم می‌کند اما به صورت بسیار کنترل شده. این چیزی است که تازه‌کاران زبان Rust ممکن است با آن مشکل داشته باشند زیرا اکثر زبان‌ها به شما اجازه می‌دهند هر زمان که بخواهید داده‌ها را تغییر دهید. مزیت این محدودیت این است که Rust می‌تواند از مسابقات داده (<em>data race</em>) در زمان کامپایل جلوگیری کند. یک <em>مسابقه داده</em> مشابه یک شرایط مسابقه (<em>race condition</em>) است و زمانی رخ می‌دهد که این سه رفتار اتفاق بیفتند:</p>
+<p>طبق پیام خطا، نمی‌توانیم <code>s</code> را هم‌زمان بیش از یک بار به‌صورت
+تغییرپذیر قرض بگیریم. نخستین قرض در <code>r1</code> باید تا استفادهٔ آن در
+<code>println!</code> معتبر بماند. با این حال، بین ساخت و استفادهٔ <code>r1</code>،
+می‌کوشیم با <code>r2</code> همان داده را دوباره قرض بگیریم.</p>
+<p>این محدودیت تغییر داده را ممکن می‌کند، اما آن را تحت کنترل نگه
+می‌دارد. شاید برای تازه‌کارها دشوار باشد، چون بیشتر زبان‌ها هر زمان
+بخواهید به شما اجازهٔ تغییر می‌دهند. مزیتش این است که Rust می‌تواند
+در زمان کامپایل جلوی <em>رقابت داده</em> (data race) را بگیرد. رقابت داده
+به وضعیت رقابتی (race condition) شباهت دارد و وقتی رخ می‌دهد که
+هر سه شرط زیر برقرار باشند:</p>
 <ul>
-<li>دو یا چند اشاره‌گر (Pointer) به طور همزمان به داده‌های یکسان دسترسی پیدا می‌کنند.</li>
-<li>حداقل یکی از اشاره‌گر (Pointer)ها برای نوشتن در داده‌ها استفاده می‌شود.</li>
-<li>هیچ مکانیزمی برای هماهنگ کردن دسترسی به داده‌ها استفاده نمی‌شود.</li>
+<li>دو یا چند اشاره‌گر هم‌زمان به دادهٔ یکسان دسترسی داشته باشند.</li>
+<li>دست‌کم یکی از اشاره‌گرها برای نوشتن در داده به کار رود.</li>
+<li>هیچ سازوکاری برای همگام‌سازی دسترسی به داده وجود نداشته باشد.</li>
 </ul>
-<p>مسابقات داده باعث رفتار نامشخص می‌شوند و در زمان اجرای برنامه ممکن است یافتن و رفع آن‌ها دشوار باشد؛ Rust با عدم کامپایل کدهای دارای مسابقات داده از این مشکل جلوگیری می‌کند!</p>
-<p>همانطور که همیشه، می‌توانیم از آکولادها برای ایجاد یک اسکوپ جدید استفاده کنیم که امکان وجود ارجاعات متغیر متعدد را فراهم می‌کند، اما نه به صورت <em>همزمان</em>:</p>
+<p>رقابت داده رفتار تعریف‌نشده ایجاد می‌کند و تشخیص و رفع آن در زمان
+اجرا دشوار است. Rust با رد کردن چنین کدی در زمان کامپایل از این
+مشکل جلوگیری می‌کند.</p>
+<p>با آکولاد می‌توانیم دامنهٔ دیگری بسازیم تا چند ارجاع تغییرپذیر
+در زمان‌های جداگانه داشته باشیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s = String::from("hello");
 
@@ -338,7 +350,8 @@ error: could not compile `ownership` (bin "ownership") due to 1 previous error
 
     let r2 = &amp;mut s;
 <span class="boring">}</span></code></pre></pre>
-<p>Rust یک قانون مشابه برای ترکیب ارجاعات متغیر و غیرمتغیر اعمال می‌کند. این کد منجر به خطا می‌شود:</p>
+<p>Rust قاعدهٔ مشابهی برای ترکیب ارجاع تغییرپذیر و تغییرناپذیر دارد.
+کد زیر خطا می‌دهد.</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let mut s = String::from("hello");
 
@@ -348,7 +361,7 @@ error: could not compile `ownership` (bin "ownership") due to 1 previous error
 
     println!("{r1}, {r2}, and {r3}");
 <span class="boring">}</span></code></pre>
-<p>در اینجا خطا آورده شده است:</p>
+<p>این پیام خطا را می‌بینید.</p>
 <pre><code class="language-console">$ cargo run
    Compiling ownership v0.1.0 (file:///projects/ownership)
 error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable
@@ -361,14 +374,20 @@ error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immuta
   |              ^^^^^^ mutable borrow occurs here
 7 |
 8 |     println!("{r1}, {r2}, and {r3}");
-  |               ---- immutable borrow later used here
+  |                -- immutable borrow later used here
 
 For more information about this error, try `rustc --explain E0502`.
 error: could not compile `ownership` (bin "ownership") due to 1 previous error
 </code></pre>
-<p>ای وای! ما <em>همچنین</em> نمی‌توانیم یک ارجاع متغیر داشته باشیم در حالی که یک ارجاع غیرمتغیر به همان مقدار داریم.</p>
-<p>کاربرانی که از یک ارجاع غیرمتغیر استفاده می‌کنند، انتظار ندارند که مقدار به طور ناگهانی تغییر کند! با این حال، چندین ارجاع غیرمتغیر مجاز هستند زیرا هیچ‌کسی که فقط داده‌ها را می‌خواند، نمی‌تواند خواندن دیگران را تحت تأثیر قرار دهد.</p>
-<p>توجه داشته باشید که اسکوپ یک ارجاع از جایی که معرفی می‌شود شروع شده و تا آخرین باری که از آن استفاده می‌شود ادامه دارد. به عنوان مثال، این کد کامپایل می‌شود زیرا آخرین استفاده از ارجاعات غیرمتغیر در <code>println!</code> است، قبل از اینکه ارجاع متغیر معرفی شود:</p>
+<p>تا وقتی ارجاع تغییرناپذیری به یک مقدار داریم، نمی‌توانیم هم‌زمان
+ارجاعی تغییرپذیر به آن داشته باشیم.</p>
+<p>کدی که از ارجاع تغییرناپذیر استفاده می‌کند انتظار ندارد مقدار در
+میانهٔ خواندن عوض شود. چند ارجاع تغییرناپذیر مجازند، چون هیچ‌یک
+از خوانندگان نمی‌تواند در خواندن دیگری اختلال ایجاد کند.</p>
+<p>قرض از جایی آغاز می‌شود که ارجاع را می‌سازیم و تا آخرین استفاده
+از آن ادامه دارد. برای مثال، کد زیر کامپایل می‌شود، چون آخرین
+استفاده از ارجاع‌های تغییرناپذیر در <code>println!</code> و پیش از ساخت
+ارجاع تغییرپذیر است.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let mut s = String::from("hello");
 
@@ -380,12 +399,26 @@ error: could not compile `ownership` (bin "ownership") due to 1 previous error
     let r3 = &amp;mut s; // no problem
     println!("{r3}");
 <span class="boring">}</span></code></pre></pre>
-<p>اسکوپ‌های ارجاعات غیرمتغیر <code>r1</code> و <code>r2</code> بعد از <code>println!</code> که در آنجا آخرین بار استفاده شده‌اند به پایان می‌رسند، که این قبل از ایجاد ارجاع متغیر <code>r3</code> است. این اسکوپ‌ها همپوشانی ندارند، بنابراین این کد مجاز است: کامپایلر می‌تواند تشخیص دهد که ارجاع دیگر در نقطه‌ای قبل از پایان اسکوپ استفاده نمی‌شود.</p>
-<p>حتی اگر خطاهای قرض گرفتن ممکن است گاهی اوقات ناامیدکننده باشند، به یاد داشته باشید که این کامپایلر Rust است که به شما نشان می‌دهد یک باگ بالقوه در اوایل (در زمان کامپایل به جای زمان اجرا) وجود دارد و دقیقا به شما می‌گوید مشکل کجاست. سپس نیازی نیست که پیگیری کنید چرا داده‌های شما آن چیزی نیست که فکر می‌کردید.</p>
-<h3 id="ارجاعات-آویزان"><a class="header" href="#ارجاعات-آویزان">ارجاعات آویزان</a></h3>
-<p>در زبان‌هایی که از اشاره‌گر (Pointer)ها استفاده می‌کنند، ایجاد اشتباه یک <em>اشاره‌گر (Pointer) آویزان</em> آسان است—اشاره‌گر (Pointer)ی که به مکانی در حافظه اشاره می‌کند که ممکن است به شخص دیگری داده شده باشد—با آزاد کردن مقداری حافظه در حالی که اشاره‌گر (Pointer) به آن حافظه را حفظ می‌کنید. در Rust، برعکس، کامپایلر تضمین می‌کند که ارجاعات هرگز ارجاعات آویزان نخواهند بود: اگر به داده‌هایی ارجاع دارید، کامپایلر اطمینان می‌دهد که داده‌ها قبل از ارجاع به داده‌ها از محدوده خارج نمی‌شوند.</p>
-<p>بیایید سعی کنیم یک ارجاع آویزان ایجاد کنیم تا ببینیم چگونه Rust با یک خطای زمان کامپایل از این اتفاق جلوگیری می‌کند:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>قرض‌های تغییرناپذیر <code>r1</code> و <code>r2</code> پس از آخرین استفاده در
+<code>println!</code> پایان می‌یابند. این نقطه پیش از ساخت <code>r3</code> است.
+چون قرض‌ها هم‌پوشانی ندارند، کد مجاز است. کامپایلر تشخیص می‌دهد
+که استفاده از ارجاع پیش از پایان دامنهٔ متغیر تمام شده است.</p>
+<p>خطاهای قرض گرفتن گاهی دلسردکننده‌اند، اما کامپایلر Rust خطای
+احتمالی را زود، در زمان کامپایل، و در محل دقیق آن نشان می‌دهد.
+در نتیجه لازم نیست در زمان اجرا دنبال علت متفاوت بودن داده با
+انتظارتان بگردید.</p>
+<p><a id="dangling-references"></a>
+<a id="ارجاعات-آویزان"></a></p>
+<h3 id="ارجاعهای-آویزان"><a class="header" href="#ارجاعهای-آویزان">ارجاع‌های آویزان</a></h3>
+<p>در زبان‌هایی با اشاره‌گر، ممکن است به‌اشتباه یک <em>اشاره‌گر آویزان</em>
+(dangling pointer) بسازید. اگر حافظه‌ای را آزاد کنید اما اشاره‌گر
+به آن را نگه دارید، آن نشانی ممکن است به استفاده‌کنندهٔ دیگری
+واگذار شود. در Rust، کامپایلر تضمین می‌کند ارجاع آویزان نشود.
+تا وقتی ارجاع به داده معتبر است، داده نباید زودتر از آن از دامنه خارج شود.</p>
+<p>بیایید عمداً ارجاع آویزان بسازیم تا ببینیم Rust چگونه با خطای
+زمان کامپایل جلوی آن را می‌گیرد.</p>
+<figure class="listing">
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile">fn main() {
     let reference_to_nothing = dangle();
 }
@@ -395,7 +428,8 @@ fn dangle() -&gt; &amp;String {
 
     &amp;s
 }</code></pre>
-<p>در اینجا خطا آورده شده است:</p>
+</figure>
+<p>خطا چنین است.</p>
 <pre><code class="language-console">$ cargo run
    Compiling ownership v0.1.0 (file:///projects/ownership)
 error[E0106]: missing lifetime specifier
@@ -415,22 +449,18 @@ help: instead, you are more likely to want to return an owned value
 5 + fn dangle() -&gt; String {
   |
 
-error[E0515]: cannot return reference to local variable `s`
- --&gt; src/main.rs:8:5
-  |
-8 |     &amp;s
-  |     ^^ returns a reference to data owned by the current function
-
-Some errors have detailed explanations: E0106, E0515.
-For more information about an error, try `rustc --explain E0106`.
-error: could not compile `ownership` (bin "ownership") due to 2 previous errors
+For more information about this error, try `rustc --explain E0106`.
+error: could not compile `ownership` (bin "ownership") due to 1 previous error
 </code></pre>
-<p>این پیام خطا به ویژگی‌ای اشاره دارد که هنوز پوشش نداده‌ایم: طول عمرها (<em>lifetimes</em>). ما طول عمرها را به طور مفصل در فصل 10 مورد بحث قرار خواهیم داد. اما، اگر بخش‌های مربوط به طول عمرها را نادیده بگیرید، پیام کلید مشکل این کد را بیان می‌کند:</p>
+<p>این پیام به مفهومی اشاره می‌کند که هنوز بررسی نکرده‌ایم: <em>طول عمر</em>
+(lifetime). در فصل ۱۰ طول عمرها را دقیق‌تر بررسی می‌کنیم. جدا از
+بحث طول عمر، این بخش از پیام علت اصلی مشکل را می‌گوید:</p>
 <pre><code class="language-text">this function's return type contains a borrowed value, but there is no value
 for it to be borrowed from
 </code></pre>
-<p>بیایید نگاهی دقیق‌تر به آنچه که در هر مرحله از کد <code>dangle</code> اتفاق می‌افتد بیندازیم:</p>
-<p><span class="filename">Filename: src/main.rs</span></p>
+<p>حالا ببینیم در هر مرحله از کد <code>dangle</code> چه رخ می‌دهد.</p>
+<figure class="listing">
+<span class="file-name">Filename: src/main.rs</span>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span><span class="boring">    let reference_to_nothing = dangle();
 </span><span class="boring">}
@@ -442,8 +472,12 @@ for it to be borrowed from
     &amp;s // we return a reference to the String, s
 } // Here, s goes out of scope and is dropped, so its memory goes away.
   // Danger!</code></pre>
-<p>از آنجا که <code>s</code> داخل <code>dangle</code> ایجاد می‌شود، زمانی که کد <code>dangle</code> تمام می‌شود، <code>s</code> از محدوده خارج می‌شود و آزاد می‌گردد. اما ما سعی کردیم یک ارجاع به آن برگردانیم. این بدان معناست که این ارجاع به یک <code>String</code> نامعتبر اشاره می‌کند. این خوب نیست! Rust اجازه نمی‌دهد این کار را انجام دهیم.</p>
-<p>راه‌حل در اینجا این است که به جای آن <code>String</code> را به طور مستقیم برگردانید:</p>
+</figure>
+<p><code>s</code> درون <code>dangle</code> ساخته می‌شود، پس با پایان تابع، حافظهٔ
+آن آزاد می‌شود. با این حال، ما می‌کوشیم ارجاعی به آن برگردانیم
+که در آن صورت به <code>String</code> نامعتبری اشاره می‌کند. Rust اجازهٔ
+این کار را نمی‌دهد.</p>
+<p>راه‌حل این است که خود <code>String</code> را برگردانیم.</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span><span class="boring">    let string = no_dangle();
 </span><span class="boring">}
@@ -453,14 +487,18 @@ for it to be borrowed from
 
     s
 }</code></pre></pre>
-<p>این بدون هیچ مشکلی کار می‌کند. مالکیت به بیرون منتقل می‌شود و هیچ چیزی آزاد نمی‌شود.</p>
-<h3 id="قوانین-ارجاعات"><a class="header" href="#قوانین-ارجاعات">قوانین ارجاعات</a></h3>
-<p>بیایید آنچه درباره ارجاعات بحث کردیم را مرور کنیم:</p>
+<p>این کد درست کار می‌کند. مالکیت به بیرون تابع منتقل می‌شود و
+در پایان تابع حافظهٔ رشته آزاد نمی‌شود.</p>
+<p><a id="the-rules-of-references"></a>
+<a id="قوانین-ارجاعات"></a></p>
+<h3 id="قواعد-ارجاعها"><a class="header" href="#قواعد-ارجاعها">قواعد ارجاع‌ها</a></h3>
+<p>قواعد ارجاع‌ها را مرور کنیم:</p>
 <ul>
-<li>در هر زمان مشخص، می‌توانید <em>یا</em> یک ارجاع متغیر داشته باشید <em>یا</em> هر تعداد ارجاع غیرمتغیر.</li>
-<li>ارجاعات باید همیشه معتبر باشند.</li>
+<li>در هر لحظه برای یک مقدار، یا یک ارجاع تغییرپذیر می‌توان داشت یا
+هر تعداد ارجاع تغییرناپذیر.</li>
+<li>ارجاع‌ها باید همیشه معتبر باشند.</li>
 </ul>
-<p>در مرحله بعد، به نوع دیگری از ارجاع خواهیم پرداخت: بخش‌ها (<em>slices</em>).</p>
+<p>در بخش بعد، نوع دیگری از ارجاع به نام <em>برش</em> را بررسی می‌کنیم.</p>
 
                     </main>
 
@@ -491,22 +529,6 @@ for it to be borrowed from
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -525,7 +547,6 @@ for it to be borrowed from
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -184,13 +161,42 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="پیشگفتار"><a class="header" href="#پیشگفتار">پیش‌گفتار</a></h1>
-<p>همیشه این‌قدر واضح نبود، اما زبان برنامه‌نویسی راست اساساً درباره <em>توانمندسازی</em> است: فرقی نمی‌کند چه نوع کدی اکنون می‌نویسید، راست به شما این قدرت را می‌دهد که فراتر بروید، با اعتمادبه‌نفس در طیف وسیع‌تری از حوزه‌ها برنامه‌نویسی کنید.</p>
-<p>به‌عنوان مثال، کارهای “در سطح سیستم” که با جزئیات سطح پایین مدیریت حافظه، نمایش داده‌ها و همروندی سر و کار دارند. به طور سنتی، این حوزه از برنامه‌نویسی پیچیده و فقط برای عده معدودی قابل دسترسی است که سال‌های لازم را برای اجتناب از مشکلات معروف آن صرف کرده‌اند. حتی کسانی که در این زمینه فعالیت می‌کنند نیز با احتیاط عمل می‌کنند تا کد آن‌ها در معرض بهره‌برداری، خرابی یا خرابی داده‌ها قرار نگیرد.</p>
-<p>راست این موانع را از بین می‌برد و با حذف مشکلات قدیمی و ارائه مجموعه‌ای دوستانه و صیقل‌خورده از ابزارها به شما کمک می‌کند. برنامه‌نویسانی که نیاز دارند به کنترل‌های سطح پایین‌تر “فرو روند”، می‌توانند این کار را با راست انجام دهند، بدون پذیرش خطر معمول خرابی‌ها یا مشکلات امنیتی و بدون نیاز به یادگیری جزئیات ابزارهای پیچیده. بهتر از آن، این زبان طوری طراحی شده است که شما را به‌صورت طبیعی به سمت کدی قابل‌اطمینان و کارآمد از نظر سرعت و استفاده از حافظه هدایت می‌کند.</p>
-<p>برنامه‌نویسانی که قبلاً با کد سطح پایین کار می‌کنند، می‌توانند با راست جاه‌طلبی‌های خود را افزایش دهند. به‌عنوان مثال، معرفی همروندی در راست عملی نسبتاً کم‌خطر است: کامپایلر اشتباهات کلاسیک را برای شما می‌گیرد. و شما می‌توانید با اطمینان به این که به‌طور تصادفی خرابی‌ها یا آسیب‌پذیری‌ها را معرفی نمی‌کنید، بهینه‌سازی‌های جسورانه‌تری را در کد خود پیاده کنید.</p>
-<p>اما راست محدود به برنامه‌نویسی سیستم‌های سطح پایین نیست. این زبان به قدری بیانگر و راحت است که نوشتن برنامه‌های خط فرمان (CLI)، سرورهای وب و بسیاری از انواع دیگر کدها را دلپذیر می‌کند — نمونه‌های ساده‌ای از هر دو را در بخش‌های بعدی کتاب خواهید یافت. کار با راست به شما این امکان را می‌دهد که مهارت‌هایی بسازید که از یک حوزه به حوزه دیگر قابل‌انتقال باشند؛ می‌توانید راست را با نوشتن یک برنامه وب یاد بگیرید و سپس همان مهارت‌ها را برای هدف قرار دادن رزبری پای خود به کار ببرید.</p>
-<p>این کتاب پتانسیل راست برای توانمندسازی کاربرانش را به طور کامل در آغوش می‌گیرد. این متنی دوستانه و قابل‌دسترس است که قصد دارد نه تنها دانش شما در مورد راست، بلکه دامنه و اعتمادبه‌نفس شما را به‌عنوان یک برنامه‌نویس به طور کلی ارتقا دهد. پس وارد شوید، آماده یادگیری باشید — و به جامعه راست خوش آمدید!</p>
-<p>— نیکولاس ماتساکیس و آرون تورون</p>
+<p>زبان برنامه‌نویسی راست در چند سال راه درازی پیموده است. جمع کوچکی از
+علاقه‌مندان آن را ساختند و در نخستین مراحل پرورش دادند و امروز به یکی از
+محبوب‌ترین و پرتقاضاترین زبان‌های برنامه‌نویسی جهان تبدیل شده است. حالا که به
+گذشته نگاه می‌کنیم، دور از انتظار نبود که توان و ظرفیت راست توجه‌ها را جلب
+کند و این زبان در برنامه‌نویسی سامانه‌ای جای خود را باز کند. آنچه پیش‌بینی‌پذیر
+نبود، گسترش جهانی علاقه و نوآوری در جوامع متن‌باز بود که به رواج گستردهٔ راست
+در صنایع گوناگون شتاب داد.</p>
+<p>امروز به‌راحتی می‌توان این رشد چشمگیر در علاقه و استفاده را با قابلیت‌های
+راست توضیح داد. چه کسی نمی‌خواهد در کنار ایمنی حافظه و کارایی بالا، کامپایلری
+داشته باشد که کار با آن آسان است و از ابزارهای باکیفیت هم بهره ببرد؟ راست
+امروزی حاصل سال‌ها پژوهش در برنامه‌نویسی سامانه‌ای و تجربهٔ عملی جامعه‌ای پویا و
+پرانگیزه است. این زبان هدفمند طراحی شده و با دقت شکل گرفته است تا توسعه‌دهندگان
+بتوانند آسان‌تر کدی ایمن، سریع و قابل‌اعتماد بنویسند.</p>
+<p>آنچه راست را به‌راستی متمایز می‌کند، این است که از آغاز برای توانمند کردن شما،
+کاربران زبان، در رسیدن به هدف‌هایتان شکل گرفته است. این زبان به شما کمک می‌کند
+موفق شوید و همین اصل در مرکز کار جامعه‌ای قرار دارد که آن را می‌سازد، نگه
+می‌دارد و ترویج می‌کند. از زمان انتشار ویرایش قبلی این کتاب مرجع، راست بیش از
+پیش به زبانی جهانی و قابل‌اعتماد تبدیل شده است. بنیاد راست اکنون به‌طور گسترده از
+پروژهٔ راست پشتیبانی می‌کند و در طرح‌های کلیدی سرمایه‌گذاری می‌کند تا امنیت،
+ثبات و تداوم این زبان را تضمین کند.</p>
+<p>این ویرایش از <em>زبان برنامه‌نویسی راست</em> به‌روزرسانی جامعی است که تحول زبان را
+در طول سال‌ها بازتاب می‌دهد و مطالب تازه و ارزشمندی ارائه می‌کند. کتاب در کنار
+آموزش نحو و کتابخانه‌ها، شما را به پیوستن به جامعه‌ای دعوت می‌کند که برای
+کیفیت، کارایی و طراحی سنجیده ارزش قائل است. چه توسعه‌دهنده‌ای باتجربه باشید
+که نخستین‌بار راست را بررسی می‌کند و چه کاربری باسابقه در راست که می‌خواهد
+مهارت‌هایش را بیشتر پرورش دهد، در این ویرایش مطلبی برای شما هست.</p>
+<p>راست با همکاری، یادگیری و بهبود پیوسته به اینجا رسیده است. رشد زبان و
+اکوسیستم آن مستقیماً بازتاب پویایی و تنوع جامعه‌ای است که پشت آن قرار دارد.
+مشارکت هزاران توسعه‌دهنده، از طراحان اصلی زبان تا کسانی که گهگاه در پروژه
+مشارکت می‌کنند، راست را به ابزاری کم‌نظیر و قدرتمند تبدیل کرده است. با خواندن
+این کتاب، هم زبان برنامه‌نویسی تازه‌ای می‌آموزید و هم به جمع کسانی می‌پیوندید
+که می‌خواهند نرم‌افزار بهتر و ایمن‌تر شود و کار با آن لذت‌بخش‌تر باشد.</p>
+<p>به جامعهٔ راست خوش آمدید!</p>
+<ul>
+<li>بک رامبول (Bec Rumbul)، مدیر اجرایی بنیاد راست</li>
+</ul>
 
                     </main>
 
@@ -221,22 +227,6 @@
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -255,7 +245,6 @@
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

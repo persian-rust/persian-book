@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,14 +160,19 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="انواع-typeهای-پیشرفته"><a class="header" href="#انواع-typeهای-پیشرفته">انواع (Typeهای) پیشرفته</a></h2>
-<p>سیستم نوع‌بندی Rust شامل ویژگی‌هایی است که تاکنون فقط به آن‌ها اشاره کرده‌ایم و هنوز به‌طور کامل مورد بحث قرار نگرفته‌اند. ابتدا به بررسی الگوی newtype می‌پردازیم تا بفهمیم چرا این الگو به‌عنوان انواع مفید است. سپس به aliasهای نوع می‌پردازیم، که ویژگی مشابهی با newtype دارند اما با تفاوت‌هایی در معناشناسی. همچنین، نوع <code>!</code> و انواع پویا (dynamically sized types) را نیز بررسی خواهیم کرد.</p>
-<h3 id="استفاده-از-الگوی-newtype-برای-ایمنی-نوع-و-انتزاع"><a class="header" href="#استفاده-از-الگوی-newtype-برای-ایمنی-نوع-و-انتزاع">استفاده از الگوی Newtype برای ایمنی نوع و انتزاع</a></h3>
-<p>این بخش فرض می‌کند که پیش‌تر بخش <a href="ch20-02-advanced-traits.html#%D8%A7%D8%B3%D8%AA%D9%81%D8%A7%D8%AF%D9%87-%D8%A7%D8%B2-%D8%A7%D9%84%DA%AF%D9%88%DB%8C-newtype-%D8%A8%D8%B1%D8%A7%DB%8C-%D9%BE%DB%8C%D8%A7%D8%AF%D9%87%D8%B3%D8%A7%D8%B2%DB%8C-traits-%D8%AE%D8%A7%D8%B1%D8%AC%DB%8C-%D8%B1%D9%88%DB%8C-%D8%A7%D9%86%D9%88%D8%A7%D8%B9-%D8%AE%D8%A7%D8%B1%D8%AC%DB%8C">«استفاده از الگوی Newtype برای پیاده‌سازی Traitهای خارجی»</a><!-- ignore --> را خوانده‌اید. الگوی newtype برای کارهایی فراتر از آن‌چه تاکنون بحث کردیم نیز مفید است، از جمله اعمال محدودیت‌های ایستا (statically) برای جلوگیری از اشتباه گرفتن مقادیر و مشخص‌کردن واحد یک مقدار. مثالی از استفاده‌ی newtype برای مشخص‌کردن واحدها را در لیستینگ 20-16 مشاهده کردید: به خاطر بیاورید که ساختارهای <code>Millimeters</code> و <code>Meters</code> مقادیر <code>u32</code> را درون یک newtype می‌پیچیدند. اگر تابعی با پارامتری از نوع <code>Millimeters</code> بنویسیم، برنامه‌ای که به‌اشتباه سعی کند آن تابع را با مقداری از نوع <code>Meters</code> یا یک <code>u32</code> معمولی فراخوانی کند، کامپایل نخواهد شد.</p>
-<p>ما همچنین می‌توانیم از الگوی newtype برای انتزاع جزئیات پیاده‌سازی یک نوع استفاده کنیم: نوع جدید می‌تواند یک API عمومی ارائه دهد که با API نوع داخلی خصوصی متفاوت است.</p>
-<p>الگوی newtype همچنین می‌تواند پیاده‌سازی داخلی را پنهان کند. برای مثال، می‌توانیم یک نوع <code>People</code> ارائه دهیم که یک <code>HashMap&lt;i32, String&gt;</code> را در خود بپیچد؛ این ساختار شناسه‌ی هر فرد را با نام او نگه می‌دارد. کدی که از <code>People</code> استفاده می‌کند، تنها با API عمومی‌ای که ما ارائه می‌دهیم تعامل خواهد داشت، مانند متدی برای افزودن یک رشته‌ی نام به مجموعه‌ی <code>People</code>؛ این کد نیازی ندارد بداند که ما به‌صورت داخلی برای نام‌ها یک شناسه‌ی <code>i32</code> اختصاص می‌دهیم. الگوی newtype روشی سبک‌وزن برای رسیدن به کپسوله‌سازی و پنهان‌سازی جزئیات پیاده‌سازی است؛ موضوعی که در فصل ۱۸، در بخش <a href="ch18-01-what-is-oo.html#encapsulation-that-hides-implementation-details">«کپسوله‌سازی برای پنهان‌سازی جزئیات پیاده‌سازی»</a><!-- ignore --> بررسی کردیم.</p>
-<h3 id="ایجاد-مترادفهای-نوع-با-استفاده-از-type-aliases"><a class="header" href="#ایجاد-مترادفهای-نوع-با-استفاده-از-type-aliases">ایجاد مترادف‌های نوع با استفاده از Type Aliases</a></h3>
-<p>Rust قابلیت تعریف <em>alias نوع</em> را برای ارائه یک نام دیگر برای یک نوع موجود فراهم می‌کند. برای این کار از کلمه‌کلیدی <code>type</code> استفاده می‌کنیم. به‌عنوان مثال، می‌توانیم alias‌ای به نام <code>Kilometers</code> برای نوع <code>i32</code> ایجاد کنیم:</p>
+                        <p><a id="advanced-types"></a></p>
+<h2 id="نوعهای-پیشرفته"><a class="header" href="#نوعهای-پیشرفته">نوع‌های پیشرفته</a></h2>
+<p>سامانهٔ نوع راست چند قابلیت دارد که پیش‌تر فقط به آن‌ها اشاره کردیم. ابتدا الگوی نوع تازه و کاربرد آن را بررسی می‌کنیم. سپس سراغ نام‌های مستعار نوع می‌رویم که شبیه نوع تازه‌اند، اما معنای متفاوتی دارند. در پایان، نوع <code>!</code> و نوع‌های با اندازهٔ پویا را بررسی می‌کنیم.</p>
+<p><a id="using-the-newtype-pattern-for-type-safety-and-abstraction"></a>
+<a id="type-safety-and-abstraction-with-the-newtype-pattern"></a></p>
+<h3 id="ایمنی-نوع-و-انتزاع-با-الگوی-نوع-تازه"><a class="header" href="#ایمنی-نوع-و-انتزاع-با-الگوی-نوع-تازه">ایمنی نوع و انتزاع با الگوی نوع تازه</a></h3>
+<p>در این بخش فرض می‌کنیم بخش <a href="ch20-02-advanced-traits.html#implementing-external-traits-with-the-newtype-pattern">«پیاده‌سازی صفت‌های خارجی با الگوی نوع تازه»</a><!-- ignore --> را خوانده‌اید. این الگو کاربردهای دیگری هم دارد. می‌توانیم واحد یک مقدار را در خود نوع بیان کنیم تا کامپایلر از اشتباه گرفتن آن با مقادیر دیگر جلوگیری کند. در قطعه‌کد ۲۰-۱۶ دیدیم که ساختارهای <code>Millimeters</code> و <code>Meters</code> هر کدام یک مقدار <code>u32</code> را در نوعی تازه می‌گذارند. اگر تابعی پارامتری از نوع <code>Millimeters</code> بگیرد، فراخوانی اشتباهی آن با <code>Meters</code> یا <code>u32</code> کامپایل نمی‌شود.</p>
+<p>الگوی نوع تازه برای پنهان کردن جزئیات پیاده‌سازی هم به کار می‌رود. نوع تازه می‌تواند API عمومی متفاوتی با نوع خصوصیِ درونی داشته باشد.</p>
+<p>مثلاً می‌توانیم نوع <code>People</code> را به‌عنوان پوششی برای <code>HashMap&lt;i32, String&gt;</code> بسازیم که شناسهٔ هر فرد را به نامش مرتبط کند. کد استفاده‌کننده فقط با API عمومی <code>People</code>، مثلاً متد افزودن نام، کار می‌کند. لازم نیست بداند که در درون نوع به نام‌ها شناسهٔ <code>i32</code> اختصاص می‌دهیم. نوع تازه راهی سبک برای کپسوله‌سازی و پنهان کردن جزئیات پیاده‌سازی است که در بخش <a href="ch18-01-what-is-oo.html#encapsulation-that-hides-implementation-details">«پنهان کردن جزئیات پیاده‌سازی با کپسوله‌سازی»</a><!-- ignore --> در فصل ۱۸ بررسی کردیم.</p>
+<p><a id="creating-type-synonyms-with-type-aliases"></a>
+<a id="type-synonyms-and-type-aliases"></a></p>
+<h3 id="نامهای-مستعار-و-مترادف-نوع"><a class="header" href="#نامهای-مستعار-و-مترادف-نوع">نام‌های مستعار و مترادف نوع</a></h3>
+<p>در راست با کلیدواژهٔ <code>type</code> می‌توان برای نوع موجود <em>نام مستعار</em> (type alias) تعریف کرد. برای نمونه، <code>Kilometers</code> را نام مستعار <code>i32</code> قرار می‌دهیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    type Kilometers = i32;
 <span class="boring">
@@ -199,7 +181,7 @@
 </span><span class="boring">
 </span><span class="boring">    println!("x + y = {}", x + y);
 </span><span class="boring">}</span></code></pre></pre>
-<p>اکنون نام مستعار <code>Kilometers</code> یک <em>مترادف</em> برای نوع <code>i32</code> است؛ برخلاف انواع <code>Millimeters</code> و <code>Meters</code> که در لیستینگ 20-16 ایجاد کردیم، <code>Kilometers</code> یک نوع جداگانه و جدید نیست. مقادیری که نوع آن‌ها <code>Kilometers</code> باشد، همانند مقادیر نوع <code>i32</code> در نظر گرفته می‌شوند:</p>
+<p><code>Kilometers</code> مترادف <code>i32</code> است. برخلاف <code>Millimeters</code> و <code>Meters</code> در قطعه‌کد ۲۰-۱۶، نوع مستقل تازه‌ای تعریف نکرده‌ایم. با مقدارهای <code>Kilometers</code> همان‌طور رفتار می‌شود که با مقدارهای <code>i32</code>:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    type Kilometers = i32;
 
@@ -208,13 +190,11 @@
 
     println!("x + y = {}", x + y);
 <span class="boring">}</span></code></pre></pre>
-<p>از آن‌جا که <code>Kilometers</code> و <code>i32</code> از نظر نوع یکسان هستند، می‌توانیم مقادیری از هر دو نوع را با هم جمع کنیم و همچنین می‌توانیم مقادیر <code>Kilometers</code> را به توابعی بدهیم که پارامترهایی از نوع <code>i32</code> دارند.
-با این حال، با استفاده از این روش، مزایای بررسی نوع را که از الگوی newtype (الگوی نوع جدید) به‌دست می‌آید، نخواهیم داشت.
-به‌عبارت دیگر، اگر در جایی <code>Kilometers</code> و <code>i32</code> را با هم اشتباه بگیریم، کامپایلر به ما خطا نخواهد داد.</p>
-<p>استفاده اصلی از مترادف‌های نوع برای کاهش تکرار است. به‌عنوان مثال، ممکن است یک نوع طولانی مانند این داشته باشیم:</p>
+<p>چون هر دو نام به همان نوع اشاره می‌کنند، می‌توانیم مقدارهایشان را با هم جمع کنیم و <code>Kilometers</code> را به تابعی بدهیم که <code>i32</code> می‌گیرد. در عوض، مزیت بررسی نوع در الگوی نوع تازه را نداریم. اگر مقدارهای <code>Kilometers</code> و <code>i32</code> را اشتباه بگیریم، کامپایلر خطا نمی‌دهد.</p>
+<p>کاربرد اصلی نام مستعار نوع، کم کردن تکرار است. برای مثال، ممکن است نوع بلندی مانند این داشته باشیم:</p>
 <pre><code class="language-rust ignore">Box&lt;dyn Fn() + Send + 'static&gt;</code></pre>
-<p>نوشتن این نوع طولانی در امضاهای توابع و به‌عنوان توضیحات نوع در سراسر کد می‌تواند خسته‌کننده و مستعد خطا باشد. تصور کنید پروژه‌ای پر از کدی مانند آنچه در فهرست 20-25 نشان داده شده است.</p>
-<p>&lt;فهرست شماره=“20-25” عنوان=“استفاده از یک نوع طولانی در مکان‌های متعدد”&gt;</p>
+<p>تکرار این نوع در امضای تابع‌ها و نشانه‌گذاری نوع متغیرها وقت‌گیر و مستعد خطاست. پروژه‌ای را تصور کنید که پر از کدی مانند قطعه‌کد ۲۰-۲۵ است.</p>
+<figure class="listing" id="listing-20-25">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    let f: Box&lt;dyn Fn() + Send + 'static&gt; = Box::new(|| println!("hi"));
 
@@ -227,8 +207,9 @@
 <span class="boring">        Box::new(|| ())
 </span>    }
 <span class="boring">}</span></code></pre></pre>
-<p>&lt;/فهرست&gt;</p>
-<p>یک <strong>نوع مستعار</strong> (type alias) این کد را با کاهش تکرار خواناتر و مدیریت‌پذیرتر می‌کند. در فهرست 20-26، ما یک مستعار به نام <code>Thunk</code> برای نوع طولانی معرفی کرده‌ایم و می‌توانیم همه استفاده‌ها از این نوع را با مستعار کوتاه‌تر <code>Thunk</code> جایگزین کنیم.</p>
+<figcaption><a href="#listing-20-25">Listing 20-25</a>: تکرار یک نوع طولانی در چند جای کد</figcaption>
+</figure>
+<p>نام مستعار تکرار را کم می‌کند. در قطعه‌کد ۲۰-۲۶ نام <code>Thunk</code> را برای نوع بلند تعریف کرده‌ایم و می‌توانیم هرجا آن نوع به کار رفته از این نام کوتاه‌تر استفاده کنیم.</p>
 <figure class="listing" id="listing-20-26">
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
 </span>    type Thunk = Box&lt;dyn Fn() + Send + 'static&gt;;
@@ -244,9 +225,10 @@
 <span class="boring">        Box::new(|| ())
 </span>    }
 <span class="boring">}</span></code></pre></pre>
-<p>&lt;/فهرست&gt;</p>
-<p>این کد بسیار خواناتر و نوشتن آن آسان‌تر است! انتخاب یک نام معنادار برای نوع مستعار می‌تواند به انتقال مقصود شما کمک کند. (برای مثال، <em>thunk</em> کلمه‌ای است که به کدی اشاره دارد که قرار است در آینده اجرا شود، بنابراین برای اشاره به یک closure که ذخیره می‌شود، مناسب است).</p>
-<p>نوع‌های مستعار همچنین معمولاً با نوع <code>Result&lt;T, E&gt;</code> برای کاهش تکرار استفاده می‌شوند. به‌عنوان نمونه، ماژول <code>std::io</code> در کتابخانه استاندارد را در نظر بگیرید. عملیات I/O اغلب یک <code>Result&lt;T, E&gt;</code> برمی‌گرداند تا مواقعی که عملیات با شکست مواجه می‌شود مدیریت شود. این کتابخانه یک ساختار <code>std::io::Error</code> دارد که تمامی خطاهای ممکن در I/O را نمایش می‌دهد. بسیاری از توابع در <code>std::io</code> <code>Result&lt;T, E&gt;</code> را برمی‌گردانند که در آن <code>E</code> برابر با <code>std::io::Error</code> است، مانند این توابع در trait <code>Write</code>:</p>
+<figcaption><a href="#listing-20-26">Listing 20-26</a>: تعریف نام مستعار Thunk برای کاهش تکرار</figcaption>
+</figure>
+<p>حالا خواندن و نوشتن کد آسان‌تر است. انتخاب نام معنادار مقصود را هم روشن می‌کند. واژهٔ <em>thunk</em> به کدی گفته می‌شود که ارزیابی آن به زمانی دیگر موکول می‌شود، پس برای بستاری که ذخیره می‌کنیم نام مناسبی است.</p>
+<p>از نام مستعار برای <code>Result&lt;T, E&gt;</code> هم زیاد استفاده می‌شود. در ماژول <code>std::io</code> کتابخانهٔ استاندارد، عملیات ورودی و خروجی اغلب <code>Result&lt;T, E&gt;</code> برمی‌گردانند تا شکست عملیات قابل رسیدگی باشد. ساختار <code>std::io::Error</code> خطاهای ورودی و خروجی را نمایش می‌دهد. بسیاری از تابع‌های <code>std::io</code>، از جمله این متدهای صفت <code>Write</code>، همین نوع را به‌جای <code>E</code> به کار می‌برند:</p>
 <pre><code class="language-rust noplayground">use std::fmt;
 use std::io::Error;
 
@@ -257,7 +239,7 @@ pub trait Write {
     fn write_all(&amp;mut self, buf: &amp;[u8]) -&gt; Result&lt;(), Error&gt;;
     fn write_fmt(&amp;mut self, fmt: fmt::Arguments) -&gt; Result&lt;(), Error&gt;;
 }</code></pre>
-<p>عبارت <code>Result&lt;..., Error&gt;</code> به دفعات تکرار شده است. به همین دلیل، در ماژول <code>std::io</code> یک نوع مستعار (type alias) به این شکل تعریف شده است:</p>
+<p>چون <code>Result&lt;..., Error&gt;</code> زیاد تکرار می‌شود، <code>std::io</code> این نام مستعار را تعریف می‌کند:</p>
 <pre><code class="language-rust noplayground"><span class="boring">use std::fmt;
 </span><span class="boring">
 </span>type Result&lt;T&gt; = std::result::Result&lt;T, std::io::Error&gt;;
@@ -269,7 +251,7 @@ pub trait Write {
 </span><span class="boring">    fn write_all(&amp;mut self, buf: &amp;[u8]) -&gt; Result&lt;()&gt;;
 </span><span class="boring">    fn write_fmt(&amp;mut self, fmt: fmt::Arguments) -&gt; Result&lt;()&gt;;
 </span><span class="boring">}</span></code></pre>
-<p>از آنجا که این تعریف در ماژول <code>std::io</code> قرار دارد، می‌توانیم از نوع مستعار <code>std::io::Result&lt;T&gt;</code> استفاده کنیم؛ به این معنی که <code>Result&lt;T, E&gt;</code> با مقدار <code>E</code> برابر با <code>std::io::Error</code> است. امضای توابع موجود در trait <code>Write</code> به این شکل خواهد بود:</p>
+<p>این اعلان در <code>std::io</code> قرار دارد، پس مسیر کامل نام مستعار <code>std::io::Result&lt;T&gt;</code> است. این همان <code>Result&lt;T, E&gt;</code> است که در آن <code>E</code> برابر <code>std::io::Error</code> است. در نتیجه امضای متدهای صفت <code>Write</code> چنین می‌شود:</p>
 <pre><code class="language-rust noplayground"><span class="boring">use std::fmt;
 </span><span class="boring">
 </span><span class="boring">type Result&lt;T&gt; = std::result::Result&lt;T, std::io::Error&gt;;
@@ -281,28 +263,26 @@ pub trait Write {
     fn write_all(&amp;mut self, buf: &amp;[u8]) -&gt; Result&lt;()&gt;;
     fn write_fmt(&amp;mut self, fmt: fmt::Arguments) -&gt; Result&lt;()&gt;;
 }</code></pre>
-<p>این نوع مستعار از دو جنبه کمک‌کننده است: نوشتن کد را ساده‌تر می‌کند <em>و</em> یک رابط کاربری یکپارچه در تمام بخش‌های <code>std::io</code> فراهم می‌آورد. از آنجا که این یک مستعار است، همچنان یک <code>Result&lt;T, E&gt;</code> معمولی است؛ به این معنی که می‌توانیم از تمام متدهایی که روی <code>Result&lt;T, E&gt;</code> کار می‌کنند استفاده کنیم، همچنین از نحو خاص مانند عملگر <code>?</code>.</p>
-<h3 id="the-never-type-that-never-returns"><a class="header" href="#the-never-type-that-never-returns">The Never Type That Never Returns</a></h3>
-<p>Rust دارای یک نوع ویژه به نام <code>!</code> است که در نظریه نوع‌ها به عنوان <em>نوع خالی</em> (empty type) شناخته می‌شود، زیرا هیچ مقداری ندارد. ما ترجیح می‌دهیم آن را <em>نوعی که هرگز بازنمی‌گردد</em> (never type) بنامیم، زیرا به‌جای نوع بازگشتی قرار می‌گیرد زمانی که یک تابع هرگز بازنمی‌گردد. به مثال زیر توجه کنید:</p>
+<p>نام مستعار هم نوشتن کد را آسان‌تر می‌کند و هم در سراسر <code>std::io</code> رابطی یکدست به دست می‌دهد. چون نوع همان <code>Result&lt;T, E&gt;</code> است، همهٔ متدهای آن و نحو ویژه‌ای مانند عملگر <code>?</code> همچنان قابل استفاده‌اند.</p>
+<p><a id="the-never-type-that-never-returns"></a></p>
+<h3 id="نوع-هرگز-برای-عبارتهایی-که-مقدار-برنمیگردانند"><a class="header" href="#نوع-هرگز-برای-عبارتهایی-که-مقدار-برنمیگردانند">نوع هرگز، برای عبارت‌هایی که مقدار برنمی‌گردانند</a></h3>
+<p>راست نوع ویژه‌ای به نام <code>!</code> دارد که در نظریهٔ نوع به آن <em>نوع تهی</em> می‌گویند، چون هیچ مقداری ندارد. آن را <em>نوع هرگز</em> (never type) می‌نامیم، چون می‌تواند نوع بازگشتی تابعی باشد که هرگز برنمی‌گردد:</p>
 <pre><code class="language-rust noplayground">fn bar() -&gt; ! {
     // --snip--
 <span class="boring">    panic!();
 </span>}</code></pre>
-<p>این کد به این صورت خوانده می‌شود: «تابع <code>bar</code> هرگز باز نمی‌گردد.»
-تابع‌هایی که هرگز باز نمی‌گردند، <em>تابع‌های واگرا (diverging functions)</em> نام دارند.
-ما نمی‌توانیم مقداری از نوع <code>!</code> بسازیم، بنابراین <code>bar</code> نمی‌تواند هیچ‌گاه مقداری بازگرداند.</p>
-<p>اما چه فایده‌ای دارد نوعی که نمی‌توانید هیچ مقداری از آن بسازید؟
-کدی را به یاد آورید که در لیست ۲-۵، بخشی از بازی حدس عدد بود؛ ما بخشی از آن را این‌جا در لیست 20-27 بازتولید کرده‌ایم.</p>
+<p>این امضا را چنین می‌خوانیم: «تابع <code>bar</code> هرگز برنمی‌گردد». چنین تابع‌هایی را <em>واگرا</em> (diverging) می‌نامیم. هیچ مقداری از نوع <code>!</code> نمی‌توان ساخت، پس <code>bar</code> نمی‌تواند مقداری برگرداند.</p>
+<p>نوعی که هیچ مقداری ندارد چه کاربردی دارد؟ بخشی از بازی حدس عدد را در قطعه‌کد ۲-۵ به خاطر بیاورید که در قطعه‌کد ۲۰-۲۷ تکرار شده است.</p>
 <figure class="listing" id="listing-20-27">
 <pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
 </span><span class="boring">use std::io;
 </span><span class="boring">
-</span><span class="boring">use rand::Rng;
+</span><span class="boring">use rand::prelude::*;
 </span><span class="boring">
 </span><span class="boring">fn main() {
 </span><span class="boring">    println!("Guess the number!");
 </span><span class="boring">
-</span><span class="boring">    let secret_number = rand::thread_rng().gen_range(1..=100);
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
 </span><span class="boring">
 </span><span class="boring">    println!("The secret number is: {secret_number}");
 </span><span class="boring">
@@ -336,12 +316,9 @@ pub trait Write {
 </span><span class="boring">        }
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-20-27">Listing 20-27</a>: یک <code>match</code> با بازوی پایانی که به <code>continue</code> ختم می‌شود</figcaption>
+<figcaption><a href="#listing-20-27">Listing 20-27</a>: عبارت match با بازویی که به continue ختم می‌شود</figcaption>
 </figure>
-<p>در آن زمان، از برخی جزئیات در این کد عبور کردیم.
-در بخش <a href="ch06-02-match.html#the-match-control-flow-construct">«ساختار کنترلی <code>match</code>»</a><!-- ignore --> در فصل ۶،
-بحث کردیم که تمام بازوهای <code>match</code> باید یک نوع بازگشتی یکسان داشته باشند.
-برای مثال، کد زیر کار نمی‌کند:</p>
+<p>آن زمان از بعضی جزئیات این کد گذشتیم. در بخش <a href="ch06-02-match.html#the-match-control-flow-construct">«سازهٔ کنترل جریان match»</a><!-- ignore --> در فصل ۶ گفتیم که همهٔ بازوهای <code>match</code> باید نوع بازگشتی سازگاری داشته باشند. برای نمونه، کد زیر کامپایل نمی‌شود:</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span><span class="boring">    let guess = "3";
 </span>    let guess = match guess.trim().parse() {
@@ -349,10 +326,10 @@ pub trait Write {
         Err(_) =&gt; "hello",
     };
 <span class="boring">}</span></code></pre>
-<p>نوع <code>guess</code> در این کد باید هم عدد صحیح (<em>integer</em>) و هم رشته (<em>string</em>) باشد، و Rust نیاز دارد که <code>guess</code> تنها یک نوع داده داشته باشد. بنابراین، دستور <code>continue</code> چه مقداری را برمی‌گرداند؟ چگونه توانستیم از یک بازو مقدار <code>u32</code> بازگردانیم و در بازوی دیگر <code>continue</code> را قرار دهیم که در لیست ۲۰-۲۷ آورده شده است؟</p>
-<p>همان‌طور که احتمالاً حدس زده‌اید، دستور <code>continue</code> دارای نوع <code>!</code> است. یعنی، وقتی Rust نوع <code>guess</code> را محاسبه می‌کند، به هر دو بازوی <code>match</code> نگاه می‌کند: بازوی اول مقداری از نوع <code>u32</code> دارد و بازوی دوم مقداری از نوع <code>!</code>. از آنجا که <code>!</code> نمی‌تواند هیچ مقداری داشته باشد، Rust نتیجه‌گیری می‌کند که نوع <code>guess</code> برابر با <code>u32</code> است.</p>
-<p>روش رسمی برای توصیف این رفتار این است که عبارت‌های نوع <code>!</code> می‌توانند به هر نوع دیگری تبدیل شوند (<em>coerce</em>). ما می‌توانیم بازوی <code>match</code> را با دستور <code>continue</code> پایان دهیم زیرا <code>continue</code> مقداری باز نمی‌گرداند؛ بلکه کنترل را به بالای حلقه بازمی‌گرداند، بنابراین در حالت <code>Err</code>، هیچ مقداری به <code>guess</code> اختصاص داده نمی‌شود.</p>
-<p>نوع <code>!</code> در ماکرو <code>panic!</code> نیز مفید است. به یاد بیاورید تابع <code>unwrap</code> که روی مقادیر <code>Option&lt;T&gt;</code> فراخوانی می‌کنیم تا مقداری را تولید کند یا با استفاده از این تعریف متوقف شود:</p>
+<p>در این نمونه باید <code>guess</code> هم عدد صحیح و هم رشته باشد، در حالی که یک متغیر در راست یک نوع دارد. پس <code>continue</code> چه برمی‌گرداند؟ چطور در قطعه‌کد ۲۰-۲۷ یک بازو <code>u32</code> می‌دهد و بازوی دیگر با <code>continue</code> پایان می‌یابد؟</p>
+<p>عبارت <code>continue</code> از نوع <code>!</code> است. راست برای تعیین نوع <code>guess</code> نوع هر دو بازو را بررسی می‌کند. نوع بازوی اول <code>u32</code> و نوع بازوی دوم <code>!</code> است. چون <code>!</code> هیچ مقداری ندارد، نوع <code>guess</code> همان <code>u32</code> است.</p>
+<p>به بیان رسمی، عبارت‌های نوع <code>!</code> می‌توانند به‌طور ضمنی به هر نوع دیگری تبدیل شوند. بازو می‌تواند با <code>continue</code> پایان یابد، چون این عبارت مقداری تولید نمی‌کند و کنترل را به ابتدای حلقه می‌فرستد. بنابراین در حالت <code>Err</code> هیچ مقداری به <code>guess</code> اختصاص نمی‌دهیم.</p>
+<p>نوع هرگز در کاربرد ماکروی <code>panic!</code> نیز مفید است. تعریف <code>unwrap</code> برای <code>Option&lt;T&gt;</code> را به یاد بیاورید که یا مقدار را بیرون می‌آورد یا پنیک می‌کند:</p>
 <pre><code class="language-rust ignore"><span class="boring">enum Option&lt;T&gt; {
 </span><span class="boring">    Some(T),
 </span><span class="boring">    None,
@@ -368,8 +345,8 @@ pub trait Write {
         }
     }
 }</code></pre>
-<p>در این کد، همان چیزی که در <code>match</code> لیست ۲۰-۲۷ رخ داد اتفاق می‌افتد: Rust می‌بیند که <code>val</code> از نوع <code>T</code> است و <code>panic!</code> از نوع <code>!</code> است، بنابراین نتیجه کلی عبارت <code>match</code> برابر با <code>T</code> است. این کد کار می‌کند زیرا <code>panic!</code> هیچ مقداری تولید نمی‌کند؛ بلکه برنامه را متوقف می‌کند. در حالت <code>None</code>، ما مقداری از <code>unwrap</code> بازنمی‌گردانیم، بنابراین این کد معتبر است.</p>
-<p>یک عبارت نهایی که نوع <code>!</code> دارد، حلقه <code>loop</code> است:</p>
+<p>مانند قطعه‌کد ۲۰-۲۷، راست می‌بیند که <code>val</code> از نوع <code>T</code> و عبارت <code>panic!</code> از نوع <code>!</code> است، پس نوع کل عبارت <code>match</code> برابر <code>T</code> است. <code>panic!</code> ادامهٔ عادی اجرا را قطع می‌کند و مقداری به فراخواننده نمی‌دهد. بنابراین در حالت <code>None</code> چیزی از <code>unwrap</code> برنمی‌گردد و کد معتبر است.</p>
+<p>نمونهٔ دیگری از عبارت نوع <code>!</code> حلقه‌ای است که پایان نمی‌یابد:</p>
 <pre><code class="language-rust ignore"><span class="boring">fn main() {
 </span>    print!("forever ");
 
@@ -377,57 +354,33 @@ pub trait Write {
         print!("and ever ");
     }
 <span class="boring">}</span></code></pre>
-<p>اینجا، حلقه هیچ‌گاه متوقف نمی‌شود، بنابراین نوع <code>!</code> مقدار عبارت خواهد بود. با این حال، اگر <code>break</code> درون حلقه باشد، این موضوع درست نخواهد بود، زیرا حلقه وقتی به <code>break</code> می‌رسد، متوقف می‌شود.</p>
-<p>فایل تکمیل شد.</p>
-<h3 id="typeها-با-اندازه-پویا-dynamic-و-ویژگی-sized"><a class="header" href="#typeها-با-اندازه-پویا-dynamic-و-ویژگی-sized">typeها با اندازه پویا (dynamic) و ویژگی <code>Sized</code></a></h3>
-<p>بیایید وارد جزئیات نوعی با اندازه‌ی پویا (Dynamically Sized Type یا DST) به نام <code>str</code> شویم
-که در طول این کتاب بارها از آن استفاده کرده‌ایم.
-بله درست است، منظورمان <code>&amp;str</code> نیست، بلکه خود <code>str</code> به‌تنهایی یک DST است.
-در بسیاری از موارد، مانند زمانی که متنی توسط کاربر وارد می‌شود،
-ما نمی‌دانیم طول رشته چقدر است تا زمانی که برنامه اجرا شود.
-این بدان معناست که نمی‌توانیم یک متغیر از نوع <code>str</code> ایجاد کنیم
-و نه می‌توانیم آرگومانی از نوع <code>str</code> دریافت کنیم.
-به مثال زیر توجه کنید که کار نمی‌کند:</p>
+<p>چون حلقهٔ این مثال هرگز پایان نمی‌یابد، نوع آن <code>!</code> است. اگر <code>break</code> قابل‌دسترسی داشت، حلقه می‌توانست هنگام رسیدن به آن پایان یابد و این نتیجه دیگر برقرار نبود.</p>
+<p><a id="dynamically-sized-types-and-the-sized-trait"></a></p>
+<h3 id="نوعهای-با-اندازهٔ-پویا-و-صفت-sized"><a class="header" href="#نوعهای-با-اندازهٔ-پویا-و-صفت-sized">نوع‌های با اندازهٔ پویا و صفت <code>Sized</code></a></h3>
+<p>راست برای کار با نوع‌ها به اطلاعاتی مانند مقدار حافظهٔ لازم برای یک مقدار نیاز دارد. بخشی از سامانهٔ نوع به <em>نوع‌های با اندازهٔ پویا</em> (dynamically sized types یا DST) اختصاص دارد. اندازهٔ مقادیر این نوع‌ها ممکن است فقط هنگام اجرا معلوم باشد. به آن‌ها نوع‌های بدون اندازهٔ معلوم در زمان کامپایل (unsized types) هم می‌گویند.</p>
+<p><code>str</code> که در سراسر کتاب به کار برده‌ایم یکی از این نوع‌هاست. نوعِ با اندازهٔ پویا خودِ <code>str</code> است و <code>&amp;str</code> اندازهٔ معلومی دارد. در بسیاری از موارد، مانند نگه‌داری متن واردشده از سوی کاربر، طول رشته تا زمان اجرا مشخص نیست. در نتیجه نمی‌توانیم متغیر محلی یا پارامتر را مستقیماً از نوع <code>str</code> تعریف کنیم. کد زیر کامپایل نمی‌شود:</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
 </span>    let s1: str = "Hello there!";
     let s2: str = "How's it going?";
 <span class="boring">}</span></code></pre>
-<p>Rust نیاز دارد که بداند چقدر حافظه برای هر مقدار از یک نوع خاص تخصیص دهد، و تمام مقادیر یک نوع باید از همان مقدار حافظه استفاده کنند. اگر Rust اجازه می‌داد این کد را بنویسیم، این دو مقدار <code>str</code> باید از یک مقدار فضا استفاده می‌کردند. اما آن‌ها طول‌های متفاوتی دارند: <code>s1</code> به ۱۲ بایت فضای ذخیره‌سازی نیاز دارد و <code>s2</code> به ۱۵ بایت. به همین دلیل است که ایجاد یک متغیر که یک نوع با اندازه دایتانیک داشته باشد ممکن نیست.</p>
-<p>پس چه کار باید بکنیم؟ در این حالت، شما از قبل پاسخ را می‌دانید:
-باید نوع‌های <code>s1</code> و <code>s2</code> را به جای <code>str</code>، به <code>&amp;str</code> تغییر دهیم.
-به یاد دارید از بخش <a href="ch04-03-slices.html#string-slices">“برش‌های رشته‌ای”</a><!-- ignore --> در فصل ۴
-که ساختار داده‌ی slice فقط موقعیت شروع و طول برش را ذخیره می‌کند.
-بنابراین، اگرچه یک <code>&amp;T</code> یک مقدار منفرد است که آدرس حافظه‌ای که <code>T</code> در آن قرار دارد را ذخیره می‌کند،
-یک <code>&amp;str</code> <em>دو</em> مقدار دارد: آدرس <code>str</code> و طول آن.</p>
-<p>از این رو، می‌توانیم اندازه‌ی مقدار <code>&amp;str</code> را در زمان کامپایل بدانیم:
-این اندازه دو برابر طول یک <code>usize</code> است.
-یعنی، همیشه اندازه‌ی <code>&amp;str</code> را می‌دانیم، فارغ از اینکه طول رشته‌ای که به آن اشاره می‌کند چقدر باشد.
-به طور کلی، این همان روشی است که نوع‌های با اندازه‌ی پویا در Rust استفاده می‌شوند:
-آن‌ها یک قطعه اضافی از فراداده (metadata) دارند که اندازه‌ی اطلاعات پویا را ذخیره می‌کند.
-قانون طلایی نوع‌های با اندازه‌ی پویا این است که
-همیشه باید مقادیر این نوع‌ها را پشت یک نوع اشاره‌گر (pointer) قرار دهیم.</p>
-<p>ما می‌توانیم <code>str</code> را با انواع مختلفی از اشاره‌گرها ترکیب کنیم:
-برای مثال، <code>Box&lt;str&gt;</code> یا <code>Rc&lt;str&gt;</code>.
-در واقع، قبلاً نیز این را دیده‌اید اما با نوعی دیگر از نوع‌های با اندازه‌ی پویا: traits.
-هر trait یک نوع با اندازه‌ی پویا است که می‌توانیم با استفاده از نام trait به آن ارجاع دهیم.
-در بخش <a href="ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior">“استفاده از trait objectها برای انتزاع‌سازی روی رفتار مشترک”</a><!-- ignore -->
-در فصل ۱۸، گفتیم که برای استفاده از traits به عنوان trait object،
-باید آن‌ها را پشت یک اشاره‌گر قرار دهیم، مانند <code>&amp;dyn Trait</code> یا <code>Box&lt;dyn Trait&gt;</code> (<code>Rc&lt;dyn Trait&gt;</code> نیز کار می‌کند).</p>
-<p>برای کار با تایپ‌های دایتانیک، Rust ویژگی <code>Sized</code> را فراهم می‌کند تا تعیین کند که آیا اندازه یک نوع در زمان کامپایل مشخص است یا خیر. این ویژگی به طور خودکار برای هر چیزی که اندازه آن در زمان کامپایل مشخص باشد پیاده‌سازی می‌شود. علاوه بر این، Rust به طور ضمنی یک محدودیت روی <code>Sized</code> را به هر تابع جنریک اضافه می‌کند. یعنی یک تعریف تابع جنریک به این صورت:</p>
+<p>برای ذخیرهٔ مقدار به‌صورت مستقیم، کامپایلر باید اندازهٔ آن را بداند. در نوعی با اندازهٔ معلوم، همهٔ مقادیر به یک اندازه فضا می‌گیرند. اما دو مقدار <code>str</code> این مثال طول یکسانی ندارند. اولی به ۱۲ بایت و دومی به ۱۵ بایت نیاز دارد. به همین دلیل نمی‌توان آن‌ها را مستقیماً در متغیر محلی از نوع <code>str</code> نگه داشت.</p>
+<p>راه‌حل را از قبل می‌دانیم. نوع <code>s1</code> و <code>s2</code> را برش رشته‌ای <code>&amp;str</code> می‌گذاریم. در بخش <a href="ch04-03-slices.html#string-slices">«برش‌های رشته‌ای»</a><!-- ignore --> در فصل ۴ دیدیم که برش، نشانی آغاز داده و طول آن را نگه می‌دارد. <code>&amp;T</code> برای <code>T</code> با اندازهٔ معلوم فقط نشانی را نگه می‌دارد، اما <code>&amp;str</code> از نشانی <code>str</code> و طول آن تشکیل می‌شود. اندازهٔ خودِ برش در زمان کامپایل معلوم است و در این نمایش دو برابر اندازهٔ <code>usize</code> است. این اندازه به طول رشتهٔ مورد اشاره بستگی ندارد. به‌طور کلی، اشاره‌گر به مقدارِ با اندازهٔ پویا فرادادهٔ لازم برای کار با مقدار را هم حمل می‌کند. قاعدهٔ عملی این است که مقدارهای این نوع‌ها را از طریق نوعی اشاره‌گر به کار ببریم.</p>
+<p>می‌توان <code>str</code> را با اشاره‌گرهای گوناگون ترکیب کرد، مثلاً <code>Box&lt;str&gt;</code> یا <code>Rc&lt;str&gt;</code>. پیش‌تر نمونهٔ دیگری از نوع با اندازهٔ پویا را هم دیدیم. خودِ نوع شیء صفت، مانند <code>dyn Trait</code>، اندازهٔ معلومی در زمان کامپایل ندارد. همان‌طور که در بخش <a href="ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior">«انتزاع رفتار مشترک با اشیای صفت»</a><!-- ignore --> در فصل ۱۸ گفتیم، آن را پشت اشاره‌گری مانند <code>&amp;dyn Trait</code>، <code>Box&lt;dyn Trait&gt;</code> یا <code>Rc&lt;dyn Trait&gt;</code> قرار می‌دهیم.</p>
+<p>صفت <code>Sized</code> مشخص می‌کند آیا اندازهٔ نوع در زمان کامپایل معلوم است. راست این صفت را برای نوع‌های با اندازهٔ معلوم خودکار پیاده می‌کند. همچنین به پارامترهای نوع جنریک به‌طور ضمنی قید <code>Sized</code> می‌افزاید. مثلاً این تعریف:</p>
 <pre><code class="language-rust ignore">fn generic&lt;T&gt;(t: T) {
     // --snip--
 }</code></pre>
-<p>در واقع، به گونه‌ای رفتار می‌شود که گویی این را نوشته‌ایم:</p>
+<p>چنان تفسیر می‌شود که گویی چنین نوشته‌ایم:</p>
 <pre><code class="language-rust ignore">fn generic&lt;T: Sized&gt;(t: T) {
     // --snip--
 }</code></pre>
-<p>به طور پیش‌فرض، توابع جنریک فقط روی نوع‌هایی کار خواهند کرد که اندازه آن‌ها در زمان کامپایل مشخص باشد. با این حال، می‌توانید از سینتکس خاص زیر برای کاهش این محدودیت استفاده کنید:</p>
+<p>بنابراین تابع جنریک به‌طور پیش‌فرض فقط نوع‌هایی با اندازهٔ معلوم در زمان کامپایل را می‌پذیرد. برای برداشتن این محدودیت می‌توان از نحو زیر استفاده کرد:</p>
 <pre><code class="language-rust ignore">fn generic&lt;T: ?Sized&gt;(t: &amp;T) {
     // --snip--
 }</code></pre>
-<p>یک محدودیت ویژگی روی <code>?Sized</code> به این معنی است که “<code>T</code> ممکن است <code>Sized</code> باشد یا نباشد” و این یادداشت، پیش‌فرضی که نوع‌های جنریک باید اندازه مشخصی در زمان کامپایل داشته باشند را لغو می‌کند. سینتکس <code>?Trait</code> با این معنا تنها برای <code>Sized</code> در دسترس است، نه برای هیچ ویژگی دیگری.</p>
-<p>همچنین توجه داشته باشید که نوع پارامتر <code>t</code> را از <code>T</code> به <code>&amp;T</code> تغییر دادیم. از آنجایی که نوع ممکن است <code>Sized</code> نباشد، باید از آن پشت یک نوع اشاره‌گر (Pointer) استفاده کنیم. در این مورد، یک ارجاع انتخاب کرده‌ایم.</p>
-<p>در ادامه، درباره توابع و closureها صحبت خواهیم کرد!</p>
+<p>قید <code>?Sized</code> یعنی <code>T</code> می‌تواند <code>Sized</code> باشد یا نباشد. این نحو قید پیش‌فرضِ معلوم بودن اندازه را برمی‌دارد. کاربرد <code>?Trait</code> با این معنا برای <code>Sized</code> است.</p>
+<p>نوع پارامتر <code>t</code> را هم از <code>T</code> به <code>&amp;T</code> تغییر دادیم. چون ممکن است <code>T</code> صفت <code>Sized</code> را پیاده نکند، آن را پشت اشاره‌گر قرار می‌دهیم که در این نمونه یک مرجع است.</p>
+<p>در بخش بعد به تابع‌ها و بستارها می‌پردازیم.</p>
 
                     </main>
 
@@ -458,22 +411,6 @@ pub trait Write {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -492,7 +429,6 @@ pub trait Write {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

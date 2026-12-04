@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>ی - چگونه Rust ساخته می‌شود و &quot;Nightly Rust&quot; - The Rust Programming Language</title>
+        <title>ی - راست چگونه توسعه می‌یابد و نسخهٔ شبانه چیست؟ - The Rust Programming Language</title>
 
 
         <!-- Custom HTML head -->
@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,81 +160,87 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ضمیمه-ی---چگونگی-توسعه-rust-و-rust-nightly"><a class="header" href="#ضمیمه-ی---چگونگی-توسعه-rust-و-rust-nightly">ضمیمه ی - چگونگی توسعه Rust و “Rust Nightly”</a></h2>
-<p>این ضمیمه درباره چگونگی توسعه Rust و تأثیر آن بر شما به عنوان یک توسعه‌دهنده Rust است.</p>
-<h3 id="ثبات-بدون-رکود"><a class="header" href="#ثبات-بدون-رکود">ثبات بدون رکود</a></h3>
-<p>به عنوان یک زبان، Rust به <em>ثبات</em> کد شما بسیار اهمیت می‌دهد. ما می‌خواهیم Rust یک پایه محکم و قابل اعتماد باشد که بتوانید بر روی آن بسازید، و اگر همه چیز به طور مداوم تغییر می‌کرد، این امکان‌پذیر نبود. در عین حال، اگر نتوانیم با ویژگی‌های جدید آزمایش کنیم، ممکن است مشکلات مهمی را تا بعد از انتشار آن‌ها کشف نکنیم، زمانی که دیگر نمی‌توان تغییراتی ایجاد کرد.</p>
-<p>راه‌حل ما برای این مشکل چیزی است که ما آن را “ثبات بدون رکود” می‌نامیم، و اصل راهنمای ما این است: شما هرگز نباید از ارتقاء به یک نسخه جدید از Rust پایدار بترسید. هر ارتقاء باید بدون دردسر باشد، اما همچنین ویژگی‌های جدید، باگ‌های کمتر، و زمان‌های کامپایل سریع‌تر را برای شما به ارمغان بیاورد.</p>
-<h3 id="چو-چو-کانالهای-انتشار-و-حرکت-قطارها"><a class="header" href="#چو-چو-کانالهای-انتشار-و-حرکت-قطارها">چو، چو! کانال‌های انتشار و حرکت قطارها</a></h3>
-<p>توسعه Rust بر اساس یک <em>برنامه زمانی قطار</em> عمل می‌کند. یعنی تمام توسعه‌ها در شاخه <code>master</code> مخزن Rust انجام می‌شود. انتشارها از مدل قطار انتشار نرم‌افزار پیروی می‌کنند، مدلی که توسط Cisco IOS و پروژه‌های نرم‌افزاری دیگر استفاده شده است. سه <em>کانال انتشار</em> برای Rust وجود دارد:</p>
+                        <p><a id="appendix-g-how-rust-is-made-and-nightly-rust"></a></p>
+<h2 id="ضمیمهٔ-ی-راست-چگونه-توسعه-مییابد-و-نسخهٔ-شبانه-چیست"><a class="header" href="#ضمیمهٔ-ی-راست-چگونه-توسعه-مییابد-و-نسخهٔ-شبانه-چیست">ضمیمهٔ ی: راست چگونه توسعه می‌یابد و نسخهٔ شبانه چیست؟</a></h2>
+<p>در این ضمیمه می‌بینیم راست چگونه توسعه می‌یابد و این روند چه اثری بر کار شما به‌عنوان توسعه‌دهنده دارد.</p>
+<p><a id="stability-without-stagnation"></a></p>
+<h3 id="پایداری-بدون-رکود"><a class="header" href="#پایداری-بدون-رکود">پایداری بدون رکود</a></h3>
+<p>پایداری کد شما برای راست اهمیت زیادی دارد. می‌خواهیم راست پایهٔ قابل‌اتکایی برای پروژه‌هایتان باشد. اگر همه‌چیز مدام تغییر کند، چنین اتکایی ممکن نیست. از سوی دیگر، اگر فرصتی برای آزمودن قابلیت‌های تازه نداشته باشیم، شاید ایرادهای مهم را تنها پس از انتشارشان کشف کنیم، یعنی زمانی که دیگر نمی‌توانیم به‌آسانی رفتار تثبیت‌شده را تغییر دهیم.</p>
+<p>راه‌حل ما «پایداری بدون رکود» نام دارد. اصل راهنما این است که هیچ‌وقت از ارتقا به نسخهٔ پایدار تازهٔ راست نگران نباشید. هر ارتقا باید آسان باشد و در عین حال قابلیت‌های تازه، اشکال‌های کمتر و زمان کامپایل کوتاه‌تر به همراه بیاورد.</p>
+<p><a id="choo-choo-release-channels-and-riding-the-trains"></a></p>
+<h3 id="کانالهای-انتشار-و-مدل-قطار"><a class="header" href="#کانالهای-انتشار-و-مدل-قطار">کانال‌های انتشار و مدل قطار</a></h3>
+<p>توسعهٔ راست از برنامه‌ای شبیه حرکت قطارها پیروی می‌کند. کار توسعه روی شاخهٔ اصلی مخزن راست انجام می‌شود و انتشارها بر اساس مدل «قطار انتشار» پیش می‌روند که Cisco IOS و پروژه‌های نرم‌افزاری دیگری نیز به کار برده‌اند. راست سه کانال انتشار دارد:</p>
 <ul>
-<li>Nightly</li>
-<li>Beta</li>
-<li>Stable</li>
+<li>شبانه (nightly)</li>
+<li>بتا (beta)</li>
+<li>پایدار (stable)</li>
 </ul>
-</div>
-<p>بیشتر توسعه‌دهندگان Rust عمدتاً از کانال پایدار استفاده می‌کنند، اما کسانی که می‌خواهند ویژگی‌های آزمایشی جدید را امتحان کنند ممکن است از کانال‌های nightly یا beta استفاده کنند.</p>
-<p>در اینجا مثالی از نحوه کار فرآیند توسعه و انتشار آورده شده است: فرض کنید تیم Rust روی انتشار نسخه Rust 1.5 کار می‌کند. آن انتشار در دسامبر 2015 اتفاق افتاد، اما اعداد نسخه‌ای واقعی به ما ارائه می‌دهد. یک ویژگی جدید به Rust اضافه می‌شود: یک commit جدید به شاخه <code>master</code> اضافه می‌شود. هر شب، یک نسخه جدید nightly از Rust تولید می‌شود. هر روز یک روز انتشار است، و این نسخه‌ها به طور خودکار توسط زیرساخت انتشار ما ایجاد می‌شوند. بنابراین با گذشت زمان، انتشارهای ما به این صورت خواهند بود، هر شب:</p>
+<p>بیشتر توسعه‌دهندگان راست عمدتاً از کانال پایدار استفاده می‌کنند. برای امتحان کردن قابلیت‌های تازهٔ آزمایشی یا بررسی نسخهٔ در آستانهٔ انتشار می‌توان از کانال‌های شبانه و بتا استفاده کرد.</p>
+<p>برای نمونه، فرض کنید تیم راست در حال آماده کردن نسخهٔ ۱٫۵ است. این نسخه در دسامبر ۲۰۱۵ منتشر شد و از شماره‌اش برای ملموس شدن مثال استفاده می‌کنیم. قابلیتی تازه با یک کامیت به شاخهٔ اصلی راست اضافه می‌شود. زیرساخت انتشار هر شب خودکار یک نسخهٔ شبانه تولید می‌کند. به این ترتیب، انتشارها با گذشت زمان چنین پیش می‌روند:</p>
 <pre><code class="language-text">nightly: * - - * - - *
 </code></pre>
-<p>هر شش هفته، زمان آماده‌سازی یک انتشار جدید است! شاخه <code>beta</code> مخزن Rust از شاخه <code>master</code> که برای nightly استفاده می‌شود منشعب می‌شود. اکنون دو نسخه وجود دارد:</p>
+<p>هر شش هفته نوبت آماده‌سازی یک انتشار تازه است. شاخهٔ <code>beta</code> از همان شاخهٔ اصلی جدا می‌شود که انتشارهای شبانه از آن ساخته می‌شوند. حالا دو کانال انتشار در نمودار داریم:</p>
 <pre><code class="language-text">nightly: * - - * - - *
                      |
 beta:                *
 </code></pre>
-<p>بیشتر کاربران Rust به طور فعال از نسخه‌های beta استفاده نمی‌کنند، اما در سیستم CI خود علیه beta تست می‌گیرند تا به Rust کمک کنند که مشکلات احتمالی را شناسایی کند. در همین حال، هنوز هر شب یک نسخه nightly منتشر می‌شود:</p>
+<p>بیشتر کاربران راست برای کار روزمره از بتا استفاده نمی‌کنند، اما در سامانهٔ یکپارچه‌سازی پیوسته (CI) پروژه‌هایشان با بتا آزمون می‌گیرند تا به پیدا شدن پس‌رفت‌ها کمک کنند. در همین فاصله، انتشارهای شبانه هر شب ادامه دارند:</p>
 <pre><code class="language-text">nightly: * - - * - - * - - * - - *
                      |
 beta:                *
 </code></pre>
-<p>فرض کنید یک مشکل (regression) پیدا شود. خوشبختانه ما زمانی برای تست نسخه beta داشتیم قبل از اینکه مشکل وارد نسخه پایدار شود! اصلاح به شاخه <code>master</code> اعمال می‌شود، بنابراین nightly اصلاح می‌شود، و سپس این اصلاح به شاخه <code>beta</code> بازگردانده می‌شود، و یک نسخه جدید از beta تولید می‌شود:</p>
+<p>فرض کنید پس‌رفتی پیدا می‌شود. فرصت آزمودن بتا کمک کرد پیش از رسیدن اشکال به نسخهٔ پایدار آن را پیدا کنیم. اصلاح ابتدا در شاخهٔ اصلی اعمال می‌شود تا نسخهٔ شبانه درست شود. سپس اصلاح را به شاخهٔ <code>beta</code> منتقل می‌کنند و بتای تازه‌ای منتشر می‌شود:</p>
 <pre><code class="language-text">nightly: * - - * - - * - - * - - * - - *
                      |
 beta:                * - - - - - - - - *
 </code></pre>
-<p>شش هفته پس از ایجاد اولین نسخه beta، زمان انتشار نسخه پایدار است! شاخه <code>stable</code> از شاخه <code>beta</code> تولید می‌شود:</p>
+<p>شش هفته پس از ساخت نخستین بتا، نوبت انتشار پایدار می‌رسد. شاخهٔ <code>stable</code> از شاخهٔ <code>beta</code> جدا می‌شود:</p>
 <pre><code class="language-text">nightly: * - - * - - * - - * - - * - - * - * - *
                      |
 beta:                * - - - - - - - - *
                                        |
 stable:                                *
 </code></pre>
-<p>هورا! Rust 1.5 آماده است! اما یک چیز را فراموش کرده‌ایم: چون شش هفته گذشته است، ما به نسخه beta جدیدی از <em>نسخه بعدی</em> Rust، یعنی 1.6، نیاز داریم. بنابراین پس از اینکه شاخه <code>stable</code> از <code>beta</code> جدا شد، نسخه بعدی <code>beta</code> دوباره از <code>nightly</code> منشعب می‌شود:</p>
+<p>نسخهٔ ۱٫۵ آماده است. از آنجا که شش هفته گذشته، به بتای نسخهٔ <em>بعدی</em>، یعنی ۱٫۶، هم نیاز داریم. پس از اینکه <code>stable</code> از <code>beta</code> جدا شد، بتای بعدی دوباره از شاخهٔ اصلیِ انتشارهای شبانه جدا می‌شود:</p>
 <pre><code class="language-text">nightly: * - - * - - * - - * - - * - - * - * - *
                      |                         |
 beta:                * - - - - - - - - *       *
                                        |
 stable:                                *
 </code></pre>
-<p>این مدل “قطار” نامیده می‌شود، زیرا هر شش هفته، یک انتشار “ایستگاه را ترک می‌کند”، اما همچنان باید از کانال beta عبور کند تا به یک انتشار پایدار تبدیل شود.</p>
-<p>انتشارهای Rust هر شش هفته، مانند ساعت دقیق انجام می‌شوند. اگر تاریخ یک انتشار Rust را بدانید، می‌توانید تاریخ انتشار بعدی را بدانید: شش هفته بعد. یکی از جنبه‌های خوب داشتن انتشارهای برنامه‌ریزی‌شده هر شش هفته این است که قطار بعدی به زودی می‌آید. اگر یک ویژگی به طور اتفاقی یک انتشار خاص را از دست بدهد، نیازی به نگرانی نیست: انتشار بعدی در مدت کوتاهی اتفاق می‌افتد! این امر به کاهش فشار برای افزودن ویژگی‌های احتمالاً ناقص نزدیک به مهلت انتشار کمک می‌کند.</p>
-<p>با تشکر از این فرآیند، شما همیشه می‌توانید نسخه بعدی Rust را بررسی کرده و برای خود تأیید کنید که ارتقاء به آن آسان است: اگر یک نسخه beta مطابق انتظار عمل نکند، می‌توانید آن را به تیم گزارش دهید و قبل از اینکه انتشار پایدار بعدی انجام شود، آن را اصلاح کنید! شکستن در یک نسخه beta نسبتاً نادر است، اما <code>rustc</code> همچنان یک نرم‌افزار است و باگ‌ها وجود دارند.</p>
-<h3 id="زمان-نگهداری"><a class="header" href="#زمان-نگهداری">زمان نگهداری</a></h3>
-<p>پروژه Rust از آخرین نسخه پایدار پشتیبانی می‌کند. وقتی یک نسخه پایدار جدید منتشر می‌شود، نسخه قدیمی به پایان عمر خود (EOL) می‌رسد. این به این معنی است که هر نسخه برای شش هفته پشتیبانی می‌شود.</p>
-<h3 id="ویژگیهای-ناپایدار"><a class="header" href="#ویژگیهای-ناپایدار">ویژگی‌های ناپایدار</a></h3>
-<p>یک نکته دیگر در این مدل انتشار وجود دارد: ویژگی‌های ناپایدار. Rust از تکنیکی به نام “پرچم‌های ویژگی” (feature flags) استفاده می‌کند تا تعیین کند چه ویژگی‌هایی در یک انتشار فعال هستند. اگر یک ویژگی جدید تحت توسعه فعال باشد، روی شاخه <code>master</code> قرار می‌گیرد و بنابراین، در nightly، اما پشت یک <em>پرچم ویژگی</em> قرار می‌گیرد. اگر به‌عنوان کاربر، مایلید ویژگی در حال توسعه را امتحان کنید، می‌توانید این کار را انجام دهید، اما باید از نسخه nightly Rust استفاده کرده و کد منبع خود را با پرچم مناسب برای فعال‌سازی آن علامت‌گذاری کنید.</p>
-<p>اگر از نسخه beta یا پایدار Rust استفاده می‌کنید، نمی‌توانید از پرچم‌های ویژگی استفاده کنید. این نکته‌ای است که به ما اجازه می‌دهد از ویژگی‌های جدید به صورت عملی استفاده کنیم قبل از اینکه آن‌ها را برای همیشه پایدار اعلام کنیم. کسانی که مایلند از ویژگی‌های پیشرفته استفاده کنند، می‌توانند این کار را انجام دهند، و کسانی که تجربه‌ای پایدار و قابل اعتماد می‌خواهند می‌توانند با نسخه پایدار بمانند و مطمئن باشند که کد آن‌ها خراب نخواهد شد. ثبات بدون رکود.</p>
-<p>این کتاب فقط شامل اطلاعات مربوط به ویژگی‌های پایدار است، زیرا ویژگی‌های در حال توسعه همچنان در حال تغییر هستند و مطمئناً بین زمانی که این کتاب نوشته شده و زمانی که در نسخه‌های پایدار فعال می‌شوند، متفاوت خواهند بود. می‌توانید مستندات مربوط به ویژگی‌هایی که فقط در nightly موجود هستند را به صورت آنلاین پیدا کنید.</p>
-<h3 id="rustup-و-نقش-rust-nightly"><a class="header" href="#rustup-و-نقش-rust-nightly">Rustup و نقش Rust Nightly</a></h3>
-<p>ابزار Rustup تغییر بین کانال‌های مختلف انتشار Rust را، به صورت جهانی یا بر اساس هر پروژه، آسان می‌کند. به طور پیش‌فرض، Rust پایدار نصب خواهد بود. برای نصب نسخه nightly، به عنوان مثال:</p>
+<p>به این روند «مدل قطار» می‌گویند، چون هر شش هفته یک انتشار «از ایستگاه حرکت می‌کند» و پیش از رسیدن به مقصدِ انتشار پایدار، دورهٔ بتا را پشت سر می‌گذارد.</p>
+<p>راست هر شش هفته طبق برنامه منتشر می‌شود. اگر تاریخ یک انتشار را بدانید، تاریخ انتشار بعدی را هم می‌دانید. یکی از مزیت‌های این نظم آن است که اگر قابلیتی به یک انتشار نرسد، نوبت بعدی دور نیست. به این ترتیب، فشار برای گنجاندن قابلیت‌های ناپخته نزدیک مهلت انتشار کمتر می‌شود.</p>
+<p>این روند به شما اجازه می‌دهد ساخت بعدی راست را پیشاپیش بررسی کنید و ببینید ارتقا برای پروژهٔ شما آسان است یا نه. اگر بتا طبق انتظار کار نکند، می‌توانید اشکال را به تیم گزارش دهید تا پیش از انتشار پایدار بعدی اصلاح شود. اشکال‌های ناسازگارکننده در بتا نسبتاً نادرند، اما <code>rustc</code> هم نرم‌افزار است و ممکن است اشکال داشته باشد.</p>
+<p><a id="maintenance-time"></a></p>
+<h3 id="مدت-پشتیبانی"><a class="header" href="#مدت-پشتیبانی">مدت پشتیبانی</a></h3>
+<p>پروژهٔ راست از تازه‌ترین نسخهٔ پایدار پشتیبانی می‌کند. با انتشار نسخهٔ پایدار تازه، پشتیبانی از نسخهٔ پیشین پایان می‌یابد (EOL). به این ترتیب، هر نسخه شش هفته پشتیبانی می‌شود.</p>
+<p><a id="unstable-features"></a></p>
+<h3 id="قابلیتهای-ناپایدار"><a class="header" href="#قابلیتهای-ناپایدار">قابلیت‌های ناپایدار</a></h3>
+<p>نکتهٔ دیگر این مدل، قابلیت‌های ناپایدار است. راست با «پرچم قابلیت» (feature flag) تعیین می‌کند چه قابلیت‌هایی در هر انتشار فعال باشند. قابلیت تازه‌ای که هنوز در حال توسعه است به شاخهٔ اصلی و در نتیجه به کانال شبانه می‌رسد، اما پشت یک پرچم قابلیت قرار می‌گیرد. برای امتحان کردن آن باید از نسخهٔ شبانهٔ راست استفاده کنید و پرچم مربوط را با صفت مناسب در کد منبع فعال کنید.</p>
+<p>در نسخه‌های بتا و پایدار نمی‌توانید از این پرچم‌ها برای فعال کردن قابلیت‌های ناپایدار استفاده کنید. این سازوکار به ما امکان می‌دهد پیش از پایدار اعلام کردن قابلیت‌های تازه، آن‌ها را در عمل بیازماییم. کاربران علاقه‌مند می‌توانند تازه‌ترین امکانات را امتحان کنند و کسانی که قابلیت اتکای نسخه را ترجیح می‌دهند می‌توانند از کانال پایدار استفاده کنند. این همان پایداری بدون رکود است.</p>
+<p>این کتاب قابلیت‌های پایدار را توضیح می‌دهد. قابلیت‌های در حال توسعه هنوز تغییر می‌کنند و ممکن است از زمان تدوین کتاب تا فعال شدن در نسخه‌های پایدار دگرگون شوند. مستندات قابلیت‌های ویژهٔ نسخهٔ شبانه را می‌توانید آنلاین پیدا کنید.</p>
+<p><a id="rustup-and-the-role-of-rust-nightly"></a></p>
+<h3 id="rustup-و-نقش-نسخهٔ-شبانهٔ-راست"><a class="header" href="#rustup-و-نقش-نسخهٔ-شبانهٔ-راست">Rustup و نقش نسخهٔ شبانهٔ راست</a></h3>
+<p>با Rustup می‌توانید به‌راحتی کانال انتشار راست را برای کل محیط یا برای یک پروژه تغییر دهید. به‌طور پیش‌فرض نسخهٔ پایدار نصب می‌شود. برای مثال، نسخهٔ شبانه را با این دستور نصب می‌کنید:</p>
 <pre><code class="language-console">$ rustup toolchain install nightly
 </code></pre>
-<p>همچنین می‌توانید تمام <em>ابزارهای موجود</em> (نسخه‌های Rust و اجزای مرتبط) که با <code>rustup</code> نصب کرده‌اید را ببینید. در اینجا مثالی از یک کامپیوتر ویندوزی یکی از نویسندگان آورده شده است:</p>
+<p>با <code>rustup</code> می‌توانید فهرست <em>زنجیره‌ابزارهای</em> نصب‌شده، یعنی نسخه‌های راست و اجزای همراه آن‌ها را هم ببینید. این نمونه از رایانهٔ ویندوزی یکی از نویسندگان است:</p>
 <pre><code class="language-powershell">&gt; rustup toolchain list
 stable-x86_64-pc-windows-msvc (default)
 beta-x86_64-pc-windows-msvc
 nightly-x86_64-pc-windows-msvc
 </code></pre>
-<p>همان‌طور که می‌بینید، ابزار stable به طور پیش‌فرض تنظیم شده است. بیشتر کاربران Rust بیشتر وقت خود از stable استفاده می‌کنند. ممکن است بخواهید بیشتر وقت خود از stable استفاده کنید، اما در یک پروژه خاص از nightly استفاده کنید، زیرا به یک ویژگی پیشرفته علاقه دارید. برای انجام این کار، می‌توانید از <code>rustup override</code> در دایرکتوری آن پروژه استفاده کنید تا ابزار nightly را به‌عنوان ابزار مورد استفاده <code>rustup</code> در آن دایرکتوری تنظیم کنید:</p>
+<p>زنجیره‌ابزار پایدار، گزینهٔ پیش‌فرض است و بیشتر کاربران راست بیشتر اوقات از همین گزینه استفاده می‌کنند. ممکن است بخواهید برای کارهای روزمره از نسخهٔ پایدار استفاده کنید، اما برای قابلیتی تازه در پروژه‌ای خاص به نسخهٔ شبانه نیاز داشته باشید. در پوشهٔ همان پروژه، با <code>rustup override</code> به Rustup می‌گویید که در آن پوشه از زنجیره‌ابزار شبانه استفاده کند:</p>
 <pre><code class="language-console">$ cd ~/projects/needs-nightly
 $ rustup override set nightly
 </code></pre>
-<p>اکنون، هر بار که در دایرکتوری <em>~/projects/needs-nightly</em> دستور <code>rustc</code> یا <code>cargo</code> را فراخوانی کنید، <code>rustup</code> اطمینان حاصل می‌کند که شما از Rust nightly استفاده می‌کنید، نه نسخه پایدار پیش‌فرض. این ویژگی زمانی که پروژه‌های زیادی با Rust دارید، بسیار مفید است!</p>
-<h3 id="فرآیند-rfc-و-تیمها"><a class="header" href="#فرآیند-rfc-و-تیمها">فرآیند RFC و تیم‌ها</a></h3>
-<p>چگونه می‌توانید درباره این ویژگی‌های جدید اطلاعات کسب کنید؟ مدل توسعه Rust از یک فرآیند <em>درخواست نظرات (RFC)</em> پیروی می‌کند. اگر بهبود خاصی در Rust می‌خواهید، می‌توانید یک پیشنهاد بنویسید که به آن RFC گفته می‌شود.</p>
-<p>هر کسی می‌تواند RFC بنویسد تا Rust را بهبود دهد، و این پیشنهادها توسط تیم Rust که از چندین زیرتیم موضوعی تشکیل شده است، بررسی و بحث می‌شوند. لیست کامل تیم‌ها <a href="https://www.rust-lang.org/governance">در وب‌سایت Rust</a> موجود است، که شامل تیم‌هایی برای هر بخش از پروژه می‌شود: طراحی زبان، پیاده‌سازی کامپایلر، زیرساخت، مستندات و موارد دیگر. تیم مربوطه پیشنهاد و نظرات را می‌خواند، نظرات خود را می‌نویسد، و در نهایت، توافقی برای پذیرش یا رد ویژگی حاصل می‌شود.</p>
-<p>اگر ویژگی پذیرفته شود، یک issue در مخزن Rust باز می‌شود و کسی می‌تواند آن را پیاده‌سازی کند. فردی که آن را پیاده‌سازی می‌کند، ممکن است همان فردی نباشد که ویژگی را ابتدا پیشنهاد داده است! وقتی پیاده‌سازی آماده شد، روی شاخه <code>master</code> پشت یک پرچم ویژگی قرار می‌گیرد، همان‌طور که در بخش <a href="#unstable-features">“ویژگی‌های ناپایدار”</a><!-- ignore --> بحث شد.</p>
-<p>پس از مدتی، زمانی که توسعه‌دهندگان Rust که از نسخه‌های nightly استفاده می‌کنند توانسته‌اند ویژگی جدید را امتحان کنند، اعضای تیم درباره این ویژگی، نحوه عملکرد آن در nightly و تصمیم‌گیری می‌کنند که آیا باید وارد Rust پایدار شود یا نه. اگر تصمیم بر ادامه باشد، پرچم ویژگی حذف می‌شود و ویژگی اکنون پایدار تلقی می‌شود! سپس این ویژگی وارد نسخه پایدار جدید Rust می‌شود.</p>
+<p>از آن پس، هرگاه در <em>~/projects/needs-nightly</em>، دستور <code>rustc</code> یا <code>cargo</code> را اجرا کنید، Rustup به‌جای نسخهٔ پایدار پیش‌فرض، نسخهٔ شبانه را به کار می‌گیرد. این امکان وقتی چند پروژهٔ راست دارید به کار می‌آید.</p>
+<p><a id="the-rfc-process-and-teams"></a></p>
+<h3 id="فرایند-rfc-و-تیمها"><a class="header" href="#فرایند-rfc-و-تیمها">فرایند RFC و تیم‌ها</a></h3>
+<p>برای آشنایی با قابلیت‌های تازه باید از کجا شروع کرد؟ توسعهٔ راست از فرایند «درخواست نظر» (Request for Comments یا RFC) پیروی می‌کند. اگر پیشنهادی برای بهبود راست دارید، می‌توانید آن را در قالب یک RFC بنویسید.</p>
+<p>هرکس می‌تواند برای بهبود راست RFC بنویسد. تیم راست، که از چندین تیم تخصصی تشکیل می‌شود، پیشنهادها را می‌خواند و درباره‌شان گفت‌وگو می‌کند. <a href="https://www.rust-lang.org/governance">فهرست کامل تیم‌ها در وبگاه راست</a> آمده است. طراحی زبان، پیاده‌سازی کامپایلر، زیرساخت و مستندات نمونه‌هایی از حوزه‌های کاری این تیم‌ها هستند. تیم مربوط پیشنهاد و نظرهای دیگران را بررسی می‌کند، نظر خودش را می‌نویسد و در نهایت دربارهٔ پذیرش یا رد قابلیت به توافق می‌رسد.</p>
+<p>اگر قابلیت پذیرفته شود، برایش در مخزن راست یک مسئله ثبت می‌شود و کسی می‌تواند آن را پیاده کند. پیاده‌کننده ممکن است با پیشنهاددهندهٔ اولیه فرق داشته باشد. وقتی پیاده‌سازی آماده شد، همان‌طور که در بخش <a href="#unstable-features">«قابلیت‌های ناپایدار»</a> دیدیم، پشت پرچم قابلیت به شاخهٔ اصلی اضافه می‌شود.</p>
+<p>پس از مدتی که توسعه‌دهندگانِ استفاده‌کننده از نسخهٔ شبانه فرصت آزمودن قابلیت را داشتند، اعضای تیم دربارهٔ عملکرد آن در کانال شبانه بحث می‌کنند و تصمیم می‌گیرند آیا به نسخهٔ پایدار راه پیدا کند یا نه. در صورت تأیید، پرچم ناپایداری برداشته می‌شود و قابلیت پایدار به شمار می‌آید. سپس در چرخهٔ قطار انتشار به یک نسخهٔ پایدار تازه می‌رسد.</p>
 
                     </main>
 
@@ -282,22 +265,6 @@ $ rustup override set nightly
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -316,7 +283,6 @@ $ rustup override set nightly
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>

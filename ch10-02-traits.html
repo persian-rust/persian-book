@@ -24,9 +24,9 @@
         <link rel="stylesheet" href="fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="highlight-css" href="highlight.css">
-        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
-        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
         <link rel="stylesheet" href="ferris.css">
@@ -36,34 +36,21 @@
         <link rel="stylesheet" href="theme/custom.css">
 
 
-        <!-- Provide site root and default themes to javascript -->
+        <!-- Provide site root to javascript -->
         <script>
-            const path_to_root = "";
-            const default_light_theme = "light";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex.js";
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
     <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
     <div id="body-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -77,8 +64,7 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
@@ -91,20 +77,17 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
         </script>
 
         <nav id="sidebar" class="sidebar" aria-label="Table of contents">
@@ -131,14 +114,13 @@
                             <i class="fa fa-paint-brush"></i>
                         </button>
                         <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
@@ -158,12 +140,7 @@
 
                 <div id="search-wrapper" class="hidden">
                     <form id="searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <i class="fa fa-spinner fa-spin"></i>
-                            </div>
-                        </div>
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
                     <div id="searchresults-outer" class="searchresults-outer hidden">
                         <div id="searchresults-header" class="searchresults-header"></div>
@@ -183,39 +160,31 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h2 id="ویژگیها-traits-تعریف-رفتار-مشترک"><a class="header" href="#ویژگیها-traits-تعریف-رفتار-مشترک">ویژگی‌ها (Traits): تعریف رفتار مشترک</a></h2>
-<p>یک <em>ویژگی</em> (trait) عملکردی را که یک نوع خاص دارد تعریف می‌کند و می‌تواند با انواع دیگر به اشتراک بگذارد. ما می‌توانیم از traitها برای تعریف رفتار مشترک به صورت انتزاعی استفاده کنیم. همچنین می‌توانیم از <em>محدودیت‌های ویژگی</em> (trait bounds) برای مشخص کردن اینکه یک نوع جنریک می‌تواند هر نوعی باشد که رفتار خاصی دارد، استفاده کنیم.</p>
+                        <p><a id="traits-defining-shared-behavior"></a>
+<a id="defining-shared-behavior-with-traits"></a></p>
+<h2 id="تعریف-رفتار-مشترک-با-صفتها"><a class="header" href="#تعریف-رفتار-مشترک-با-صفتها">تعریف رفتار مشترک با صفت‌ها</a></h2>
+<p><em>صفت</em> (trait) قابلیت‌هایی را تعریف می‌کند که یک نوع دارد و می‌تواند با انواع دیگر مشترک باشد. با صفت‌ها می‌توانیم رفتار مشترک انواع را به‌شکلی انتزاعی تعریف کنیم. با <em>قید صفت</em> (trait bound) مشخص می‌کنیم که هر نوعی با رفتاری معین می‌تواند جای پارامتر نوع جنریک قرار بگیرد.</p>
 <blockquote>
-<p>توجه: ویژگی‌ها شبیه به مفهومی هستند که اغلب در زبان‌های دیگر به نام <em>interfaces</em> شناخته می‌شود، البته با برخی تفاوت‌ها.</p>
+<p>یادداشت: صفت‌ها به قابلیتی شباهت دارند که در زبان‌های دیگر اغلب <em>رابط</em> (interface) نامیده می‌شود، هرچند تفاوت‌هایی هم دارند.</p>
 </blockquote>
-<h3 id="تعریف-یک-trait"><a class="header" href="#تعریف-یک-trait">تعریف یک trait</a></h3>
-<p>رفتار یک نوع شامل متدهایی است که می‌توانیم روی آن نوع فراخوانی کنیم. انواع مختلف یک رفتار مشترک دارند اگر بتوانیم همان متدها را روی تمام آن انواع فراخوانی کنیم. تعریف ویژگی‌ها راهی برای گروه‌بندی امضاهای متدها با هم است تا مجموعه‌ای از رفتارها را که برای دستیابی به یک هدف خاص ضروری است، تعریف کنیم.</p>
-<p>برای مثال، فرض کنید چندین <code>struct</code> داریم که انواع مختلفی از متن با اندازه‌های متفاوت را نگهداری می‌کنند:
-یک ساختار <code>NewsArticle</code> که یک خبر را در مکان خاصی نگهداری می‌کند،
-و یک <code>SocialPost</code> که حداکثر می‌تواند ۲۸۰ کاراکتر داشته باشد
-به‌همراه متاداده‌ای که مشخص می‌کند آیا پست جدید، بازنشر (repost)، یا پاسخ به پست دیگری بوده است.</p>
-<p>ما می‌خواهیم یک crate کتابخانه‌ای برای جمع‌آوری رسانه‌ها به نام <code>aggregator</code> بسازیم
-که بتواند خلاصه‌هایی از داده‌هایی که ممکن است در نمونه‌هایی از <code>NewsArticle</code> یا <code>SocialPost</code> ذخیره شده باشند را نمایش دهد.
-برای انجام این کار، به یک خلاصه از هر نوع نیاز داریم،
-و این خلاصه را با فراخوانی متد <code>summarize</code> روی یک نمونه درخواست خواهیم کرد.
-لیستینگ 10-12 تعریف یک trait عمومی به نام <code>Summary</code> را نشان می‌دهد که این رفتار را بیان می‌کند.</p>
+<p><a id="defining-a-trait"></a></p>
+<h3 id="تعریف-صفت"><a class="header" href="#تعریف-صفت">تعریف صفت</a></h3>
+<p>رفتار یک نوع از متدهایی تشکیل می‌شود که می‌توان روی آن فراخوانی کرد. اگر بتوانیم متدهای یکسانی را روی چند نوع فراخوانی کنیم، آن انواع رفتار مشترکی دارند. در تعریف صفت، امضای متدها را کنار هم می‌گذاریم تا مجموعهٔ رفتارهای لازم برای هدفی مشخص را بیان کنیم.</p>
+<p>فرض کنید چند ساختار داریم که متن‌هایی با قالب و حجم متفاوت نگه می‌دارند. ساختار <code>NewsArticle</code> خبری را نگه می‌دارد که از مکانی مشخص گزارش شده است. ساختار <code>SocialPost</code> نوشته‌ای با حداکثر ۲۸۰ نویسه و فراداده‌ای نگه می‌دارد که مشخص می‌کند نوشته تازه است، بازنشر است یا پاسخی به نوشته‌ای دیگر.</p>
+<p>می‌خواهیم کریت کتابخانه‌ای <code>aggregator</code> را برای گردآوری محتوای رسانه‌ای بسازیم تا بتواند خلاصهٔ داده‌های نمونه‌های <code>NewsArticle</code> یا <code>SocialPost</code> را نمایش دهد. برای این کار، به خلاصه‌ای از هر نوع نیاز داریم و آن را با فراخوانی متد <code>summarize</code> روی یک نمونه درخواست می‌کنیم. قطعه‌کد ۱۰-۱۲ صفت عمومی <code>Summary</code> را تعریف می‌کند که این رفتار را بیان می‌کند.</p>
 <figure class="listing" id="listing-10-12">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub trait Summary {
     fn summarize(&amp;self) -&gt; String;
 }</code></pre>
-<figcaption><a href="#listing-10-12">Listing 10-12</a>: ویژگی <code>Summary</code> که شامل رفتار ارائه‌شده توسط یک متد <code>summarize</code> است</figcaption>
+<figcaption><a href="#listing-10-12">Listing 10-12</a>: صفت Summary با رفتاری که متد summarize تعریف می‌کند</figcaption>
 </figure>
-<p>در اینجا، یک ویژگی با استفاده از کلیدواژه <code>trait</code> و سپس نام ویژگی، که در اینجا <code>Summary</code> است، اعلام می‌کنیم. همچنین ویژگی را به عنوان <code>pub</code> اعلام می‌کنیم تا کرایت‌هایی که به این کرایت وابسته هستند نیز بتوانند از این ویژگی استفاده کنند، همانطور که در چند مثال خواهیم دید. در داخل آکولادها، امضاهای متدی را اعلام می‌کنیم که رفتارهای نوع‌هایی که این ویژگی را پیاده‌سازی می‌کنند توصیف می‌کنند، که در این مورد <code>fn summarize(&amp;self) -&gt; String</code> است.</p>
-<p>بعد از امضای متد، به جای ارائه یک پیاده‌سازی در داخل آکولادها، از یک نقطه‌ویرگول استفاده می‌کنیم. هر نوعی که این ویژگی را پیاده‌سازی می‌کند باید رفتار سفارشی خود را برای بدنه متد ارائه دهد. کامپایلر اطمینان خواهد داد که هر نوعی که ویژگی <code>Summary</code> را دارد، متد <code>summarize</code> را دقیقاً با این امضا تعریف خواهد کرد.</p>
-<p>یک ویژگی می‌تواند چندین متد در بدنه خود داشته باشد: امضاهای متدها به صورت یک خط در هر خط فهرست می‌شوند و هر خط با یک نقطه‌ویرگول پایان می‌یابد.</p>
-<h3 id="پیادهسازی-یک-ویژگی-trait-روی-یک-نوع"><a class="header" href="#پیادهسازی-یک-ویژگی-trait-روی-یک-نوع">پیاده‌سازی یک ویژگی (trait) روی یک نوع</a></h3>
-<p>حالا که امضاهای مورد نظر برای متدهای trait به نام <code>Summary</code> را تعریف کرده‌ایم،
-می‌توانیم آن را روی نوع‌های موجود در گردآورنده‌ی رسانه‌ای‌مان پیاده‌سازی کنیم.
-لیستینگ 10-13 پیاده‌سازی trait <code>Summary</code> را روی <code>struct</code>ای به نام <code>NewsArticle</code> نشان می‌دهد،
-که از عنوان (headline)، نویسنده (author)، و مکان (location) برای ایجاد مقدار بازگشتی متد <code>summarize</code> استفاده می‌کند.
-برای ساختار <code>SocialPost</code>، متد <code>summarize</code> را به‌گونه‌ای تعریف می‌کنیم که ابتدا نام کاربری بیاید
-و سپس تمام متن پست نمایش داده شود، با این فرض که محتوای پست از پیش به ۲۸۰ کاراکتر محدود شده است.</p>
+<p>صفت را با کلیدواژهٔ <code>trait</code> و سپس نام آن، یعنی <code>Summary</code>، اعلان می‌کنیم. صفت را با <code>pub</code> عمومی می‌کنیم تا کریت‌هایی که به این کریت وابسته‌اند نیز بتوانند آن را به کار ببرند. چند مثال بعد این کاربرد را نشان می‌دهند. میان آکولادها، امضاهای متدهایی را اعلان می‌کنیم که رفتار انواع پیاده‌کنندهٔ صفت را مشخص می‌کنند. در این مثال امضا <code>fn summarize(&amp;self) -&gt; String</code> است.</p>
+<p>پس از امضای متد، نقطه‌ویرگول می‌گذاریم تا متد را بدون بدنه اعلان کنیم. هر نوعی که صفت را پیاده‌سازی می‌کند باید بدنه‌ای متناسب با رفتار خودش بنویسد. کامپایلر تضمین می‌کند که هر نوع پیاده‌کنندهٔ <code>Summary</code> متد <code>summarize</code> را با همین امضا داشته باشد.</p>
+<p>بدنهٔ صفت می‌تواند چند متد داشته باشد. امضای هر متدِ بدون بدنه را در یک سطر می‌نویسیم و آن را با نقطه‌ویرگول به پایان می‌رسانیم.</p>
+<p><a id="implementing-a-trait-on-a-type"></a></p>
+<h3 id="پیادهسازی-صفت-برای-یک-نوع"><a class="header" href="#پیادهسازی-صفت-برای-یک-نوع">پیاده‌سازی صفت برای یک نوع</a></h3>
+<p>حالا که امضای متدهای <code>Summary</code> را تعریف کردیم، می‌توانیم صفت را برای انواع گردآورندهٔ خود پیاده‌سازی کنیم. در قطعه‌کد ۱۰-۱۳، پیاده‌سازی <code>summarize</code> برای <code>NewsArticle</code> مقدار بازگشتی را از تیتر، نام نویسنده و محل گزارش می‌سازد. برای <code>SocialPost</code>، ابتدا نام کاربری و سپس متن کامل نوشته را می‌آوریم، با این فرض که طول متن از پیش به ۲۸۰ نویسه محدود شده است.</p>
 <figure class="listing" id="listing-10-13">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground"><span class="boring">pub trait Summary {
@@ -247,10 +216,10 @@ impl Summary for SocialPost {
         format!("{}: {}", self.username, self.content)
     }
 }</code></pre>
-<figcaption><a href="#listing-10-13">Listing 10-13</a>: پیاده‌سازی trait به نام <code>Summary</code> روی نوع‌های <code>NewsArticle</code> و <code>SocialPost</code></figcaption>
+<figcaption><a href="#listing-10-13">Listing 10-13</a>: پیاده‌سازی Summary برای NewsArticle و SocialPost</figcaption>
 </figure>
-<p>پیاده‌سازی یک ویژگی روی یک نوع مشابه پیاده‌سازی متدهای معمولی است. تفاوت این است که بعد از <code>impl</code>، نام ویژگی‌ای که می‌خواهیم پیاده‌سازی کنیم را قرار می‌دهیم، سپس از کلمه کلیدی <code>for</code> استفاده می‌کنیم و سپس نام نوعی که می‌خواهیم ویژگی را برای آن پیاده‌سازی کنیم مشخص می‌کنیم. درون بلوک <code>impl</code>، امضاهای متدی که تعریف ویژگی مشخص کرده‌اند را قرار می‌دهیم. به جای اضافه کردن یک نقطه‌ویرگول بعد از هر امضا، از آکولادها استفاده می‌کنیم و بدنه متد را با رفتار خاصی که می‌خواهیم متدهای ویژگی برای نوع خاص داشته باشند پر می‌کنیم.</p>
-<p>حالا که کتابخانه ویژگی <code>Summary</code> را روی <code>NewsArticle</code> و <code>Tweet</code> پیاده‌سازی کرده است، کاربران این کرایت می‌توانند متدهای ویژگی را روی نمونه‌های <code>NewsArticle</code> و <code>Tweet</code> فراخوانی کنند، به همان روشی که متدهای معمولی را فراخوانی می‌کنیم. تنها تفاوت این است که کاربر باید ویژگی را به همراه نوع‌ها به محدوده وارد کند. در اینجا مثالی از اینکه چگونه یک کرایت باینری می‌تواند از کرایت کتابخانه <code>aggregator</code> ما استفاده کند آورده شده است:</p>
+<p>پیاده‌سازی صفت برای یک نوع شبیه پیاده‌سازی متدهای معمولی است. بعد از <code>impl</code> نام صفت و بعد از کلیدواژهٔ <code>for</code> نام نوعی را می‌نویسیم که صفت را برای آن پیاده‌سازی می‌کنیم. در بلوک <code>impl</code>، همان امضاهای تعریف‌شده در صفت را می‌نویسیم. پس از هر امضا، بدنهٔ متد را میان آکولادها قرار می‌دهیم و رفتار مخصوص آن نوع را در آن پیاده می‌کنیم.</p>
+<p>کاربران کریت اکنون می‌توانند متدهای صفت <code>Summary</code> را روی نمونه‌های <code>NewsArticle</code> و <code>SocialPost</code> مانند متدهای معمولی فراخوانی کنند. در این حالت باید هم انواع و هم صفت را وارد حوزه کنند. برای نمونه، یک کریت اجرایی می‌تواند از کریت کتابخانه‌ای <code>aggregator</code> چنین استفاده کند:</p>
 <pre><code class="language-rust ignore">use aggregator::{SocialPost, Summary};
 
 fn main() {
@@ -265,20 +234,14 @@ fn main() {
 
     println!("1 new post: {}", post.summarize());
 }</code></pre>
-<p>این کد مقدار زیر را چاپ می‌کند:</p>
-<p><code>1 new post: horse_ebooks: of course, as you probably already know, people</code></p>
-<p>سایر crateهایی که به crate <code>aggregator</code> وابسته هستند نیز می‌توانند trait به نام <code>Summary</code> را وارد حوزه کنند
-و آن را روی نوع‌های خودشان پیاده‌سازی نمایند.
-یک محدودیت مهم این است که تنها زمانی می‌توانیم یک trait را روی یک نوع پیاده‌سازی کنیم
-که یا trait یا نوع، یا هر دو، در crate ما محلی (local) باشند.
-برای مثال، می‌توانیم traitهای کتابخانه‌ی استاندارد مانند <code>Display</code> را روی یک نوع سفارشی مانند <code>SocialPost</code> پیاده‌سازی کنیم
-زیرا نوع <code>SocialPost</code> در crate <code>aggregator</code> محلی است.
-همچنین می‌توانیم trait <code>Summary</code> را روی <code>Vec&lt;T&gt;</code> در crate <code>aggregator</code> پیاده‌سازی کنیم
-چون trait <code>Summary</code> در crate ما محلی است.</p>
-<p>اما نمی‌توانیم ویژگی‌های خارجی را روی نوع‌های خارجی پیاده‌سازی کنیم. برای مثال، نمی‌توانیم ویژگی <code>Display</code> را روی <code>Vec&lt;T&gt;</code> در کرایت <code>aggregator</code> پیاده‌سازی کنیم زیرا <code>Display</code> و <code>Vec&lt;T&gt;</code> هر دو در کتابخانه استاندارد تعریف شده‌اند و به کرایت <code>aggregator</code> محلی نیستند. این محدودیت بخشی از خاصیتی به نام <em>انسجام</em> (coherence) و به طور خاص‌تر <em>قانون یتیم</em> (orphan rule) است، که به این دلیل نامگذاری شده است که نوع والد وجود ندارد. این قانون اطمینان می‌دهد که کد دیگران نمی‌تواند کد شما را خراب کند و برعکس. بدون این قانون، دو کرایت می‌توانستند همان ویژگی را برای همان نوع پیاده‌سازی کنند و Rust نمی‌دانست کدام پیاده‌سازی را استفاده کند.</p>
-<h3 id="پیادهسازیهای-پیشفرض"><a class="header" href="#پیادهسازیهای-پیشفرض">پیاده‌سازی‌های پیش‌فرض</a></h3>
-<p>گاهی اوقات مفید است که رفتار پیش‌فرضی برای برخی یا همه متدهای یک ویژگی داشته باشید به جای اینکه پیاده‌سازی‌ها برای تمام متدها در هر نوع اجباری باشند. سپس، وقتی ویژگی را روی یک نوع خاص پیاده‌سازی می‌کنیم، می‌توانیم رفتار پیش‌فرض هر متد را نگه داریم یا جایگزین کنیم.</p>
-<p>در لیست ۱۰-۱۴، یک رشته پیش‌فرض برای متد <code>summarize</code> ویژگی <code>Summary</code> مشخص می‌کنیم به جای اینکه فقط امضای متد را تعریف کنیم، همانطور که در لیست ۱۰-۱۲ انجام دادیم.</p>
+<p>این کد <code>1 new post: horse_ebooks: of course, as you probably already know, people</code> را چاپ می‌کند.</p>
+<p>کریت‌های وابسته به <code>aggregator</code> همچنین می‌توانند <code>Summary</code> را وارد حوزه کنند و آن را برای انواع خود پیاده‌سازی کنند. برای پیاده‌سازی صفت روی یک نوع، باید دست‌کم یکی از آن دو، یعنی صفت یا نوع، در کریت خودمان تعریف شده باشد. مثلاً در <code>aggregator</code> می‌توانیم صفت استاندارد <code>Display</code> را برای <code>SocialPost</code> پیاده‌سازی کنیم، چون این نوع در خود <code>aggregator</code> تعریف شده است. همچنین می‌توانیم <code>Summary</code> را برای <code>Vec&lt;T&gt;</code> پیاده‌سازی کنیم، چون <code>Summary</code> در همین کریت تعریف شده است.</p>
+<p>در مقابل، در <code>aggregator</code> نمی‌توانیم <code>Display</code> را برای <code>Vec&lt;T&gt;</code> پیاده‌سازی کنیم، چون هر دو در کتابخانهٔ استاندارد تعریف شده‌اند. این محدودیت بخشی از ویژگی <em>انسجام</em> (coherence) است و به‌طور مشخص <em>قاعدهٔ یتیم</em> (orphan rule) نام دارد، چون تعریف نوعِ اصلی در کریت حاضر نیست. این قاعده مانع می‌شود کد دیگران کد شما را از کار بیندازد یا برعکس. بدون آن، دو کریت می‌توانستند یک صفت را برای یک نوع واحد پیاده‌سازی کنند و راست نمی‌دانست کدام پیاده‌سازی را انتخاب کند.</p>
+<p><a id="default-implementations"></a>
+<a id="using-default-implementations"></a></p>
+<h3 id="استفاده-از-پیادهسازیهای-پیشفرض"><a class="header" href="#استفاده-از-پیادهسازیهای-پیشفرض">استفاده از پیاده‌سازی‌های پیش‌فرض</a></h3>
+<p>گاهی بهتر است برای بعضی یا همهٔ متدهای صفت رفتار پیش‌فرضی تعریف کنیم تا هر نوع مجبور نباشد همهٔ متدها را پیاده‌سازی کند. هنگام پیاده‌سازی صفت برای یک نوع، می‌توانیم رفتار پیش‌فرض هر متد را حفظ کنیم یا آن را بازنویسی کنیم.</p>
+<p>در قطعه‌کد ۱۰-۱۴ برای متد <code>summarize</code> در صفت <code>Summary</code> پیاده‌سازی‌ای می‌نویسیم که رشته‌ای پیش‌فرض برمی‌گرداند. در قطعه‌کد ۱۰-۱۲ فقط امضای متد را نوشته بودیم.</p>
 <figure class="listing" id="listing-10-14">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">pub trait Summary {
@@ -308,10 +271,10 @@ fn main() {
 </span><span class="boring">        format!("{}: {}", self.username, self.content)
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<figcaption><a href="#listing-10-14">Listing 10-14</a>: تعریف ویژگی <code>Summary</code> با یک پیاده‌سازی پیش‌فرض برای متد <code>summarize</code></figcaption>
+<figcaption><a href="#listing-10-14">Listing 10-14</a>: تعریف Summary با پیاده‌سازی پیش‌فرض متد summarize</figcaption>
 </figure>
-<p>برای استفاده از یک پیاده‌سازی پیش‌فرض برای خلاصه کردن نمونه‌های <code>NewsArticle</code>، یک بلوک <code>impl</code> خالی با <code>impl Summary for NewsArticle {}</code> مشخص می‌کنیم.</p>
-<p>اگرچه دیگر متد <code>summarize</code> را مستقیماً روی <code>NewsArticle</code> تعریف نمی‌کنیم، یک پیاده‌سازی پیش‌فرض ارائه داده‌ایم و مشخص کرده‌ایم که <code>NewsArticle</code> ویژگی <code>Summary</code> را پیاده‌سازی می‌کند. در نتیجه، همچنان می‌توانیم متد <code>summarize</code> را روی یک نمونه از <code>NewsArticle</code> فراخوانی کنیم، مانند این:</p>
+<p>برای استفاده از پیاده‌سازی پیش‌فرض در خلاصه کردن نمونه‌های <code>NewsArticle</code>، بلوک خالی <code>impl Summary for NewsArticle {}</code> را می‌نویسیم.</p>
+<p>با این بلوک، <code>NewsArticle</code> را به‌عنوان پیاده‌کنندهٔ <code>Summary</code> مشخص کرده‌ایم و خود صفت پیاده‌سازی پیش‌فرض <code>summarize</code> را فراهم می‌کند. بنابراین می‌توانیم <code>summarize</code> را روی نمونه‌ای از <code>NewsArticle</code> فراخوانی کنیم:</p>
 <pre><code class="language-rust ignore"><span class="boring">use aggregator::{self, NewsArticle, Summary};
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -328,10 +291,8 @@ fn main() {
     println!("New article available! {}", article.summarize());
 <span class="boring">}</span></code></pre>
 <p>این کد <code>New article available! (Read more...)</code> را چاپ می‌کند.</p>
-<p>ایجاد یک پیاده‌سازی پیش‌فرض (default) نیازی به تغییر در پیاده‌سازی trait <code>Summary</code> برای <code>SocialPost</code> در لیستینگ 10-13 ندارد.
-دلیل آن این است که سینتکس بازنویسی (override) یک پیاده‌سازی پیش‌فرض،
-دقیقاً همان سینتکسی است که برای پیاده‌سازی یک متد از trait که پیاده‌سازی پیش‌فرض ندارد استفاده می‌شود.</p>
-<p>پیاده‌سازی‌های پیش‌فرض می‌توانند متدهای دیگر را در همان ویژگی فراخوانی کنند، حتی اگر آن متدهای دیگر پیاده‌سازی پیش‌فرض نداشته باشند. به این روش، یک ویژگی می‌تواند مقدار زیادی عملکرد مفید ارائه دهد و فقط از پیاده‌سازان بخواهد که بخشی از آن را مشخص کنند. برای مثال، می‌توانیم ویژگی <code>Summary</code> را به گونه‌ای تعریف کنیم که یک متد <code>summarize_author</code> داشته باشد که پیاده‌سازی آن الزامی است و سپس یک متد <code>summarize</code> تعریف کنیم که یک پیاده‌سازی پیش‌فرض دارد و متد <code>summarize_author</code> را فراخوانی می‌کند:</p>
+<p>با افزودن پیاده‌سازی پیش‌فرض نیازی به تغییر پیاده‌سازی <code>Summary</code> برای <code>SocialPost</code> در قطعه‌کد ۱۰-۱۳ نداریم. نحو بازنویسی پیاده‌سازی پیش‌فرض همان نحو پیاده‌سازی متدی است که پیاده‌سازی پیش‌فرض ندارد.</p>
+<p>پیاده‌سازی پیش‌فرض می‌تواند متدهای دیگر همان صفت را فراخوانی کند، حتی اگر آن متدها پیاده‌سازی پیش‌فرض نداشته باشند. به این ترتیب، صفت می‌تواند بخش بزرگی از رفتار را فراهم کند و از پیاده‌کنندگان بخواهد فقط بخش کوچکی از آن را تعریف کنند. مثلاً می‌توانیم پیاده‌سازی <code>summarize_author</code> را در <code>Summary</code> الزامی کنیم و برای <code>summarize</code> بدنه‌ای پیش‌فرض بنویسیم که <code>summarize_author</code> را فراخوانی کند:</p>
 <pre><code class="language-rust noplayground">pub trait Summary {
     fn summarize_author(&amp;self) -&gt; String;
 
@@ -352,7 +313,7 @@ fn main() {
 </span><span class="boring">        format!("@{}", self.username)
 </span><span class="boring">    }
 </span><span class="boring">}</span></code></pre>
-<p>برای استفاده از این نسخه از <code>Summary</code>، فقط باید <code>summarize_author</code> را هنگامی که ویژگی را روی یک نوع پیاده‌سازی می‌کنیم، تعریف کنیم:</p>
+<p>برای پیاده‌سازی این نسخه از <code>Summary</code> روی یک نوع، کافی است <code>summarize_author</code> را تعریف کنیم:</p>
 <pre><code class="language-rust ignore"><span class="boring">pub trait Summary {
 </span><span class="boring">    fn summarize_author(&amp;self) -&gt; String;
 </span><span class="boring">
@@ -373,11 +334,7 @@ fn main() {
         format!("@{}", self.username)
     }
 }</code></pre>
-<p>پس از این‌که <code>summarize_author</code> را تعریف کردیم، می‌توانیم متد <code>summarize</code> را روی نمونه‌هایی از <code>struct</code> به نام <code>SocialPost</code> فراخوانی کنیم،
-و پیاده‌سازی پیش‌فرض متد <code>summarize</code>، از پیاده‌سازی‌ای که برای <code>summarize_author</code> ارائه داده‌ایم استفاده خواهد کرد.
-از آن‌جا که ما <code>summarize_author</code> را پیاده‌سازی کرده‌ایم، trait به نام <code>Summary</code>
-رفتار متد <code>summarize</code> را بدون نیاز به نوشتن کد اضافی در اختیار ما قرار داده است.
-در اینجا نمونه‌ای از این وضعیت آمده است:</p>
+<p>پس از تعریف <code>summarize_author</code>، می‌توانیم <code>summarize</code> را روی نمونه‌ای از <code>SocialPost</code> فراخوانی کنیم. پیاده‌سازی پیش‌فرض <code>summarize</code> همان <code>summarize_author</code> را که نوشته‌ایم فراخوانی می‌کند. با پیاده‌سازی <code>summarize_author</code>، صفت رفتار <code>summarize</code> را بدون کد دیگری در اختیارمان می‌گذارد:</p>
 <pre><code class="language-rust ignore"><span class="boring">use aggregator::{self, SocialPost, Summary};
 </span><span class="boring">
 </span><span class="boring">fn main() {
@@ -392,18 +349,12 @@ fn main() {
 
     println!("1 new post: {}", post.summarize());
 <span class="boring">}</span></code></pre>
-<p>این کد مقدار زیر را چاپ می‌کند:
-<code>1 new post: (Read more from @horse_ebooks...)</code></p>
-<p>توجه داشته باشید که امکان فراخوانی پیاده‌سازی پیش‌فرض از یک پیاده‌سازی بازنویسی شده از همان متد وجود ندارد.</p>
-<h3 id="ویژگیها-traits-به-عنوان-پارامترها"><a class="header" href="#ویژگیها-traits-به-عنوان-پارامترها">ویژگی‌ها (traits) به عنوان پارامترها</a></h3>
-<p>حالا که می‌دانید چگونه یک trait را تعریف و پیاده‌سازی کنید،
-می‌توانیم بررسی کنیم که چگونه از traitها برای تعریف توابعی استفاده کنیم
-که انواع مختلفی را به‌عنوان پارامتر بپذیرند.
-ما از trait <code>Summary</code> که روی نوع‌های <code>NewsArticle</code> و <code>SocialPost</code> در لیستینگ 10-13 پیاده‌سازی کردیم،
-استفاده خواهیم کرد تا تابعی به نام <code>notify</code> تعریف کنیم
-که متد <code>summarize</code> را روی پارامتر <code>item</code> خود فراخوانی می‌کند—
-پارامتری که از نوعی است که trait <code>Summary</code> را پیاده‌سازی کرده باشد.
-برای این کار، از سینتکس <code>impl Trait</code> استفاده می‌کنیم، به این صورت:</p>
+<p>این کد <code>1 new post: (Read more from @horse_ebooks...)</code> را چاپ می‌کند.</p>
+<p>از درون پیاده‌سازیِ بازنویسی‌شدهٔ یک متد نمی‌توان پیاده‌سازی پیش‌فرض همان متد را فراخوانی کرد.</p>
+<p><a id="traits-as-parameters"></a>
+<a id="using-traits-as-parameters"></a></p>
+<h3 id="استفاده-از-صفت-در-نوع-پارامتر"><a class="header" href="#استفاده-از-صفت-در-نوع-پارامتر">استفاده از صفت در نوع پارامتر</a></h3>
+<p>حالا می‌توانیم با صفت‌ها توابعی تعریف کنیم که انواع گوناگونی را می‌پذیرند. از <code>Summary</code> که در قطعه‌کد ۱۰-۱۳ برای <code>NewsArticle</code> و <code>SocialPost</code> پیاده کردیم، برای تعریف تابع <code>notify</code> استفاده می‌کنیم. تابع متد <code>summarize</code> را روی پارامتر <code>item</code> فراخوانی می‌کند که نوعش <code>Summary</code> را پیاده‌سازی می‌کند. این شرط را با نحو <code>impl Trait</code> می‌نویسیم:</p>
 <pre><code class="language-rust ignore"><span class="boring">pub trait Summary {
 </span><span class="boring">    fn summarize(&amp;self) -&gt; String;
 </span><span class="boring">}
@@ -437,37 +388,33 @@ fn main() {
 </span>pub fn notify(item: &amp;impl Summary) {
     println!("Breaking news! {}", item.summarize());
 }</code></pre>
-<p>به جای استفاده از یک نوع مشخص برای پارامتر <code>item</code>،<br />
-از کلیدواژه‌ی <code>impl</code> و نام trait استفاده می‌کنیم.<br />
-این پارامتر هر نوعی را می‌پذیرد که trait مشخص‌شده را پیاده‌سازی کرده باشد.<br />
-در بدنه‌ی تابع <code>notify</code>، می‌توانیم هر متدی از trait <code>Summary</code> را روی <code>item</code> فراخوانی کنیم،<br />
-مانند متد <code>summarize</code>.<br />
-می‌توانیم <code>notify</code> را فراخوانی کرده و هر نمونه‌ای از <code>NewsArticle</code> یا <code>SocialPost</code> را به آن پاس دهیم.<br />
-کدی که تابع را با نوعی دیگر، مانند <code>String</code> یا <code>i32</code>، فراخوانی کند کامپایل نخواهد شد،<br />
-زیرا این نوع‌ها trait <code>Summary</code> را پیاده‌سازی نکرده‌اند.</p>
-<!-- Old headings. Do not remove or links may break. -->
-<p><a id="fixing-the-largest-function-with-trait-bounds"></a></p>
-<h4 id="نحو-محدودیت-ویژگی-trait-bound-syntax"><a class="header" href="#نحو-محدودیت-ویژگی-trait-bound-syntax">نحو محدودیت ویژگی (Trait Bound Syntax)</a></h4>
-<p>نحو <code>impl Trait</code> برای موارد ساده مناسب است اما در واقع یک شکل کوتاه‌شده از یک فرم طولانی‌تر به نام <em>محدودیت ویژگی</em> (trait bound) است؛ به این صورت:</p>
+<p>در نوع پارامتر <code>item</code>، به‌جای نام نوعی مشخص، کلیدواژهٔ <code>impl</code> و نام صفت را می‌نویسیم. در این مثال پارامتر مرجعی به مقداری از هر نوعی می‌پذیرد که صفت یادشده را پیاده‌سازی کرده باشد. در بدنهٔ <code>notify</code> می‌توانیم متدهایی را که <code>Summary</code> تعریف کرده است، مانند <code>summarize</code>، روی <code>item</code> فراخوانی کنیم. بنابراین می‌توانیم مرجعی به هر نمونه‌ای از <code>NewsArticle</code> یا <code>SocialPost</code> بدهیم. فراخوانی تابع با مرجعی به <code>String</code> یا <code>i32</code> کامپایل نمی‌شود، چون این انواع <code>Summary</code> را پیاده‌سازی نمی‌کنند.</p>
+<p><a id="fixing-the-largest-function-with-trait-bounds"></a>
+<a id="trait-bound-syntax"></a></p>
+<h4 id="نحو-قید-صفت"><a class="header" href="#نحو-قید-صفت">نحو قید صفت</a></h4>
+<p>نحو <code>impl Trait</code> برای موارد ساده مناسب است و در جایگاه پارامتر، صورت کوتاه‌ترِ نحوی است که در آن <em>قید صفت</em> را صریح می‌نویسیم:</p>
 <pre><code class="language-rust ignore">pub fn notify&lt;T: Summary&gt;(item: &amp;T) {
     println!("Breaking news! {}", item.summarize());
 }</code></pre>
-<p>این فرم طولانی معادل مثال بخش قبلی است اما مفصل‌تر است. ما محدودیت‌های ویژگی را با اعلام پارامتر نوع جنریک بعد از یک دو‌نقطه و داخل پرانتزهای زاویه‌ای قرار می‌دهیم.</p>
-<p>نحو <code>impl Trait</code> در موارد ساده مناسب است و کد را مختصرتر می‌کند، در حالی که نحو کامل‌تر محدودیت ویژگی می‌تواند پیچیدگی بیشتری را در موارد دیگر بیان کند. برای مثال، می‌توانیم دو پارامتر داشته باشیم که ویژگی <code>Summary</code> را پیاده‌سازی می‌کنند. انجام این کار با نحو <code>impl Trait</code> به این صورت است:</p>
+<p>این صورت مفصل‌تر همان رفتار مثال پیشین را دارد. قید صفت را هنگام اعلان پارامتر نوع جنریک، درون علامت‌های زاویه‌دار و بعد از دونقطه می‌نویسیم.</p>
+<p>نحو <code>impl Trait</code> در موارد ساده کد را کوتاه‌تر می‌کند، در حالی که شکل کامل قید صفت می‌تواند رابطه‌های پیچیده‌تری را بیان کند. مثلاً برای دو پارامتر که هر دو باید <code>Summary</code> را پیاده‌سازی کنند، می‌توانیم از <code>impl Trait</code> چنین استفاده کنیم:</p>
 <pre><code class="language-rust ignore">pub fn notify(item1: &amp;impl Summary, item2: &amp;impl Summary) {</code></pre>
-<p>استفاده از <code>impl Trait</code> مناسب است اگر بخواهیم این تابع اجازه دهد <code>item1</code> و <code>item2</code> انواع مختلفی داشته باشند (به شرطی که هر دو نوع ویژگی <code>Summary</code> را پیاده‌سازی کنند). اما اگر بخواهیم هر دو پارامتر یک نوع یکسان داشته باشند، باید از محدودیت ویژگی استفاده کنیم، مانند این:</p>
+<p>در این شکل، نوع‌های <code>item1</code> و <code>item2</code> می‌توانند متفاوت باشند، به شرط آنکه هر دو <code>Summary</code> را پیاده‌سازی کنند. برای الزامی کردن یکسان بودن نوع آن‌ها، هر دو را با یک پارامتر نوع جنریکِ مقید تعریف می‌کنیم:</p>
 <pre><code class="language-rust ignore">pub fn notify&lt;T: Summary&gt;(item1: &amp;T, item2: &amp;T) {</code></pre>
-<p>نوع جنریک <code>T</code> که به عنوان نوع پارامترهای <code>item1</code> و <code>item2</code> مشخص شده است، تابع را محدود می‌کند به این صورت که نوع مشخص مقدار پاس‌داده‌شده به عنوان آرگومان برای <code>item1</code> و <code>item2</code> باید یکسان باشد.</p>
-<h4 id="مشخص-کردن-محدودیتهای-ویژگی-چندگانه-با-نحو-"><a class="header" href="#مشخص-کردن-محدودیتهای-ویژگی-چندگانه-با-نحو-">مشخص کردن محدودیت‌های ویژگی چندگانه با نحو <code>+</code></a></h4>
-<p>ما همچنین می‌توانیم بیش از یک محدودیت ویژگی مشخص کنیم. فرض کنید می‌خواهیم <code>notify</code> از فرمت‌بندی نمایش (display formatting) و همچنین <code>summarize</code> روی <code>item</code> استفاده کند: در تعریف <code>notify</code> مشخص می‌کنیم که <code>item</code> باید هر دو ویژگی <code>Display</code> و <code>Summary</code> را پیاده‌سازی کند. این کار را می‌توانیم با نحو <code>+</code> انجام دهیم:</p>
+<p>نوع جنریک <code>T</code> که برای هر دو پارامتر نوشته‌ایم تضمین می‌کند نوع مشخصِ مقادیری که برای <code>item1</code> و <code>item2</code> می‌دهیم یکی باشد.</p>
+<p><a id="specifying-multiple-trait-bounds-with-the--syntax"></a>
+<a id="multiple-trait-bounds-with-the--syntax"></a></p>
+<h4 id="چند-قید-صفت-با-نحو-"><a class="header" href="#چند-قید-صفت-با-نحو-">چند قید صفت با نحو <code>+</code></a></h4>
+<p>می‌توانیم بیش از یک قید صفت مشخص کنیم. فرض کنید <code>notify</code> می‌خواهد علاوه بر فراخوانی <code>summarize</code>، خودِ <code>item</code> را هم برای نمایش قالب‌بندی کند. در تعریف تابع با نحو <code>+</code> مشخص می‌کنیم که نوع <code>item</code> باید هم <code>Display</code> و هم <code>Summary</code> را پیاده‌سازی کند:</p>
 <pre><code class="language-rust ignore">pub fn notify(item: &amp;(impl Summary + Display)) {</code></pre>
-<p>نحو <code>+</code> همچنین با محدودیت ویژگی روی انواع جنریک معتبر است:</p>
+<p>نحو <code>+</code> در قیدهای پارامتر نوع جنریک هم معتبر است:</p>
 <pre><code class="language-rust ignore">pub fn notify&lt;T: Summary + Display&gt;(item: &amp;T) {</code></pre>
-<p>با مشخص کردن این دو محدودیت ویژگی، بدنه <code>notify</code> می‌تواند متد <code>summarize</code> را فراخوانی کند و از <code>{}</code> برای فرمت‌بندی <code>item</code> استفاده کند.</p>
-<h4 id="محدودیتهای-ویژگی-واضحتر-با-بندهای-where"><a class="header" href="#محدودیتهای-ویژگی-واضحتر-با-بندهای-where">محدودیت‌های ویژگی واضح‌تر با بندهای <code>where</code></a></h4>
-<p>استفاده از تعداد زیادی محدودیت ویژگی معایب خود را دارد. هر جنریک محدودیت‌های ویژگی مخصوص به خود را دارد، بنابراین توابعی با چندین پارامتر نوع جنریک می‌توانند شامل اطلاعات زیادی درباره محدودیت‌های ویژگی بین نام تابع و لیست پارامترهای آن باشند، که باعث سخت شدن خواندن امضای تابع می‌شود. به همین دلیل، Rust نحو جایگزینی برای مشخص کردن محدودیت‌های ویژگی در داخل یک بند <code>where</code> پس از امضای تابع ارائه می‌دهد. بنابراین، به جای نوشتن این:</p>
+<p>با هر دو قید، بدنهٔ <code>notify</code> می‌تواند <code>summarize</code> را فراخوانی کند و خودِ <code>item</code> را با <code>{}</code> قالب‌بندی کند.</p>
+<p><a id="clearer-trait-bounds-with-where-clauses"></a></p>
+<h4 id="خواناتر-کردن-قیدهای-صفت-با-بند-where"><a class="header" href="#خواناتر-کردن-قیدهای-صفت-با-بند-where">خواناتر کردن قیدهای صفت با بند <code>where</code></a></h4>
+<p>هر پارامتر نوع جنریک قیدهای خودش را دارد. اگر تابع چند پارامتر نوع داشته باشد، نوشتن همهٔ قیدها میان نام تابع و فهرست پارامترها می‌تواند امضا را ناخوانا کند. برای همین، راست امکان نوشتن قیدهای صفت را در بند <code>where</code> پس از امضای تابع فراهم می‌کند. شکل فشردهٔ زیر را در نظر بگیرید:</p>
 <pre><code class="language-rust ignore">fn some_function&lt;T: Display + Clone, U: Clone + Debug&gt;(t: &amp;T, u: &amp;U) -&gt; i32 {</code></pre>
-<p>می‌توانیم از یک بند <code>where</code> به این صورت استفاده کنیم:</p>
+<p>می‌توانیم همین قیدها را در بند <code>where</code> بنویسیم:</p>
 <pre><code class="language-rust ignore">fn some_function&lt;T, U&gt;(t: &amp;T, u: &amp;U) -&gt; i32
 where
     T: Display + Clone,
@@ -475,9 +422,10 @@ where
 {
 <span class="boring">    unimplemented!()
 </span><span class="boring">}</span></code></pre>
-<p>امضای این تابع کمتر شلوغ است: نام تابع، لیست پارامترها، و نوع بازگشتی به هم نزدیک‌تر هستند، مشابه یک تابع بدون محدودیت‌های ویژگی زیاد.</p>
-<h3 id="بازگرداندن-نوعهایی-که-ویژگیها-را-پیادهسازی-میکنند"><a class="header" href="#بازگرداندن-نوعهایی-که-ویژگیها-را-پیادهسازی-میکنند">بازگرداندن نوع‌هایی که ویژگی‌ها را پیاده‌سازی می‌کنند</a></h3>
-<p>ما همچنین می‌توانیم از نحو <code>impl Trait</code> در موقعیت بازگشتی استفاده کنیم تا مقداری از نوعی که یک ویژگی را پیاده‌سازی می‌کند بازگردانیم، همانطور که در اینجا نشان داده شده است:</p>
+<p>در این شکل امضا خلوت‌تر است. نام تابع، فهرست پارامترها و نوع بازگشتی مانند امضای تابعی با قیدهای اندک کنار هم قرار می‌گیرند.</p>
+<p><a id="returning-types-that-implement-traits"></a></p>
+<h3 id="بازگرداندن-مقداری-از-نوعی-که-صفتی-را-پیادهسازی-میکند"><a class="header" href="#بازگرداندن-مقداری-از-نوعی-که-صفتی-را-پیادهسازی-میکند">بازگرداندن مقداری از نوعی که صفتی را پیاده‌سازی می‌کند</a></h3>
+<p>با نحو <code>impl Trait</code> در جایگاه نوع بازگشتی هم می‌توانیم مقداری از نوعی برگردانیم که صفتی را پیاده‌سازی می‌کند:</p>
 <pre><code class="language-rust ignore"><span class="boring">pub trait Summary {
 </span><span class="boring">    fn summarize(&amp;self) -&gt; String;
 </span><span class="boring">}
@@ -518,14 +466,9 @@ where
         repost: false,
     }
 }</code></pre>
-<p>با استفاده از <code>impl Summary</code> برای نوع بازگشتی، مشخص می‌کنیم که تابع <code>returns_summarizable</code>
-مقداری را بازمی‌گرداند که trait <code>Summary</code> را پیاده‌سازی می‌کند، بدون اینکه نوع مشخص آن را نام ببریم.
-در این حالت، <code>returns_summarizable</code> یک <code>SocialPost</code> را بازمی‌گرداند،
-اما کدی که این تابع را فراخوانی می‌کند نیازی به دانستن این موضوع ندارد.</p>
-<p>توانایی مشخص کردن یک نوع بازگشتی تنها بر اساس ویژگی‌ای که پیاده‌سازی می‌کند، به ویژه در زمینه closures و iterators مفید است، که در فصل ۱۳ به آن‌ها می‌پردازیم. closures و iterators نوع‌هایی ایجاد می‌کنند که تنها کامپایلر آن‌ها را می‌شناسد یا نوع‌هایی که بسیار طولانی هستند تا مشخص شوند. نحو <code>impl Trait</code> به شما اجازه می‌دهد که به طور مختصر مشخص کنید یک تابع نوعی که ویژگی <code>Iterator</code> را پیاده‌سازی می‌کند بازمی‌گرداند، بدون نیاز به نوشتن یک نوع بسیار طولانی.</p>
-<p>با این حال، تنها زمانی می‌توانید از <code>impl Trait</code> استفاده کنید که قرار است فقط یک نوع خاص را بازگردانید.
-برای مثال، کدی که بسته به شرایط، یا یک <code>NewsArticle</code> یا یک <code>SocialPost</code> بازمی‌گرداند و
-نوع بازگشتی آن به صورت <code>impl Summary</code> مشخص شده، کار نخواهد کرد:</p>
+<p>با نوشتن نوع بازگشتی <code>impl Summary</code>، مشخص می‌کنیم که <code>returns_summarizable</code> مقداری از نوعی برمی‌گرداند که <code>Summary</code> را پیاده‌سازی می‌کند، بی‌آنکه نام نوع مشخص را در امضا بیاوریم. در اینجا تابع یک <code>SocialPost</code> برمی‌گرداند و فراخواننده نیازی به دانستن این جزئیات ندارد.</p>
+<p>این شیوه به‌ویژه برای بستارها و پیمایشگرها مفید است که در فصل ۱۳ بررسی می‌کنیم. نوع حاصل ممکن است فقط برای کامپایلر شناخته‌شده باشد یا نوشتن آن طولانی باشد. با <code>impl Trait</code> می‌توانیم مختصر بنویسیم که تابع مقداری از نوعی برمی‌گرداند که <code>Iterator</code> را پیاده‌سازی می‌کند، بدون اینکه نام طولانی نوع را بنویسیم.</p>
+<p>نوع بازگشتی <code>impl Trait</code> مستلزم آن است که همهٔ مسیرهای بازگشت نوع مشخص یکسانی داشته باشند. برای نمونه، کد زیر که با نوع بازگشتی <code>impl Summary</code> گاهی <code>NewsArticle</code> و گاهی <code>SocialPost</code> برمی‌گرداند، کامپایل نمی‌شود:</p>
 <pre><code class="language-rust ignore does_not_compile"><span class="boring">pub trait Summary {
 </span><span class="boring">    fn summarize(&amp;self) -&gt; String;
 </span><span class="boring">}
@@ -580,10 +523,10 @@ where
         }
     }
 }</code></pre>
-<p>بازگرداندن یکی از نوع‌های <code>NewsArticle</code> یا <code>SocialPost</code> مجاز نیست، به دلیل محدودیت‌هایی که در پیاده‌سازی نحوه عملکرد نحوی <code>impl Trait</code> در کامپایلر وجود دارد.
-نحوه نوشتن تابعی با چنین رفتاری را در بخش <a href="ch18-02-trait-objects.html#using-trait-objects-that-allow-for-values-of-different-types">«استفاده از trait objectهایی که امکان داشتن مقادیر با نوع‌های مختلف را می‌دهند»</a><!-- ignore --> از فصل ۱۸ بررسی خواهیم کرد.</p>
-<h3 id="استفاده-از-محدودیتهای-ویژگی-برای-پیادهسازی-شرطی-متدها"><a class="header" href="#استفاده-از-محدودیتهای-ویژگی-برای-پیادهسازی-شرطی-متدها">استفاده از محدودیت‌های ویژگی برای پیاده‌سازی شرطی متدها</a></h3>
-<p>با استفاده از یک محدودیت ویژگی در یک بلوک <code>impl</code> که از پارامترهای نوع جنریک استفاده می‌کند، می‌توانیم متدها را به طور شرطی برای نوع‌هایی که ویژگی‌های مشخص‌شده را پیاده‌سازی می‌کنند پیاده‌سازی کنیم. برای مثال، نوع <code>Pair&lt;T&gt;</code> در لیست ۱۰-۱۵ همیشه تابع <code>new</code> را پیاده‌سازی می‌کند تا یک نمونه جدید از <code>Pair&lt;T&gt;</code> بازگرداند (به یاد داشته باشید از بخش <a href="ch05-03-method-syntax.html#defining-methods">“تعریف متدها”</a><!-- ignore --> در فصل ۵ که <code>Self</code> یک نام مستعار برای نوع بلوک <code>impl</code> است که در اینجا <code>Pair&lt;T&gt;</code> است). اما در بلوک <code>impl</code> بعدی، <code>Pair&lt;T&gt;</code> فقط متد <code>cmp_display</code> را پیاده‌سازی می‌کند اگر نوع داخلی <code>T</code> ویژگی <code>PartialOrd</code> که مقایسه را ممکن می‌کند <em>و</em> ویژگی <code>Display</code> که چاپ را ممکن می‌کند، پیاده‌سازی کند.</p>
+<p>با توجه به نحوهٔ پیاده‌سازی <code>impl Trait</code> در کامپایلر، نمی‌توان با این امضا میان بازگرداندن <code>NewsArticle</code> و <code>SocialPost</code> انتخاب کرد. در فصل ۱۸، بخش <a href="ch18-02-trait-objects.html#using-trait-objects-that-allow-for-values-of-different-types">«استفاده از اشیای صفت برای انتزاع رفتار مشترک»</a><!-- ignore -->، شیوهٔ نوشتن تابعی با این رفتار را بررسی می‌کنیم.</p>
+<p><a id="using-trait-bounds-to-conditionally-implement-methods"></a></p>
+<h3 id="پیادهسازی-شرطی-متدها-با-قیدهای-صفت"><a class="header" href="#پیادهسازی-شرطی-متدها-با-قیدهای-صفت">پیاده‌سازی شرطی متدها با قیدهای صفت</a></h3>
+<p>با افزودن قید صفت به بلوک <code>impl</code> دارای پارامتر نوع جنریک، می‌توانیم متدها را فقط برای انواعی پیاده‌سازی کنیم که صفت‌های مشخص‌شده را دارند. مثلاً در قطعه‌کد ۱۰-۱۵، <code>Pair&lt;T&gt;</code> همواره تابع <code>new</code> را دارد که نمونه‌ای تازه از <code>Pair&lt;T&gt;</code> برمی‌گرداند. از بخش <a href="ch05-03-method-syntax.html#method-syntax">«نحو متد»</a><!-- ignore --> در فصل ۵ به یاد دارید که <code>Self</code> نام مستعار نوعِ بلوک <code>impl</code> است که اینجا <code>Pair&lt;T&gt;</code> است. در بلوک <code>impl</code> بعدی، <code>Pair&lt;T&gt;</code> متد <code>cmp_display</code> را تنها در صورتی دارد که نوع درونی <code>T</code> <em>هم</em> <code>PartialOrd</code> را برای مقایسه و <em>هم</em> <code>Display</code> را برای نمایش پیاده‌سازی کند.</p>
 <figure class="listing" id="listing-10-15">
 <span class="file-name">Filename: src/lib.rs</span>
 <pre><code class="language-rust noplayground">use std::fmt::Display;
@@ -608,19 +551,19 @@ impl&lt;T: Display + PartialOrd&gt; Pair&lt;T&gt; {
         }
     }
 }</code></pre>
-<figcaption><a href="#listing-10-15">Listing 10-15</a>: پیاده‌سازی شرطی متدها روی یک نوع جنریک بر اساس محدودیت‌های ویژگی</figcaption>
+<figcaption><a href="#listing-10-15">Listing 10-15</a>: پیاده‌سازی شرطی متدهای نوع جنریک با قیدهای صفت</figcaption>
 </figure>
-<p>ما همچنین می‌توانیم یک ویژگی را به طور شرطی برای هر نوعی که ویژگی دیگری را پیاده‌سازی می‌کند، پیاده‌سازی کنیم. پیاده‌سازی‌های یک ویژگی روی هر نوعی که محدودیت‌های ویژگی را برآورده می‌کند <em>پیاده‌سازی‌های کلی</em> (blanket implementations) نامیده می‌شوند و به طور گسترده در کتابخانه استاندارد Rust استفاده می‌شوند. برای مثال، کتابخانه استاندارد ویژگی <code>ToString</code> را روی هر نوعی که ویژگی <code>Display</code> را پیاده‌سازی می‌کند، پیاده‌سازی می‌کند. بلوک <code>impl</code> در کتابخانه استاندارد شبیه به این کد است:</p>
+<p>همچنین می‌توانیم صفتی را برای همهٔ انواعی پیاده‌سازی کنیم که صفت دیگری را پیاده‌سازی می‌کنند. به پیاده‌سازی صفت برای همهٔ انواعی که قیدهای تعیین‌شده را برآورده می‌کنند <em>پیاده‌سازی فراگیر</em> (blanket implementation) می‌گویند. کتابخانهٔ استاندارد راست به‌وفور از این روش استفاده می‌کند. برای نمونه، <code>ToString</code> را برای هر نوعی پیاده‌سازی می‌کند که <code>Display</code> را داشته باشد. بلوک <code>impl</code> آن در کتابخانهٔ استاندارد شبیه کد زیر است:</p>
 <pre><code class="language-rust ignore">impl&lt;T: Display&gt; ToString for T {
     // --snip--
 }</code></pre>
-<p>از آنجا که کتابخانه استاندارد این پیاده‌سازی کلی را دارد، می‌توانیم متد <code>to_string</code> تعریف‌شده توسط ویژگی <code>ToString</code> را روی هر نوعی که ویژگی <code>Display</code> را پیاده‌سازی می‌کند، فراخوانی کنیم. برای مثال، می‌توانیم اعداد صحیح را به مقادیر <code>String</code> متناظرشان تبدیل کنیم مانند این:</p>
+<p>به‌لطف این پیاده‌سازی فراگیر، می‌توانیم متد <code>to_string</code> را که صفت <code>ToString</code> تعریف کرده است روی مقداری از هر نوعِ پیاده‌کنندهٔ <code>Display</code> فراخوانی کنیم. مثلاً چون انواع صحیح <code>Display</code> را پیاده‌سازی می‌کنند، می‌توانیم عدد صحیح را به <code>String</code> متناظر تبدیل کنیم:</p>
 <pre><pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>let s = 3.to_string();
 <span class="boring">}</span></code></pre></pre>
-<p>پیاده‌سازی‌های کلی در مستندات ویژگی در بخش “Implementors” ظاهر می‌شوند.</p>
-<p>ویژگی‌ها و محدودیت‌های ویژگی به ما امکان می‌دهند که کدی بنویسیم که از پارامترهای نوع جنریک برای کاهش تکرار استفاده کند اما همچنین به کامپایلر مشخص کند که می‌خواهیم نوع جنریک رفتار خاصی داشته باشد. سپس کامپایلر می‌تواند از اطلاعات محدودیت ویژگی استفاده کند تا بررسی کند که تمام نوع‌های مشخص استفاده‌شده با کد ما رفتار صحیح را ارائه می‌دهند. در زبان‌های تایپ‌گذاری پویا، ما هنگام اجرا خطا دریافت می‌کنیم اگر یک متد روی یک نوع که آن متد را تعریف نکرده فراخوانی کنیم. اما Rust این خطاها را به زمان کامپایل منتقل می‌کند تا ما مجبور شویم مشکلات را قبل از اینکه کد ما اجرا شود برطرف کنیم. علاوه بر این، نیازی به نوشتن کدی نداریم که رفتار را در زمان اجرا بررسی کند زیرا قبلاً آن را در زمان کامپایل بررسی کرده‌ایم. این کار عملکرد را بهبود می‌بخشد بدون اینکه انعطاف‌پذیری جنریک‌ها را قربانی کند.</p>
+<p>پیاده‌سازی‌های فراگیر در بخش «Implementors» مستندات صفت آمده‌اند.</p>
+<p>صفت‌ها و قیدهای صفت به ما امکان می‌دهند با پارامترهای نوع جنریک تکرار کد را کم کنیم و به کامپایلر بگوییم که نوع جنریک باید چه رفتاری داشته باشد. کامپایلر با استفاده از قیدها بررسی می‌کند که تمام انواع مشخصِ به‌کاررفته در کد رفتار لازم را فراهم کنند. در زبان‌هایی با نوع‌دهی پویا، اگر متدی را روی نوعی فراخوانی کنیم که آن متد را ندارد، هنگام اجرا خطا می‌گیریم. راست این خطاها را در زمان کامپایل گزارش می‌کند تا آن‌ها را پیش از اجرای کد برطرف کنیم. چون بررسی رفتار در زمان کامپایل انجام شده است، به کد بررسیِ زمان اجرا نیازی نداریم. به این ترتیب، انعطاف‌پذیری جنریک‌ها حفظ می‌شود و کارایی بهتر می‌شود.</p>
 
                     </main>
 
@@ -651,22 +594,6 @@ impl&lt;T: Display + PartialOrd&gt; Pair&lt;T&gt; {
 
         </div>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
 
@@ -685,7 +612,6 @@ impl&lt;T: Display + PartialOrd&gt; Pair&lt;T&gt; {
 
         <!-- Custom JS scripts -->
         <script src="ferris.js"></script>
-
 
 
     </div>
